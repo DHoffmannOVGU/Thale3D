@@ -259,3 +259,13 @@ Saxony-Anhalt has allowed wind turbines in forests again since July 2024. Landsc
 - [Climate concept 2025, short version](https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/iKSK_Thale_2025_-_Kurzversion.pdf)
 - [Heat plan, final report of 11 December 2025](https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/251211_Abschlussbericht_KWP_Thale.pdf)
 - [Regional wind plan, second draft](https://www.rpgharz.de/seite/844435/laufende-aufstellungsverfahren.html)
+
+## The cable car as an example
+
+`tools/lift.py`, result in `ehw/site/energy/lift.js`, shown in the tab "Roofs" (`ehw/site/energy-lift.js`).
+
+- **Documented:** both stations of the cable car carry solar panels in the aerial photo of 29 May 2026. The main motor has 198 kW ([operator](https://www.seilbahnen-thale.de/bodetal/kabinenbahn)). The operator also runs two water power plants ([Volksstimme, advertisement](https://www.volksstimme.de/varia/anzeige-unvergessliche-erlebnisse-bei-der-seilbahnen-thale-erlebniswelt-4108559)).
+- **Measured:** about 850 m² of panels, 830 to 900 depending on how dark a cell must be to count.
+- **Estimated:** 145 to 190 kWp (0.17 to 0.22 kWp/m²) and 110 to 170 MWh a year (750 to 900 kWh/kWp, assumed for flat roofs in a gorge). Divided by 198 kW: 550 to 850 hours at full power. The real need of the cable car is not known.
+- **Not known:** how much of its electricity comes from these panels, who owns them, and since when they are there. The register of 9 February 2025 lists no system at the stations, so they are probably newer. The operator's page "Ökologischer Fußabdruck" gave a server error on 27 December 2026; read it once it works again.
+- In the model the panels of the valley station sit 2.6 m further up the slope than in the photo, because the modelled hall is a little shorter there. The top station was rebuilt from the photo and the laser surface model (DOM1, 2024).

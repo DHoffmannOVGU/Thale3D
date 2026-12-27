@@ -53,7 +53,9 @@ function cabin({ len, wide, high, drop, floor }) {
   fix.box(0x8d979c, .62, .14, .16, 0, .02, .04).box(0x8d979c, .2, .2, .3, 0, .08, .14).box(0x9aa3a8, .7, .16, .4, 0, -drop + .13, 0);
   for (const s of [-1, 1]) fix.box(0x9aa3a8, .1, .1, wide * .6, s * len * .28, -drop + .1, 0);
   const plate = kit().box(0x6a6f72, len * .7, .05, wide * .7, 0, y(.01), 0);
-  return { paint: body.done(), fix: fix.done(), glass: glass.done(), ...(floor && { floor: plate.done() }) };
+  // two passengers in every second cabin, invented
+  const guests = kit(); [[-1, .18, 0xd8402f, 0x3b2a1e], [1, -.2, 0x3f7fc9, 0xb98a4a]].forEach(([s, z, c, hair]) => { const x = s * len * .22; guests.box(c, .26, .5, .4, x, y(.22) + .3, z).box(0x39424d, .42, .14, .34, x - s * .2, y(.22) + .08, z); const g = new THREE.SphereGeometry(.125, 10, 8), q = new THREE.SphereGeometry(.135, 10, 6, 0, 7, 0, 1.6); guests.add(g, 0xd9a888, new THREE.Matrix4().makeTranslation(x, y(.22) + .7, z)).add(q, hair, new THREE.Matrix4().makeTranslation(x + s * .02, y(.22) + .73, z)); });
+  return { paint: body.done(), fix: fix.done(), glass: glass.done(), guests: guests.done(), ...(floor && { floor: plate.done() }) };
 }
 // Double chair of 2005: a rounded steel frame, black cushions, dark red back, a bar that folds down with a foot rest in the middle.
 // Every second chair has a shell with a smoked hood
@@ -147,6 +149,7 @@ function pylon(k, S, q, c, i) {
 }
 
 // ---- Stations ----
+export const TOP = { low: 6.2, rise: .215 }; // top station: height of the big roof at its low edge, and how it rises to the other side, in metres
 const LEAF = 0xdde2a6, BERRY = 0x7c1f45, BROWN = 0x5a4238, PANE = 0x40525c;
 // Valley station of the cable car, 1970, painted as today: gabled hall facing the town, a lower front, an open hall towards the mountain
 function valley(k, c, past) {
@@ -172,11 +175,14 @@ function station(k, h, r, len, yellow) {
     for (const s of [-1, 1]) for (let x = 1; x < len; x += .75) k.wheel(RUBBER, .3, .12, x, h + .95, s * r); for (let i = 1; i < 12; i++) { const a = -Math.PI / 2 - i / 12 * Math.PI; k.add(new THREE.CylinderGeometry(.3, .3, .12, 10).rotateX(Math.PI / 2).rotateY(-a - Math.PI / 2), RUBBER, new THREE.Matrix4().makeTranslation(Math.cos(a) * r, h + .95, Math.sin(a) * r)); }
     for (const x of [2, len - 1]) k.bar(0xc9cfd2, V(x, h + 1.3, -r), V(x, h + 1.3, r), .12); }
 }
-// Top station of the cable car: outline from the map, look simplified
+// Top station of the cable car: outline from the aerial photo of 2026, roof heights from the laser surface model of 2024, walls and windows assumed
 function summit(k, c, past) {
-  const b = c.pts.at(-1), y = ground(b.x, b.z), wall = past ? 0xe4dcc6 : LEAF; k.base.makeRotationY(Math.atan2(c.dir.z, -c.dir.x)).setPosition(b.x, y, b.z); // x towards the valley
-  const h = b.y - y; k.box(0xb9b7ae, 31, 9.4, 15, 9.5, -4, 0).box(0x7d918c, 30.6, .06, 14.6, 9.5, .73, 0); for (const s of [-1, 1]) { k.box(wall, 15, 8, .4, 1.5, 4.6, s * 7.4); for (let i = 0; i < 5; i++) k.box(PANE, 1.9, 3.4, .5, -4 + i * 2.8, 5.2, s * 7.4); for (const x of [13, 18.5, 24]) k.bar(0xe7e9e8, V(x, .7, s * 7), V(x, 8.4, s * 7), .16); }
-  k.box(wall, .4, 8, 15, -6, 4.6, 0).box(PANE, .5, 3, 9, -6, 4.4, 0); for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(34, .35, 9), BROWN, new THREE.Matrix4().makeRotationX(s * .2).setPosition(9.5, 9.4, s * 4.3)); k.box(wall, 15, 8, 15, -9, 3.4, -13).box(BROWN, 16, .4, 16, -9, 7.6, -13); for (let i = 0; i < 4; i++) k.box(PANE, 2.2, 2.6, .5, -14 + i * 3.4, 4.6, -20.4);
+  const b = c.pts.at(-1), y = ground(b.x, b.z), wall = past ? 0xe4dcc6 : LEAF, roof = past ? BROWN : 0x7f8488; k.base.makeRotationY(Math.atan2(c.dir.z, -c.dir.x)).setPosition(b.x, y, b.z); // x towards the valley
+  const h = b.y - y, prism = (col, x0, x1, p) => k.add(new THREE.ExtrudeGeometry(new THREE.Shape(p.map(([z, v]) => new THREE.Vector2(-z, v))), { depth: x1 - x0, bevelEnabled: false }).rotateY(Math.PI / 2), col, new THREE.Matrix4().makeTranslation(x0, 0, 0)), up = z => TOP.low + (z + 18.7) * TOP.rise;
+  const part = (x0, x1, z0, z1) => prism(wall, x0, x1, [[z0, -3], [z1, -3], [z1, up(z1)], [z0, up(z0)]]); // the big house under one slanting roof; open in front, where the cabins turn
+  part(-17, -6, -18.7, 6); part(-6, 6.8, -18.7, -8.2); part(-6, 6.8, 5.4, 6); prism(roof, -17.4, 7.2, [[-19.1, up(-19.1)], [6.4, up(6.4)], [6.4, up(6.4) + .35], [-19.1, up(-19.1) + .35]]); prism(wall, -17, 6.8, [[6, -3], [15, -3], [15, 7.4], [6, 7.4]]); prism(roof, -17.3, 7.1, [[6, 7.4], [15.3, 7.4], [15.3, 7.7], [6, 7.7]]);
+  for (let i = 0; i < 5; i++) k.box(PANE, .3, 2.6, 2.6, -17.05, 4, -15.5 + i * 4.2).box(PANE, 2.6, 2.4, .3, -14 + i * 4.4, 3.6, -18.75); for (const z of [-16, -11.5]) k.box(PANE, .3, 2.6, 2.6, 6.85, 3.8, z);
+  k.box(0xb9b7ae, 34, 9.4, 13.4, 11, -4, -1.4).box(0x7d918c, 33.6, .06, 13, 11, .73, -1.4); for (let x = 9; x < 28; x += 6) for (const z of [-7.8, 5]) k.bar(0xe7e9e8, V(x, .7, z), V(x, 8.7, z), .16); prism(roof, 6.8, 28.2, [[-8.4, 8.4], [-1.4, 9.6], [5.6, 8.6], [5.6, 8.9], [-1.4, 9.95], [-8.4, 8.7]]);
   station(k, h, c.gauge / 2, 15); k.base.identity();
 }
 // Chair lift: open ends with the big yellow wheel on a concrete floor and a small wooden shelter; the buildings beside them come from the map
@@ -212,8 +218,8 @@ function build(S) {
   const rope = new THREE.LineBasicMaterial({ color: 0x2f363a, transparent: true, opacity: .75 }); for (const s of [-1, 1]) for (let n = 0; n < S.ropes; n++) g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.pts.map(p => p.clone().addScaledVector(c.side, s * S.gauge / 2).add(V(0, n * .32, 0)))), rope));
   // cabins or chairs: one set of positions, shared by the paint, the fittings and the glass
   const n = S.chairs || Math.round(way.total / S.every), shapes = S.chair ? S.chair() : S.cab.old ? cabin70() : cabin(S.cab), all = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16), some = new THREE.InstancedBufferAttribute(new Float32Array(Math.ceil(n / 2) * 16), 16); all.setUsage(THREE.DynamicDrawUsage); some.setUsage(THREE.DynamicDrawUsage);
-  const mats = { paint: paint({ roughness: .35, side: THREE.DoubleSide }), fix: paint({ roughness: .5, side: THREE.DoubleSide }), glass: glassy(0x2a3a42, .5), floor: paint({ roughness: .8 }), shell: paint({ roughness: .4, side: THREE.DoubleSide }), hood: glassy(0x4a3a44, .5) }, ball = new THREE.Sphere().setFromPoints(way.Q); ball.radius += 5;
-  for (const part in shapes) { const half = ['hood', 'shell', 'floor'].includes(part), o = new THREE.InstancedMesh(shapes[part], mats[part], half ? some.count : n); o.instanceMatrix = half ? some : all; o.boundingSphere = ball; o.renderOrder = part === 'glass' || part === 'hood' ? 2 : 0; if (part === 'paint') for (let i = 0; i < n; i++) o.setColorAt(i, col.set(S.colours[i % S.colours.length])); g.add(o); }
+  const mats = { paint: paint({ roughness: .35, side: THREE.DoubleSide }), fix: paint({ roughness: .5, side: THREE.DoubleSide }), glass: glassy(0x2a3a42, .5), floor: paint({ roughness: .8 }), guests: paint({ roughness: .8 }), shell: paint({ roughness: .4, side: THREE.DoubleSide }), hood: glassy(0x4a3a44, .5) }, ball = new THREE.Sphere().setFromPoints(way.Q); ball.radius += 5;
+  for (const part in shapes) { const half = ['hood', 'shell', 'floor', 'guests'].includes(part), o = new THREE.InstancedMesh(shapes[part], mats[part], half ? some.count : n); o.instanceMatrix = half ? some : all; o.boundingSphere = ball; o.renderOrder = part === 'glass' || part === 'hood' ? 2 : 0; if (part === 'paint') for (let i = 0; i < n; i++) o.setColorAt(i, col.set(S.colours[i % S.colours.length])); g.add(o); }
   const p = V(), d = V(), M = new THREE.Matrix4(), a = all.array, b = some.array;
   const move = t => { for (let i = 0; i < n; i++) { way.at(t + i / n * way.total, p, d); const l = Math.hypot(d.x, d.z) || 1, x = d.x / l, z = d.z / l, sway = S.chairs ? 0 : .012 * Math.sin(t * 1.1 + i * 2.4); M.set(x, 0, -z, p.x, 0, 1, sway, p.y, z, 0, x, p.z, 0, 0, 0, 1); M.toArray(a, i * 16); if (!(i % 2)) M.toArray(b, i * 8); } all.needsUpdate = some.needsUpdate = true; };
   move(0); g.userData = { S, ball, move, n, way, reach: 2600 }; return g;
