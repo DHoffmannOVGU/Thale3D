@@ -9,6 +9,7 @@ import { areas } from './areas.js';
 import { sights } from './sights-plan.js';
 import { streets } from './streets.js';
 import { yard } from './yard.js';
+import { townTrees } from './town-trees.js';
 import { gardens } from './gardens.js';
 import { small } from './phone.js';
 
@@ -27,6 +28,7 @@ export const moving = motion(land); scene.add(moving.g); land.solid.push(moving.
 export const wide = areas(land, ren); scene.add(wide.g); const famous = new THREE.Group(), known = sights(famous, () => { ren.shadowMap.needsUpdate = W.dirty = true; }); scene.add(famous); land.solid.push(famous); // the best-known buildings
 export const paving = streets(wide); scene.add(paving.g); land.solid.push(paving.g); // carriageways, footways and lamps near the camera
 yard(land, () => { ren.shadowMap.needsUpdate = W.dirty = true; }).catch(e => console.error(e)); // the works yard of today
+townTrees(land);
 export const plots = gardens(wide); scene.add(plots.g); land.solid.push(plots.g); // garden walls, hedges and fences near the camera
 const far = (y, open) => { wide.year(y, open); paving.year(y, open); plots.year(y, open); known.year(y, open); }; land.also = far; // wide: the villages of the town
 

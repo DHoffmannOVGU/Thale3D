@@ -44,6 +44,15 @@ Top of the pylon above the ground. The method gives 50.0 m for pylon 3 of the ca
 
 `BRIDGES` in `river.js` holds the height of the deck at both ends, in metres above works level (171 m). The iron bridge in the gorge is partly under trees and less sure. What is below the deck cannot be seen from above and stays assumed.
 
+## Trees, woods and rocks
+
+1. `node land.cjs ../../site land.json` writes what the script needs from the page: land cover, streets, the river.
+2. `python trees.py DATA PHOTOS land.json` writes `ehw/site/tree-heights.js`.
+
+- **Town and Friedenspark:** 1,658 trees, 135 of them in the park, each a highest point of the surface model that is green in the aerial image of 29 May 2026 and not on a building. They replace trees at random places. Half are below 6.7 m, one in ten is above 15.5 m. Trees below 3 m are left out, and close-standing crowns can count as one. Where a crown hangs over a street, the foot is moved to the nearest free ground, by 4 m at most. `town-trees.js` shows them from 2019 on; the town's trees of earlier years stay assumed.
+- **Woods:** the height of each square of 40 m, for the 6.4 km around the works as far as there is data (about two thirds, the west is missing). Single trees stay assumed and vary around it. Per square, the mean tree is 1.1 m off the survey in the middle, before 5.3 m. Where nothing is measured, the median of 19 m is used instead of 21 to 26 m.
+- **Rocks:** the three mapped rocks in the gorge near Thale rise 8 to 16 m above the smoothed ground of the model, not 6 m. Those further out have no data here and stay assumed.
+
 ## Not measurable this way
 
 Vanished halls (they follow the photos), buildings under trees, the works chapel (its place is uncertain), lamps and other thin things, the riverbed.
