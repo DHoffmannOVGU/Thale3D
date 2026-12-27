@@ -7,6 +7,9 @@ The page opens on one live 3D world. The camera travels through it from one main
 | `main.js` | Start, addresses, language, Sources window |
 | `world.js` | The shared renderer, camera, light, sky, landscape and drawing loop |
 | `trees.js` | All trees: real shapes near the camera, flat pictures further away. `forest([[x, z, height, kind, crown width], …], ground)` also takes single measured trees |
+| `ground.js` | The painted ground of the land: rock, scree, forest floor, grass, fields, blended in the shader by slope and land cover. `painted(material, far)` gives it to any land mesh |
+| `areas.js`, `areas/` | The villages: simple houses from afar, finer land and measured roofs in squares of 3.2 km that load near the camera and are dropped again |
+| `villages.js` | The villages as places on the map |
 | `focus.js` | The list of focus points |
 | `thale.js` | The general view, and the panel for places in the landscape |
 | `start.js`, `start.css` | The start page: the camera's journey, the names and cards over the world, and the subjects in the header |
