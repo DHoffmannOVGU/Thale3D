@@ -54,5 +54,5 @@ export const TT = {
 // The panel of one stop. links() and the year come from app.js.
 export function stopHTML(TRAIL, i, lang, year, assumed, links) {
   const s = TRAIL[i], t = k => TT[k][lang];
-  return `<p class="meta">${t('stop')} ${i + 1} ${t('of')} ${TRAIL.length} · ${t('shown')} ${year}</p><h2>${s.n[lang]}</h2><p class="big">${s.k[lang]}</p><p>${s.t[lang]}</p>${assumed && !s.a ? `<p class="cert"><i class="kc"></i>${t('assumed')}</p>` : ''}${s.a ? `<p class="meta">${s.a[lang]}</p>` : ''}${links(s.s)}<div class="row"><button id="tPrev" ${i ? '' : 'disabled'}>${t('prev')}</button><button id="tNext">${i < TRAIL.length - 1 ? t('next') : t('end')}</button></div>`;
+  return `<p class="meta">${t('stop')} ${i + 1} ${t('of')} ${TRAIL.length} · ${t('shown')} ${year}</p><h2>${s.n[lang]}</h2><p class="big">${s.k[lang]}</p><p>${s.t[lang]}</p>${assumed && !s.a ? `<p class="cert"><i class="kc"></i>${t('assumed')}</p>` : ''}${s.a ? `<p class="meta">${s.a[lang]}</p>` : ''}${s.go ? `<p><a href="#${s.go[0]}">${s.go[1][lang]}</a></p>` : ''}${links(s.s)}<div class="row"><button id="tPrev" ${i ? '' : 'disabled'}>${t('prev')}</button><button id="tNext">${i < TRAIL.length - 1 ? t('next') : t('end')}</button></div>`;
 }

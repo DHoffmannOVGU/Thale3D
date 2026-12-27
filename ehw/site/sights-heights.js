@@ -91,10 +91,19 @@ export function hexentanz() {
   }, roof: p => p.up > .985 ? 0x8d9093 : red });
   { const x = -899.6, z = 1099.5, y = ground(x, z); K.walls([[x - 2, z - 3], [x + 1.6, z - 1], [x - .6, z + 3], [x - 4.2, z + 1]], y, y + 2.9, { c: 0x2f6b4c, rows: [{ y: .3, h: 2.2, w: 1, bay: 1.2, pad: .3, trim: 0x2f6b4c }] }).at(x - 1.3, y + 2.9, z, 29).gable(0x2f6b4c, 4.4, 5, 1, 0, 0, 0, { turned: true, wall: GLASS, over: .3 }).at(); }
   K.survey('berghuette', { edge: 0x7d3a2e, wall: () => ({ c: 0xa3937b, foot: [ROCKS, .6], rows: [{ y: 1, h: 1.35, w: 1.2, bay: 3, trim: 0x9c5b41, arch: true }, { y: 3.9, h: .9, w: .9, bay: 4, trim: 0x6b4a35 }] }), roof: 0xb95a3f });
+  return K.done();
+}
+// inns, stalls and the mystery house around the square. When each was built is not known to us
+export function plateau() {
+  const K = paint();
   K.survey('restaurant', { edge: 0x5b6064, wall: () => ({ c: 0xe3d9c2, foot: [ROCKS, .6], rows: [{ y: 1.1, h: 1.6, w: 1.4, bay: 2.8, trim: WHITE }, { y: 4.3, h: 1.2, w: 1.1, bay: 3.2, trim: WHITE }] }), roof: 0x70767b });
   K.survey('mystery', { edge: 0x6b7075, wall: () => ({ c: 0x6f6a64, rows: [{ y: .5, h: 2.2, w: 1.7, bay: 5.5, trim: 0x46423e, door: 0x3d3733 }] }), roof: 0x9b9d9e });
   for (const [n, c, r] of [['plateauWest', 0xcfc4ae, 0x8f9294], ['plateauNorth', 0x7d6a55, 0x6b7075], ['plateauRed', 0xd8cbb0, 0xa8503a]]) K.survey(n, { wall: () => ({ c, foot: [ROCKS, .5], rows: [{ y: 1.1, h: 1.3, bay: 3.4, trim: WHITE }] }), roof: r });
-  // Homburgswarte: an open stone lookout on four corner pillars
+  return K.done();
+}
+// Homburgswarte: an open stone lookout on four corner pillars, 1901
+export function homburg() {
+  const K = paint();
   const H = K.survey('homburg', { edge: 0x8d4a30, wall: () => ({ c: ROCK, foot: [ROCKS, 1.2], rows: [{ y: 1.2, h: 2, w: 1.1, n: 1, arch: true, trim: ROCKS, cross: false }] }), roof: 0xc0663c }), t = Math.min(7, H.at(-195, 831)); if (t > 2) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) K.box(ROCKS, .5, .3, .5, -195 + a, H.y + t, 831 + b);
   return K.done();
 }
@@ -111,7 +120,7 @@ export function walpurgis() {
   return K.done();
 }
 
-/* ---------- witches' village and the house that stands on its head ---------- */
+/* ---------- witches' village, 2024 ---------- */
 export function witches() {
   const K = paint(), beam = 0x6a5c4f, slab = 0x9b9a95, coats = [0xb8453a, 0xe0b04a, 0xd9803f, 0x6d9560, 0x5a86a3, 0xe9ddbf];
   const blocks = [[[-860.8, 1130], [-858.6, 1141.5], [-852.2, 1145.8], [-839, 1142], [-839.5, 1135.6], [-848.8, 1138.6], [-853, 1136.4], [-854.6, 1128.2]], [[-855.3, 1155.8], [-853, 1154], [-835, 1146.3], [-833.3, 1152], [-848, 1159], [-849.5, 1160.5], [-849.5, 1165], [-854, 1168], [-856.3, 1163]], [[-868.5, 1170], [-863, 1170], [-859.5, 1174], [-857, 1183], [-853, 1189], [-857.5, 1192], [-863, 1185], [-864, 1179], [-870.5, 1175.5]]];
@@ -124,6 +133,12 @@ export function witches() {
   // hall with a shingled tent roof and two peaks (surface heights of August 2024)
   { const Q = [[-896.5, 1166], [-876.8, 1163.8], [-875.4, 1177.6], [-897, 1179.5]], y = Math.max(...Q.map(p => ground(...p))), peaks = [[-891, 1173, 9.4], [-882.9, 1171.4, 8.6]], n = 22, m = 16, g = (s, t) => { const a = [0, 1].map(i => (Q[0][i] * (1 - s) + Q[1][i] * s) * (1 - t) + (Q[3][i] * (1 - s) + Q[2][i] * s) * t), e = Math.min(s * 21, (1 - s) * 21, t * 13.7, (1 - t) * 13.7), b = 2.7 + e * .56; let h = b; for (const p of peaks) { const d = Math.max(0, 1 - Math.hypot(a[0] - p[0], a[1] - p[1]) / 5.2); h = Math.max(h, b + (p[2] - b) * d ** 1.5); } return [a[0], y + h, a[1]]; };
     K.walls(inset(Q, .9), y, y + 3.1, { c: 0x5a4638, foot: [ROCKS, .7], rows: [{ y: .9, h: 1.7, w: 1.7, bay: 2.7, trim: beam }] }); for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) K.top((i * 7 + j * 5) % 3 ? 0x6f7176 : 0x67696e, g(i / n, j / m), g((i + 1) / n, j / m), g((i + 1) / n, (j + 1) / m), g(i / n, (j + 1) / m)); }
+  return K.done();
+}
+
+// the house that stands on its head, there before the village: photographed in October 2018
+export function upside() {
+  const K = paint();
   // upside-down house: its floor is on top, the roof points down
   { const x = -830.4, z = 1168.8, y = ground(x, z), w = 7.4, e = 3.7, h = 7.9, P = [[-w / 2, -w / 2], [w / 2, -w / 2], [w / 2, w / 2], [-w / 2, w / 2]]; K.at(x, y, z, 45);
     K.walls(P, e, h, (i) => ({ c: i % 2 ? 0xa9644a : 0xefe8d8, beams: { c: 0x5b3b29, step: 1.25, rail: 1.4, w: .2 }, rows: [{ y: 1.7, h: 1.2, w: 1, bay: 2.3, trim: 0xa8322c, shut: 0x3f7350, sill: null }] }), .01);
