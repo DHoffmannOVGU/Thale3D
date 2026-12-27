@@ -6,6 +6,7 @@
 // Only list what has real content. Every sentence needs a source in s.
 import { SRC } from './data.js';
 import { toWorld } from './terrain.js';
+import { VILLAGES } from './villages.js';
 
 Object.assign(SRC, {
   stadt: ['Stadt Thale: website, source of the colours', 'https://stadt.bodetal.de/'],
@@ -47,7 +48,8 @@ export const FOCUS = [
   { id: 'teufelsmauer', tag: 'Teufelsmauer', at: toWorld(11.0835, 51.7577), up: 45, view: [[.82, .3, -.5], 620], n: ['Teufelsmauer', 'Teufelsmauer'], sub: ['Sandstone ribs', 'Sandsteinrippen'], k: ['protected in 1852', '1852 geschützt'],
     t: ['Hard sandstone from the Late Cretaceous, tilted upright when the Harz rose. The softer rock around it wore away and left ribs up to 20 m high. In 1852 the district administrator protected them from quarrying. The part near Weddersleben has been a nature reserve since 1935, one of the oldest in Germany.',
         'Harter Sandstein aus der Oberkreide, steil gestellt, als sich der Harz hob. Das weichere Gestein ringsum wurde abgetragen, übrig blieben Rippen bis 20 m Höhe. 1852 schützte der Landrat sie vor dem Abbau. Der Abschnitt bei Weddersleben ist seit 1935 Naturschutzgebiet, eines der ältesten in Deutschland.'], s: ['wmauer', 'osm'],
-    real: ['The outlines of the rocks are mapped, their heights in the model are assumed.', 'Die Umrisse der Felsen sind kartiert, ihre Höhen im Modell sind angenommen.'] }
+    real: ['The outlines of the rocks are mapped, their heights in the model are assumed.', 'Die Umrisse der Felsen sind kartiert, ihre Höhen im Modell sind angenommen.'] },
+  ...VILLAGES
 ];
 
 // The map with all places is a subject too, the last one. The header and the start page show every entry that has a slide:
