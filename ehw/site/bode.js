@@ -1,6 +1,7 @@
 // Focus point "Bode gorge": down the river from Treseburg to below Thale, with its places, a height profile and a flight along the water.
 // The river itself is in river.js. A new place is one entry in STOPS: s = metres down the river, view = [camera s, height above the water, metres to
 // the side, target s, height of the target]. Every sentence needs a source in src.
+import { taleLinks } from './tales.js';
 import * as THREE from './vendor/three.js';
 import { SRC } from './data.js';
 import { ground, SEA } from './terrain.js';
@@ -60,8 +61,8 @@ const mark = () => `translate(${X(here).toFixed(1)} ${Y(riverAt(here).y).toFixed
 
 function draw() {
   const l = W.lang, i = STOPS.indexOf(stop), y = box.scrollTop, fly = still ? '' : `<button data-fly>${L(flight ? 'stop' : 'fly')}</button>`;
-  box.innerHTML = stop ? `<h2>${stop.n[l]}</h2><p class="big">${asl(stop.s)} m <small>${L('high')}</small></p>${profile()}<p>${stop.t[l]}</p>${stop.more ? `<p class="meta">${stop.more[l]}</p>` : ''}${links(stop.src)}<div class="row"><button class="alt" data-stop="${STOPS[i - 1]?.id || ''}" ${i ? '' : 'disabled'}>‹ ${L('prev')}</button><button data-stop="${STOPS[i + 1]?.id || ''}" ${i < STOPS.length - 1 ? '' : 'disabled'}>${L('next')} ›</button><button class="alt" data-stop="">${L('all')}</button></div>`
-    : `<h2>${L('h')}</h2><p class="big">${L('big')}</p>${profile()}<p class="lead2">${L('p')}</p><div class="stops">${STOPS.map(o => `<button data-stop="${o.id}">${o.n[l]}</button>`).join('')}</div><p class="meta">${L('note')}</p>${links(['wbode', 'scan', 'osm'])}<div class="row">${fly}</div>`;
+  box.innerHTML = stop ? `<h2>${stop.n[l]}</h2><p class="big">${asl(stop.s)} m <small>${L('high')}</small></p>${taleLinks('bodetal-' + stop.id)}${profile()}<p>${stop.t[l]}</p>${stop.more ? `<p class="meta">${stop.more[l]}</p>` : ''}${links(stop.src)}<div class="row"><button class="alt" data-stop="${STOPS[i - 1]?.id || ''}" ${i ? '' : 'disabled'}>‹ ${L('prev')}</button><button data-stop="${STOPS[i + 1]?.id || ''}" ${i < STOPS.length - 1 ? '' : 'disabled'}>${L('next')} ›</button><button class="alt" data-stop="">${L('all')}</button></div>`
+    : `<h2>${L('h')}</h2><p class="big">${L('big')}</p>${profile()}<p class="lead2">${L('p')}</p>${taleLinks('bodetal')}<div class="stops">${STOPS.map(o => `<button data-stop="${o.id}">${o.n[l]}</button>`).join('')}</div><p class="meta">${L('note')}</p>${links(['wbode', 'scan', 'osm'])}<div class="row">${fly}</div>`;
   box.scrollTop = flight ? y : 0; pins.innerHTML = STOPS.map(o => `<button class="tag" data-stop="${o.id}" ${o === stop ? 'aria-current="true"' : ''}>${o.n[l]}</button>`).join(''); tags = [...pins.children].map((el, i) => ({ el, o: STOPS[i], w: el.offsetWidth, h: el.offsetHeight })); size();
 }
 function make() {

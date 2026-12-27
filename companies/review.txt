@@ -240,6 +240,8 @@ set 4362ac st=1; r=museum
 # The hall by the station tracks (local knowledge). The data has RST at Theodor-Fontane-Ring 12.
 set 6cb4db a=An der Hütte; pos=11.02930,51.74618
 set 1de283 pos=11.02945,51.74600
+# The Eis-Alm stands by the Bode, opposite the senior residence (local knowledge, OpenStreetMap, aerial photo). The data put it at house number 6 up the road; most listings say 7, which has no official address point.
+set 5be28e a=Walther-Rathenau-Straße 7; pos=11.02572,51.74468
 
 # OpenStreetMap: osm <its id> <id of our entry, or skip>. skip = holiday let named after a family
 osm 415308229 c4235c

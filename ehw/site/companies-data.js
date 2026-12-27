@@ -311,7 +311,7 @@ export const ROWS = [
 ["Café und Konditorei Günther",5,5,2,-3031,5860,"Hauptstraße 57",0,"","mo","","","",""],
 ["Derman Döner",5,0,1,1274,70,"Musestieg 5",0,"","mo","","","","2026-02"],
 ["Deutsches Haus Heintze",5,2,4,4547,-4954,"Straße des Friedens 366",0,"","f","","","",""],
-["Eis Alm Thale",5,0,1,-259,-102,"Walther-Rathenau-Straße 6",0,"","bo","","","","2026-07"],
+["Eis Alm Thale",5,0,1,-205,-6,"Walther-Rathenau-Straße 7",0,"","bo","","","","2026-07"],
 ["Eisdiele Westerhausen",5,2,3,5135,-4868,"Straße des Friedens 271",0,"","m","","","",""],
 ["Eisvilla",5,0,2,-29,352,"Hubertusstraße 7a",0,"http://www.eisvilla.de/","bo","","","",""],
 ["Feinkostgeschäft Wolf & Sohn | Catering & Partyservice",5,0,2,634,37,"Schillerstraße 30",0,"https://www.xn--feinkostgeschftwolfundsohn-shc.de/","bo","","","",""],
