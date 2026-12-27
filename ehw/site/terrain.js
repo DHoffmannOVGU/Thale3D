@@ -64,7 +64,7 @@ export function surface(l, child) {
   const n = l.n, P = new Float32Array(n * n * 3), N = new Float32Array(n * n * 3), U = new Float32Array(n * n * 2), H = l.H;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const p = j * n + i, a = H[p + (i < n - 1 ? 1 : 0)] - H[p - (i ? 1 : 0)], b = H[p + (j < n - 1 ? n : 0)] - H[p - (j ? n : 0)], q = 1 / Math.hypot(a, b, 2 * l.s); P.set([l.x0 + i * l.s, H[p], l.z0 + j * l.s], p * 3); N.set([-a * q, 2 * l.s * q, -b * q], p * 3); U.set([i / (n - 1), j / (n - 1)], p * 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(cells(l, child));
-  const o = new THREE.Mesh(g, painted(std(0xffffff), l.s > 30)); o.receiveShadow = l.s <= 30; o.frustumCulled = false; return o;
+  const o = new THREE.Mesh(g, painted(std(0xffffff), l.s > 30)); o.receiveShadow = l.s <= 30; o.frustumCulled = false; o.renderOrder = 1; /* after trees and houses: hidden ground costs nothing */ return o;
 }
 // Outline laid over the land. P: [[x, z], …], up: height above the land (0.12 on level ground)
 //: triangles are split until they follow it
