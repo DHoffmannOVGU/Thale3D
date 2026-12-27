@@ -58,7 +58,7 @@ const T = {
   aboutH: ['About solar and wind', 'Über Sonne und Wind'], wait: ['Loading roofs …', 'Dächer werden geladen …'], fail: ['Some roofs could not be loaded.', 'Einige Dächer ließen sich nicht laden.']
 };
 const L = k => T[k][W.lang], num = (v, d = 0) => v.toLocaleString(W.lang ? 'de' : 'en', { maximumFractionDigits: d }), pct = v => num(v) + (W.lang ? ' %' : '%');
-const RAMP = ['#b93a0a', '#ee7f1b', '#ffd05e', '#9b9f9c'], MIX = { roof: '#d97b00', park: '#a83c7c', wind: '#1583c4' }; // one hue by strength, grey for the rest; three hues that stay apart for colour-blind eyes
+const RAMP = sim.SCALE, MIX = { roof: '#d97b00', park: '#a83c7c', wind: '#1583c4' }; // roofs: green for much, red for little or nothing; three hues that stay apart for colour-blind eyes
 const rank = y => y >= 950 ? 0 : y >= 850 ? 1 : y >= 750 ? 2 : 3;
 
 // ---- roofs, in squares of 3.2 km that load near the camera
