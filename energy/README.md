@@ -1,7 +1,7 @@
 # Energy for Thale
 
 What Thale needs, what it already produces and what solar roofs, open-land solar and wind could add.
-State: data collection. Nothing of this is on the page yet.
+On the page: the focus point "Solar and wind" (`ehw/site/energy.js`).
 
 ## Figures so far
 
@@ -46,7 +46,8 @@ State: data collection. Nothing of this is on the page yet.
   | 850 kWh/kWp | 74 MWp | 68,000 MWh |
 
   An unshaded roof facing south at 35° yields 1,013 kWh/kWp. We take 750 as the limit for a sensible roof, which is a choice.
-  Chimneys, windows, load limits and monuments are not taken off yet. If they cost a fifth (assumed), 113,000 becomes about 90,000 MWh, close to the town's figure.
+  **Chimneys, windows and dormers** are missing in the survey's roof shapes. We drew 300 random modules of the layout on the aerial image of 2024 and looked at each one: 35 are blocked (12 %, 95 % range 8 to 16 %), 15 more are unclear.
+  We take off all 50, or 17 %. That turns 113,000 into about 94,000 MWh, close to the town's figure. The sample is from the town centre and is applied to all of Thale. Load limits and monuments are not taken off.
   To reach it, nearly every sensible roof would need panels.
   In the centre, shade is measured with trees and lowers the yield by a further 3.4 % compared with buildings and hills alone. Elsewhere tree shade is missing.
   Check of the roof shapes: in the centre 11.5 % of the roof area differs by more than 1.5 m from the surface model of August 2024 (trees above roofs, rebuilt or simplified houses).
@@ -61,8 +62,8 @@ State: data collection. Nothing of this is on the page yet.
 | Supply | A year | On paper | At the moment it is needed | With 100 MWh of batteries | With 500 MWh |
 |---|---|---|---|---|---|
 | Solar of early 2025 | 38 GWh | 49 % | 35 % | 47 % | 48 % |
-| All sensible roofs, solar parks of 2025 | 116 GWh | 148 % | 48 % | 74 % | 80 % |
-| The same with wind as in the heat plan | 159 GWh | 204 % | 65 % | 90 % | 96 % |
+| All sensible roofs, solar parks of 2025 | 120 GWh | 154 % | 48 % | 75 % | 81 % |
+| The same with wind as in the heat plan | 163 GWh | 209 % | 66 % | 90 % | 96 % |
 | Roofs, open land and wind as in the climate concept | 292 GWh | 375 % | 68 % | 95 % | 99 % |
 | Wind as in the heat plan, solar of 2025 | 82 GWh | 105 % | 58 % | 78 % | 86 % |
 
@@ -126,6 +127,8 @@ The result will be a study, not a planning proposal.
 - `tools/register.py` counts systems by year. Result: `data/register.json`. It writes sums only, because small systems belong to private homes.
 - `tools/weather.py`, `lod2.py`, `roofs.py`, `summary.py` calculate the roof potential, in this order; `balance.py` then compares need and supply (`data/balance.json`). Result: `data/roofs.json`. Input files go to the folder named in `ENERGY_DATA`. Results for single houses stay out of the repository.
 - `tools/panels.py` searches for solar panels in the aerial images. Result: `data/panels.json`, sums only.
+- `tools/sample.py` draws the random modules for the check of chimneys and windows.
+- `tools/page.py` writes the data of the page to `ehw/site/energy/`.
 - `tools/satellite.py` shows one spot year by year in Sentinel-2 images.
 
 ## Reports

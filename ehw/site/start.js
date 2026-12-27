@@ -6,6 +6,7 @@ import { $, W, cam, ctl, land, light, goto, follow, outside, still, stage } from
 import { ground, toWorld, toLonLat, SEA } from './terrain.js';
 import { hexe } from './lifts.js';
 import { SUBJECTS } from './focus.js';
+import N from './energy/numbers.js';
 import { side } from './phone.js';
 import thale, { today } from './thale.js';
 
@@ -30,6 +31,11 @@ const GRAPHICS = {
   },
   // the entries of the company map in the town as dots, seen from above, north up, without those that may be closed; the data loads after the page
   firms: () => svg(118, ['The entries in the town as dots', 'Die Einträge in der Stadt als Punkte'][W.lang], '<g class="dots"></g>'),
+  // solar power of all suited roofs against the need, month by month, from the data of energy.js
+  sun() {
+    const top = 13.5, Y = v => 92 - v / top * 80, bars = N.month.roof.map((v, m) => { const h = Y(0) - Y(v * N.choice.roof.at(-1)); return `<rect class="cab" x="${m * 26.6 + 3}" y="${(92 - h).toFixed(1)}" width="20" height="${h.toFixed(1)}" rx="2.5"/>`; }).join('');
+    return svg(112, ['Solar power from roofs by month against the need for electricity', 'Solarstrom von Dächern je Monat, verglichen mit dem Strombedarf'][W.lang], `${bars}<path class="line" pathLength="1" d="${path(N.needMonth.map((v, m) => [m * 26.6 + 13, Y(v)]))}"/><text x="2" y="${Y(7) - 9}">${['Need', 'Bedarf'][W.lang]}</text><text x="2" y="108">${['January', 'Januar'][W.lang]}</text><text x="318" y="108" text-anchor="end">${['December', 'Dezember'][W.lang]}</text>`);
+  },
   years: s => `<ol class="years">${s.years.map(y => `<li data-y="${y}">${y}</li>`).join('')}</ol>`
 };
 

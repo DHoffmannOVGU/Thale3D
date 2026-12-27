@@ -96,8 +96,8 @@ def main(out):
     now = scale(roof, 14.6 * 0.88) + scale(park, 27.0 * 0.95)
     cases = {
         "solar of early 2025": now,
-        "all sensible roofs, solar parks of 2025": scale(roof, 90) + scale(park, 27.0 * 0.95),
-        "the same with wind as in the heat plan": scale(roof, 90) + scale(park, 27.0 * 0.95) + scale(turbine, 43.2),
+        "all sensible roofs, solar parks of 2025": scale(roof, 94) + scale(park, 27.0 * 0.95),
+        "the same with wind as in the heat plan": scale(roof, 94) + scale(park, 27.0 * 0.95) + scale(turbine, 43.2),
         "roofs, open land and wind as in the climate concept": scale(roof, 100.7) + scale(park, 148.5) + scale(turbine, 43.2),
         "wind as in the heat plan, solar of 2025": now + scale(turbine, 43.2),
     }
@@ -125,4 +125,5 @@ def main(out):
     print(res["need_by_month_gwh"], res["wind_factor_10m_to_hub"])
 
 
-main(sys.argv[1])
+if __name__ == "__main__":
+    main(sys.argv[1])
