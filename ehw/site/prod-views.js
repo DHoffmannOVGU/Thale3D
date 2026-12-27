@@ -1,7 +1,7 @@
 // Viewpoints of each production step, in the frame of the hall: name, target, direction to the camera, distance.
 export const VIEWS = {
   steel: [[['Whole bay', 'Ganze Halle'], [-4, 4.6, 2], [.42, .3, 1], 38], [['Furnace', 'Ofen'], [-11.4, 5.6, -2.6], [.62, .24, 1], 14], [['Moulds', 'Kokillen'], [9.5, 2.4, 10.4], [-.55, .42, .9], 13]],
-  mill: [[['Whole mill', 'Ganze Straße'], [4, 1.6, -20], [1, .32, .42], 30], [['Roll stand', 'Walzgerüst'], [5, 1.8, -15.4], [1, .28, .34], 9.5], [['Furnace', 'Stoßofen'], [-14, 1.8, -11.4], [1, .3, -.55], 11], [['Shears', 'Schere'], [44, 1.6, -27], [.55, .3, .8], 11]],
+  mill: [[['Whole mill', 'Ganze Straße'], [4, 1.6, -20], [1, .32, .42], 30], [['Roll stand', 'Walzgerüst'], [5, 1.8, -15.4], [1, .28, .34], 9.5], [['Furnace', 'Stoßofen'], [-14, 1.8, -11.4], [1, .3, -.55], 11], [['Shears', 'Schere'], [44, 1.6, -27], [.55, .3, .8], 11], [['Transfer beds', 'Querförderer'], [-13, 1, -21], [1, .69, .92], 20]],
   engine: [[['Whole engine', 'Ganze Maschine'], [-2, 1.9, 1.4], [-.34, .3, 1], 14.5], [['Valves', 'Ventile'], [-6.6, 2.3, 2.6], [-.8, .32, 1], 5.2], [['Crank and flywheel', 'Kurbel und Schwungrad'], [4, 1.9, 1.2], [-.5, .22, 1], 8.5]],
   sheet: [[['Whole line', 'Ganze Straße'], [.5, 1.4, -.6], [.5, .42, 1], 20], [['Roll stand', 'Walzgerüst'], [0, 1.3, 0], [.75, .3, 1], 7.5], [['Furnaces', 'Öfen'], [-5.4, 1.5, -6.6], [.7, .3, 1], 8], [['Shear', 'Schere'], [13, 1.2, 2], [.3, .4, 1], 7.5]],
   enamel: [[['Whole hall', 'Ganze Halle'], [-1.2, 2, 0], [.1, .19, 1], 23], [['Press', 'Presse'], [-12.4, 2.3, 0], [.3, .16, 1], 9.5], [['Press tools', 'Werkzeuge'], [-12.5, 1.42, 0], [.2, .22, 1], 3.9], [['Dipping', 'Tauchen'], [-.8, 1.3, 1.9], [-.5, .3, 1], 5], [['Kiln', 'Brennofen'], [8.6, 1.6, .6], [-.55, .22, 1], 9.5]],
