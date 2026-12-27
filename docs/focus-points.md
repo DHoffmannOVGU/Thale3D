@@ -18,7 +18,7 @@ The page opens on one live 3D world. The camera travels through it from one main
 | `sights-plan.js` | Where these buildings stand: `taken(x, z)` for plain houses, `clear(x, z)` for trees, `levelled(x, z, h)` for the land under the theatre |
 | `sights-places.js` | These buildings as places on the map |
 | `focus.js` | The list of focus points |
-| `thale.js` | The general view, and the panel for places in the landscape |
+| `forest.js` | Forest change tree by tree; its data comes from `forest/`, see the README there |
 | `menu.js`, `menu.css` | The header: items side by side on wide screens, a drop-down on phones and tablets. A new subject needs no change here |
 | `start.js`, `start.css` | The start page: the camera's journey, the names and cards over the world, and the subjects in the header |
 | `overlays.js` | Key graphics drawn into the landscape, such as the section across the gorge |
