@@ -1,6 +1,7 @@
 // Where the buildings of sights.js stand: plain houses and trees make room there. Kept apart from the models, so that the start stays light.
 import { HULLS } from './sights-hulls.js';
 import { AXIS, BASE } from './rampart-data.js';
+import { ZOO } from './zoo-data.js';
 
 const pairs = a => a.flatMap((v, i) => i % 2 ? [] : [[v, a[i + 1]]]), hold = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 const grow = (P, d) => { const x = P.reduce((s, p) => s + p[0], 0) / P.length, z = P.reduce((s, p) => s + p[1], 0) / P.length; return P.map(p => { const l = Math.hypot(p[0] - x, p[1] - z) || 1; return [p[0] + (p[0] - x) / l * d, p[1] + (p[1] - z) / l * d]; }); };
@@ -12,14 +13,16 @@ const SITES = [
   [[-162, 268], [-146, 272], [-150, 294], [-168, 290]], // sauna pavilion of the spa
   [[1826, -360], [1842, -360], [1842, -345], [1826, -345]] // a yard building of the abbey that the map draws as one long block
 ], PARK = [[-314, 312], [-262, 316], [-240, 324], [-240, 352], [-257, 368], [-262, 382], [-296, 382], [-306, 406], [-344, 404], [-346, 386], [-333, 370], [-326, 358], [-312, 330]];
-const GLADE = Array.from({ length: 10 }, (_, i) => [-1250 + 16 * Math.cos(i * .628), 1398 + 16 * Math.sin(i * .628)]); // where wolf and bear walk (animals-wild.js)
-const HOUSES = HULLS.map(pairs), OPEN = [[-404, 962], [-388, 942], [-360, 950], [-326, 962], [-310, 984], [-308, 1012], [-330, 1011], [-360, 1022], [-390, 1022], [-390, 998], [-386, 980]], ROOM = [...HOUSES.map(P => grow(P, 6)), SITES[0], OPEN, ...SITES.slice(2, 4), PARK, [[1888, -288], [1898, -275], [1875, -263], [1865, -270]], [[-258, 274], [-240, 274], [-240, 294], [-258, 294]], GLADE].map(P => [P, Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[1]))]);
+// Tierpark Hexentanzplatz (zoo.js): its trees are measured one by one (terrain.js), its huts and aviaries modelled. The big hall at its eastern corner stays a plain house
+export const inZoo = (x, z) => x > -1575 && x < -1075 && z > 1180 && z < 1570 && hold(ZOO, x, z);
+const ZOO_HOUSE = (x, z) => x < -1117 && x > -1580 && z > 1180 && z < 1560 && hold(grow(ZOO, 6), x, z);
+const HOUSES = HULLS.map(pairs), OPEN = [[-404, 962], [-388, 942], [-360, 950], [-326, 962], [-310, 984], [-308, 1012], [-330, 1011], [-360, 1022], [-390, 1022], [-390, 998], [-386, 980]], ROOM = [...HOUSES.map(P => grow(P, 6)), SITES[0], OPEN, ...SITES.slice(2, 4), PARK, [[1888, -288], [1898, -275], [1875, -263], [1865, -270]], [[-258, 274], [-240, 274], [-240, 294], [-258, 294]]].map(P => [P, Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[1]))]);
 // The Sachsenwall (rampart.js): its centre line every metre as [x, z, and the unit vector to its side]. near(x, z): the closest place on it
 export const ints = s => { const b = Uint8Array.from(atob(s), c => c.charCodeAt(0)); return new Int16Array(b.buffer); };
 const line = pairs([...ints(AXIS)].map(v => v / 10)), sides = ints(BASE), SIDE = 9; export const AXIS_AT = line.map(([x, z], i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [x, z, -(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
 const near = (x, z) => { if (x < -520 || x > -380 || z < 955 || z > 1050) return null; let i = 0, d = 1e9; AXIS_AT.forEach((p, k) => { const q = Math.hypot(p[0] - x, p[1] - z); if (q < d) { d = q; i = k; } }); const [a, b, u, v] = AXIS_AT[i]; return d < SIDE ? { i, d: (x - a) * u + (z - b) * v } : null; };
 // a plain house with its centre here is replaced by a model
-export const taken = (x, z) => [...HOUSES, ...SITES, PARK].some(P => hold(P, x, z));
+export const taken = (x, z) => ZOO_HOUSE(x, z) || [...HOUSES, ...SITES, PARK].some(P => hold(P, x, z));
 // no trees here
 const BRIDGE = [[594, -327], [605, -369], [630, -362], [617, -318], [613, -303], [592, -276], [577, -291], [590, -308]]; // Friedensbrücke with the roundabout
 export const clear = (x, z) => hold(BRIDGE, x, z) || Math.abs(near(x, z)?.d ?? 9) < 7.5 || ROOM.some(([P, a, b, c, d]) => x > a && x < b && z > c && z < d && hold(P, x, z));

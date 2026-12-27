@@ -22,6 +22,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `villages.js` | The villages as places on the map |
 | `sights.js`, `sights-heights.js`, `sights-park.js` | The best-known buildings one by one, fetched after the first picture. `sights-kit.js` draws walls, roofs and windows on the surveyed planes in `sights-data.js` (baked by `ehw/tools/survey-buildings/bake.py`) |
 | `sights-plan.js` | Where these buildings stand: `taken(x, z)` for plain houses, `clear(x, z)` for trees, `levelled(x, z, h)` for the land under the theatre |
+| `zoo.js`, `zoo-data.js`, `zoo-land.js` | The Tierpark Hexentanzplatz: enclosures, aviaries, huts and paths; measured trees and the finer ground of the bear forest, baked by `ehw/tools/zoo-bake/bake.py`. Its animals are the entries `zoo…` and `bears` in `animals-wild.js` |
 | `sights-places.js` | These buildings as places on the map |
 | `focus.js` | The list of focus points: subjects, places and tours |
 | `groups.js`, `groups.css` | The use cases: what belongs to each, its page, its teaser on the start page |

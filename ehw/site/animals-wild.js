@@ -25,7 +25,15 @@ export const PLACES = {
   wildcat: { at: [-2680, 3830], ring: 7, reach: 200, eye: [[.8, .32, .8], 2], aim: .22 },
   roe: { at: [-1530, 4280], ring: 16, reach: 420, eye: [[.6, .24, .9], 7], aim: .5 },
   sheep: { at: [3795, 824], ring: 18, reach: 550, eye: [[-.3, .3, 1], 9], aim: .4 },
-  zoo: { at: [-1250, 1398], ring: 14, reach: 380, eye: [[-.75, .3, -.8], 5.5], aim: .5 }
+  // Tierpark Hexentanzplatz: in their real enclosures (zoo.js)
+  zoo: { at: [-1519, 1229], ring: 14, reach: 300, eye: [[-.75, .3, -.8], 5.5], aim: .5 },
+  bears: { at: [-1268.5, 1481], ring: 11, reach: 300, eye: [[-.3, .34, -.9], 7], aim: .6 },
+  zoolynx: { at: [-1322, 1417], ring: 6, reach: 200 },
+  zoocat: { at: [-1401.5, 1365], ring: 5, reach: 130 },
+  zoofox: { at: [-1378, 1367], ring: 5, reach: 130 },
+  zoored: { at: [-1218, 1385], ring: 20, reach: 320 },
+  zoofallow: { at: [-1388, 1298], ring: 18, reach: 300 },
+  zooroe: { at: [-1440, 1250], ring: 14, reach: 260 }
 };
 
 /* ---------- moving ---------- */
@@ -72,6 +80,8 @@ const along = (s, off) => { const p = riverAt(s), a = riverAt(s - 3), b = riverA
 
 /* ---------- the kinds ---------- */
 // Each returns { all: objects, first: the animal the camera follows, move(t) }
+// A small herd at rest in an enclosure: grazing places as [x, z, radius] around the middle; the first animal carries antlers
+const herd = (kind, spots, long) => async (K, p) => { const make = await K[kind](), all = spots.map(([u, w, r], i) => ({ a: make(i, i ? .92 + (i % 3) * .04 : 1), u, w, r })); return { all: all.map(o => o.a.g), first: all[0].a.g, move(t) { for (const { a, u, w, r } of all) stroll(a, t, p.at[0] + u, p.at[1] + w, { r, v: .6, walk: 5, stand: 14, long, a0: u, graze: 1.6, tilt: .7 }); } }; };
 const LIFE = {
   dipper: async (K, p) => { const make = await K.dipper(), m = stoneMat(.45), birds = [[0, 1.4, 1], [2.6, -2.2, 2]].map(([ds, off, k]) => { const q = along(p.s + ds, off), r = .5 + k * .08, rock = stone(q.x, q.y - .04, q.z, r, .55, k * 2.1, m), b = make(); return { rock, b, y: q.y - .04, x: q.x, z: q.z, k, up: q.up }; }), ray = new THREE.Raycaster();
     for (const o of birds) { o.rock.updateMatrixWorld(); ray.set(V(o.x, o.y + 3, o.z), V(0, -1, 0)); o.top = ray.intersectObject(o.rock)[0]?.point.y ?? o.y + .3; }
@@ -92,7 +102,16 @@ const LIFE = {
   roe: async (K, p) => { const make = await K.roe(), [x, z] = p.at, herd = [[0, 0, 5], [4.5, 7, 3], [-7, 5, 3.5], [8, -5, 3], [-5, -6, 2.6]].map(([u, w, r], i) => ({ a: make(i, i ? .9 + (i % 3) * .04 : 1), u, w, r })); return { all: [...herd.map(o => o.a.g), grass(x, z, 20, 2200, .17)], first: herd[0].a.g, move(t) { for (const { a, u, w, r } of herd) stroll(a, t, x + u, z + w, { r, v: .55, walk: 5, stand: 13, long: .58, a0: u, graze: 1.75, tilt: .75 }); } }; },
   sheep: async (K, p) => { const make = await K.sheep(), [x, z] = p.at, rn = rng(21), spots = []; for (let i = 0; i < 4000 && spots.length < 18; i++) { const a = rn() * TAU, d = (p.ring - 3) * Math.sqrt(rn()), u = cos(a) * d, w = sin(a) * d * .75; if (spots.every(q => hypot(q[0] - u, q[1] - w) > 2.9)) spots.push([u, w]); } spots.sort((a, b) => hypot(...a) - hypot(...b)); const flock = spots.map(([u, w], i) => ({ a: make(i, i % 4 === 3 ? .72 : .95 + (i % 3) * .05), u, w }));
     return { all: [...flock.map(o => o.a.g), grass(x, z, 20, 2200, .07, 0, 0x98a25c)], first: flock[0].a.g, move(t) { for (const { a, u, w } of flock) stroll(a, t, x + u, z + w, { r: .8, v: .3, walk: 3.2, stand: 15, long: .56, a0: u * 2, graze: 1.35, tilt: .45 }); } }; },
-  zoo: async (K, p) => { const wolf = await K.wolf(), bear = (await K.bear())(), [x, z] = p.at, pack = [wolf(0), wolf(1, .94)]; return { all: [...pack.map(a => a.g), bear.g, grass(x, z, 18, 1200, .1, 0, 0x6d7d3c), ...[[3, 9, 1.3, 1], [-6, 7, .9, 2], [9, 4, 1.1, 3]].map(([u, w, r, k]) => seatStone(stone(x + u, 0, z + w, r, .8, k, stoneMat(.6)), .1))], first: pack[0].g, second: bear.g, move(t) { pack.forEach((a, i) => stroll(a, t, x - 4, z - 5, { r: 5.5 - i * 1.7, v: .95 - i * .1, walk: 15, stand: 5, long: .68, a0: i * .5 })); stroll(bear, t, x + 5, z + 5.5, { r: 2.6, v: .6, walk: 10, stand: 8, long: .92, graze: .55, tilt: .1 }); } }; }
+  // four wolves (2021) in one pack
+  zoo: async (K, p) => { const wolf = await K.wolf(), [x, z] = p.at, pack = [wolf(0), wolf(1, .94), wolf(2, .97), wolf(3, 1.03)]; return { all: [...pack.map(a => a.g), grass(x, z, 14, 500, .1, 0, 0x6d7d3c)], first: pack[0].g, move(t) { pack.forEach((a, i) => i < 2 ? stroll(a, t, x, z, { r: 5.5 - i * 1.7, v: .95 - i * .1, walk: 15, stand: 5, long: .68, a0: i * .5 }) : stroll(a, t, x + 7, z + (i - 2) * 8 - 6, { r: 2.8, v: .7, walk: 9, stand: 11, long: .68, a0: i })); } }; },
+  // Idun with the two cubs of January 2025
+  bears: async (K, p) => { const bear = await K.bear(), [x, z] = p.at, all = [bear(0), bear(1, .72), bear(2, .68)]; return { all: [...all.map(a => a.g), grass(x, z, 15, 1100, .1, 0, 0x7f8f48)], first: all[0].g, move(t) { stroll(all[0], t, x, z, { r: 4.6, v: .6, walk: 12, stand: 8, long: .92, graze: .55, tilt: .1 }); all.slice(1).forEach((a, i) => stroll(a, t, x + (i ? 3 : -2), z + (i ? -4 : 5), { r: 2.4 + i * .5, v: .7, walk: 7, stand: 5, long: .66, a0: 2 + i * 2, graze: .5, tilt: .1 })); } }; },
+  zoolynx: async (K, p) => { const make = await K.lynx(), [x, z] = p.at, all = [make(0), make(1, .93)]; return { all: all.map(a => a.g), first: all[0].g, move(t) { all.forEach((a, i) => stroll(a, t, x + i * 4 - 2, z - i * 5, { r: 3 - i * .6, v: .6, walk: 8, stand: 9, long: .56, a0: i * 2 })); } }; },
+  zoocat: async (K, p) => { const a = (await K.wildcat())(), [x, z] = p.at; return { all: [a.g], first: a.g, move: t => stroll(a, t, x, z, { r: 2.6, v: .35, walk: 6, stand: 10, long: .34 }) }; },
+  zoofox: async (K, p) => { const a = (await K.fox())(), [x, z] = p.at; return { all: [a.g], first: a.g, move: t => stroll(a, t, x, z, { r: 3, v: .5, walk: 7, stand: 7, long: .38 }) }; },
+  zoored: herd('red', [[0, 0, 6], [9, 7, 3], [-12, 6.5, 4], [6, -10, 4], [-6, -9, 3]], .95),
+  zoofallow: herd('fallow', [[0, 0, 5], [8, 5, 3], [-8, 6, 3], [6.5, -5.5, 3.4], [-7, -7, 3], [13, -3, 2.6]], .72),
+  zooroe: herd('roe', [[0, 0, 4], [6, 5, 3], [-6, 3, 3]], .58)
 };
 
 /* ---------- part of motion.js ---------- */
