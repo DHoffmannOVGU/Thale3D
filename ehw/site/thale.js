@@ -13,8 +13,8 @@ const T = {
   hint: ['Drag to turn, scroll or pinch to zoom.', 'Ziehen zum Drehen, Scrollen oder Spreizen zum Zoomen.'],
   all: ['All places', 'Alle Orte'], prev: ['Previous place', 'Voriger Ort'], next: ['Next place', 'Nächster Ort'],
   aboutH: ['About this model', 'Über dieses Modell'],
-  about: ['The general view shows Thale today. Heights come from laser scans, and houses, roads, river and railway follow mapped outlines. The height, colour and roof shape of the houses are assumed, and trees stand where woods are mapped, not one by one. The ironworks opens with its own notes on what is known and what is guessed.',
-    'Die Übersicht zeigt Thale heute. Die Höhen stammen aus Laserscans, Häuser, Straßen, Fluss und Bahn folgen kartierten Umrissen. Höhe, Farbe und Dachform der Häuser sind angenommen, und Bäume stehen dort, wo Wald kartiert ist, nicht einzeln vermessen. Das Eisenhüttenwerk hat eigene Hinweise, was belegt ist und was geschätzt.']
+  about: ['The general view shows Thale today. Heights come from laser scans, and houses, roads, river and railway follow mapped outlines. The height, colour and roof shape of the houses are assumed, and trees stand where woods are mapped, not one by one. Their kinds (oak, beech, birch and spruce), heights and shapes are assumed. The ironworks opens with its own notes on what is known and what is guessed.',
+    'Die Übersicht zeigt Thale heute. Die Höhen stammen aus Laserscans, Häuser, Straßen, Fluss und Bahn folgen kartierten Umrissen. Höhe, Farbe und Dachform der Häuser sind angenommen, und Bäume stehen dort, wo Wald kartiert ist, nicht einzeln vermessen. Ihre Art (Eiche, Buche, Birke und Fichte), Höhe und Form sind angenommen. Das Eisenhüttenwerk hat eigene Hinweise, was belegt ist und was geschätzt.']
 };
 const L = k => T[k][W.lang], places = FOCUS.filter(f => !f.load);
 let open = null, tags = [], go = () => {};

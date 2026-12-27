@@ -6,6 +6,7 @@ import * as THREE from './vendor/three.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { LEVELS, MORE, ROADS, RAILS2, WATERS, BODEGAP, ROCKS } from './terrain-data.js';
 import { west, WESTSIDE, RIVER } from './geo.js';
+import { forest, stand } from './trees.js';
 
 export const SEA = 171; // height of y = 0 above sea level
 const LON = 11.028333, LAT = 51.745556, KX = 111320 * Math.cos(LAT * Math.PI / 180), KY = 111240, C = Math.cos(Math.PI / 6), S = Math.sin(Math.PI / 6);
@@ -83,16 +84,17 @@ const TENDED = [[-160, 40], [-160, 110], [-95, 175], [-85, 270], [-40, 360], [95
 // Which trees are conifers is assumed: more of them on the high ground.
 function woods(small) {
   const all = new THREE.Group(), young = new THREE.Group(), later = new THREE.Group(), rn = rng(411), homes = WESTSIDE.map(P => { const x = P.reduce((s, p) => s + p[0], 0) / P.length, z = P.reduce((s, p) => s + p[1], 0) / P.length; return [x, z, Math.max(...P.map(p => Math.hypot(p[0] - x, p[1] - z))) + 8]; });
-  const block = new Map(), put = (late, x, z, s, ring) => { const key = [late, ring, Math.floor(x / 800), Math.floor(z / 800)].join(); if (!block.has(key)) block.set(key, []); block.get(key).push([x, z, s]); };
+  const lists = [0, 1, 2].map(() => [[], []]); // each: near the works (casts shadows), further out
   const bode = []; for (let i = 0; i < RIVER.length; i++) { const a = RIVER[i], b = RIVER[(i + 1) % RIVER.length], n = Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / 8); for (let k = 0; k < n; k++) bode.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } const wet = new Set(bode.flatMap(p => [-1, 0, 1].flatMap(i => [-1, 0, 1].map(j => Math.round(p[0] / 8 + i) + ',' + Math.round(p[1] / 8 + j)))));
-  [[13, 0, 1250, 5], [17, 1250, 2100, 7], [36, 2100, 3190, 12.5]].forEach(([d, r0, r1, s0], ring) => { if (small) d *= 1.35; for (let gx = -r1; gx < r1; gx += d) for (let gz = -r1; gz < r1; gz += d) { const x = gx + rn() * d * .8, z = gz + rn() * d * .8, m = Math.max(Math.abs(x), Math.abs(z)), s = s0 * (.8 + rn() * .5); if (m < r0 || m > r1) continue;
+  // rows: spacing, from, to (metres from the works), mean tree height. The outer rows stand wider apart, with broader crowns.
+  [[11, 0, 1250, 21], [15, 1250, 2100, 23], [23, 2100, 3190, 26]].forEach(([d, r0, r1, h0], ring) => { if (small) d *= 1.3; for (let gx = -r1; gx < r1; gx += d) for (let gz = -r1; gz < r1; gz += d) { const x = gx + rn() * d * .8, z = gz + rn() * d * .8, m = Math.max(Math.abs(x), Math.abs(z)), s = .78 + rn() * .45; if (m < r0 || m > r1) continue;
     const c = cover(x, z), w = west(x, z), y = ground(x, z); if (Math.abs(y) < .01 && !w || wet.has(Math.round(x / 8) + ',' + Math.round(z / 8)) || inside(RIVER, x, z) || Math.abs((x + 164) * -.438 + (z + 88) * .899) < 52 && Math.abs((x + 164) * .899 + (z + 88) * .438) < 17) continue;
     if (inside(TENDED, x, z)) continue; const steep = ring < 2 ? Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8 : 0; if (steep > .95 && rn() < .75) continue;
-    const h = w && homes.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]); if (c === 1 && !h) put(OPEN(x, z) ? 2 : 0, x, z, s, ring); else if (w && x > -700 && (c === 4 || h)) put(1, x, z, s, ring); } });
-  const leaf = [new THREE.IcosahedronGeometry(1, 0), new THREE.OctahedronGeometry(1.1, 0), new THREE.OctahedronGeometry(1.1, 0)], fir = new THREE.ConeGeometry(.75, 2.6, 6, 1, true), mat = std(0xffffff, { flatShading: true }), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
-  for (const [key, l] of block) { const [late, ring] = key.split(',').map(Number), A = [[], []]; l.forEach(t => A[rn() < .12 + Math.max(0, ground(t[0], t[1]) - 80) / 420 ? 1 : 0].push(t));
-    A.forEach((a, k) => { if (!a.length) return; const o = new THREE.InstancedMesh(k ? fir : leaf[ring], mat, a.length); a.forEach(([x, z, s], i) => { M.compose(new THREE.Vector3(x, ground(x, z) + s * (k ? 1.15 : .8), z), q.setFromAxisAngle(up, rn() * 6), new THREE.Vector3(s, s * (k ? 1.05 : 1.25), s)); o.setMatrixAt(i, M); const t = rn(); o.setColorAt(i, k ? c.setHSL(.29 + t * .04, .3, .12 + t * .06) : c.setHSL(.22 + t * .07, .42, .14 + t * .08)); }); o.castShadow = ring === 0; o.computeBoundingSphere(); [all, young, later][late].add(o); }); }
-  all.add(young, later); return { all, young, later };
+    const h = w && homes.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]), list = c === 1 && !h ? OPEN(x, z) ? 2 : 0 : w && x > -700 && (c === 4 || h) ? 1 : -1; if (list < 0) continue;
+    const high = Math.max(0, y - 80), k = rn() < .08 + high / 480 ? 'spruce' : steep > .7 && rn() < .4 || rn() < .06 ? 'birch' : rn() < .62 - high / 700 ? 'oak' : 'beech', tall = h0 * s * (steep > .5 ? .72 : 1) * (k === 'spruce' ? 1.12 : k === 'birch' ? .85 : 1);
+    lists[list][ring ? 1 : 0].push([x, z, tall, k, d * (k === 'spruce' ? .62 : k === 'birch' ? .72 : 1.05) * (ring < 2 ? s : 1)]); } });
+  lists.forEach((l, i) => l.forEach((t, far) => [all, young, later][i].add(forest(t, ground, { shadow: !far }))));
+  all.add(young, later, stand); return { all, young, later };
 }
 // Houses further out, from today's outlines: position and size are real, height, roof and colour are assumed
 function outskirts() {
@@ -143,7 +145,7 @@ export function landscape(small) {
   // A camera just above the ground: only the trees that would block the lens are hidden
   function thin(cam) {
     const p = cam.position, f = cam.getWorldDirection(new THREE.Vector3()), d = new THREE.Vector3(); let far = 1; cam.updateMatrixWorld(); dug = true;
-    for (let u = -1; u <= 1; u += .25) for (let v = -.7; v <= .3; v += .1) { d.set(u, v, .5).unproject(cam).sub(p).normalize(); for (let s = 5; s < 430; s += 6) { const y = p.y + d.y * s, g = ground(p.x + d.x * s, p.z + d.z * s); if (g > y) break; if (g + 14 > y) far = Math.max(far, s * d.dot(f) + 6); } }
+    for (let u = -1; u <= 1; u += .25) for (let v = -.7; v <= .3; v += .1) { d.set(u, v, .5).unproject(cam).sub(p).normalize(); for (let s = 5; s < 430; s += 6) { const y = p.y + d.y * s, g = ground(p.x + d.x * s, p.z + d.z * s); if (g > y) break; if (g + 26 > y) far = Math.max(far, s * d.dot(f) + 6); } }
     const planes = [new THREE.Plane().setFromNormalAndCoplanarPoint(f, p.clone().addScaledVector(f, far))]; for (const q of [all, ...this_.leafy]) q.traverse(m => { if (m.material) { m.material.clippingPlanes = planes; m.material.clipShadows = true; } });
   }
   function dig(cam) {
