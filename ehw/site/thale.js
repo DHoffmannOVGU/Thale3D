@@ -9,6 +9,7 @@ import { town, track } from './build.js';
 import { replaced, STILL } from './station.js';
 import { building, marks, SHEDS, shed } from './buildings.js';
 import { $, scene, cam, land, light, W, goto, follow, outside, ren, size } from './world.js';
+import { TALES, talesAt, taleLinks, talePins } from './tales.js';
 import { FOCUS } from './focus.js';
 import { GROUPS, here, address } from './groups.js';
 import { small, side, folded } from './phone.js';
@@ -18,7 +19,7 @@ const T = {
   hint: ['Drag to turn, scroll or pinch to zoom.', 'Ziehen zum Drehen, Scrollen oder Spreizen zum Zoomen.'],
   own: ['An independent project, not a page of the town of Thale.', 'Ein unabhängiges Projekt, keine Seite der Stadt Thale.'],
   colours: ['The colours are based on the town’s website. The project is independent and does not speak for the town.', 'Die Farben orientieren sich an der städtischen Website. Das Projekt ist unabhängig und spricht nicht für die Stadt.'],
-  villages: ['Villages', 'Ortsteile'], sights: ['Landmarks', 'Wahrzeichen'], all: ['All places', 'Alle Orte'], prev: ['Previous place', 'Voriger Ort'], next: ['Next place', 'Nächster Ort'], tale: ['Watch the legend', 'Sage ansehen'],
+  villages: ['Villages', 'Ortsteile'], sights: ['Landmarks', 'Wahrzeichen'], all: ['All places', 'Alle Orte'], prev: ['Previous place', 'Voriger Ort'], next: ['Next place', 'Nächster Ort'],
   now: ['Now', 'Heute'], then: ['Then', 'Früher'], both: ['Time', 'Zeit'],
   aboutH: ['About this model', 'Über dieses Modell'],
   about: ['The general view shows Thale today. Heights come from laser scans, and houses, roads, river and railway follow mapped outlines. Heights and roof shapes of most houses come from the state survey’s 3D buildings. For houses it lacks, Thale itself uses the survey’s surface model of 2024, which is less exact; the rest is assumed, as all colours are. The widths of about two fifths of the streets, in the centre of Thale nearly four fifths, are measured on the state survey’s aerial images of 2014 to 2026; elsewhere the usual width for the kind of road is used. Lamps, centre lines and small bridges are assumed. Garden walls, hedges and fences appear where they are mapped, which is not everywhere. Just over half of the walls and hedges are measured by their shadows on aerial images of 2014 and 2016; the other heights, nearly all fences and all looks are assumed. Trees stand where woods are mapped, not one by one. Around the Bode gorge the ground is open where conifers were lost by August 2024, as found in aerial images. Their kinds (oak, beech, birch and spruce), heights and shapes are assumed. The ironworks opens with its own notes on what is known and what is guessed.',
@@ -46,12 +47,12 @@ const list = (a, g) => `<div class="list">${a.map(f => `<button data-go="${addre
 // The lists of one use case, or of all of them on the map. The towns are split into landmarks and villages
 const parts = g => g.id === 'towns' ? `<h3>${L('sights')}</h3>${list(g.list.filter(f => !f.village))}<h3>${L('villages')}</h3>${list(g.list.filter(f => f.village))}` : list(g.list, g);
 function draw() {
-  const p = $('home'), l = W.lang, g = here.g, near = g ? g.list : places, shown = was ? [open] : g ? g.list : FOCUS;
+  const p = $('home'), l = W.lang, g = here.g, near = g ? g.list : places, shown = was ? [open] : [...g ? g.list : FOCUS, ...talePins(open ? talesAt(open.id) : g ? [] : TALES)];
   const o = was || open; // was: the place as it may have looked long ago, with a switch between then and now
-  p.innerHTML = open ? `<h2>${open.n[l]}</h2>${open.past ? `<div class="then" role="group" aria-label="${L('both')}">${[['then', open.past.id, !!was], ['now', open.id, !was]].map(([k, id, on]) => `<button data-go="${id}" aria-pressed="${on}">${L(k)}</button>`).join('')}</div>` : ''}<p class="big">${o.k[l]}</p><p>${o.t[l]}</p><p class="meta">${o.real[l]}</p>${links(o.s)}<div class="row">${open.tour ? `<button data-go="${open.tour[0]}">${open.tour[1][l]}</button>` : ''}${open.tale ? `<button ${open.tour ? 'class="alt" ' : ''}data-go="${open.tale}">${L('tale')}</button>` : ''}<button ${open.tour || open.tale ? 'class="alt" ' : ''}data-go="${g ? g.id : 'map'}">${g ? g.n[l] : L('all')}</button><button class="alt" data-go="${address(near[(near.indexOf(open) + 1) % near.length])}">${L('next')}</button></div>`
+  p.innerHTML = open ? `<h2>${open.n[l]}</h2>${open.past ? `<div class="then" role="group" aria-label="${L('both')}">${[['then', open.past.id, !!was], ['now', open.id, !was]].map(([k, id, on]) => `<button data-go="${id}" aria-pressed="${on}">${L(k)}</button>`).join('')}</div>` : ''}<p class="big">${o.k[l]}</p>${was ? '' : taleLinks(open.id)}<p>${o.t[l]}</p><p class="meta">${o.real[l]}</p>${links(o.s)}<div class="row">${open.tour ? `<button data-go="${open.tour[0]}">${open.tour[1][l]}</button>` : ''}<button ${open.tour ? 'class="alt" ' : ''}data-go="${g ? g.id : 'map'}">${g ? g.n[l] : L('all')}</button><button class="alt" data-go="${address(near[(near.indexOf(open) + 1) % near.length])}">${L('next')}</button></div>`
     : g ? `<h2>${g.n[l]}</h2><p class="intro">${g.p[l]}</p>${parts(g)}<div class="row"><button class="alt" data-go="map">${L('all')}</button></div>`
     : `<h2>${L('h')}</h2><p>${L('p')}</p>${GROUPS.map(g => (g.id === 'towns' ? '' : `<h3>${g.n[l]}</h3>`) + parts(g)).join('')}<p class="meta hint drag">${L('hint')}</p><p class="meta hint own">${L('own')}</p>`;
-  p.scrollTop = 0; $('pins').innerHTML = shown.map(f => `<button class="tag" data-go="${address(f)}" ${f === open ? 'aria-current="true"' : ''}>${f.n[l]}</button>`).join('');
+  p.scrollTop = 0; $('pins').innerHTML = shown.map(f => `<button class="tag${f.told ? ' told' : ''}" data-go="${address(f)}" ${f === open ? 'aria-current="true"' : ''}>${f.n[l]}</button>`).join('');
   tags = [...$('pins').children].map((el, i) => ({ el, f: shown[i], w: el.offsetWidth, h: el.offsetHeight })); size();
 }
 for (const id of ['home', 'pins']) $(id).onclick = e => { const b = e.target.closest('[data-go]'); if (b) { go(b.dataset.go); if (id === 'home') $('home').focus(); } };
@@ -70,7 +71,7 @@ export default {
   place() { // labels: nearest first, moved up where two would overlap
     const w = ren.domElement.clientWidth, h = ren.domElement.clientHeight, s = $('stage').getBoundingClientRect(), box = id => { const q = $(id).getBoundingClientRect(); return [q.left - s.left, q.top - s.top, q.right - s.left, q.bottom - s.top]; }, used = [box('home'), box('tools')], gap = small() ? 9 : 3;
     for (const t of tags) { const [x, z] = t.f.at; v.set(x, ground(x, z) + t.f.up, z); t.d = v.distanceTo(cam.position); v.project(cam); t.x = (v.x + 1) / 2 * w; t.y = (1 - v.y) / 2 * h; t.ok = v.z < 1; }
-    for (const t of [...tags].sort((a, b) => (b.f === open) - (a.f === open) || a.d - b.d)) { let r, up, dx, ok = false; for (let i = 0; i < 48 && !ok; i++) { up = 8 + Math.floor(i / 3) * 12; dx = [0, -.4, .4][i % 3] * t.w; r = [t.x + dx - t.w / 2 - 3, t.y - t.h - up, t.x + dx + t.w / 2 + 3, t.y - up]; ok = t.ok && r[0] > 0 && r[2] < w && r[1] > 0 && t.y < h && !used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] + gap && r[3] > u[1] - gap); }
-      t.el.style.visibility = ok ? '' : 'hidden'; if (ok) { used.push(r); t.el.style.setProperty('--stem', up + 'px'); t.el.style.setProperty('--sx', `calc(50% - ${Math.round(dx)}px)`); t.el.style.transform = `translate(${Math.round(t.x + dx - t.w / 2)}px,${Math.round(t.y - t.h - up)}px)`; } }
+    for (const t of [...tags].sort((a, b) => (b.f === open) - (a.f === open) || (!open && !!a.f.told - !!b.f.told) || a.d - b.d)) { let r, up, dx, ok = false; for (let i = 0; i < 48 && !ok; i++) { up = 8 + Math.floor(i / 3) * 12; dx = [0, -.4, .4][i % 3] * t.w; r = [t.x + dx - t.w / 2 - 3, t.y - t.h - up, t.x + dx + t.w / 2 + 3, t.y - up]; ok = t.ok && r[0] > 0 && r[2] < w && r[1] > 0 && t.y < h && !used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] + gap && r[3] > u[1] - gap); }
+      t.el.style.visibility = ok ? '' : 'hidden'; t.el.style.zIndex = 99999 - Math.round(t.d); if (ok) { used.push(r); t.el.style.setProperty('--stem', up + 'px'); t.el.style.setProperty('--sx', `calc(50% - ${Math.round(dx)}px)`); t.el.style.transform = `translate(${Math.round(t.x + dx - t.w / 2)}px,${Math.round(t.y - t.h - up)}px)`; } }
   }
 };

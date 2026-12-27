@@ -15,6 +15,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `animals-wild.js` | Where each animal lives in the landscape and how it moves; built only when the camera comes near |
 | `animals-kinds.js`, `animals-shape.js` | The animals themselves: `KINDS` holds body, bones, coat and movement of each kind; `animals-shape.js` turns rounded limbs into one smooth skin with fur or feathers |
 | `legends.js`, `legends.css` | The legends as a subject: list, texts, sources, and the player for the films |
+| `tales.js` | Which legend belongs to which place; both sides link to each other |
 | `legends-scenes.js` | One film for each legend at its real place: figures, light and camera, all worked out from the time in the film |
 | `legends-cast.js` | The figures and things in the films: `person(name)` with walk, ride, arms and head, `horse`, `stag`, `hound`, `raven`, cloth, fire, castle |
 | `trails.js`, `trails.css` | The hiking trails as a subject: list, texts, height profile, walk along a trail |
@@ -118,8 +119,8 @@ Only add animals with a source for this area. Never show real nests, dens or roo
 
 1. Choose a legend from a published source that names a place around Thale, and retell it in your own words.
 2. Add a film to `SCENES` in `legends-scenes.js`. `act(t)` sets every figure from the time alone, so that any moment can be drawn by itself; `film` lists the camera shots, `beats` says when each part of the text begins, `glade` lists places kept free of trees.
-3. Add name, place, the text of each part, the background and the sources to `LEGENDS` in `legends.js`. Say what is real and what is assumed. Its address is `#legends-<id>`.
+3. Add the place in words, the text of each part, the background and the sources to `LEGENDS` in `legends.js`. Say what is real and what is assumed. Its address is `#legends-<id>`.
 4. Look at single moments: open the page with `?manual#legends-<id>`, then call `thale.W.view.seek(12)` and `thale.frame(0)` in the browser console.
-5. A place in `focus.js` gets a button to its legend with `tale: 'legends-<id>'`.
+5. Add it to `TALES` in `tales.js` with its name and its places. The pages of those places then link to the legend, the legend links back, and its name stands on the map.
 
 The films only stand in the landscape while a legend is open. The page then has the class `legends`.
