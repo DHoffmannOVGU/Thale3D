@@ -19,6 +19,7 @@ Object.assign(SRC, {
   ffhmauer: ['Natura 2000 in Saxony-Anhalt: Teufelsmauer north of Thale (German)', 'https://www.natura2000-lsa.de/front_content.php?idart=158&idcat=33&lang=1'],
   nsgbode: ['Landesverwaltungsamt: reserve “Teufelsmauer und Bode nordöstlich Thale” (German)', 'https://lvwa.sachsen-anhalt.de/das-lvwa/landwirtschaft-umwelt/naturschutz-landschaftspflege-bildung-fuer-nachhaltige-entwicklung/naturschutzgebiete-in-sachsen-anhalt/teufelsmauer-und-bode-nordoestlich-thale'],
   gbif: ['GBIF: records of plants around Thale', 'https://www.gbif.org/occurrence/search?taxon_key=6&decimal_latitude=51.70,51.78&decimal_longitude=10.94,11.12'],
+  flork: ['Bundesamt für Naturschutz: Flora von Deutschland, national plant survey (GBIF data set)', 'https://doi.org/10.15468/0fxsox'], flora240: ['Kustatscher and van Konijnenburg-van Cittert 2011: the ferns of the Middle Triassic flora from Thale', 'https://repository.naturalis.nl/pub/802065/'],
   wpink: ['Wikipedia (German): Pfingst-Nelke', 'https://de.wikipedia.org/wiki/Pfingst-Nelke'], waster: ['Wikipedia (German): Alpen-Aster', 'https://de.wikipedia.org/wiki/Alpen-Aster'],
   whonesty: ['Wikipedia (German): Ausdauerndes Silberblatt', 'https://de.wikipedia.org/wiki/Ausdauerndes_Silberblatt'], wliver: ['Wikipedia (German): Leberblümchen', 'https://de.wikipedia.org/wiki/Leberblümchen'],
   wadonis: ['Wikipedia (German): Frühlings-Adonisröschen', 'https://de.wikipedia.org/wiki/Frühlings-Adonisröschen'], wfeather: ['Wikipedia (German): Haar-Pfriemengras', 'https://de.wikipedia.org/wiki/Haar-Pfriemengras'],
@@ -73,7 +74,8 @@ const MONTH = [['Jan', 'Feb', 'March', 'April', 'May', 'June', 'July', 'Aug', 'S
 const T = {
   h: ['Plants around Thale', 'Pflanzen rund um Thale'], big: ['From steppe to gorge forest', 'Von der Steppe bis zum Schluchtwald'],
   p: ['Few places have so much within a short walk: relics of the Ice Age on the rocks, damp forest in the gorge and a piece of steppe at the Teufelsmauer. Choose a plant and see it up close.', 'So viel Verschiedenes so nah beieinander ist selten: Relikte der Eiszeit auf den Felsen, feuchter Wald in der Schlucht und ein Stück Steppe an der Teufelsmauer. Wählen Sie eine Pflanze und sehen Sie sie aus der Nähe an.'],
-  many: ['The open database GBIF holds records of more than 1,600 kinds of plant for the 9 by 12 km around Thale, mosses included and some of them very old. These are 16 of them.', 'Die offene Datenbank GBIF enthält für die 9 mal 12 km um Thale Nachweise von mehr als 1.600 Pflanzenarten, Moose eingeschlossen und manche davon sehr alt. Das hier sind 16 davon.'],
+  many: ['These are 16 of more than 1,600 kinds of plant recorded around Thale, mosses included. The list has them all, and also leaves 240 million years old.', 'Das hier sind 16 von mehr als 1.600 Pflanzenarten, die rund um Thale nachgewiesen sind, Moose eingeschlossen. Die Liste enthält sie alle und dazu 240 Millionen Jahre alte Blätter.'],
+  list: ['Search all plants', 'Alle Pflanzen durchsuchen'],
   trees: ['Trees', 'Bäume'], flowers: ['Flowers and grasses, by season', 'Blumen und Gräser, nach Jahreszeit'], where: ['Where', 'Wo'], bloom: ['In bloom', 'Blüte'], prev: ['Previous', 'Vorige'], next: ['Next', 'Nächste'], all: ['All', 'Alle'],
   shy: ['The place is only approximate, on purpose, so that nobody disturbs or digs up these plants.', 'Der Ort ist absichtlich nur ungefähr, damit niemand diese Pflanzen stört oder ausgräbt.'],
   note: ['Every kind shown is documented for this area. The exact places and numbers in the model are assumed. Every flower is shown in bloom, whatever the season. Sizes are typical, shapes and colours are modelled by eye.', 'Alle gezeigten Arten sind für diese Gegend belegt. Die genauen Orte und die Anzahl im Modell sind angenommen. Alle Blumen sind blühend gezeigt, unabhängig von der Jahreszeit. Die Größen sind typisch, Formen und Farben nach Augenmaß modelliert.'],
@@ -83,7 +85,7 @@ const L = k => T[k][W.lang], esc = s => s.replace(/&/g, '&amp;'), links = s => '
 const when = o => { const m = MONTH[W.lang]; return m[o.b[0] - 1] + (W.lang ? ' bis ' : ' to ') + m[o.b.at(-1) - 1]; };
 const now = new Date().getMonth() + 1;
 
-let box = null, pins = null, tags = [], cur = null, here = null, wide = null, turn = 0; const v = new THREE.Vector3();
+let box = null, pins = null, tags = [], cur = null, all = false, here = null, wide = null, turn = 0; const v = new THREE.Vector3();
 const sun = scene.children.find(o => o.isDirectionalLight), soft = sun.shadow.normalBias;
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'plants.css'; const styled = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css); await styled;
 
@@ -91,8 +93,9 @@ const chips = l => `<div class="kinds">${l.map(o => `<button data-plant="${o.id}
 const year = o => `<div class="year" role="img" aria-label="${L('bloom')}: ${when(o)}">${MONTH[W.lang].map((m, i) => `<span class="${o.b.includes(i + 1) ? 'on' : ''}${i + 1 === now ? ' now' : ''}">${m[0]}</span>`).join('')}</div>`;
 function draw() {
   const l = W.lang, n = PLANTS.length, i = PLANTS.indexOf(cur), at = k => PLANTS[(i + k + n) % n].id;
-  box.innerHTML = cur ? `<h2>${cur.n[l]}</h2>${cur.l ? `<p class="latin"><em lang="la">${cur.l}</em></p>` : ''}<p class="big">${cur.k[l]}</p><p>${cur.t[l]}</p><p><b>${L('where')}:</b> ${cur.w[l]}${cur.b ? `<br><b>${L('bloom')}:</b> ${when(cur)}` : ''}</p>${cur.b ? year(cur) : ''}${cur.more ? `<p class="meta">${cur.more[l]}</p>` : ''}${cur.shy ? `<p class="meta">${L('shy')}</p>` : ''}${cur.link ? `<p><a href="#${cur.link[0]}">${cur.link[1][l]} ›</a></p>` : ''}${links(cur.s)}<div class="row"><button class="alt" data-plant="${at(-1)}">‹ ${L('prev')}</button><button data-plant="${at(1)}">${L('next')} ›</button><button class="alt" data-plant="">${L('all')}</button></div>`
-    : `<h2>${L('h')}</h2><p class="big">${L('big')}</p><p>${L('p')}</p><h3>${L('trees')}</h3>${chips(PLANTS.filter(o => !o.f))}<h3>${L('flowers')}</h3>${chips(PLANTS.filter(o => o.f))}<p>${L('many')}</p>${links(['gbif'])}<p class="meta">${L('note')}</p>`;
+  box.classList.toggle('list', all); if (all) { const lang = l; import('./plants-list.js').then(m => { if (all && W.lang === lang) { m.draw(box, Object.fromEntries(PLANTS.map(o => [o.l, o])), links); size(); } }); }
+  else box.innerHTML = cur ? `<h2>${cur.n[l]}</h2>${cur.l ? `<p class="latin"><em lang="la">${cur.l}</em></p>` : ''}<p class="big">${cur.k[l]}</p><p>${cur.t[l]}</p><p><b>${L('where')}:</b> ${cur.w[l]}${cur.b ? `<br><b>${L('bloom')}:</b> ${when(cur)}` : ''}</p>${cur.b ? year(cur) : ''}${cur.more ? `<p class="meta">${cur.more[l]}</p>` : ''}${cur.shy ? `<p class="meta">${L('shy')}</p>` : ''}${cur.link ? `<p><a href="#${cur.link[0]}">${cur.link[1][l]} ›</a></p>` : ''}${links(cur.s)}<div class="row"><button class="alt" data-plant="${at(-1)}">‹ ${L('prev')}</button><button data-plant="${at(1)}">${L('next')} ›</button><button class="alt" data-plant="">${L('all')}</button></div>`
+    : `<h2>${L('h')}</h2><p class="big">${L('big')}</p><p>${L('p')}</p><h3>${L('trees')}</h3>${chips(PLANTS.filter(o => !o.f))}<h3>${L('flowers')}</h3>${chips(PLANTS.filter(o => o.f))}<p>${L('many')}</p><p><button data-plant="list">${L('list')}</button></p>${links(['gbif'])}<p class="meta">${L('note')}</p>`;
   box.scrollTop = 0; pins.innerHTML = cur ? '' : PLANTS.map(o => `<button class="tag" data-plant="${o.id}">${o.n[l]}</button>`).join(''); tags = [...pins.children].map((el, i) => ({ el, o: PLANTS[i], w: el.offsetWidth, h: el.offsetHeight })); size();
 }
 function make() {
@@ -119,7 +122,7 @@ function visit(ms) {
 const view = {
   get live() { return !!(cur?.f && here); }, // flowers sway
   show(h, ms) {
-    if (!box) make(); leave(); cur = PLANTS.find(o => 'plants-' + o.id === h) || null; root.classList.add('flora'); outside(); today(true); land.year(2026, true, true); land.tags.children.forEach(s => { s.visible = false; }); draw();
+    if (!box) make(); leave(); cur = PLANTS.find(o => 'plants-' + o.id === h) || null; all = h === 'plants-list'; root.classList.add('flora'); outside(); today(true); land.year(2026, true, true); land.tags.children.forEach(s => { s.visible = false; }); draw();
     if (cur) visit(ms); else { light(-400, 1200, 2600); const c = new THREE.Vector3(side() ? 250 : 100, 100, 2100); travel(c.clone().add(v.set(.12, .75, 1).normalize().multiplyScalar(side() ? 11500 : 14000)), c, ms); }
   },
   hide() { leave(); root.classList.remove('flora'); today(false); land.tags.children.forEach(s => { s.visible = true; }); },
@@ -132,6 +135,6 @@ const view = {
     for (const t of [...tags].sort((a, b) => a.d - b.d)) { let r, up, dx, ok = false; for (let i = 0; i < 90 && !ok; i++) { up = 8 + Math.floor(i / 3) * 10; dx = [0, -.4, .4][i % 3] * t.w; r = [t.x + dx - t.w / 2 - 3, t.y - t.h - up, t.x + dx + t.w / 2 + 3, t.y - up]; ok = t.ok && r[0] > 0 && r[2] < W2 && r[1] > 0 && t.y < H && !used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] + 5 && r[3] > u[1] - 5); }
       t.el.style.visibility = ok ? '' : 'hidden'; if (ok) { used.push(r); t.el.style.setProperty('--stem', up + 'px'); t.el.style.setProperty('--sx', `calc(50% - ${Math.round(dx)}px)`); t.el.style.transform = `translate(${Math.round(t.x + dx - t.w / 2)}px,${Math.round(t.y - t.h - up)}px)`; } }
   },
-  about: () => `<h2>${L('h')}</h2><p>${L('note')}</p><p>${L('shy')}</p>${PLANTS.filter(o => o.more).map(o => `<p><b>${o.n[W.lang]}:</b> ${o.more[W.lang]}</p>`).join('')}<ul>${[...new Set(['osm', ...PLANTS.flatMap(o => o.s)])].map(k => `<li><a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`
+  about: () => `<h2>${L('h')}</h2><p>${L('note')}</p><p>${L('shy')}</p>${PLANTS.filter(o => o.more).map(o => `<p><b>${o.n[W.lang]}:</b> ${o.more[W.lang]}</p>`).join('')}<ul>${[...new Set(['osm', ...PLANTS.flatMap(o => o.s), 'flork', 'flora240'])].map(k => `<li><a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`
 };
 export default view;

@@ -6,6 +6,9 @@
 #plants .latin{margin:-4px 0 8px;color:var(--soft);font-size:15px}#plants .meta{color:var(--soft);font-size:14px}#plants .row{margin-top:4px}
 #plants .kinds{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}#plants .kinds button{min-height:38px;padding:0 12px;font-size:16px;font-weight:600;background:none;color:var(--ink);text-shadow:none;box-shadow:inset 0 0 0 1.5px var(--brand)}#plants .kinds button:hover{background:var(--line)}#plants .kinds small{font-weight:400;font-size:13px;color:var(--soft)}
 #plants .year{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:-4px 0 12px}#plants .year span{font:600 13px/24px Barlow,sans-serif;text-align:center;border-radius:4px;color:var(--soft);background:var(--line)}#plants .year .on{background:var(--brand);color:var(--thale-forest)}#plants .year .now{box-shadow:inset 0 0 0 2px var(--ink)}
+/* The list of all plants (plants-list.js) */
+#plants.list{width:400px}#plants .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}#plants .pick>:first-child,#plants .pick>[name=g]{grid-column:1/-1}#plants .pick>*{min-width:0;width:100%;box-sizing:border-box;height:44px;padding:0 10px;font:500 16px/1.2 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}#plants .pick>[hidden]{display:none}#plants .pick input::placeholder{color:var(--soft);opacity:1}
+#plants.list>.row{position:sticky;bottom:-18px;background:var(--card);padding:8px 0 16px;margin:0 0 -18px}#plants .hits{font-weight:600}#plants .found ul{list-style:none;margin:0 0 12px;padding:0}#plants .found li{padding:8px 0;border-top:1px solid var(--line);line-height:1.35}#plants .found small{display:block;color:var(--soft);font-size:14px}#plants .found a em{color:var(--soft);font-size:15px}#plants .found li button{margin-top:6px;min-height:36px;font-size:16px;padding:0 12px}#plants .more{margin:0 0 12px}
 /* Phones: the same conditions as in phone.css */
 @media (max-width:760px),(max-height:500px) and (orientation:landscape){
   #plants{padding:10px 14px;font-size:15px;line-height:1.4}#plants h2{font-size:23px;margin:0 0 4px;line-height:1.15}#plants h3{font-size:18px;margin:0 0 6px}#plants .big{font-size:21px}#plants p{margin:0 0 8px}#plants .latin{margin:-3px 0 4px;font-size:14px}#plants .meta{font-size:13px}#plants button{min-height:40px;padding:0 12px;font:700 18px/1.1 "Barlow Condensed",sans-serif}#plants .kinds button{font-size:17px;min-height:40px}
@@ -13,5 +16,5 @@
   #plants>.row{position:sticky;bottom:-10px;background:var(--card);padding:6px 0 10px;margin-bottom:-10px;gap:6px;clear:both}
   .fold #plants>:not(.folder,h2,.row){display:none}.fold #plants h2{margin:0}
 }
-@media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:501px){#plants{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:44%}}
-@media (max-height:500px) and (orientation:landscape){#plants{left:8px;top:8px;width:min(290px,40%);max-height:calc(100% - 16px)}.fold #plants{width:auto;max-width:40%}}
+@media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:501px){#plants{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:44%}#plants.list{width:auto;max-height:72%}}
+@media (max-height:500px) and (orientation:landscape){#plants,#plants.list{left:8px;top:8px;width:min(290px,40%);max-height:calc(100% - 16px)}.fold #plants{width:auto;max-width:40%}}

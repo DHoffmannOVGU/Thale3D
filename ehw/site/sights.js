@@ -29,9 +29,8 @@ function rathaus() {
     for (const y of a > 188 && a < 215 ? [3.9] : [.9, 3.9]) K.window(p(y), u, n, 1.25, 1.75, { trim: 0xe7ddd0 }); for (const s of [-.31, .31]) { const b = a + s * 21.6 / 2, m = [Math.cos(b * Math.PI / 180), Math.sin(b * Math.PI / 180)]; K.window([cx + m[0] * 9.66, H.y + 6.6, cz + m[1] * 9.66], [-m[1], m[0]], m, .98, Math.max(.8, top - 7.4), { trim: 0xdcdcd8, edge: .07 }); } }
   // entrance towards the square
   { const a = 201 * Math.PI / 180, n = [Math.cos(a), Math.sin(a)], u = [-n[1], n[0]], p = [cx + n[0] * 9.7, H.y, cz + n[1] * 9.7]; K.window(p, u, n, 3.2, 2.7, { trim: 0xdcdcd8 }); K.at(p[0] + n[0] * 1.2, H.y + 2.95, p[2] + n[1] * 1.2, -201 + 180).box(GREY, 2.6, .16, 4.4).at(); }
-  // the square: paving, green lamps and the figure of Wotan on its rocks, only hinted at
+  // the square: paving, and green lamps; Wotan at his well is in myths-places.js
   for (const [x, z] of [[845, -169], [838, -178], [838, -194], [847, -202]]) { const y = ground(x, z); K.cyl(0x2f5a41, .07, 3.6, x, y, z, .05, 6).cyl(0xf4f0dc, .2, .42, x, y + 3.6, z, .26, 8).cyl(0x2f5a41, .3, .16, x, y + 4.02, z, .04, 8); }
-  { const [x, z] = [832, -188], y = ground(x, z); [[0, 0, 1.5, 1.1], [1.1, .7, 1, .7], [-1, .6, 1.1, .8], [.2, -1, 1, .6]].forEach(([a, b, r, h]) => K.cyl(0x8b867b, r, h, x + a, y - .1, z + b, r * .7, 6)); K.cyl(0x4c4a40, .45, 1.7, x, y + 1, z, .3, 8).cyl(0x4c4a40, .2, .4, x, y + 2.7, z, .16, 8).bar(0x4c4a40, [x - .7, y + 1, z - .3], [x - .7, y + 4, z - .3], .08); }
   return K.done();
 }
 

@@ -26,7 +26,7 @@ const hemi = new THREE.HemisphereLight(0xffffff, 0x8a8468, 1.5), sun = new THREE
 export function light(x, z, r, dx = .55, dz = .75, y = 0) { sun.position.set(x + r * dx, y + r * .95, z + r * dz); sun.target.position.set(x, y, z); const c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = r * 3; c.updateProjectionMatrix(); ren.shadowMap.needsUpdate = true; }
 plant(ren); ren.domElement.addEventListener('webglcontextrestored', () => { plant(ren); W.dirty = true; }); // pictures for the far trees
 export const land = landscape(small()); scene.add(land.g); // terrain.js: hills, river, woods, outer town
-export const moving = motion(land); scene.add(moving.g); land.solid.push(moving.g); // lifts, train and the flowing river
+export const moving = motion(land, () => { ren.shadowMap.needsUpdate = W.dirty = true; }); scene.add(moving.g); land.solid.push(moving.g); // lifts, train and the flowing river
 export const wide = areas(land, ren); scene.add(wide.g); const famous = new THREE.Group(), known = sights(famous, () => { ren.shadowMap.needsUpdate = W.dirty = true; }); scene.add(famous); land.solid.push(famous); // the best-known buildings
 export const paving = streets(wide); scene.add(paving.g); land.solid.push(paving.g); // carriageways, footways and lamps near the camera
 yard(land, () => { ren.shadowMap.needsUpdate = W.dirty = true; }).catch(e => console.error(e)); // the works yard of today
