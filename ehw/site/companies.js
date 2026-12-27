@@ -129,7 +129,7 @@ function place() {
   for (const o of dots) if (o.f.length === 1 && (few || o.f[0] === sel)) { const s = o.f[0].n.length > 34 ? o.f[0].n.slice(0, 32) + '…' : o.f[0].n, tw = g.measureText(s).width + 12, x = o.x + o.r + 4, q = [x, o.y - 11, x + tw, o.y + 11]; if (o.f[0] !== sel && (used.some(u => q[0] < u[2] && q[2] > u[0] && q[1] < u[3] && q[3] > u[1]) || dots.some(p => p !== o && p.x + p.r > q[0] && p.x - p.r < q[2] && p.y + p.r > q[1] && p.y - p.r < q[3]))) continue; used.push(q); g.fillStyle = ink.card; g.beginPath(); g.roundRect(x, o.y - 11, tw, 22, 5); g.fill(); g.fillStyle = ink.ink; g.fillText(s, x + 6, o.y + .5); }
 }
 
-const inks = () => { ink = { strong: colour('--strong'), on: colour('--on-strong'), accent: colour('--accent') }; const s = getComputedStyle(box); ink.card = s.backgroundColor; ink.ink = s.color; };
+const inks = () => { ink = { strong: colour('--brand'), on: colour('--on-brand'), accent: colour('--accent') }; const s = getComputedStyle(box); ink.card = s.backgroundColor; ink.ink = s.color; };
 const n = k => FIRMS.filter(k).length;
 const view = {
   show(h, ms) {
