@@ -6,6 +6,7 @@ import { $, W, cam, ctl, land, moving, light, follow, outside, still, ren, busy,
 import { ground } from './terrain.js';
 import { FOCUS } from './focus.js';
 import { STOPS, TOP, target } from './groups.js';
+import { entries } from './company-tabs.js';
 import { side } from './phone.js';
 import { OVERLAYS } from './overlays.js';
 import { growth } from './years.js';
@@ -107,12 +108,12 @@ function clock() {
   const at = performance.now(), dt = Math.min(1000, at - before); before = at; const t = track(), i = Math.round(t.scrollLeft / t.clientWidth); if (!row() && !busySliding() && !held && i !== cur && STOPS[i]) turn(i); // a swipe that fell into a change of stop
   if (busy()) return; if (opening && !free) turn(cur); // the world is complete: the first flight begins
   const s = STOPS[cur].slide; if (!halls) halls = growth(base, STOPS.flatMap(f => f.slide.years || [])); else if (!halls.ready() && (flight === 1 || s.years)) for (const end = performance.now() + 25; performance.now() < end && !halls.ready();) halls.build();
-  if (s.g === 'firms' || cur === 0) firms(); if (s.years && halls.ready() && year === 2026 && !since) setYear(first(s), still); if (!travelling() || s.years && !halls.ready()) return; since += dt; $('start').style.setProperty('--done', Math.min(1, since / STAY));
+  if (s.g === 'firms' || s.g === 'visit' || cur === 0) firms(); if (s.years && halls.ready() && year === 2026 && !since) setYear(first(s), still); if (!travelling() || s.years && !halls.ready()) return; since += dt; $('start').style.setProperty('--done', Math.min(1, since / STAY));
   if (s.years && halls.ready()) setYear(s.years[Math.min(s.years.length - 1, Math.floor(since / STAY * s.years.length))]);
   if (since >= STAY) { if (cur === N - 1 && ++turns >= ROUNDS) { play = false; turns = 0; knob(); } to(cur + 1); }
 }
 let counted = false; // the number of companies comes from their data
-async function firms() { if (counted) return; counted = true; try { const { ROWS, CATS } = await import('./companies-data.js'), n = String(ROWS.filter(r => r[3] < 4 && CATS[r[1]] !== 'let').length), i = STOPS.findIndex(f => f.slide.g === 'firms'), s = STOPS[i].slide; if (s.k[0] !== n) { s.k = [n, n]; track().children[i].querySelector('[data-n]').textContent = n; } } catch {} }
+async function firms() { if (counted) return; counted = true; try { const m = await import('./companies-data.js'); for (const g of ['firms', 'visit']) { const n = String(entries(m, g === 'visit').length), i = STOPS.findIndex(f => f.slide.g === g), s = STOPS[i].slide; if (s.k[0] !== n) { s.k = [n, n]; track().children[i].querySelector('[data-n]').textContent = n; } } } catch {} }
 
 // A phone that cannot keep up gets a slightly softer picture instead of a jerky flight
 let sharp = 0, last = 0, slow = 0;

@@ -2,7 +2,7 @@
 
 The focus point `#companies` shows the businesses in the municipality of Thale. `#companies-food` and the like open it with one group or kind chosen (`make`, `craft`, `auto`, `farm`, `shop`, `food`, `stay`, `let`, `fun`, `health`, `svc`).
 
-The page shows three independent groups, each with its own switch: businesses, industry (`make`) and holiday lets (`let`, off at first). Only the businesses are divided into kinds.
+The data serve two tabs, see `ehw/site/company-tabs.js`: "Businesses" (`#companies`) with businesses and industry (`make`), and "Stay & eat" (`#visit`) with hotels, guest houses and campsites (`stay`), holiday lets (`let`) and places to eat (`food`). Each group has its own switch. Only the businesses are divided into kinds. `#visit-food` opens one group; the older `#companies-food`, `-stay` and `-let` lead there too.
 
 ```
 pip install pyarrow shapely
