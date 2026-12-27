@@ -82,7 +82,7 @@ const MORE = {
     ['<b>The town</b> plans a heavy rain concept and wants to open and plant ground of its own, says its <a href="$iksk">climate concept</a>.', '<b>Die Stadt</b> plant laut <a href="$iksk">Klimakonzept</a> ein Starkregenkonzept und will eigene Flächen entsiegeln und begrünen.']
   ]
 };
-const ENDTEXT = [`The same rain, with all the measures. The basins let the Silberbach pass through the lower town much more slowly, and ${KM.measures[0]} instead of ${KM.today[0]} km of streets get 10 cm of water or more.`, `Derselbe Regen, mit allen Maßnahmen. Die Becken lassen den Silberbach viel langsamer durch die untere Stadt fließen, und nur noch ${KM.measures[1]} statt ${KM.today[1]} km Straße stehen mindestens 10 cm unter Wasser.`];
+const ENDTEXT = [`The same rain, with all the measures. The basins let the Silberbach pass through the lower town much more slowly, and ${KM.measures[0]} instead of ${KM.today[0]} km of streets get 10 cm of water or more. Water of 30 cm and more nearly disappears from the streets: ${KM.measuresDeep[0]} instead of ${KM.todayDeep[0]} km.`, `Derselbe Regen, mit allen Maßnahmen. Die Becken lassen den Silberbach viel langsamer durch die untere Stadt fließen, und nur noch ${KM.measures[1]} statt ${KM.today[1]} km Straße stehen mindestens 10 cm unter Wasser. Tiefes Wasser ab 30 cm verschwindet fast ganz von den Straßen: ${KM.measuresDeep[1]} statt ${KM.todayDeep[1]} km.`];
 const L = k => T[k][W.lang], esc = s => s.replace(/&/g, '&amp;');
 const COL = [[.05, '#a9dcf5'], [.1, '#5fb0ea'], [.3, '#2473cf'], [.5, '#153f9c'], [1, '#5a1590']], BAND = [['5–10 cm', '10–30 cm', '30–50 cm', '50–100 cm', 'over 1 m'], ['5–10 cm', '10–30 cm', '30–50 cm', '50–100 cm', 'über 1 m']];
 
@@ -162,7 +162,7 @@ const wmat0 = { dim: { value: 1 }, fogCol: { value: new THREE.Color() }, fogDen:
 const hole = on => [land.g, wide.g, ...land.solid.filter(o => o.isGroup)].forEach(g => g.traverse(m => { if (!m.isMesh && !m.isLine) return; for (const q of [m.material].flat()) if (!q.isShaderMaterial) { q.clippingPlanes = on ? cut : null; q.clipIntersection = on; } }));
 
 // ---- water frames. Only a few stay on the graphics card at a time, to suit phones
-const name = () => mode === 'flood' ? 'f' : plan ? 'm' : 'c', ready = (n = name()) => made && !!sets.get(n)?.f;
+const name = () => mode === 'flood' ? 'f' : plan || step === 1 ? 'm' : 'c', ready = (n = name()) => made && !!sets.get(n)?.f;
 function fetchSet(n) {
   if (sets.has(n)) return sets.get(n).done; const s = {}; sets.set(n, s); failed = false;
   s.done = Promise.all([tex(n + 'flow.webp'), tex(n + 'max.webp'), ...Array.from({ length: Math.ceil(TIMES.length / 3) }, (_, i) => tex(n + i + '.webp'))]).then(([flow, peak, ...f]) => { if (sets.get(n) !== s) { [flow, peak, ...f].forEach(x => x.dispose()); return; } Object.assign(s, { flow, peak, f }); if (open) { set(t); state(); } })
@@ -177,7 +177,7 @@ function set(m) {
   for (const { m, b } of basins) { const [p, q] = [b.levels[k], b.levels[k + 1]].map(v => Math.max(v, b.bed)); m.uniforms.level.value = step === 1 || top ? b.peak : p + (q - p) * f; }
   const now = sets.get(both ? 'c' : name()), then = sets.get('m'); water.visible = !!now?.f && (!both || !!then?.f); if (!water.visible) return;
   const u = wmat.uniforms, pick = (n, c, x, i) => { u[n].value = x; u[c].value.set(+(i === 0), +(i === 1), +(i === 2)); }; u.flow.value = (both && blend > .5 ? then : now).flow;
-  if (both) { pick('ta', 'ca', now.peak, 0); pick('tb', 'cb', then.peak, 0); u.mixf.value = blend; } else if (top) { pick('ta', 'ca', now.peak, 0); pick('tb', 'cb', now.peak, 0); u.mixf.value = 0; } else { pick('ta', 'ca', now.f[Math.floor(k / 3)], k % 3); pick('tb', 'cb', now.f[Math.floor((k + 1) / 3)], (k + 1) % 3); u.mixf.value = f; }
+  if (both) { pick('ta', 'ca', now.peak, 0); pick('tb', 'cb', then.peak, 0); u.mixf.value = blend; } else if (top || step === 1) { pick('ta', 'ca', now.peak, 0); pick('tb', 'cb', now.peak, 0); u.mixf.value = 0; } else { pick('ta', 'ca', now.f[Math.floor(k / 3)], k % 3); pick('tb', 'cb', now.f[Math.floor((k + 1) / 3)], (k + 1) % 3); u.mixf.value = f; }
   for (const x of [u.ta.value, u.tb.value]) used = [x, ...used.filter(y => y !== x)]; while (used.length > 4) used.pop().dispose();
 }
 const river = () => { const k = t / STEP, i = Math.min(FLOW.length - 2, Math.floor(k)); return FLOW[i] + (FLOW[i + 1] - FLOW[i]) * (k - i); }; // of the flood, m³ a second
@@ -215,7 +215,7 @@ function draw() {
   const time = `<div class="rtime"><div class="rbars" aria-hidden="true">${Array.from({ length: END / STEP }, (_, i) => `<i style="height:${Math.round((bars[i] || 0) / big * 100)}%"></i>`).join('')}</div><input id="rt" type="range" min="0" max="${END}" step="1" aria-label="${L('time')}"></div><div class="rrow"><button id="rplay"></button>${step ? '' : `<button id="rmax" class="ralt">${L('max')}</button>`}<p id="rnow"></p></div>`;
   const key = `<div class="rkey" role="img" aria-label="${L('depth')}: ${BAND[l].join(', ')}">${COL.map((x, i) => `<span><i style="background:${x[1]}"></i>${BAND[l][i]}</span>`).join('')}</div>`;
   const looks = q => `<div class="rrow rlook"><span>${L('look')}</span>${q.map(([k, v, n]) => `<button class="ralt" data-${k}="${v}">${n}</button>`).join('')}</div>`, next = `<button id="rnext" data-n="${step + 1}">${L('next')(L('steps')[step + 1])}</button>`;
-  const steps = `<div class="rsteps" role="group" aria-label="${L('stepsA')}">${L('steps').map((n, i) => `<button data-n="${i}" aria-pressed="${i === step}"><small>${i + 1}</small>${n}</button>`).join('')}</div>`, bar = (k, c, of = 'today') => `<div class="rbar"><span>${L(c === 'a' ? 'now' : 'then')}</span><i class="${c}" style="width:${Math.max(2, ROADS[k] / ROADS[of] * 46)}%"></i><b>${KM[k][l]} km</b></div>`;
+  const steps = `<div class="rsteps" role="group" aria-label="${L('stepsA')}">${L('steps').map((n, i) => `<button data-n="${i}" aria-pressed="${i === step}"><small>${i + 1}</small>${n}</button>`).join('')}</div>`, bar = (k, c, of = 'today') => `<div class="rbar"><span>${L(c === 'a' ? 'now' : 'then')}</span><i class="${c}" style="width:${Math.max(2, ROADS[k] / ROADS[of] * 36)}%"></i><b>${KM[k][l]} km</b></div>`;
   box.dataset.step = flood ? 'f' : step;
   box.innerHTML = `<h2>${T.h[mode][l]}</h2><p class="rwarn">${L('warn')}</p>` + (flood ? time + key + `<p class="rtext">${FLOODTEXT[l]}</p><p class="rtext">${FLOODEND[l]}</p>` + looks([['v', 'inn', 'Königsruhe'], ['v', 'town', ['The town', 'Die Stadt'][l]]])
     : steps + [() => time + key + `<p class="rtext">${RAINTEXT[l]}</p>` + next,
