@@ -26,7 +26,7 @@ int run(int H,int W,F dx,const F*z,const F*sol,const F*man,const unsigned char*m
   FILE*fo=fopen(out,"wb"); double t=0,vr=0,vo=0,vi=0; int fr=0,st=0,il=0; F smax=4; int mstep=1; double t0=omp_get_wtime(); double*cu=calloc(ncul+1,8); double nob=0; int ob=0;
   while(t<tend){
     double dt=.85*dx/smax; if(dt>1)dt=1; double nx=(fr)*tframe; if(t<nx&&t+dt>nx)dt=nx-t; F fdt=dt,k=dt/dx;
-    int rk=(int)(t/rdt); F ri[16]; for(int c=0;c<nc;c++)ri[c]=rk<nrt?rain[rk*nc+c]*dt:0; F rr=rk<nrt?rain[rk*nc]*dt*roofi:0;
+    int rk=(int)(t/rdt); F ri[16]; for(int c=0;c<nc;c++)ri[c]=rk<nrt?rain[rk*nc+c]*dt:0; F rr=rk<nrt?rain[rk*nc+nc-1]*dt*roofi:0; // the last column is for the roofs
     F sm=0; double sr=0,so=0;
     #pragma omp parallel reduction(max:sm) reduction(+:sr,so)
     { F*fx0=malloc(4*(W+1)),*fxl=malloc(4*(W+1)),*fxr=malloc(4*(W+1)),*fxt=malloc(4*(W+1)); F*b[8]; for(int q=0;q<8;q++)b[q]=calloc(W,4);
