@@ -14,8 +14,8 @@ const T = {
   at: ['Step %n of %m', 'Schritt %n von %m'], back: ['Back', 'Zurück'], next: ['Next', 'Weiter'], steps: ['Steps', 'Schritte'],
   left: ['%h ha left', '%h ha übrig'], whole: ['Thale has %h ha', 'Thale hat %h ha'], funnel: ['Land left after each step, in ha', 'Übrige Fläche nach jedem Schritt in ha'], town: ['All of Thale', 'Ganz Thale'],
   key: [['still possible', 'falls away in this step', 'already out', 'official wind area, draft'], ['noch möglich', 'fällt in diesem Schritt weg', 'schon ausgeschieden', 'offizielles Windgebiet, Entwurf']],
-  big: ['The %n best places', 'Die %n besten Standorte'], tap: ['Tap a turbine to see its figures.', 'Tippen Sie auf ein Windrad, um seine Werte zu sehen.'],
-  study: ['A study, no planning proposal: places worth a closer look.', 'Eine Studie, kein Planungsvorschlag: Orte, die einen genaueren Blick wert sind.'],
+  big: ['On paper, %n places near Allrode are left', 'Auf dem Papier bleiben %n Standorte bei Allrode'], tap: ['Tap a turbine to see its figures.', 'Tippen Sie auf ein Windrad, um seine Werte zu sehen.'],
+  study: ['A study, no planning proposal.', 'Eine Studie, kein Planungsvorschlag.'],
   fly: ['Fly to', 'Hinfliegen'], all: ['All', 'Alle'], place: ['Place %n', 'Standort %n'], year: ['Yield a year', 'Ertrag im Jahr'], range: ['By wind map', 'Je nach Windkarte'], home: ['Next home', 'Nächstes Wohnhaus'], to: ['to', 'bis'],
   chart: ['Share of the year’s yield by month, in %', 'Anteil am Jahresertrag je Monat in %'], sun: ['Solar on roofs', 'Solar auf Dächern'], wind: ['Wind', 'Wind']
 };
@@ -24,10 +24,10 @@ const STEPS = [
   { h: ['Why wind at all?', 'Warum überhaupt Wind?'], p: [[
     'Thale’s roofs could yield more electricity in a year than the town uses, but mostly in summer. From November to February they bring only %s of their yield, wind brings %w.',
     'One modern turbine at a good place here yields about 23 GWh a year. All of Thale uses %u GWh.',
-    'There is also a duty: Saxony-Anhalt has to set aside 1.8% of its land for wind by the end of 2027 and 2.2% by the end of 2032. The town’s heat plan counts on six turbines and sketches them near Warnstedt and Allrode.'], [
+    'There is also a duty: Saxony-Anhalt has to set aside 1.8% of its land for wind by the end of 2027 and 2.2% by the end of 2032. The town’s heat plan counts on six turbines and sketches them near Warnstedt and Allrode. The steps show what is left of that: realistically, Thale will hardly get wind power.'], [
     'Thales Dächer könnten im Jahr mehr Strom liefern, als die Stadt verbraucht, aber vor allem im Sommer. Von November bis Februar bringen sie nur %s ihres Ertrags, Wind bringt %w.',
     'Ein modernes Windrad liefert an einem guten Standort hier rund 23 GWh im Jahr. Ganz Thale verbraucht %u GWh.',
-    'Dazu kommt eine Pflicht: Sachsen-Anhalt muss bis Ende 2027 1,8 % und bis Ende 2032 2,2 % seiner Fläche für Windenergie ausweisen. Die Wärmeplanung der Stadt rechnet mit sechs Anlagen und skizziert sie bei Warnstedt und Allrode.']] },
+    'Dazu kommt eine Pflicht: Sachsen-Anhalt muss bis Ende 2027 1,8 % und bis Ende 2032 2,2 % seiner Fläche für Windenergie ausweisen. Die Wärmeplanung der Stadt rechnet mit sechs Anlagen und skizziert sie bei Warnstedt und Allrode. Die Schritte zeigen, was davon bleibt: Realistisch wird Thale kaum Windstrom bekommen.']] },
   { n: ['Enough wind', 'Genug Wind'], h: ['Does the wind blow enough?', 'Weht genug Wind?'], p: [[
     'Yes, almost everywhere. We ask for at least 16.6 GWh a year from a turbine 285 m high, 60% of what it would yield at the reference site of the Renewable Energy Sources Act.',
     'Two wind maps of the German weather service disagree by about a quarter in places. We use their mean. Only measurements on site would settle it.'], [
@@ -74,17 +74,23 @@ const STEPS = [
     'Wo künftig Windräder stehen dürfen, entscheidet der Regionalplan. Sein Entwurf vom Februar 2026 hat 15 Windgebiete, keines davon liegt in Thale. Das nächste, %q, beginnt %k km hinter der Gemeindegrenze. Orange auf der Karte: die Gebiete des Entwurfs rund um Thale.',
     'Sind die Flächenziele erreicht, haben Windräder außerhalb solcher Gebiete praktisch keine Chance mehr. Die Stadt könnte aber selbst ein Gebiet ausweisen.',
     'Die gesamte übrige Fläche liegt außerdem in Landschaftsschutzgebieten. Noch erlaubt das Gesetz dort Windräder, später nur in ausgewiesenen Windgebieten. Die Standorte im nächsten Schritt zeigen also, wo Wind funktionieren würde, nicht, wo er geplant ist.']] },
-  { h: ['The best places', 'Die besten Standorte'], p: [[
+  { h: ['What is left', 'Was übrig bleibt'], p: [[
+    '<b>Realistically, Thale will hardly get wind power.</b> The draft regional plan has no wind area here, and all %n places lie in protected landscape. That is our assessment, not a decision by the town.',
     'On the land left, a search tried out positions again and again. More than %n turbines do not fit. Turbines take wind from each other, so they stand at least 516 to 860 m apart, in groups of three or more.',
     'Together about %g GWh a year (%l to %t, depending on the wind map). That is on paper about twice what Thale uses.'], [
+    '<b>Realistisch wird Thale kaum Windstrom bekommen.</b> Der Entwurf des Regionalplans sieht hier kein Windgebiet vor, und alle %n Standorte liegen in geschützter Landschaft. Das ist unsere Einschätzung, kein Beschluss der Stadt.',
     'Auf der übrigen Fläche hat eine Suche immer wieder Positionen ausprobiert. Mehr als %n Windräder passen nicht hin. Windräder nehmen sich gegenseitig Wind weg, deshalb stehen sie mindestens 516 bis 860 m auseinander, in Gruppen ab drei.',
     'Zusammen rund %g GWh im Jahr (%l bis %t, je nach Windkarte). Das ist auf dem Papier rund doppelt so viel, wie Thale verbraucht.']],
-    warn: [['What this does not say', 'Was das nicht heißt'], [
-      'All %n places lie in landscape protection areas and outside the wind areas of the regional plan.',
-      'Not checked: nests of red kites, black storks and other protected birds, bats, low-flying military aircraft, noise, monuments, access roads and the power grid. Any of these can rule a place out.',
+    warn: [['What stands in the way', 'Was dagegen spricht'], [
+      '<b>The plan.</b> Once the area targets are met, turbines outside the official wind areas have practically no chance. The town would have to set aside an area of its own.',
+      '<b>Nature.</b> We have not looked for nests of red kites, black storks and other protected birds here, nor for bats. One nest close by can rule a place out.',
+      '<b>Transport.</b> Hard, but not impossible. The blades are about 85 m long. Blades of that length reached a wind farm in the Sauerland hills in 2026, stood up at an angle on special vehicles, on slopes of up to 16%. The main roads to Allrode from Güntersberge and Friedrichsbrunn rise by 7% at most, but have tight bends. Bridges, village streets and the last stretch over field tracks are not checked.',
+      '<b>Also open:</b> low-flying military aircraft, noise, monuments, the power grid and the owners.',
       'With 800 m to homes %c turbines would fit, with 1,200 m %d. Without the rule for the red kite there would be room for %b.'], [
-      'Alle %n Standorte liegen in Landschaftsschutzgebieten und außerhalb der Windgebiete des Regionalplans.',
-      'Nicht geprüft: Nester von Rotmilan, Schwarzstorch und anderen geschützten Vögeln, Fledermäuse, militärische Tiefflüge, Lärm, Denkmäler, Zuwege und das Stromnetz. Jeder dieser Punkte kann einen Standort ausschließen.',
+      '<b>Der Plan.</b> Sind die Flächenziele erreicht, haben Windräder außerhalb der offiziellen Windgebiete praktisch keine Chance mehr. Die Stadt müsste selbst ein Gebiet ausweisen.',
+      '<b>Die Natur.</b> Nach Nestern von Rotmilan, Schwarzstorch und anderen geschützten Vögeln haben wir hier nicht gesucht, auch nicht nach Fledermäusen. Ein Nest in der Nähe kann einen Standort ausschließen.',
+      '<b>Der Transport.</b> Schwierig, aber nicht unmöglich. Die Flügel sind rund 85 m lang. Flügel dieser Länge kamen 2026 zu einem Windpark im Sauerland, schräg aufgestellt auf Spezialfahrzeugen und über Steigungen bis 16 %. Die Hauptstraßen nach Allrode von Güntersberge und Friedrichsbrunn steigen höchstens um 7 %, haben aber enge Kurven. Brücken, Ortsdurchfahrten und das letzte Stück über Feldwege sind nicht geprüft.',
+      '<b>Ebenfalls offen:</b> militärische Tiefflüge, Lärm, Denkmäler, das Stromnetz und die Eigentümer.',
       'Mit 800 m zu Wohnhäusern hätten %c Anlagen Platz, mit 1.200 m %d. Ohne die Regel für den Rotmilan wären es %b.']] }
 ];
 const LAST = STEPS.length - 1, CATCH = LAST - 1; // CATCH: the step that shows the official wind areas
