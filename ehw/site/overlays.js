@@ -24,10 +24,10 @@ export const OVERLAYS = {
     import('./companies-data.js').then(m => { p = entries(m, visit).map(r => [r[4], ground(r[4], r[5]), r[5], Math.min(1, Math.hypot(r[4] - 900, r[5] + 160) / 2200)]); o = new THREE.InstancedMesh(new THREE.CylinderGeometry(7, 7, 62, 8).translate(0, 31, 0), new THREE.MeshLambertMaterial({ color: colour('--brand'), emissive: colour('--brand'), emissiveIntensity: .35 }), p.length); o.frustumCulled = false; g.add(o); grow(at); }).catch(() => {});
     return { g, grow };
   },
-  // the hiking trails: all in white, and the Harzer-Hexen-Stieg grows down the valley of the Bode to Thale
+  // the hiking trails around Thale in white, and the Harzer-Hexen-Stieg grows down the valley of the Bode to Thale
   trails() {
     const g = new THREE.Group(); let o = null, at = 0; const grow = k => { at = k; if (o) { o.all.set(3, .85 * k); o.edge.till(k * o.n); o.line.till(k * o.n); } };
-    Promise.all([import('./trails-line.js'), import('./trails-data.js')]).then(([{ course, ribbon }, { TRAILS }]) => { const c = course(TRAILS.find(t => t.id === 'hexenstieg').p[0]); o = { n: c.at(-1)[2], all: ribbon(TRAILS.flatMap(t => t.p.map(course)), { order: 5 }), edge: ribbon([c], { wide: 10, order: 6 }), line: ribbon([c], { wide: 6, color: '#c8321e', order: 7 }) }; g.add(o.all, o.edge, o.line); grow(at); }).catch(() => {});
+    Promise.all([import('./trails-line.js'), import('./trails-data.js')]).then(([{ course, ribbon }, { TRAILS }]) => { const c = course(TRAILS.find(t => t.id === 'hexenstieg').p[0]); o = { n: c.at(-1)[2], all: ribbon(TRAILS.filter(t => t.home).flatMap(t => t.p.map(course)), { order: 5 }), edge: ribbon([c], { wide: 10, order: 6 }), line: ribbon([c], { wide: 6, color: '#c8321e', order: 7 }) }; g.add(o.all, o.edge, o.line); grow(at); }).catch(() => {});
     return { g, grow };
   },
   // the measured roofs of the centre, coloured by what they could yield in a year, as in the view "Solar and wind"

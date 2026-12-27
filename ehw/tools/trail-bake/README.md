@@ -15,6 +15,8 @@ python bake.py ../../../data/trails    # a few seconds, prints one line for each
 | Heights | Laser scan of the state survey, via Mapterhorn, about 3 m a pixel |
 
 - `LIST` in `bake.py` says which trails are shown. A trail is drawn up to 1.5 km beyond the town.
+- `HOME` says what counts as "around Thale": the trails the page opens with. The others come with the choices Villages, Round trails, Long distance and All.
+- `PARTS` holds stretches of a long trail shown as a trail of their own, such as the gorge from Thale to Treseburg on the Harzer-Hexen-Stieg.
 - The longest unbroken line of a trail is its main line, with length, climb, profile and walk. What is left over counts as branches.
 - Climb: heights every 10 m, smoothed over about 100 m, ups and downs under 3 m left out. It gives 118 m for R2 and 130 m for R4; Bodetal Tourismus names 124 m and 129 m.
 - The sign is left out where name and symbol in the map contradict each other.
