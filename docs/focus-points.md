@@ -27,6 +27,8 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `trails.js`, `trails.css` | The hiking trails as a subject: list, texts, height profile, walk along a trail |
 | `trails-line.js` | Lines on the land that stay equally wide on the screen: `ribbon(courses, look)`, also for other routes |
 | `trails-data.js` | Courses, heights, signs and places of the trails, baked by `ehw/tools/trail-bake` |
+| `trails-own.js` | Our own suggested walks, not marked as one trail on site: from the lifts to the Bodetor; baked by `ehw/tools/bodetor-bake/bake.py` |
+| `waldkater.js`, `bodetor.js` | The youth hostel (old Großer Waldkater), the Kleiner Waldkater, the granite towers and the lookout of the Bodetor; measured data in `waldkater-data.js` and `bodetor-data.js`, baked by `ehw/tools/bodetor-bake/bake.py` |
 | `areas.js`, `areas/` | The villages: simple houses from afar, finer land and measured roofs in squares of 3.2 km that load near the camera and are dropped again |
 | `town-roofs.js` | Surveyed heights and roofs of the houses in Thale, used by `town()` in `build.js` and `outskirts()` in `terrain.js` |
 | `villages.js` | The villages as places on the map |

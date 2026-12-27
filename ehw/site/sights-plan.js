@@ -2,6 +2,7 @@
 import { HULLS } from './sights-hulls.js';
 import { AXIS, BASE } from './rampart-data.js';
 import { ZOO } from './zoo-data.js';
+import { PATH } from './bodetor-data.js';
 
 const pairs = a => a.flatMap((v, i) => i % 2 ? [] : [[v, a[i + 1]]]), hold = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 const grow = (P, d) => { const x = P.reduce((s, p) => s + p[0], 0) / P.length, z = P.reduce((s, p) => s + p[1], 0) / P.length; return P.map(p => { const l = Math.hypot(p[0] - x, p[1] - z) || 1; return [p[0] + (p[0] - x) / l * d, p[1] + (p[1] - z) / l * d]; }); };
@@ -17,7 +18,9 @@ const SITES = [
   [[953.5, -263], [989, -292], [972.5, -312.5], [961.5, -303.5], [967, -297], [958, -292], [951, -293.5], [941, -286]],
   [[956, -265], [989, -292], [1000, -268], [968, -256]],
   [[-792, 1298], [-843, 1333], [-862, 1304], [-811, 1269]], // car park deck on the Hexentanzplatz
-  [[-958, 304], [-952, 298], [-942, 298], [-936, 304], [-936, 314], [-942, 320], [-952, 320], [-958, 314]] // Winzenburg tower, with room so that it can be seen
+  [[-958, 304], [-952, 298], [-942, 298], [-936, 304], [-936, 314], [-942, 320], [-952, 320], [-958, 314]], // Winzenburg tower, with room so that it can be seen
+  [[-617, 594], [-625, 623], [-656, 640], [-701, 660], [-722, 652], [-724, 634], [-706, 629], [-664, 611], [-650, 603], [-622, 591]], // youth hostel with its yard
+  [[-742, 685], [-722, 673], [-711, 693], [-733, 707], [-744, 700]] // Kleiner Waldkater
 ], PARK = [[-314, 312], [-262, 316], [-240, 324], [-240, 352], [-257, 368], [-262, 382], [-296, 382], [-306, 406], [-344, 404], [-346, 386], [-333, 370], [-326, 358], [-312, 330]];
 // Tierpark Hexentanzplatz (zoo.js): its trees are measured one by one (terrain.js), its huts and aviaries modelled. The big hall at its eastern corner stays a plain house
 export const inZoo = (x, z) => x > -1575 && x < -1075 && z > 1180 && z < 1570 && hold(ZOO, x, z);
@@ -33,7 +36,9 @@ const near = (x, z) => { if (x < -520 || x > -380 || z < 955 || z > 1050) return
 export const taken = (x, z) => ZOO_HOUSE(x, z) || [...HOUSES, ...SITES, PARK].some(P => hold(P, x, z));
 // no trees here
 const BRIDGE = [[594, -327], [605, -369], [630, -362], [617, -318], [613, -303], [592, -276], [577, -291], [590, -308]]; // Friedensbrücke with the roundabout
-export const clear = (x, z) => hold(BRIDGE, x, z) || Math.abs(near(x, z)?.d ?? 9) < 7.5 || ROOM.some(([P, a, b, c, d]) => x > a && x < b && z > c && z < d && hold(P, x, z));
+const LOOKOUT = [[-746, 742], [-728, 736], [-708, 750], [-710, 764], [-722, 767], [-740, 759]], TRACK = pairs(PATH); // the Bodetor and the footpath up to it
+const onPath = (x, z) => x > -775 && x < -655 && z > 700 && z < 772 && TRACK.some((p, i) => { const q = TRACK[i + 1]; if (!q) return false; const u = q[0] - p[0], v = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * u + (z - p[1]) * v) / (u * u + v * v || 1))); return Math.hypot(p[0] + u * t - x, p[1] + v * t - z) < 2; });
+export const clear = (x, z) => hold(BRIDGE, x, z) || hold(LOOKOUT, x, z) || onPath(x, z) || Math.abs(near(x, z)?.d ?? 9) < 7.5 || ROOM.some(([P, a, b, c, d]) => x > a && x < b && z > c && z < d && hold(P, x, z));
 
 // The measured land under the theatre is older than its rebuilding of 2025: the stage lies level now and the slope follows the rows.
 // Under the Sachsenwall the coarse land is laid flat, since rampart.js draws the bank itself, metre by metre.
