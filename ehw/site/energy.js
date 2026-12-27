@@ -12,6 +12,7 @@ import N from './energy/numbers.js';
 import * as sim from './energy-sim.js';
 import * as find from './energy-find.js';
 import * as left from './energy-left.js';
+import * as open from './energy-land.js';
 
 Object.assign(SRC, {
   iksk: ['Stadt Thale: climate concept 2025, short version (PDF)', 'https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/iKSK_Thale_2025_-_Kurzversion.pdf'],
@@ -19,6 +20,8 @@ Object.assign(SRC, {
   mastr: ['Bundesnetzagentur: Marktstammdatenregister, 9 February 2025, via open-MaStR (dl-de/by-2-0)', 'https://zenodo.org/records/14843222'],
   lod2: ['Buildings and aerial images: © GeoBasis-DE / LVermGeo ST, changed (dl-de/by-2-0)', 'https://www.lvermgeo.sachsen-anhalt.de/'],
   dwd: ['Deutscher Wetterdienst: hourly sun, wind and temperature, changed (CC BY 4.0)', 'https://opendata.dwd.de/'],
+  lau: ['Landesamt für Umweltschutz Sachsen-Anhalt: protected areas, used for the calculation only', 'https://lau.sachsen-anhalt.de/'],
+  cover: ['Land cover: © ESA WorldCover 2021, contains modified Copernicus Sentinel data (CC BY 4.0)', 'https://esa-worldcover.org/'],
   bdappv: ['BDAPPV: labelled images of solar roofs, used to train the search (CC BY 4.0)', 'https://zenodo.org/records/7358126'],
   energy: ['How this was calculated, with all limits (GitHub)', 'https://github.com/DHoffmannOVGU/thale3d/tree/main/energy']
 });
@@ -139,7 +142,7 @@ function mixTab() {
   return `<p class="big" role="status">${pct(s.share)}</p><p>${L('now')}. ${L('paper').replace('%s', pct(s.sum / N.need * 100))}</p>${Object.keys(now).map(set).join('')}<h3>${L('chart')}</h3>
     <div class="legend">${keys.map(k => `<span><i style="background:${MIX[k]}"></i>${T.names[k][W.lang]}</span>`).join('')}<span><i class="line"></i>${L('need')}</span></div>
     <div class="plot"><div class="tip" hidden></div><svg viewBox="0 0 322 164" role="img" aria-label="${L('chart')}">${g}</svg></div>
-    <details><summary>${L('table')}</summary><table><tr><th>${L('month')}</th><th>${L('need')}</th>${keys.map(k => `<th>${T.names[k][W.lang]}</th>`).join('')}</tr>${months.map((o, m) => `<tr><td>${name(m)}</td><td>${num(o.need, 1)}</td>${o.v.map(v => `<td>${num(v, 1)}</td>`).join('')}</tr>`).join('')}</table></details><p class="meta">${L('mixNote')}</p>`;
+    <details><summary>${L('table')}</summary><table><tr><th>${L('month')}</th><th>${L('need')}</th>${keys.map(k => `<th>${T.names[k][W.lang]}</th>`).join('')}</tr>${months.map((o, m) => `<tr><td>${name(m)}</td><td>${num(o.need, 1)}</td>${o.v.map(v => `<td>${num(v, 1)}</td>`).join('')}</tr>`).join('')}</table></details><p class="meta">${L('mixNote')}</p>${open.html()}`;
 }
 function oldTab() {
   const ends = [N.panels[0], N.panels.at(-1)].map(p => num(p[1])), X = y => 30 + (y - 2014) / 12 * 262, Y = v => 132 - v / top * 108, top = Math.max(...N.panels.map(p => p[2])); let g = '';
@@ -168,13 +171,13 @@ const view = {
     const P = W.lang ? [
       'Der Strombedarf stammt aus den Berichten der Stadt für 2022: rund 191,7 GWh. Wir ziehen 113,8 GWh für das Pumpspeicherwerk Wendefurth ab, so bleiben 77,9 GWh. Der Abzug ist unsere Rechnung und nicht von der Stadt bestätigt.',
       'Dächer: Die Landesvermessung misst Dachformen aus der Luft. Wir legen Module in echter Größe auf jede Fläche und rechnen Schatten und Sonne für jede Stunde von 2010 bis 2021. Gut geeignet heißt hier: mindestens 750 kWh je kWp im Jahr. Bäume sind nur in der Kernstadt berücksichtigt.',
-      'Freiflächen (148,5 GWh) und Wind (6 Anlagen, 43,2 GWh) sind Annahmen aus der Wärmeplanung der Stadt. Ob sie so gebaut werden dürfen, ist offen. Grenzen des Stromnetzes sind nicht berücksichtigt.',
+      'Freiflächen (148,5 GWh) und Wind (6 Anlagen, 43,2 GWh) sind Annahmen aus der Wärmeplanung der Stadt. Ob sie so gebaut werden dürfen, ist offen. Wie viel Fläche nicht von vornherein ausfällt, haben wir selbst berechnet: ohne Wald und Siedlung für Solar, mit Abstand zu Gebäuden, Straßen und Wasser. Grenzen des Stromnetzes sind nicht berücksichtigt.',
       'Bisherige Anlagen: Von 80 zufällig gewählten Dächern mit Modulen waren 67 unter den Funden. 24 unklare Funde sind weggelassen. Für die freie Fläche ziehen wir die gefundene Modulfläche ab, mit heutigen Modulen gerechnet. Straßen mit weniger als 15 Adressen oder weniger als drei Anlagen bekommen keine eigene Zahl.'] : [
       'The need for electricity comes from the town’s reports for 2022: about 191.7 GWh. We take off 113.8 GWh for the Wendefurth pumped-storage plant, which leaves 77.9 GWh. This step is our own calculation and not confirmed by the town.',
       'Roofs: the state survey measures roof shapes from the air. We lay panels of real size on every face and calculate shade and sun for every hour of 2010 to 2021. Well suited means at least 750 kWh a year for each kWp here. Trees are included in the town centre only.',
-      'Open land (148.5 GWh) and wind (6 turbines, 43.2 GWh) are assumptions from the town’s heat plan. Whether they may be built is open. Limits of the power grid are not included.',
+      'Open land (148.5 GWh) and wind (6 turbines, 43.2 GWh) are assumptions from the town’s heat plan. Whether they may be built is open. How much land is not ruled out from the start is our own calculation: without forest and settlements for solar, and with distances to buildings, roads and water. Limits of the power grid are not included.',
       'Panels so far: of 80 randomly chosen roofs with panels, 67 were among the finds. 24 unclear finds are left out. For the free area we take off the panel area found, counted as modern modules. Streets with fewer than 15 addresses or fewer than three systems get no figure of their own.'];
-    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'lod2', 'dwd', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
+    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'lod2', 'dwd', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
   }
 };
 export default view;
