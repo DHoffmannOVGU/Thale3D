@@ -32,7 +32,7 @@ const DEF = [
   { id: 'wildlife', n: ['Animals', 'Tiere'], list: ['animals'], top: ['animals'],
     slide: { at: [-1530, 4280], k: ['13', '13'], kl: ['animals to walk, swim and fly along with', 'Tiere, die Sie begleiten können'], view: [[.6, .2, .9], 17], tall: [[.6, .24, .9], 15], wide: 60 } }, // at: the roe deer of animals-wild.js, which appear when the camera comes near; k: the list in animals.js
   // quiet: a page without a button in the header and without a teaser; the map and the page of the towns lead to it
-  { id: 'mini', quiet: true, n: ['Little scenes', 'Kleine Szenen'], p: ['All invented, for fun. One more scene is hidden. Can you find it?', 'Alles ausgedacht, zum Spaß. Eine Szene ist versteckt. Finden Sie sie?'], at: [420, 330], view: [[-.62, .5, .72], 2900], tall: [[-.62, .6, .72], 3300], list: MINI.map(f => f.id), top: [] }
+  { id: 'mini', quiet: true, n: ['Little scenes', 'Kleine Szenen'], p: ['All invented, for fun. Two more scenes are hidden. Can you find them?', 'Alles ausgedacht, zum Spaß. Zwei Szenen sind versteckt. Finden Sie sie?'], at: [420, 330], view: [[-.62, .5, .72], 2900], tall: [[-.62, .6, .72], 3300], list: MINI.map(f => f.id), top: [] }
 ];
 const find = id => FOCUS.find(f => f.id === id) || TOURS.find(f => f.go === id);
 const listed = new Set(DEF.flatMap(g => g.list.map(e => [e].flat()[0])));

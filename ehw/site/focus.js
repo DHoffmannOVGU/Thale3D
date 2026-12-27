@@ -77,7 +77,7 @@ export const FOCUS = [
 ];
 
 // The map with all places (#map), the first stop of the start page. slide: see groups.js
-export const MAP = { id: 'map', at: [-420, 420], n: ['Thale and the Harz', 'Thale und der Harz'], slide: { k: [0, 1].map(() => String(FOCUS.filter(f => !f.load).length)), kl: ['places to discover', 'Orte zum Entdecken'], view: [[.62, .42, -.72], 3600], tall: [[.62, .5, -.72], 3300], wide: 1500 } };
+export const MAP = { id: 'map', at: [-420, 420], n: ['Thale and the Harz', 'Thale und der Harz'], slide: { k: [0, 1].map(() => String(FOCUS.filter(f => !f.load && !f.mini).length)), kl: ['places to discover', 'Orte zum Entdecken'], view: [[.62, .42, -.72], 3600], tall: [[.62, .5, -.72], 3300], wide: 1500 } };
 
 // Tours that belong to a place: its own address opens the place, these open the tour. A button there leads to it (field tour of the place).
 // go = its first stop, for the lists in groups.js

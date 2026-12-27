@@ -1,5 +1,6 @@
 // The small invented scenes (mini-scenes.js) as places on the map, in the form of the entries in focus.js. mini: true lists them on a page
 // of their own, #mini. at: middle, ring: size, reach: from this distance on the scene is there, high: height of its middle above the ground.
+// more: built by mini-more.js, out: in the villages.
 const REAL = ['Invented, for fun, like a scene on a model railway. Only the place is real.', 'Ausgedacht, zum Spaß, wie eine Szene auf einer Modelleisenbahn. Nur der Ort ist echt.'];
 const scene = (id, at, ring, reach, up, view, n, sub, k, t, more) => ({ id, mini: true, at, ring, reach, up, view, n, sub, k, t, s: [], real: REAL, ...more });
 export const PLACES = [
@@ -19,7 +20,32 @@ export const PLACES = [
     ['Nine witches practise flying in formation above the Hexentanzplatz. The last one is still learning.', 'Neun Hexen üben über dem Hexentanzplatz den Formationsflug. Die letzte lernt es noch.'], { high: 32, lift: 28 }),
   scene('mini-balloons', [250, 480], 420, 1900, 190, [[.3, .3, .9], 620], ['Balloons over Thale', 'Ballons über Thale'], ['And paragliders by the gorge', 'Und Gleitschirme am Bodetal'], ['Up and away', 'Leinen los'],
     ['Four hot-air balloons drift slowly over the town, and paragliders circle beside the Hexentanzplatz.', 'Vier Heißluftballons treiben langsam über die Stadt, und neben dem Hexentanzplatz kreisen Gleitschirme.'], { high: 240, lift: 190 }),
-  // not on the list: visitors have to find it
-  scene('mini-secret', [2880, -600], 34, 700, 26, [[.6, .3, .75], 60], ['Well, well', 'Na so was'], ['You found it', 'Gefunden'], ['You found it!', 'Gefunden!'], ['We cannot explain this one either.', 'Das können wir uns auch nicht erklären.'], { high: 14, secret: true })
+  scene('mini-penguins', [-206, 13], 30, 520, 12, [[-.35, .75, .8], 34], ['Penguins at the Eis-Alm', 'Pinguine an der Eis-Alm'], ['Queueing for ice cream', 'Anstehen für ein Eis'], ['One scoop each', 'Für jeden eine Kugel'],
+    ['26 penguins walk to the ice cream parlour in single file and come back with a cone each. Nobody knows where they live.', '26 Pinguine watscheln im Gänsemarsch zur Eisdiele, und jeder kommt mit einer Waffel zurück. Wo sie wohnen, weiß niemand.'], { more: true }),
+  scene('mini-gnomes', [82, 150], 30, 520, 12, [[-.3, .62, .75], 38], ['March of the gnomes', 'Aufstand der Zwerge'], ['In the Friedenspark', 'Im Friedenspark'], ['More pointed hats!', 'Mehr Zipfelmützen!'],
+    ['The garden gnomes have had enough of standing still. They march round the lawn with banners and demand more moss.', 'Die Gartenzwerge haben genug vom Stillstehen. Mit Schildern ziehen sie um die Wiese und fordern mehr Moos.'], { more: true }),
+  scene('mini-dragon', [-1050, 790], 170, 1500, 190, [[.8, .2, -.45], 250], ['Dragon in the gorge', 'Drache im Bodetal'], ['Quite friendly', 'Ganz freundlich'], ['It only wants to play', 'Der will nur spielen'],
+    ['A green dragon flies its rounds above the Bode gorge. Now and then it has to clear its throat.', 'Ein grüner Drache dreht seine Runden über dem Bodetal. Ab und zu muss er sich räuspern.'], { more: true, high: 185, lift: 180 }),
+  scene('mini-dig', [4145, 654], 30, 650, 14, [[.1, .75, .8], 38], ['A giant in the field', 'Ein Riese im Acker'], ['By the Teufelsmauer', 'An der Teufelsmauer'], ['The dog has a bone', 'Der Hund hat einen Knochen'],
+    ['Researchers uncover a dinosaur with a very long neck. One bone is missing, and the dog knows why.', 'Forschende legen einen Dinosaurier mit sehr langem Hals frei. Ein Knochen fehlt, und der Hund weiß, warum.'], { more: true, out: true, real: ['Invented, for fun. No such skeleton was found here. Only the place is real.', 'Ausgedacht, zum Spaß. Ein solches Skelett wurde hier nicht gefunden. Nur der Ort ist echt.'] }),
+  scene('mini-rocket', [3360, 1412], 48, 900, 24, [[.62, .4, .75], 58], ['Rocket from the back garden', 'Rakete aus dem Garten'], ['Near Neinstedt', 'Bei Neinstedt'], ['3, 2, 1 …', '3, 2, 1 …'],
+    ['A few neighbours have built a rocket in the shed. It takes off about once a minute, and so far it has always come back.', 'Ein paar Nachbarn haben im Schuppen eine Rakete gebaut. Sie startet etwa einmal pro Minute und ist bisher immer zurückgekommen.'], { more: true, out: true, lift: 7 }),
+  scene('mini-knights', [3003, 3034], 45, 750, 16, [[.3, .55, .8], 52], ['The great tournament', 'Das große Ritterturnier'], ['At Stecklenberg', 'Bei Stecklenberg'], ['Red against blue', 'Rot gegen Blau'],
+    ['Two knights ride at each other with lowered lances, and both miss every time. The king is amused all the same.', 'Zwei Ritter reiten mit gesenkter Lanze aufeinander zu und verfehlen sich jedes Mal. Der König amüsiert sich trotzdem.'], { more: true, out: true }),
+  scene('mini-cinema', [3400, -1449], 42, 750, 18, [[.85, .42, -.3], 56], ['Open-air cinema', 'Freiluftkino'], ['Near Warnstedt', 'Bei Warnstedt'], ['The Monster of the Harz', 'Das Ungeheuer vom Harz'],
+    ['Cars and picnic blankets stand in front of the big screen. The film is a classic: first the monster chases the man, then the man chases the monster.', 'Autos und Picknickdecken stehen vor der großen Leinwand. Der Film ist ein Klassiker: Erst jagt das Ungeheuer den Mann, dann der Mann das Ungeheuer.'], { more: true, out: true }),
+  scene('mini-maze', [5137, -5019], 48, 800, 16, [[-.45, .85, .5], 72], ['Lost in the maize', 'Verirrt im Mais'], ['Near Westerhausen', 'Bei Westerhausen'], ['Which way is out?', 'Wo geht es raus?'],
+    ['There is a way through this maze to the tower in the middle. Some of these people have been looking for it since this morning.', 'Durch diesen Irrgarten führt ein Weg zum Turm in der Mitte. Manche hier suchen ihn seit heute Morgen.'], { more: true, out: true }),
+  scene('mini-race', [-1996, 5768], 52, 800, 16, [[.5, .66, .6], 90], ['Soapbox race', 'Seifenkistenrennen'], ['At Friedrichsbrunn', 'Bei Friedrichsbrunn'], ['Banana against bathtub', 'Banane gegen Badewanne'],
+    ['A bathtub, a banana, a hot dog, a duck, a cheese and a rocket race down the hill. Steering is a matter of luck.', 'Badewanne, Banane, Hotdog, Ente, Käse und Rakete rasen den Hang hinunter. Lenken ist Glückssache.'], { more: true, out: true }),
+  scene('mini-santa', [-7542, 4292], 30, 650, 14, [[.25, .6, .85], 41], ['Santa on holiday', 'Weihnachtsmann im Urlaub'], ['Camping at Allrode', 'Camping bei Allrode'], ['Do not disturb', 'Bitte nicht stören'],
+    ['Somebody has to rest before the busy season. The elves play football, the reindeer graze, and the red trousers hang on the line.', 'Vor der Hauptsaison muss man sich ausruhen. Die Wichtel spielen Fußball, die Rentiere grasen, und die rote Hose hängt auf der Leine.'], { more: true, out: true }),
+  scene('mini-lake', [-6860, -3560], 60, 950, 14, [[.5, .4, -.7], 62], ['Something in the lake', 'Etwas ist im See'], ['Wendefurth reservoir', 'Talsperre Wendefurth'], ['It wears a hat', 'Es trägt Hut'],
+    ['The creature in the reservoir wears a sun hat and glasses so that nobody recognises it. It almost works.', 'Das Wesen im Stausee trägt Sonnenhut und Brille, damit es niemand erkennt. Das klappt fast.'], { more: true, out: true }),
+  scene('mini-bears', [-5317, 1266], 22, 520, 10, [[.5, .6, .7], 26], ['Teddy bears’ picnic', 'Picknick der Teddybären'], ['At Treseburg', 'Bei Treseburg'], ['Honey for everyone', 'Honig für alle'],
+    ['Nine bears sit around the honey pot, one juggles and one dances. Behind the hedge people hold their breath.', 'Neun Bären sitzen um den Honigtopf, einer jongliert, und einer tanzt. Hinter der Hecke halten Leute den Atem an.'], { more: true, out: true }),
+  // not on the list: visitors have to find them
+  scene('mini-secret', [2880, -600], 34, 700, 26, [[.6, .3, .75], 60], ['Well, well', 'Na so was'], ['You found it', 'Gefunden'], ['You found it!', 'Gefunden!'], ['We cannot explain this one either.', 'Das können wir uns auch nicht erklären.'], { high: 14, secret: true }),
+  scene('mini-yeti', [-6775, -1118], 18, 480, 10, [[.8, .4, .5], 24], ['Who was that?', 'Wer war das?'], ['You found it', 'Gefunden'], ['You found it!', 'Gefunden!'], ['Whenever they look the other way, somebody waves.', 'Immer wenn sie wegschauen, winkt jemand.'], { secret: true, more: true })
 ];
 export const MINI = PLACES.filter(p => !p.secret);
