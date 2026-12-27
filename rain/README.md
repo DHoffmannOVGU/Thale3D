@@ -85,7 +85,7 @@ Kilometres of the 46 km of streets in town with this much water or more, at the 
 |---|---|---|
 | Normal soil, today | 3.9 | 0.8 |
 | Normal soil, all measures | 2.4 | 0.2 |
-| Normal soil, only basins and fields | @CB1 | @CB3 |
+| Normal soil, only basins and fields | 3.0 | 0.3 |
 | Nothing seeps in, today | 23.4 | 9.7 |
 
 A first attempt with three basins and wider outlets only brought 3.9 down to 3.0 km, because a second stream joins the Silberbach below the main basin. Part of what remains are shallow puddles, which the sewers (left out here) would partly drain. The case "nothing seeps in" is not shown in the view; it only gives one figure for the text, and has not been calculated with the measures.
