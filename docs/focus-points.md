@@ -119,11 +119,11 @@ Only list a focus point once it has real content.
 
 The miniature life (cars, people, the wedding, the shows) belongs to today's town only and is invented. `mini.js` runs it and holds the on and off switch, `mini-traffic.js` the streets, `mini-folk.js` the figures and vehicles. It is hidden in every historical view and while a legend is open.
 
-1. Add an entry to `mini-places.js`: id beginning with `mini-`, place, size, distance from which it is there, camera and both languages. It then appears on `#mini` by itself. `secret: true` leaves it off the list, `out: true` puts it under the villages, `more: true` says that it is built in `mini-more.js`.
+1. Add an entry to `mini-places.js`: id beginning with `mini-`, place, size, distance from which it is there, camera and both languages. It then appears on `#mini` by itself. `secret: true` leaves it off the list, `out: true` puts it under the villages, `more: true` says that it is built in `mini-more.js`, `town: true` in `mini-town.js` (lantern procession, Thalix, kindergarten and police, change of shift, teddy clinic, day out, school class).
 2. Add a function with the same id to `SCENES` in `mini-more.js` (the first eight and the UFO are in `mini-scenes.js`). It gets an empty group and returns `{ seat, move }`: `seat()` puts things on the ground and runs again if the ground changes, `move(t)` moves them, `t` in seconds.
 3. Say what is real and what is invented (`real`). Do not stage a real person, a real company or a real event.
 
-`mini-lights.js` hangs a light above every scene that is not secret, by itself. `mini-rescue.js` is the fire brigade's round: a list of chapters (`STORY`), each a drive or a rescue; `rides: true` lets the camera go along, `glade` opens the trees in the way. Every story should end well and give hope.
+Nothing hangs or glows above a scene; its figures are only a touch warmer in colour (`warm()` in `mini-folk.js`). `mini-rescue.js` is the fire brigade's round: a list of chapters (`STORY`), each a drive or a rescue; `rides: true` lets the camera go along, `glade` opens the trees in the way. Every story should end well and give hope. A scene that needs the cars to wait puts its stretch of road into `traffic.stops` under its own name. Thalix is an own drawing, not the original figure. `gates.js` holds the level crossings: the barriers follow `train.due(x, t, seconds)`, cars wait through `traffic.stops`, walkers through `traffic.gates`; a new crossing is one line in `LIST`.
 
 A scene is built only when the camera comes near. Draw many figures with `crowd()`, which needs one draw call per kind.
 

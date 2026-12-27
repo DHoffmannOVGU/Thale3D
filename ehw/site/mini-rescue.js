@@ -91,7 +91,7 @@ export const SCENES = {
       let way = s, g = u; if (!s.go) { const e = STORY[n - 1]; way = e?.go ? e : STORY.slice(0, n).reverse().find(q => q.go) || STORY[1]; g = way === STORY[1] && n < 1 ? 0 : 1e9; } const m = n ? min(way.way.L, g > way.d ? way.way.L : gone(way, g)) : 0, back = way.go < 0, [x, z, h] = way.way.at(m), f = back ? h + PI : h;
       let pass = 0; if (s.go > 0) for (const c of traffic.cars) if (c.x !== undefined) { const a = c.x - x, b = c.z - z, along = a * cos(f) + b * sin(f), side = b * cos(f) - a * sin(f); if (along > -9 && along < 17 && abs(side) < 2.6 && cos((c.h || 0) - f) > .3) pass = -3.1; } off3 += (pass - off3) * min(1, dt * 2.4); const X = x - sin(f) * off3, Z = z + cos(f) * off3;
       const l = 2.6, yf0 = ground(X + cos(f) * l, Z + sin(f) * l), yb = ground(X - cos(f) * l, Z - sin(f) * l), y = (yf0 + yb) / 2 + UP; car.position.set(X, y, Z); car.rotation.set(0, -f, atan2(yf0 - yb, 2 * l), 'YZX'); hull.position.y = s.go ? .02 * abs(sin(t * 11)) : 0; blue.visible = act !== 'end';
-      stop.length = 0; if (n && act !== 'end') stop.push([X, Z, 6.5]); if (act === 'ducks') stop.push([DUCKS[0] - 2, DUCKS[1] + 1, 4]); traffic.halt = { list: stop, t };
+      stop.length = 0; if (n && act !== 'end') stop.push([X, Z, 6.5]); if (act === 'ducks') stop.push([DUCKS[0] - 2, DUCKS[1] + 1, 4]); traffic.stops.rescue = { list: stop, t };
       const L = act ? 1 : 0, door = [X + cos(f) * 1.5 - sin(f) * -1.9, Z + sin(f) * 1.5 + cos(f) * -1.9]; if (!L || act === 'alarm') for (let i = 0; i < 6; i++) crew.hide(i);
       eye.set(X, y + 1.5, Z); hearts.visible = false; puffs.visible = water.visible = fire.visible = false; ladders.set(eye, eye, 0);
 
