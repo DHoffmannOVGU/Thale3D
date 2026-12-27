@@ -30,6 +30,11 @@ LIST = {
     15572037: ('37e', 'p', 'Altenbrak – Hasselfelde'), 15572546: ('roter-stein', 'p', 'Altenbrak – Roter Stein viewpoint', 'Altenbrak – Aussicht Roter Stein'), 15572036: ('harzkoehler', 'p', 'Altenbrak – Stemberghaus'), 15666895: ('24a', 'p', 'Blankenburg – Wendefurth'), 2677792: ('24b', 'p', 'Wendefurth – Hasselfelde'),
 }
 
+# Stretches of a long trail that people walk as a trail of their own: address, group, name, relation, from the point nearest this place on to the end
+PARTS = [('bodetal', 'p', 'Bode gorge: Thale – Treseburg', 'Bodetal: Thale – Treseburg', 22603, 'Treseburg')]
+# Around Thale: starts, ends or turns within this many metres of the town centre or the two crags, and does not leave the area; long trails never count
+HOME = {'Thale': 1200, 'Hexentanzplatz': 600, 'Roßtrappe': 1000}
+
 # Centres of the places in the names, to turn every line into the direction of its name
 PLACE = {k: world(p) for k, p in {'Thale': (11.0365, 51.7490), 'Treseburg': (10.9690, 51.7205), 'Hexentanzplatz': (11.0262, 51.7330), 'Roßtrappe': (11.0187, 51.7352), 'Altenbrak': (10.9420, 51.7255), 'Friedrichsbrunn': (11.0420, 51.6900), 'Georgshöhe': (11.0546, 51.7330),
     'Stecklenberg': (11.0860, 51.7330), 'Lauenburg': (11.0730, 51.7255), 'Neinstedt': (11.0880, 51.7500), 'Timmenrode': (11.0000, 51.7720), 'Wienrode': (10.9780, 51.7560), 'Quedlinburg': (11.1470, 51.7890), 'Bad Suderode': (11.1200, 51.7300), 'Teufelsmauer': (11.0824, 51.7579), 'Viktorshöhe': (11.0826, 51.6863),
@@ -130,27 +135,30 @@ def sign(t):
     return None if code and word and code != word else code or word
 
 routes = {r['id']: r for r in json.load(open(D + 'routes.json'))}; out = []; seen = set()
-for i, (key, group, en, *de) in LIST.items():
+for i, key, group, en, de, start in [(i, k, g, en, [de], start) for k, g, en, de, i, start in PARTS] + [(i, k, g, en, de, None) for i, (k, g, en, *de) in LIST.items()]:
     r = routes[i]; t = r['tags']; ids = [w for w, role in r['ways'] if role in ('', 'main', 'forward', 'backward')]; lost = sum(w not in ways for w in ids)
     whole, rest = chain(pieces(ids)); part = cut(whole); rest = [q for c in rest if (q := cut(c))]
-    ends = [PLACE[k] for k in en.split(' – ') if k in PLACE] if group == 'p' and ' – ' in en else []; a, b = (ends[0], ends[-1]) if len(ends) > 1 else (None, PLACE.get(TO.get(key)))
+    if start:  # only this stretch, without branches
+        k = min(range(len(part)), key=lambda k: dist(part[k], PLACE[start])); part = max(part[:k + 1], part[k:], key=lambda c: -dist(c[0] if c[-1] == part[k] else c[-1], PLACE['Thale'])); whole, rest = part, []
+    ends = [PLACE[k] for k in en.split(': ')[-1].split(' – ') if k in PLACE] if group == 'p' and ' – ' in en else []; a, b = (ends[0], ends[-1]) if len(ends) > 1 else (None, PLACE.get(TO.get(key)))
     turned = b and (dist(part[0], b) - (dist(part[0], a) if a else 0) < dist(part[-1], b) - (dist(part[-1], a) if a else 0)); part = part[::-1] if turned else part
-    closed = dist(whole[0], whole[-1]) < 40; full = lost < 3 and length(part) > .995 * length(whole); L = length(part)
+    closed = dist(whole[0], whole[-1]) < 40; full = bool(start) or lost < 3 and length(part) > .995 * length(whole); L = length(part)
     y, up, down = climb(part); prof = even(part, L / 80); ph = np.interp(np.linspace(0, 1, 81), np.linspace(0, 1, len(y)), y)
     simple = lambda c: np.array(shapely.LineString(c).simplify(1.2).coords)
     def pack(c): q = np.round(simple(c)).astype(int); return ' '.join(map(str, np.diff(q, axis=0, prepend=[[0, 0]]).ravel()))
     o = {'id': key, 'osm': i, 'g': group, 'n': [en, de[0] if de else en], 'len': round(L), 'up': int(round(up, -1)), 'down': int(round(down, -1)), 'h': [round(float(v)) for v in ph], 'p': [pack(part)] + [pack(c) for c in rest], 'at': along(part)}
     if closed: o['loop'] = 1
+    if group != 'l' and full and any(dist(e, PLACE[k]) < m for e in (part[0], part[-1]) for k, m in HOME.items()): o['home'] = 1
     if not full: o['cut'] = 1
     if key not in PLAIN and (s := sign(t)): o['sign'] = s
     if re.fullmatch(r'\d\d ?[A-Z]', t.get('ref', '')): o['ref'] = t['ref'].replace(' ', '')
     out.append(o); assert key not in seen; seen.add(key)
-    print(f"{key:28} {L / 1000:5.1f} km (tag {t.get('distance')}) up {up:4.0f} down {down:4.0f} lost {lost} branches {[round(length(c)) for c in rest]} {'loop' if closed else ''} {'cut' if not full else ''} {o.get('sign')} {'turned' if turned else ''} {[round(dist(part[0], a)), round(dist(part[-1], b))] if a else ''} {[q[0] for q in o['at']]}")
+    print(f"{key:28} {L / 1000:5.1f} km (tag {t.get('distance')}) up {up:4.0f} down {down:4.0f} lost {lost} branches {[round(length(c)) for c in rest]} {'loop' if closed else ''} {'home' if 'home' in o else ''} {'cut' if not full else ''} {o.get('sign')} {'turned' if turned else ''} {[round(dist(part[0], a)), round(dist(part[-1], b))] if a else ''} {[q[0] for q in o['at']]}")
 used = {w for r in routes.values() for w, _ in r['ways'] if w in ways}  # every marked trail in the map, each path counted once, inside the town only
 net = unary_union([shapely.LineString(c) for w in used for c in ways[w]]).intersection(town).length; count = sum(any(shapely.LineString(c).intersects(town) for w, _ in r['ways'] for c in ways.get(w, [])) for r in routes.values()); print('marked paths in the town', round(net / 1000, 1), 'km,', count, 'trails touch it')
 with open(OUT, 'w') as f:
     f.write('// Generated by ehw/tools/trail-bake/bake.py, do not edit. Courses: © OpenStreetMap contributors (ODbL 1.0), state of ' + max(r['changed'] for r in routes.values()) + '; heights: © LVermGeo Sachsen-Anhalt via Mapterhorn (dl-de/by-2-0), changed.\n')
-    f.write('// len, up, down in metres; h: 81 heights above sea level, evenly spaced; p: main line, then branches, in metres as differences x z; at: places [name, metres from the start, kind]\n')
+    f.write('// len, up, down in metres; h: 81 heights above sea level, evenly spaced; p: main line, then branches, in metres as differences x z; at: places [name, metres from the start, kind]; home: around Thale itself\n')
     f.write(f"export const STATE = '{max(r['changed'] for r in routes.values())}', NET = {round(net / 1000)}; // NET: km of marked paths inside the town, each counted once\n")
     f.write('export const TRAILS = [\n' + ',\n'.join('  ' + json.dumps(o, ensure_ascii=False, separators=(',', ':')) for o in out) + '\n];\n')
 print(len(out), 'trails', os.path.getsize(OUT) // 1000, 'kB')

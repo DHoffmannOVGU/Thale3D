@@ -2,6 +2,7 @@
 // A use case with a single entry opens that entry at once. An id that does not exist yet is skipped, so a new subject shows up here once focus.js has it.
 import { FOCUS, TOURS, MAP } from './focus.js';
 import { VILLAGES } from './villages.js';
+import { MINI } from './mini-places.js';
 
 // list = ids from focus.js, or [address of a tour, or id, when it began]; at and view = camera of the page, tall = the same for upright phones
 // top = the most important ones, whose names stand on the start page. Keep it to two or so
@@ -19,12 +20,16 @@ const DEF = [
   { id: 'visitors', n: ['Stay & eat', 'Übernachten & Essen'], list: ['visit'], top: ['visit'],
     slide: { at: [500, 150], g: 'visit', k: ['241', '241'], kl: ['places to stay and eat', 'Unterkünfte und Lokale'], view: [[.62, .7, .72], 1900], wide: 1500 } },
   { id: 'hiking', n: ['Trails', 'Wandern'], list: ['trails'], top: ['trails'],
-    slide: { at: [-2300, 900], g: 'trails', k: ['243 km', '243 km'], kl: ['of marked hiking paths in the town', 'markierte Wanderwege im Stadtgebiet'], view: [[-.16, .8, .62], 6900], tall: [[-.16, .8, .62], 5200], wide: 1500 } }, // k: NET in trails-data.js
+    slide: { at: [-2300, 900], g: 'trails', k: ['13 trails', '13 Wege'], kl: ['marked around Thale, and 59 more in the area', 'markiert rund um Thale, dazu 59 weitere in der Umgebung'], view: [[-.16, .8, .62], 6900], tall: [[-.16, .8, .62], 5200], wide: 1500 } }, // k: trails with "home" in trails-data.js, and the rest
   { id: 'energy', n: ['Energy', 'Energie'], list: ['energy'], top: ['energy'],
     slide: { at: [430, -330], g: 'sun', k: ['94 GWh', '94 GWh'], kl: ['a year possible from roofs (estimate)', 'im Jahr von Dächern möglich (Schätzung)'], view: [[-.35, .7, .8], 950], wide: 1000 } },
   { id: 'nature', n: ['Nature', 'Natur'], p: ['A deep granite gorge and Germany’s Natural Wonder of 2026 lie right outside the town.', 'Eine tiefe Granitschlucht und Deutschlands Naturwunder 2026 liegen direkt vor der Stadt.'], at: [1300, 700], view: [[.55, .45, -.75], 5200], tall: [[.92, .5, -.34], 7000], 
-    list: ['bodetal', 'teufelsmauer', 'rosstrappe', 'hexentanzplatz', 'animals', 'forest', 'rain'], top: ['bodetal', 'teufelsmauer'],
-    slide: { at: FOCUS.find(f => f.id === 'bodetal').at, g: 'gorge', k: ['280 m', '280 m'], kl: ['deep, roughly: the Bode gorge', 'tief, ungefähr: das Bodetal'], view: [[.72, .52, -.5], 1400], wide: 900 } } // what is worth seeing comes first, then losses and risks, told just as honestly
+    list: ['bodetal', 'teufelsmauer', 'rosstrappe', 'hexentanzplatz', 'forest', 'rain'], top: ['bodetal', 'teufelsmauer'],
+    slide: { at: FOCUS.find(f => f.id === 'bodetal').at, g: 'gorge', k: ['280 m', '280 m'], kl: ['deep, roughly: the Bode gorge', 'tief, ungefähr: das Bodetal'], view: [[.72, .52, -.5], 1400], wide: 900 } }, // what is worth seeing comes first, then losses and risks, told just as honestly
+  { id: 'wildlife', n: ['Animals', 'Tiere'], list: ['animals'], top: ['animals'],
+    slide: { at: [-1530, 4280], k: ['12', '12'], kl: ['animals to walk, swim and fly along with', 'Tiere, die Sie begleiten können'], view: [[.6, .2, .9], 17], tall: [[.6, .24, .9], 15], wide: 60 } }, // at: the roe deer of animals-wild.js, which appear when the camera comes near; k: the list in animals.js
+  // quiet: a page without a button in the header and without a teaser; the map and the page of the towns lead to it
+  { id: 'mini', quiet: true, n: ['Little scenes', 'Kleine Szenen'], p: ['All invented, for fun. One more scene is hidden. Can you find it?', 'Alles ausgedacht, zum Spaß. Eine Szene ist versteckt. Finden Sie sie?'], at: [420, 330], view: [[-.62, .5, .72], 2900], tall: [[-.62, .6, .72], 3300], list: MINI.map(f => f.id), top: [] }
 ];
 const find = id => FOCUS.find(f => f.id === id) || TOURS.find(f => f.go === id);
 const listed = new Set(DEF.flatMap(g => g.list.map(e => [e].flat()[0])));
@@ -38,5 +43,5 @@ export const here = { g: null };
 export function enter(f) { const own = g => g.list.includes(f); here.g = !f ? null : GROUPS.includes(f) ? f : here.g && own(here.g) ? here.g : GROUPS.find(own) || null; return here.g; }
 
 // The stops of the start page: the open map, then one teaser for each use case
-export const STOPS = [MAP, ...GROUPS];
+export const STOPS = [MAP, ...GROUPS.filter(g => !g.quiet)];
 export const TOP = GROUPS.flatMap(g => g.top.map(id => ({ f: FOCUS.find(f => f.id === id), g }))).filter(t => t.f);
