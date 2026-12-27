@@ -31,7 +31,7 @@ def split(f):
 ADDR, STREET = collections.defaultdict(list), collections.defaultdict(list)
 for a in read('address'):
     if 'Thale' in a['address_levels'][-1]['value']:
-        g = shapely.from_wkb(a['geometry']); p = (g.x, g.y, a['street']); ADDR[key(a['street']), a['number'].replace(' ', '').lower()].append(p); STREET[key(a['street'])].append(p)
+        g = shapely.from_wkb(a['geometry']); p = (g.x, g.y, a['street'], int(re.match(r'\d*', a['number'])[0] or 0)); ADDR[key(a['street']), a['number'].replace(' ', '').lower()].append(p); STREET[key(a['street'])].append(p)
 def locate(street, no, near=None):
     h = ADDR.get((key(street), no)) or ADDR.get((key(street), re.sub('[a-z]', '', no))) or []
     q = min(h, key=lambda q: dist(near, q)) if h and near else h[0] if h else None
@@ -44,6 +44,8 @@ for r in read('place'):
     if TOWN.contains(g):
         r['at'] = g.x, g.y; r['street'], r['no'] = split((r['addresses'] or [{}])[0].get('freeform')); r['key'] = key(r['street'])
         if q := locate(r['street'], r['no'], r['at']): r['at'], r['street'], r['hit'] = q[:2], q[2], 1
+        elif r['no'] and (q := [q for q in STREET[r['key']] if part(*q[:2]) == part(*r['at'])]) and min(dist(r['at'], p) for p in q) > 300:  # unknown house number, and the place is far off its street
+            r['at'] = min(q, key=lambda q: (abs(q[3] - int(re.match(r'\d*', r['no'])[0] or 0)), dist(r['at'], q)))[:2]
         P.append(r)
 P.sort(key=lambda r: r['id'])
 

@@ -5,6 +5,7 @@ import { ground } from './terrain.js';
 import { $, stage, cam, ctl, land, light, W, goto, follow, outside, ren, root, size } from './world.js';
 import { today } from './thale.js';
 import { FOCUS } from './focus.js';
+import { folding, folded, side } from './phone.js';
 import { CATS, PARTS, ROWS, STATS } from './companies-data.js';
 
 Object.assign(SRC, {
@@ -64,7 +65,7 @@ let box, map, g;
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'companies.css'; const styled = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css); await styled; // the camera is set by the size of the panel
 function make() {
   map = document.createElement('canvas'); map.id = 'firmMap'; map.setAttribute('aria-hidden', 'true'); g = map.getContext('2d'); ren.domElement.after(map);
-  box = document.createElement('section'); box.id = 'firms'; box.tabIndex = -1; stage.append(box);
+  box = document.createElement('section'); box.id = 'firms'; box.tabIndex = -1; stage.append(box); folding(['firms'], size);
   box.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if ('cat' in d) { if (!d.cat) F.cats.clear(); else F.cats.has(d.cat) ? F.cats.delete(d.cat) : F.cats.add(d.cat); filter(); }
@@ -105,9 +106,9 @@ function pick(f, fly) { sel = f; list(); W.dirty = true; if (fly) { const d = ca
 let dots = []; const colour = k => getComputedStyle(root).getPropertyValue(k).trim(); let ink = {};
 const at = (cx, cy, slack) => { const s = stage.getBoundingClientRect(), x = cx - s.left, y = cy - s.top; let best = null, d = 1e9; for (const o of dots) { const q = Math.hypot(o.x - x, o.y - y) - o.r; if (q < slack && q < d) { d = q; best = o; } } return best; };
 function tap(cx, cy, slack) {
-  const o = at(cx, cy, slack); if (!o) return; if (o.f.length === 1) { pick(o.f[0]); return; }
+  const o = at(cx, cy, slack); if (!o) return; if (folded()) box.querySelector('.folder').click(); if (o.f.length === 1) { pick(o.f[0]); return; }
   const span = Math.max(...o.f.map(f => Math.hypot(f.x - o.f[0].x, f.z - o.f[0].z)));
-  if (span < 12 || cam.position.distanceTo(ctl.target) < 260) { sel = null; group = o.f; list(); } else fit(o.f, 900);
+  if (span < 60 || cam.position.distanceTo(ctl.target) < 260) { sel = null; group = o.f; list(); } else fit(o.f, 900);
 }
 const v = cam.position.clone();
 function place() {
@@ -138,7 +139,7 @@ const view = {
   },
   hide() { root.classList.remove('firms'); today(false); land.tags.children.forEach(s => { s.visible = true; }); g.clearRect(0, 0, 1e5, 1e5); dots = []; ren.domElement.style.cursor = ''; },
   text: () => shell(), theme: () => { if (box) inks(); }, frame: () => follow(0), place,
-  size(w, h) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); if (innerWidth > 760) cam.setViewOffset(w, h, -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
+  size(w, h) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
   about() {
     const de = W.lang, let_ = n(f => f.c === 'let'), N = FIRMS.length, k = [1, 2, 3, 4].map(i => n(f => f.st === i)), P = de ? [
       `Die Karte zeigt ${N} Einträge im Gebiet der Stadt Thale mit allen Ortsteilen, darunter ${let_} Ferienwohnungen und Ferienhäuser. Sie ist kein amtliches Verzeichnis. Ein vollständiges, offenes Verzeichnis gibt es nicht.`,
