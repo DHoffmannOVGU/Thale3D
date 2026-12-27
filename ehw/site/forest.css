@@ -1,0 +1,15 @@
+/* The forest map (forest.js), loaded with it. */
+.woods :is(#tWorks,#tTour,#tProd,#tPhoto,#panel,#labels,#eras,#key,#cert,#lab,#harz),:root:not(.woods) #woods{display:none!important}
+#woods{position:absolute;left:16px;top:16px;width:340px;max-height:calc(100% - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:12px;padding:18px 20px;outline-offset:-3px}
+#woods h2{font:600 30px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:0 0 10px}#woods p{margin:0 0 12px}#woods .big{font:600 48px/1 "Barlow Condensed",Barlow,sans-serif;margin:0;color:var(--figure)}#woods .lead{font-weight:600}#woods .meta{color:var(--soft);font-size:14px;margin-top:12px}
+.wy{display:flex;gap:4px;margin:0 0 14px}.wy button{flex:1;padding:0;background:none;color:var(--ink);text-shadow:none;font:700 21px/1 "Barlow Condensed",Barlow,sans-serif;box-shadow:inset 0 0 0 1px var(--line)}.wy button[aria-pressed=true]{background:var(--brand);color:var(--on-brand);text-shadow:var(--edge);box-shadow:none}
+.wk{display:grid;gap:4px;margin:0 0 12px;font-size:15px}.wk span{display:flex;gap:8px;align-items:center}.wk span:first-child i{border-radius:50%}
+@media(max-width:760px){
+  #woods{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:44%;padding:12px 14px;font-size:15px;line-height:1.4}#woods h2{font-size:23px;margin:0 0 6px}#woods p{margin:0 0 8px}.wy{margin:0 0 8px}
+  #woods .big{display:inline;font-size:27px}#woods .lead{display:inline;margin-left:6px}#woods .wt{margin-top:6px}.wk{font-size:14px}
+}
+@media(max-height:500px) and (orientation:landscape){#woods{left:8px;right:auto;top:8px;bottom:auto;width:min(290px,40%);max-height:calc(100% - 16px);padding:10px 14px;font-size:15px}#woods h2{font-size:23px}#woods .big{font-size:30px}}
+@media (max-width:760px),(max-height:500px) and (orientation:landscape){
+  #woods .folder{display:grid;place-items:center;float:right;position:sticky;top:-10px;z-index:1;width:44px;height:36px;min-height:0;margin:-10px -12px -8px 4px;padding:0;background:var(--card);color:var(--ink);text-shadow:none}
+  .fold #woods>:not(.folder,h2,.wy){display:none}.fold #woods .wy{margin:0}
+}

@@ -12,13 +12,15 @@ Before using something, check the licence column and add the source to `CREDITS.
 | State survey, flights of 1945: no. 366bs315121_110, 366bs314921_103 and _104 | The whole ironworks, about 1.1 m a pixel | same | Small buildings are blurred. No photos of Thale from 1944, 1946 or 1955 in the free offer |
 | Landesarchiv NRW, RW 0229 (Hansa Luftbild), 13 oblique photos of 1 June 1927, July and August 1929; `fetch.py photos` | Town with the Bode weir and freight yard (19278), church in the park (26849), gorge and town (26851), Hexentanzplatz and the hotels | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), Landesarchiv NRW, Abteilung Rheinland, RW 0229 and the number, via Deutsche Digitale Bibliothek | None shows the halls of the ironworks. What each photo shows is our own reading; the archive only says "Thale" or "Hexentanzplatz". The script gets 2500 pixels width, the archive lists 5000 |
 
+Cut-outs of the ironworks in 1953 and 1945 are in [`aerial/`](aerial/README.md).
+
 ## Town and heights today (state survey)
 
-Licence for all: dl-de/by-2-0, © GeoBasis-DE / LVermGeo ST. The survey's servers refuse connections from cloud computers, so its files must be fetched from an ordinary computer.
+Licence for all: dl-de/by-2-0, © GeoBasis-DE / LVermGeo ST. The survey's servers refuse connections from cloud computers, so its files must be fetched from an ordinary computer. `survey/fetch.py` does that, and `survey/photos.py` fetches the aerial photos of many tiles while keeping only small copies; `survey/cut_historic.py` and `survey/split_lod2.py` prepare the old photos and the 3D buildings.
 
 | Data | For Thale | Cannot show |
 |---|---|---|
-| LoD2, 3D buildings with roof shapes | 21 tiles of 2 km, nearly all buildings; 4,254 in the tile of the town centre, 326405734 | Dormers, windows, chimneys, colours |
+| LoD2, 3D buildings with roof shapes | 24 tiles of 2 km (326365734 is not offered), nearly all buildings; 4,254 in the tile of the town centre, 326405734 | Dormers, windows, chimneys, colours |
 | DGM1, ground, 1 m | 2019, updated 2024 | |
 | DOM1 and bDOM20, surface with roofs and trees, 1 m and 20 cm | August 2024 | Made from images, so weak in shade and under trees |
 | DOP20, aerial photos, 20 cm | 2014, 2016, 2018, 2024, 2026 | 2020 to 2023 exist only in the survey's viewer |
@@ -67,7 +69,7 @@ State agency LHW. Its servers refuse cloud computers as well. Terms are at gld.l
 |---|---|---|
 | OpenStreetMap via Overture Maps (theme base, type land_use) | Outlines of the nature reserves Bodetal, "Teufelsmauer und Bode nordöstlich Thale" and others | ODbL 1.0 |
 | [Regionalverband Harz, Natura-Tipp 4](https://harzregion.de/files/rvh/content/download/natur_erleben/natura-tipp/NATURA_Tipp_4_Bodetal_und_Laubwaelder_des_Harzrandes_bei_Thale.pdf) | Natura 2000 area DE 4231-303, 5,776 ha: forest types and species | Facts only |
-| State protected areas ([metadata](https://gdk.gdi-de.org/geonetwork/srv/api/records/30BC0527-D4BF-4B35-83CC-5070FC995022)) | Official outlines | dl-de/by-2-0; not fetched, the federal and state servers refuse the cloud |
+| State protected areas ([metadata](https://gdk.gdi-de.org/geonetwork/srv/api/records/30BC0527-D4BF-4B35-83CC-5070FC995022)) | Official outlines; around Thale (10.85 to 11.20 E, 51.66 to 51.83 N) 18 nature reserves, 18 habitat areas, 2 bird areas, 4 landscape protection areas, no national park or biosphere reserve | The [record](https://metaver.de/trefferanzeige?docuuid=30BC0527-D4BF-4B35-83CC-5070FC995022) says dl-de/by-2-0, credit Landesamt für Umweltschutz Sachsen-Anhalt; the service itself says all rights reserved. Fetched from an ordinary computer, but not published here until that is clear |
 
 ## Places and companies
 
