@@ -3,7 +3,7 @@
 python land.py    energy/data/land.json: hectares and possible yield by strictness of the limits
 
 Works on a grid of 10 m. Files in ENERGY_DATA:
-  ov/*.geojson            Overture Maps (OpenStreetMap): division_area, building, land_use, segment, water around Thale
+  ov/division_area.geojson, wide/*.geojson   Overture Maps (OpenStreetMap): building, land_use, segment, water, address, 10.84 to 11.17 E, 51.62 to 51.88 N
   protected/*.geojson     protected areas of the state agency LAU; used here only, their outlines are not in the repository
   dem/dgm_mid.npz         heights, as in roofs.py
   roofs.pkl, addresses.pkl  for the homes
@@ -43,7 +43,7 @@ def main():
     from roofs import ground
 
     town = shapely.unary_union([g for g, p in read("ov/division_area.geojson") if p["names"] == "Thale" and p["subtype"] == "locality"])
-    x0, y0, x1, y1 = (int(v // CELL * CELL) + d for v, d in zip(town.bounds, (-500, -500, 500, 500)))
+    x0, y0, x1, y1 = (int(v // CELL * CELL) + d for v, d in zip(town.bounds, (-1300, -1300, 1300, 1300)))
     size, grid = ((y1 - y0) // CELL, (x1 - x0) // CELL), from_origin(x0, y1, CELL, CELL)
 
     def cells(shapes, touched=False):
@@ -62,11 +62,11 @@ def main():
     e, n = np.meshgrid(x0 + CELL * (np.arange(size[1]) + 0.5), y1 - CELL * (np.arange(size[0]) + 0.5))
     gy, gx = np.gradient(ground(e, n), CELL)
     slope, faces_north = np.degrees(np.arctan(np.hypot(gx, gy))), gy > 0  # rows run south
-    ways, use = read("ov/segment.geojson"), read("ov/land_use.geojson")
+    ways, use = read("wide/segment.geojson"), read("wide/land_use.geojson")
     kind = lambda wanted: away(cells([g for g, p in ways if p["class"] in wanted], True))
     motorway, railway = kind({"motorway"}), kind({"standard_gauge"})
     roads = cells([g.buffer(ROAD.get(p["class"], 4)) for g, p in ways if p["subtype"] == "road" and p["class"] not in ("steps", "path", "footway")])
-    buildings, water = away(cells([g for g, _ in read("ov/building.geojson")], True)), away(cells([g for g, _ in read("ov/water.geojson")], True))
+    buildings, water = away(cells([g for g, _ in read("wide/building.geojson")], True)), away(cells([g for g, _ in read("wide/water.geojson")], True))
     settled = cells([g for g, p in use if p["subtype"] in SETTLED or p["class"] == "farmyard"])
 
     def large(mask, hectares):  # drops patches too small to use
@@ -86,7 +86,7 @@ def main():
         m = large(mask, 2)
         solar[name] = {"ha": round(ha(m)), "of_it_cropland_ha": round(ha(m & (cover == 40))), "gwh": round(ha(m) * KWP_HA * KWH_KWP / 1e6)}
 
-    homes = cells([g for g, p in use if p["subtype"] == "residential"])
+    homes = cells([g for g, p in use if p["subtype"] == "residential"] + [g for g, _ in read("wide/address.geojson")])  # neighbouring towns count as well
     known = load("addresses.pkl")
     for roof in load("roofs.pkl"):
         if roof["id"] in known and roof["faces"]:

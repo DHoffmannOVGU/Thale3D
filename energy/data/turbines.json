@@ -1,0 +1,892 @@
+{
+ "turbine": {
+  "rotor_m": 172,
+  "hub_m": 199,
+  "mw": 7.2
+ },
+ "least_yield_gwh": 16.6,
+ "land_left_after_each_limit_ha": {
+  "inside the municipality": 13012,
+  "300 m from other buildings": 8203,
+  "500 m from any address, also of firms": 6813,
+  "motorway 200 m, main roads and railways 150 m": 6027,
+  "power lines from 110 kV 200 m": 5694,
+  "water 50 m": 4763,
+  "slope up to 10 degrees": 3766,
+  "Natura 2000 and nature reserves with the rotor's reach": 1644
+ },
+ "rules": {
+  "outside_all_protected_areas": {
+   "land_ha": 23,
+   "turbines": 0,
+   "turbines_in_other_runs": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "gwh_of_the_best": [],
+   "places_best_first": []
+  },
+  "landscape_protection_allowed": {
+   "land_ha": 290,
+   "turbines": 22,
+   "turbines_in_other_runs": [
+    22,
+    22,
+    22,
+    22,
+    22,
+    22,
+    22,
+    22
+   ],
+   "gwh": 485,
+   "gwh_cautious_wind": 395,
+   "gwh_favourable_wind": 563,
+   "taken_from_each_other_percent": 5.4,
+   "gwh_of_the_best": [
+    25.6,
+    49.7,
+    73.7,
+    97.6,
+    121.1,
+    144.1,
+    167.0,
+    189.6,
+    212.1,
+    234.4,
+    256.4,
+    277.9,
+    299.4,
+    320.7,
+    342.0,
+    363.2,
+    384.2,
+    405.0,
+    425.5,
+    445.6,
+    465.6,
+    485.0
+   ],
+   "places_best_first": [
+    {
+     "lon": 10.99127,
+     "lat": 51.67359,
+     "gwh": 24.6,
+     "low": 23.1,
+     "high": 26.1,
+     "to_homes_m": 1001,
+     "height_m": 478,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.95765,
+     "lat": 51.66539,
+     "gwh": 23.1,
+     "low": 22.6,
+     "high": 23.6,
+     "to_homes_m": 1017,
+     "height_m": 460,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.02066,
+     "lat": 51.78954,
+     "gwh": 23.6,
+     "low": 17.2,
+     "high": 28.8,
+     "to_homes_m": 1340,
+     "height_m": 151,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.01105,
+     "lat": 51.67932,
+     "gwh": 23.0,
+     "low": 20.5,
+     "high": 25.3,
+     "to_homes_m": 1050,
+     "height_m": 504,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.07547,
+     "lat": 51.82254,
+     "gwh": 22.0,
+     "low": 15.0,
+     "high": 27.7,
+     "to_homes_m": 1325,
+     "height_m": 151,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.0899,
+     "lat": 51.81284,
+     "gwh": 22.0,
+     "low": 15.8,
+     "high": 27.3,
+     "to_homes_m": 1000,
+     "height_m": 134,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.05938,
+     "lat": 51.83563,
+     "gwh": 22.5,
+     "low": 17.9,
+     "high": 26.5,
+     "to_homes_m": 2231,
+     "height_m": 142,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.03276,
+     "lat": 51.7763,
+     "gwh": 22.0,
+     "low": 16.8,
+     "high": 26.6,
+     "to_homes_m": 1152,
+     "height_m": 186,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.99269,
+     "lat": 51.68121,
+     "gwh": 22.6,
+     "low": 21.5,
+     "high": 23.6,
+     "to_homes_m": 1245,
+     "height_m": 464,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.05084,
+     "lat": 51.82342,
+     "gwh": 22.3,
+     "low": 18.1,
+     "high": 26.1,
+     "to_homes_m": 1068,
+     "height_m": 148,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.05204,
+     "lat": 51.78585,
+     "gwh": 20.8,
+     "low": 15.7,
+     "high": 25.3,
+     "to_homes_m": 1007,
+     "height_m": 171,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.94774,
+     "lat": 51.67028,
+     "gwh": 21.6,
+     "low": 20.5,
+     "high": 22.7,
+     "to_homes_m": 1005,
+     "height_m": 466,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.09159,
+     "lat": 51.8182,
+     "gwh": 21.5,
+     "low": 16.0,
+     "high": 26.3,
+     "to_homes_m": 1274,
+     "height_m": 139,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.06833,
+     "lat": 51.82514,
+     "gwh": 21.6,
+     "low": 16.1,
+     "high": 26.4,
+     "to_homes_m": 1391,
+     "height_m": 159,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.99981,
+     "lat": 51.67862,
+     "gwh": 22.5,
+     "low": 20.6,
+     "high": 24.3,
+     "to_homes_m": 1450,
+     "height_m": 472,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.03876,
+     "lat": 51.77282,
+     "gwh": 21.5,
+     "low": 16.2,
+     "high": 26.1,
+     "to_homes_m": 1006,
+     "height_m": 171,
+     "landscape_protection": false
+    },
+    {
+     "lon": 11.03322,
+     "lat": 51.79472,
+     "gwh": 21.5,
+     "low": 15.0,
+     "high": 27.1,
+     "to_homes_m": 1001,
+     "height_m": 149,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.06986,
+     "lat": 51.78712,
+     "gwh": 21.1,
+     "low": 16.9,
+     "high": 24.8,
+     "to_homes_m": 1000,
+     "height_m": 187,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.08446,
+     "lat": 51.8208,
+     "gwh": 21.4,
+     "low": 15.9,
+     "high": 26.2,
+     "to_homes_m": 1333,
+     "height_m": 138,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.06606,
+     "lat": 51.83102,
+     "gwh": 21.0,
+     "low": 17.1,
+     "high": 24.6,
+     "to_homes_m": 1990,
+     "height_m": 145,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.94569,
+     "lat": 51.66469,
+     "gwh": 21.5,
+     "low": 20.5,
+     "high": 22.6,
+     "to_homes_m": 1526,
+     "height_m": 477,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.03885,
+     "lat": 51.78294,
+     "gwh": 21.2,
+     "low": 16.3,
+     "high": 25.5,
+     "to_homes_m": 1269,
+     "height_m": 172,
+     "landscape_protection": true
+    }
+   ]
+  },
+  "forest_allowed_too": {
+   "land_ha": 634,
+   "turbines": 42,
+   "turbines_in_other_runs": [
+    38,
+    38,
+    38,
+    39,
+    40,
+    40,
+    41,
+    42
+   ],
+   "gwh": 880,
+   "gwh_cautious_wind": 795,
+   "gwh_favourable_wind": 953,
+   "taken_from_each_other_percent": 7.6,
+   "gwh_of_the_best": [
+    26.9,
+    52.5,
+    76.5,
+    100.5,
+    124.3,
+    147.4,
+    170.4,
+    193.2,
+    216.0,
+    238.5,
+    261.0,
+    283.3,
+    305.5,
+    327.4,
+    348.9,
+    370.3,
+    391.7,
+    413.0,
+    434.2,
+    455.3,
+    476.4,
+    497.4,
+    518.2,
+    538.7,
+    559.1,
+    579.3,
+    599.4,
+    619.5,
+    639.4,
+    659.1,
+    678.6,
+    697.8,
+    717.0,
+    736.0,
+    754.9,
+    773.6,
+    792.3,
+    810.1,
+    827.6,
+    845.0,
+    862.3,
+    879.5
+   ],
+   "places_best_first": [
+    {
+     "lon": 10.89758,
+     "lat": 51.68998,
+     "gwh": 26.2,
+     "low": 24.2,
+     "high": 28.1,
+     "to_homes_m": 1686,
+     "height_m": 493,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.99163,
+     "lat": 51.67359,
+     "gwh": 24.3,
+     "low": 22.7,
+     "high": 25.8,
+     "to_homes_m": 1007,
+     "height_m": 478,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.95765,
+     "lat": 51.66539,
+     "gwh": 22.8,
+     "low": 22.3,
+     "high": 23.3,
+     "to_homes_m": 1017,
+     "height_m": 460,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.01104,
+     "lat": 51.6791,
+     "gwh": 22.6,
+     "low": 20.2,
+     "high": 24.9,
+     "to_homes_m": 1065,
+     "height_m": 503,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.0233,
+     "lat": 51.79175,
+     "gwh": 22.9,
+     "low": 16.7,
+     "high": 28.0,
+     "to_homes_m": 1304,
+     "height_m": 149,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.07658,
+     "lat": 51.82297,
+     "gwh": 21.6,
+     "low": 15.4,
+     "high": 26.9,
+     "to_homes_m": 1380,
+     "height_m": 148,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.91593,
+     "lat": 51.68766,
+     "gwh": 21.6,
+     "low": 22.0,
+     "high": 21.3,
+     "to_homes_m": 2480,
+     "height_m": 462,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.05938,
+     "lat": 51.83563,
+     "gwh": 22.4,
+     "low": 17.9,
+     "high": 26.4,
+     "to_homes_m": 2231,
+     "height_m": 142,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.08916,
+     "lat": 51.81263,
+     "gwh": 22.0,
+     "low": 16.0,
+     "high": 27.1,
+     "to_homes_m": 1011,
+     "height_m": 134,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.03348,
+     "lat": 51.77628,
+     "gwh": 21.8,
+     "low": 16.5,
+     "high": 26.4,
+     "to_homes_m": 1190,
+     "height_m": 186,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.99233,
+     "lat": 51.68122,
+     "gwh": 21.5,
+     "low": 20.5,
+     "high": 22.5,
+     "to_homes_m": 1220,
+     "height_m": 464,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.05047,
+     "lat": 51.8232,
+     "gwh": 22.4,
+     "low": 18.2,
+     "high": 26.2,
+     "to_homes_m": 1039,
+     "height_m": 147,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.92442,
+     "lat": 51.70865,
+     "gwh": 20.8,
+     "low": 21.9,
+     "high": 19.7,
+     "to_homes_m": 1680,
+     "height_m": 475,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.05168,
+     "lat": 51.78608,
+     "gwh": 20.5,
+     "low": 15.4,
+     "high": 25.1,
+     "to_homes_m": 1000,
+     "height_m": 172,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.98763,
+     "lat": 51.68962,
+     "gwh": 21.0,
+     "low": 21.9,
+     "high": 20.1,
+     "to_homes_m": 1020,
+     "height_m": 456,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.06795,
+     "lat": 51.82469,
+     "gwh": 21.8,
+     "low": 16.1,
+     "high": 26.7,
+     "to_homes_m": 1336,
+     "height_m": 156,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.93003,
+     "lat": 51.68743,
+     "gwh": 19.8,
+     "low": 21.4,
+     "high": 18.2,
+     "to_homes_m": 1802,
+     "height_m": 448,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.09124,
+     "lat": 51.81844,
+     "gwh": 21.0,
+     "low": 15.6,
+     "high": 25.8,
+     "to_homes_m": 1304,
+     "height_m": 139,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.94774,
+     "lat": 51.67028,
+     "gwh": 21.0,
+     "low": 19.9,
+     "high": 22.0,
+     "to_homes_m": 1005,
+     "height_m": 466,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.06987,
+     "lat": 51.78734,
+     "gwh": 21.0,
+     "low": 16.8,
+     "high": 24.7,
+     "to_homes_m": 1000,
+     "height_m": 190,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.00018,
+     "lat": 51.67884,
+     "gwh": 21.8,
+     "low": 19.8,
+     "high": 23.7,
+     "to_homes_m": 1476,
+     "height_m": 472,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.90824,
+     "lat": 51.69408,
+     "gwh": 21.4,
+     "low": 20.4,
+     "high": 22.3,
+     "to_homes_m": 2550,
+     "height_m": 484,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.03875,
+     "lat": 51.7726,
+     "gwh": 21.3,
+     "low": 16.1,
+     "high": 25.8,
+     "to_homes_m": 1000,
+     "height_m": 171,
+     "landscape_protection": false
+    },
+    {
+     "lon": 11.02088,
+     "lat": 51.78617,
+     "gwh": 21.4,
+     "low": 16.9,
+     "high": 25.5,
+     "to_homes_m": 1152,
+     "height_m": 153,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.97307,
+     "lat": 51.7373,
+     "gwh": 19.7,
+     "low": 20.5,
+     "high": 18.8,
+     "to_homes_m": 1101,
+     "height_m": 380,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.06607,
+     "lat": 51.83125,
+     "gwh": 21.0,
+     "low": 16.8,
+     "high": 24.7,
+     "to_homes_m": 2015,
+     "height_m": 145,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.93648,
+     "lat": 51.71138,
+     "gwh": 19.5,
+     "low": 20.0,
+     "high": 18.9,
+     "to_homes_m": 1107,
+     "height_m": 495,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.91487,
+     "lat": 51.67958,
+     "gwh": 21.0,
+     "low": 20.6,
+     "high": 21.4,
+     "to_homes_m": 2001,
+     "height_m": 482,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.94605,
+     "lat": 51.68154,
+     "gwh": 19.7,
+     "low": 18.9,
+     "high": 20.4,
+     "to_homes_m": 1012,
+     "height_m": 464,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.92732,
+     "lat": 51.70029,
+     "gwh": 19.0,
+     "low": 19.9,
+     "high": 18.2,
+     "to_homes_m": 1227,
+     "height_m": 480,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.94569,
+     "lat": 51.66469,
+     "gwh": 21.2,
+     "low": 20.1,
+     "high": 22.2,
+     "to_homes_m": 1526,
+     "height_m": 477,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.03922,
+     "lat": 51.78293,
+     "gwh": 21.1,
+     "low": 16.2,
+     "high": 25.4,
+     "to_homes_m": 1248,
+     "height_m": 172,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.08111,
+     "lat": 51.81906,
+     "gwh": 20.4,
+     "low": 15.6,
+     "high": 24.7,
+     "to_homes_m": 1051,
+     "height_m": 144,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.91766,
+     "lat": 51.70292,
+     "gwh": 20.5,
+     "low": 20.3,
+     "high": 20.7,
+     "to_homes_m": 1910,
+     "height_m": 500,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.94343,
+     "lat": 51.68788,
+     "gwh": 19.1,
+     "low": 19.7,
+     "high": 18.4,
+     "to_homes_m": 1202,
+     "height_m": 447,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.97835,
+     "lat": 51.73384,
+     "gwh": 18.1,
+     "low": 17.6,
+     "high": 18.5,
+     "to_homes_m": 1500,
+     "height_m": 417,
+     "landscape_protection": true
+    },
+    {
+     "lon": 11.00565,
+     "lat": 51.68796,
+     "gwh": 18.6,
+     "low": 18.4,
+     "high": 18.8,
+     "to_homes_m": 1134,
+     "height_m": 483,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.92867,
+     "lat": 51.68093,
+     "gwh": 19.5,
+     "low": 19.2,
+     "high": 19.8,
+     "to_homes_m": 2196,
+     "height_m": 479,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.9319,
+     "lat": 51.70583,
+     "gwh": 18.8,
+     "low": 19.0,
+     "high": 18.5,
+     "to_homes_m": 1076,
+     "height_m": 490,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.96659,
+     "lat": 51.72976,
+     "gwh": 19.1,
+     "low": 18.8,
+     "high": 19.4,
+     "to_homes_m": 1009,
+     "height_m": 395,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.91872,
+     "lat": 51.69368,
+     "gwh": 19.3,
+     "low": 20.1,
+     "high": 18.6,
+     "to_homes_m": 1980,
+     "height_m": 470,
+     "landscape_protection": true
+    },
+    {
+     "lon": 10.99438,
+     "lat": 51.6868,
+     "gwh": 19.0,
+     "low": 18.7,
+     "high": 19.4,
+     "to_homes_m": 1353,
+     "height_m": 456,
+     "landscape_protection": true
+    }
+   ]
+  },
+  "cautious_wind": {
+   "land_ha": 290,
+   "turbines": 11,
+   "turbines_in_other_runs": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "gwh": 221,
+   "gwh_cautious_wind": 221,
+   "gwh_favourable_wind": 273,
+   "taken_from_each_other_percent": 4.7
+  },
+  "favourable_wind": {
+   "land_ha": 290,
+   "turbines": 21,
+   "turbines_in_other_runs": [
+    21,
+    21,
+    21,
+    21,
+    21,
+    21,
+    21,
+    21
+   ],
+   "gwh": 543,
+   "gwh_cautious_wind": 371,
+   "gwh_favourable_wind": 543,
+   "taken_from_each_other_percent": 4.5
+  },
+  "homes_800_m": {
+   "land_ha": 524,
+   "turbines": 38,
+   "turbines_in_other_runs": [
+    37,
+    38,
+    38,
+    38,
+    38,
+    38,
+    38,
+    38
+   ],
+   "gwh": 803,
+   "gwh_cautious_wind": 646,
+   "gwh_favourable_wind": 943,
+   "taken_from_each_other_percent": 7.5
+  },
+  "homes_1200_m": {
+   "land_ha": 173,
+   "turbines": 14,
+   "turbines_in_other_runs": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "gwh": 314,
+   "gwh_cautious_wind": 251,
+   "gwh_favourable_wind": 369,
+   "taken_from_each_other_percent": 4.3
+  },
+  "least_yield_50_percent": {
+   "land_ha": 290,
+   "turbines": 23,
+   "turbines_in_other_runs": [
+    22,
+    22,
+    22,
+    22,
+    22,
+    22,
+    22,
+    23
+   ],
+   "gwh": 502,
+   "gwh_cautious_wind": 408,
+   "gwh_favourable_wind": 584,
+   "taken_from_each_other_percent": 6.0
+  },
+  "least_yield_70_percent": {
+   "land_ha": 290,
+   "turbines": 22,
+   "turbines_in_other_runs": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    20,
+    21,
+    22
+   ],
+   "gwh": 485,
+   "gwh_cautious_wind": 394,
+   "gwh_favourable_wind": 564,
+   "taken_from_each_other_percent": 5.4
+  }
+ }
+}

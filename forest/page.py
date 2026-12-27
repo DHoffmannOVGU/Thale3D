@@ -1,6 +1,7 @@
-"""Writes ehw/site/forest-data.js, the trees and cleared ground that forest.js shows.
+"""Writes ehw/site/forest-data.js, the trees and cleared ground that forest.js shows, and ehw/site/clearings.js, a small map of
+the cleared ground for the general landscape.
 
-    python3 page.py        needs numpy and pyproj; reads results/trees.csv.gz and results/regrowth.csv.gz
+    python3 page.py        needs numpy and pyproj; reads trees, regrowth and growth (.csv.gz) in results/
 
 Positions are turned from EPSG:25832 into the frame of the 3D model (toWorld in terrain.js). Rows marked unclear are left out,
 because they can repeat a standing tree.
@@ -46,9 +47,9 @@ for name, key in groups.items():
     a = a[:, np.lexsort((a[1], a[0] // 100))]
     parts.append(a)
     counts[name] = len(g)
-cells = [c for c in rows('regrowth') if float(c['cleared_share']) >= .5]
-# cleared ground: cell number east and north (5 m cells) and share of plants 1 to 5 m high in percent
-ground = np.array([[(float(c['E']) - 2.5 - E0) / 5, (float(c['N']) - 2.5 - N0) / 5, float(c['share_1_to_5m']) * 100] for c in cells]).round().astype(np.int16).T
+cells = [{**c, **g} for c, g in zip(rows('regrowth'), rows('growth'), strict=True) if float(c['cleared_share']) >= .5]
+# cleared ground: cell number east and north (5 m cells), then in percent: plants 1 to 5 m high, green, plants 2 to 5 m high
+ground = np.array([[(float(c['E']) - 2.5 - E0) / 5, (float(c['N']) - 2.5 - N0) / 5, float(c['share_1_to_5m']) * 100, float(c['share_green']) * 100, float(c['share_2_to_5m']) * 100] for c in cells]).round().astype(np.int16).T
 # E, N in kilometres from the corner <-> model frame: a plane fits to a few centimetres over 2 km
 e, n = np.meshgrid(np.linspace(0, 2000, 9), np.linspace(0, 2000, 9))
 x, z = world(e.ravel() + E0, n.ravel() + N0)
@@ -63,5 +64,21 @@ with open(f'{HERE}/../ehw/site/forest-data.js', 'w') as f:
     f.write(f'export const TO = {to.T.round(8).tolist()}, BACK = {back.T.round(8).tolist()};\n')
     f.write(f'export const TREES = "{pack(np.concatenate(parts, axis=1))}";\n')
     f.write(f'export const GROUND = "{pack(ground)}";\n')
+# 10 m cells, one bit each: cleared where at least half of the ground lies near a lost conifer
+half = np.zeros((200, 200))
+for c in rows('regrowth'):
+    half[int((float(c['N']) - N0) // 10), int((float(c['E']) - E0) // 10)] += float(c['cleared_share']) / 4
+with open(f'{HERE}/../ehw/site/clearings.js', 'w') as f:
+    f.write('''// Where conifers were lost between 2014 and 2024 around the Bode gorge, in cells of 10 m, for today's landscape.
+// Written by forest/page.py from forest/results. © GeoBasis-DE / LVermGeo ST, dl-de/by-2-0, edited. Do not edit by hand.
+import { bytes } from './unpack.js';
+''')
+    f.write(f'const BACK = {back.T.round(8).tolist()}, MAP = new Uint8Array(await bytes("{pack(np.packbits(half >= .5))}"));\n')
+    f.write('''export const cleared = (x, z) => {
+  const [e, n] = BACK.map(r => Math.floor((r[0] + r[1] * x + r[2] * z) / 10)); if (e < 0 || e > 199 || n < 0 || n > 199) return false;
+  const i = n * 200 + e; return !!(MAP[i >> 3] >> 7 - (i & 7) & 1);
+};
+''')
+print('cleared in 10 m cells, ha', (half >= .5).sum() / 100)
 print(counts, 'cells', len(cells), 'KB', os.path.getsize(f'{HERE}/../ehw/site/forest-data.js') // 1024)
 print('focus point', world(638900, 5732500))
