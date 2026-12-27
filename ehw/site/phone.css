@@ -10,7 +10,7 @@
   :is(#panel,#home) button{min-height:40px;padding:0 12px;font:700 18px/1.1 "Barlow Condensed",sans-serif}:is(#panel,#home) .alt{font-weight:600}
   :is(#panel,#home)>.row:not([role=group]){position:sticky;bottom:-10px;background:var(--card);padding:6px 0 10px;margin-bottom:-10px;gap:6px}
   :is(#panel,#home)>.row:not([role=group])::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:16px;background:linear-gradient(transparent,var(--card));pointer-events:none}.shot #panel>.row::before,.fold .row::before{display:none}
-  #home .drag,#home h2+p:not(.big){display:none}#list,:is(#panel,#home)>.row{clear:both}.shot #panel>.row{clear:none}#list{display:flex;flex-wrap:wrap;padding-top:6px}#list button{flex:1 0 auto;justify-content:center}#list b{font-size:18px}#list small{display:none}#home .own{margin:6px 0 0;font-size:12px;line-height:1.3}
+  #home .drag,#home h2+p:not(.big){display:none}#home .list,:is(#panel,#home)>.row{clear:both}.shot #panel>.row{clear:none}#home .list{display:flex;flex-wrap:wrap;padding-top:6px}#home .list button{flex:1 0 auto;justify-content:center}#home .list b{font-size:18px}#home .list small{display:none}#home .own{margin:6px 0 0;font-size:12px;line-height:1.3}
   .shot #panel .row{position:static;margin:0;padding:0}.shot #panel .mix input{height:40px}
 
   /* the fold button; folded panels keep their title and the buttons to move on */
@@ -33,8 +33,6 @@
 @media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:501px){
   :is(#panel,#home){left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:42%}#panel{bottom:62px;max-height:32%}.tour #panel{bottom:8px;max-height:42%}.shot #panel{left:8px;right:8px;bottom:8px;max-height:50%;padding:10px 14px}
   #eras{left:8px;right:8px;bottom:8px}
-  #lang{order:1}#tWorks,#tTour,#tProd,#tPhoto,#tAbout{order:2}
-  :root:not(.home) h1{flex:1 1 calc(100% - 140px);margin-right:0}
 }
 
 /* Sideways: the panel stands on the left, one line of buttons on top */
