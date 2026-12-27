@@ -56,6 +56,20 @@ State: data collection. Nothing of this is on the page yet.
 - **Open-land solar.** Town: 148,500 MWh on areas the town chose, at 750 kWp per hectare (p. 62 f.).
 - **Solar park Westerhausen.** Own check: absent in the satellite image of 8 September 2023, present on 28 August 2024. The register gives 25 July 2024 as its start.
 
+### Need and supply hour by hour (own calculation)
+
+| Supply | A year | On paper | At the moment it is needed | With 100 MWh of batteries | With 500 MWh |
+|---|---|---|---|---|---|
+| Solar of early 2025 | 38 GWh | 49 % | 35 % | 47 % | 48 % |
+| All sensible roofs, solar parks of 2025 | 116 GWh | 148 % | 48 % | 74 % | 80 % |
+| The same with wind as in the heat plan | 159 GWh | 204 % | 65 % | 90 % | 96 % |
+| Roofs, open land and wind as in the climate concept | 292 GWh | 375 % | 68 % | 95 % | 99 % |
+| Wind as in the heat plan, solar of 2025 | 82 GWh | 105 % | 58 % | 78 % | 86 % |
+
+Shares of the 77.9 GWh of electricity, calculated for every hour of 2010 to 2021. The course of the need over the day is assumed, see `tools/balance.py`.
+Heat pumps and electric cars are not included and would raise the need, mostly in winter. The wind hours come from a 10 m mast in Quedlinburg and are raised to hub height only roughly.
+Limits of the power grid are not considered. The Wendefurth plant could store 531 MWh (Vattenfall), but it does not belong to the town.
+
 ## Planned: finding places for wind turbines ourselves
 
 Once the data is there, we search for the places in Thale where wind turbines would make sense.
@@ -75,7 +89,7 @@ The result will be a study, not a planning proposal.
 ## Tools
 
 - `tools/register.py` counts systems by year. Result: `data/register.json`. It writes sums only, because small systems belong to private homes.
-- `tools/weather.py`, `lod2.py`, `roofs.py`, `summary.py` calculate the roof potential, in this order. Result: `data/roofs.json`. Input files go to the folder named in `ENERGY_DATA`. Results for single houses stay out of the repository.
+- `tools/weather.py`, `lod2.py`, `roofs.py`, `summary.py` calculate the roof potential, in this order; `balance.py` then compares need and supply (`data/balance.json`). Result: `data/roofs.json`. Input files go to the folder named in `ENERGY_DATA`. Results for single houses stay out of the repository.
 - `tools/satellite.py` shows one spot year by year in Sentinel-2 images.
 
 ## Reports
