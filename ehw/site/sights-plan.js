@@ -12,7 +12,8 @@ const SITES = [
   [[-162, 268], [-146, 272], [-150, 294], [-168, 290]], // sauna pavilion of the spa
   [[1826, -360], [1842, -360], [1842, -345], [1826, -345]] // a yard building of the abbey that the map draws as one long block
 ], PARK = [[-314, 312], [-262, 316], [-240, 324], [-240, 352], [-257, 368], [-262, 382], [-296, 382], [-306, 406], [-344, 404], [-346, 386], [-333, 370], [-326, 358], [-312, 330]];
-const HOUSES = HULLS.map(pairs), OPEN = [[-404, 962], [-388, 942], [-360, 950], [-326, 962], [-310, 984], [-308, 1012], [-330, 1011], [-360, 1022], [-390, 1022], [-390, 998], [-386, 980]], ROOM = [...HOUSES.map(P => grow(P, 6)), SITES[0], OPEN, ...SITES.slice(2, 4), PARK, [[-258, 274], [-240, 274], [-240, 294], [-258, 294]]].map(P => [P, Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[1]))]);
+const GLADE = Array.from({ length: 10 }, (_, i) => [-1250 + 16 * Math.cos(i * .628), 1398 + 16 * Math.sin(i * .628)]); // where wolf and bear walk (animals-wild.js)
+const HOUSES = HULLS.map(pairs), OPEN = [[-404, 962], [-388, 942], [-360, 950], [-326, 962], [-310, 984], [-308, 1012], [-330, 1011], [-360, 1022], [-390, 1022], [-390, 998], [-386, 980]], ROOM = [...HOUSES.map(P => grow(P, 6)), SITES[0], OPEN, ...SITES.slice(2, 4), PARK, [[-258, 274], [-240, 274], [-240, 294], [-258, 294]], GLADE].map(P => [P, Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[1]))]);
 // The Sachsenwall (rampart.js): its centre line every metre as [x, z, and the unit vector to its side]. near(x, z): the closest place on it
 export const ints = s => { const b = Uint8Array.from(atob(s), c => c.charCodeAt(0)); return new Int16Array(b.buffer); };
 const line = pairs([...ints(AXIS)].map(v => v / 10)), sides = ints(BASE), SIDE = 9; export const AXIS_AT = line.map(([x, z], i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [x, z, -(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
@@ -20,7 +21,8 @@ const near = (x, z) => { if (x < -520 || x > -380 || z < 955 || z > 1050) return
 // a plain house with its centre here is replaced by a model
 export const taken = (x, z) => [...HOUSES, ...SITES, PARK].some(P => hold(P, x, z));
 // no trees here
-export const clear = (x, z) => Math.abs(near(x, z)?.d ?? 9) < 7.5 || ROOM.some(([P, a, b, c, d]) => x > a && x < b && z > c && z < d && hold(P, x, z));
+const BRIDGE = [[594, -327], [605, -369], [630, -362], [617, -318], [613, -303], [592, -276], [577, -291], [590, -308]]; // Friedensbrücke with the roundabout
+export const clear = (x, z) => hold(BRIDGE, x, z) || Math.abs(near(x, z)?.d ?? 9) < 7.5 || ROOM.some(([P, a, b, c, d]) => x > a && x < b && z > c && z < d && hold(P, x, z));
 
 // The measured land under the theatre is older than its rebuilding of 2025: the stage lies level now and the slope follows the rows.
 // Under the Sachsenwall the coarse land is laid flat, since rampart.js draws the bank itself, metre by metre.
