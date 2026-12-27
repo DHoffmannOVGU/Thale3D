@@ -42,10 +42,15 @@ Object.assign(SRC, {
   rappb: ['dpa: second turbine at the Rappbode dam, June 2026', 'https://www.news.de/wirtschaft/859705684/rappbodetalsperre-liefert-mehr-klimafreundlichen-strom-news-aus-sachsen-anhalt-harz-wendefurth-zu-energie-und-erneuerbare-energie-dpa-st/1/'],
   wwkw: ['Wikipedia: Talsperre Wendefurth', 'https://de.wikipedia.org/wiki/Talsperre_Wendefurth'],
   hammer: ['Hüttenmuseum Thale, audio guide: the beginnings', 'https://www.museum.de/audioguide/62/3/EN'],
+  smard: ['Bundesnetzagentur, SMARD.de: hours of pumped storage and day-ahead prices, 2016 to 2026, evaluated (CC BY 4.0)', 'https://www.smard.de/en/datennutzung'],
+  psw: ['WasserWirtschaft 12/2025: pumped-storage plants in Germany (PDF)', 'https://www.fwt.fichtner.de/userfiles/fileadmin-fwt/Publikationen/WaWi_12_2025_PSW_Heimerl_Kohler_Akpinar.pdf'],
+  algo: ['Vattenfall 2026: how pumped-storage plants run today', 'https://group.vattenfall.com/press-and-media/newsroom/2026/how-algorithms-are-boosting-pumped-storage-hydropower/'],
+  riedl: ['Verbund: permit for the Riedl energy store, 16 September 2025', 'https://www.verbund.com/en/group/news-press/press-releases/2025/9/16/riedl-energy-store'],
+  eeg40: ['Payment for electricity from water power (section 40 EEG)', 'https://www.gesetze-im-internet.de/eeg_2014/__40.html'],
+  floeck: ['Ingenieurbüro Floecksmühle 2015: what small water power plants cost', 'https://doczz.net/doc/5929303'],
   lau: ['Landesamt für Umweltschutz Sachsen-Anhalt: protected areas, used for the calculation only', 'https://lau.sachsen-anhalt.de/'],
   cover: ['Land cover: © ESA WorldCover 2021, contains modified Copernicus Sentinel data (CC BY 4.0)', 'https://esa-worldcover.org/'],
   bdappv: ['BDAPPV: labelled images of solar roofs, used to train the search (CC BY 4.0)', 'https://zenodo.org/records/7358126'],
-  smard: ['Bundesnetzagentur | SMARD.de: hourly electricity prices, evaluated (CC BY 4.0)', 'https://www.smard.de/en/datennutzung'],
   packs: ['Announced cost of large batteries in Germany (overview)', 'https://batteriespeicher-report.de/markt/grossspeicher-kosten'],
   parks: ['Fraunhofer ISE: cost of electricity from solar parks and batteries, 2024 (PDF)', 'https://www.ise.fraunhofer.de/content/dam/ise/de/documents/publications/studies/DE2024_ISE_Studie_Stromgestehungskosten_Erneuerbare_Energien.pdf'],
   tender: ['Tender for solar parks of December 2026: 4.48 cents per kWh', 'https://www.solarserver.de/2026/12/22/solar-ausschreibung-der-bundesnetzagentur-zuschlagswert-sinkt-auf-448-cent-pro-kilowattstunde'],
@@ -145,7 +150,7 @@ function make() {
   box = document.createElement('section'); box.id = 'energy'; box.tabIndex = -1; stage.append(box);
   box.addEventListener('click', e => {
     const d = e.target.closest('button')?.dataset; if (!d) return;
-    if (d.sim) sim.press(d.sim, draw); else if (d.wstep || d.wfly) wind.press(d, draw, box); else if (d.water) water.press(d, draw, box); else if (d.bat) battery.press(d, draw, box); else if (d.lift) lift.fly(+d.lift);
+    if (d.sim) sim.press(d.sim, draw); else if (d.wstep || d.wfly) wind.press(d, draw, box); else if (d.water || d.wpart || d.wset || d.wmore) water.press(d, draw, box); else if (d.bat) battery.press(d, draw, box); else if (d.lift) lift.fly(+d.lift);
     else if (d.tab) { const was = tab; tab = +d.tab; if (tab === WIND && was !== WIND) { if (picked) choose(null); wind.fly(small() ? 0 : -1); } else if (tab === WATER && was !== WATER) { if (picked) choose(null); water.fly(); } else if (was === WIND && tab !== WIND || was === WATER && tab !== WATER) centre(); swap(); try { history.replaceState(null, '', '#' + TABS[tab]); } catch {} draw(); box.querySelector('.eb').scrollTop = 0; box.querySelector(`[data-tab="${tab}"]`).focus(); }
     else if (d.set) { now[d.set] = +d.i; draw(); box.querySelector(`[data-set="${d.set}"][data-i="${d.i}"]`).focus(); }
   });
@@ -190,13 +195,13 @@ const note = () => { const p = box?.querySelector('.load'); if (p) p.textContent
 
 const centre = ms => goto(430, ground(430, -330) + 4, -330, [-.35, .75, .8], small() ? 620 : 760, ms);
 const view = {
-  get live() { return tab === WIND && wind.turning(); },
+  get live() { return tab === WIND && wind.turning() || tab === WATER && water.moving(); },
   show(h, ms) {
     if (!box) make(); tab = Math.max(0, TABS.indexOf(h)); root.classList.add('energy'); outside(); group.visible = true; near(); swap(); lift.show(group).catch(console.error); land.year(2026, true, true); light(450, -300, 1500); W.dirty = true;
     land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); draw(); size(); if (tab === WIND) wind.fly(small() ? 0 : -1); else if (tab === WATER) water.fly(ms); else centre(ms);
   },
   hide() { root.classList.remove('energy'); today(false); group.visible = false; sim.close(); wind.close(); water.close(); picked = sought = null; ring?.removeFromParent(); ring = null; land.tags.children.forEach(s => { s.visible = true; }); },
-  text: draw, frame(t, dt) { follow(0); near(); wind.step(dt); if (tab === WATER) water.step(); },
+  text: draw, frame(t, dt) { follow(0); near(); wind.step(dt); if (tab === WATER) water.step(dt); },
   size(w, h) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
   about() {
     const P = W.lang ? [
@@ -204,13 +209,15 @@ const view = {
       'Dächer: Die Landesvermessung misst Dachformen aus der Luft. Wir legen Module in echter Größe auf jede Fläche und rechnen Schatten und Sonne für jede Stunde von 2010 bis 2021. Gut geeignet heißt hier: mindestens 750 kWh je kWp im Jahr. Bäume sind nur in der Kernstadt berücksichtigt.',
       'Freiflächen (148,5 GWh) und Wind (6 Anlagen, 43,2 GWh) sind Annahmen aus der Wärmeplanung der Stadt. Ob sie so gebaut werden dürfen, ist offen. Beim Wind halten wir es für unwahrscheinlich, weil der Entwurf des Regionalplans in Thale kein Windgebiet vorsieht. Wie viel Fläche nicht von vornherein ausfällt, haben wir selbst berechnet: ohne Wald und Siedlung für Solar, mit Abstand zu Gebäuden, Straßen und Wasser. Die Standorte im Reiter Wind stammen aus einer eigenen Suche. Zwei Windkarten des Wetterdienstes liegen dafür weit auseinander, deshalb steht dort eine Spanne. Grenzen des Stromnetzes sind nicht berücksichtigt.',
       'Wasser: Die Mengen stammen aus den Jahresabrechnungen des Netzbetreibers 50Hertz für 2024 und 2025, Leistung und Ort aus dem Marktstammdatenregister. Die Fallhöhe an der Therme haben wir aus Laserscan und Luftbild gelesen: Wasser oberhalb des Wehrs 174,15 m, unterhalb des Kraftwerks 170,0 m über dem Meer.',
+      'Wendefurth: Stunden und Preise stammen von SMARD.de, der Datenplattform der Bundesnetzagentur, für alle Pumpspeicherwerke im Gebiet von 50Hertz zusammen. Wie viel vom Bedarf in Thale gedeckt wäre, rechnen wir für jede Stunde des Jahres 2015 mit Sonne und Bedarf aus dem Reiter Simulation, den heutigen Solarparks, ohne Windräder und mit einem Speicher, der 76 % des Stroms zurückgibt. Weitere Orte: Der Fall der Bode stammt aus dem Höhenmodell der Landesvermessung, der Ertrag misst sich am Kraftwerk an der Therme. Wehre und Nebenbäche haben wir nicht vor Ort angesehen.',
       'Bisherige Anlagen: Von 80 zufällig gewählten Dächern mit Modulen waren 67 unter den Funden. 24 unklare Funde sind weggelassen. Für die freie Fläche ziehen wir die gefundene Modulfläche ab, mit heutigen Modulen gerechnet. Straßen mit weniger als 15 Adressen oder weniger als drei Anlagen bekommen keine eigene Zahl.'] : [
       'The need for electricity comes from the town’s reports for 2022: about 191.7 GWh. We take off 113.8 GWh for the Wendefurth pumped-storage plant, which leaves 77.9 GWh. This step is our own calculation and not confirmed by the town.',
       'Roofs: the state survey measures roof shapes from the air. We lay panels of real size on every face and calculate shade and sun for every hour of 2010 to 2021. Well suited means at least 750 kWh a year for each kWp here. Trees are included in the town centre only.',
       'Open land (148.5 GWh) and wind (6 turbines, 43.2 GWh) are assumptions from the town’s heat plan. Whether they may be built is open. For wind we think it unlikely, since the draft regional plan has no wind area in Thale. How much land is not ruled out from the start is our own calculation: without forest and settlements for solar, and with distances to buildings, roads and water. The places in the tab Wind come from a search of our own. Two wind maps of the weather service lie far apart there, so a range is given. Limits of the power grid are not included.',
       'Water: the amounts come from the yearly accounts of the grid operator 50Hertz for 2024 and 2025, power and place from the register of power plants. We read the fall at the Therme from the laser scan and the aerial photo: water above the weir at 174.15 m, below the plant at 170.0 m above sea level.',
+      'Wendefurth: hours and prices come from SMARD.de, the data platform of the Federal Network Agency, for all pumped-storage plants in the 50Hertz area together. We calculate Thale’s share covered for every hour of 2015 with the sun and the need of the tab Simulation, today’s solar parks, no wind turbines, and a store that takes 76% of the electricity back out. Further places: the fall of the Bode comes from the state survey’s height model, the yield from the plant by the Therme as a yardstick. Weirs and side streams were not looked at on site.',
       'Panels so far: of 80 randomly chosen roofs with panels, 67 were among the finds. 24 unclear finds are left out. For the free area we take off the panel area found, counted as modern modules. Streets with fewer than 15 addresses or fewer than three systems get no figure of their own.'];
-    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'smard', 'packs', 'parks', 'tender', 'eeg27', 'feedin', 'showplant', 'seilb', 'twoplants', 'rappb', 'wwkw', 'hammer', 'vatten', 'lod2', 'dwd', 'quwind', 'qlb', 'windbg', 'baugb', 'bnat', 'blades', 'bast', 'osm', 'kites', 'guide', 'rpg', 'radar', 'military', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
+    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'feedin', 'showplant', 'seilb', 'twoplants', 'rappb', 'wwkw', 'hammer', 'vatten', 'smard', 'packs', 'parks', 'tender', 'eeg27', 'psw', 'algo', 'riedl', 'eeg40', 'floeck', 'lod2', 'dwd', 'quwind', 'qlb', 'windbg', 'baugb', 'bnat', 'blades', 'bast', 'osm', 'kites', 'guide', 'rpg', 'radar', 'military', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
   }
 };
 export default view;

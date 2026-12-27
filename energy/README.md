@@ -49,8 +49,29 @@ Fed in by year, from the accounts of the grid operator 50Hertz under the Renewab
 - Electricity that an owner uses on site can be missing. For the show plant an average of 60 kW is [reported](https://www.harzlife.de/harzrand/schauwasserkraftwerk-thale.html), about 530 MWh a year, nine times what was fed in in 2024. Why is open: own use by the lifts, or a standstill. Ask the operator.
 - Fall at the show plant: 4.1 m, from the state survey's laser scan: water at 174.15 m above the weir and 170.0 m below the plant. With the reported 4 m³/s that is 160 kW in the water, which fits a plant of 99 to 130 kW.
 - Only two years are published at the moment, one with much water and one with little, so there is no long-term mean.
-- The pumped-storage plant Wendefurth (80 MW) is a store and not counted.
+- The pumped-storage plant Wendefurth (80 MW) is a store and not counted, see below.
 - Not in `balance.py` yet: mix and simulation run without water power.
+
+**The store in Wendefurth** (`tools/storage.py`, results in `data/storage.json`)
+
+- 523 MWh in a full upper basin, 80 MW turbines, 72 MW pumps, 126 m of fall, 76 % of the electricity comes back ([WasserWirtschaft 12/2025](https://www.fwt.fichtner.de/userfiles/fileadmin-fwt/Publikationen/WaWi_12_2025_PSW_Heimerl_Kohler_Akpinar.pdf), [Vattenfall](https://powerplants.vattenfall.com/wendefurth)). Mean year 91 GWh, from 4.1 TWh in 45 years.
+- No hours are published for the plant alone. We use all pumped-storage plants in the 50Hertz area (about 2,900 MW). That Wendefurth runs like them is an assumption; Vattenfall [describes](https://group.vattenfall.com/press-and-media/newsroom/2026/how-algorithms-are-boosting-pumped-storage-hydropower/) the same change, with two rounds a day. The years 2015, 2017 and 2020 are left out because pumping and delivery do not fit together.
+
+  | Share of the pumping | Summer, 22 to 6 h | Summer, 9 to 17 h | Winter, 22 to 6 h | Winter, 9 to 17 h |
+  |---|---|---|---|---|
+  | 2016 | 60 % | 31 % | 90 % | 3 % |
+  | 2025 | 6 % | 83 % | 69 % | 22 % |
+
+- Money: hours of the group times the day-ahead price, for 91 GWh delivered. 2019 1.2, 2024 5.3, 2025 5.9, 2026 7.1 million euros, before running costs and grid fees and without income from balancing services.
+- For Thale: all sensible roofs and today's solar parks, weather of 2015, the whole store used for the town alone. Its real use follows the market of all Germany, so this shows what is possible, not what happens.
+
+**Places for more water power** (`tools/falls.py`, results in `data/falls.json`)
+
+- Yardstick: 14.6 kW on average for each metre of fall, from the reported 60 kW at 4.1 m of the plant by the Therme. The flow is about 5 m³/s at Wendefurth and, by our estimate, 6 m³/s in Thale. The yields are a guide, not a forecast.
+- Weirs whose water is already used are left out. Ownership, water rights and the state of the weirs are not checked. All weirs below the gorge lie on a river protected under the Habitats Directive; the law asks for protection of fish (section 35 WHG).
+- Money: 12.03 ct/kWh under section 40 EEG, less 0.5 % a year from 2024, against running costs of about 26,200 euros a year for 100 kW (Ingenieurbüro Floecksmühle 2015). We found no reliable building cost for plants this small. Support for new plants from 2027 waits for approval by the EU.
+- Second upper basin (its middle at 51.7519 N, 10.9146 E): a search over all heights within reach of the Wendefurth lake for level ground more than 100 m above the water. It found the existing basin by itself, and one more place of similar size. Cost by comparison only: Riedl, 300 MW, over 400 million euros. Geology is not checked.
+- The gorge (about 100 m of fall between Treseburg and Thale, roughly 16 GWh with half the water) is a nature reserve; the side streams lie in protected areas. Both are named on the page and not advised.
 
 ### Potentials
 
