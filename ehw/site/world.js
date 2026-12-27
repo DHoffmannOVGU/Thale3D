@@ -18,7 +18,7 @@ const hemi = new THREE.HemisphereLight(0xffffff, 0x8a8468, 1.5), sun = new THREE
 export function light(x, z, r, dx = .55, dz = .75) { sun.position.set(x + r * dx, r * .95, z + r * dz); sun.target.position.set(x, 0, z); const c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = r * 3; c.updateProjectionMatrix(); ren.shadowMap.needsUpdate = true; }
 plant(ren); ren.domElement.addEventListener('webglcontextrestored', () => { plant(ren); W.dirty = true; }); // pictures for the far trees
 export const land = landscape(small()); scene.add(land.g); // terrain.js: hills, river, woods, outer town
-export const moving = motion(); scene.add(moving.g); land.solid.push(moving.g); land.also = moving.year; // lifts, train and the flowing river
+export const moving = motion(land); scene.add(moving.g); land.solid.push(moving.g); land.also = moving.year; // lifts, train and the flowing river
 
 // Shared state. dirty: draw a new picture. fly: the running camera flight. view: the open view.
 export const W = { dirty: true, fly: null, view: null, lang: store.get('ehw-lang') === 'de' ? 1 : 0, sky: null, fog: null };

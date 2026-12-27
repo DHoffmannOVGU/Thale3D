@@ -4,10 +4,11 @@
 // the Harz, bake another square (terrain-bake/bake.py) after the level that holds it; mesh, ground() and textures follow.
 import * as THREE from './vendor/three.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
-import { LEVELS, MORE, ROADS, RAILS2, WATERS, BODEGAP, ROCKS } from './terrain-data.js';
+import { LEVELS, MORE, ROADS, RAILS2, WATERS, ROCKS } from './terrain-data.js';
 import { west, WESTSIDE, RIVER } from './geo.js';
 import { forest, stand } from './trees.js';
 import { underLift, LIFT_FROM } from './lifts.js';
+import { fine, onRiver, line } from './bed.js';
 
 export const SEA = 171; // height of y = 0 above sea level
 const LON = 11.028333, LAT = 51.745556, KX = 111320 * Math.cos(LAT * Math.PI / 180), KY = 111240, C = Math.cos(Math.PI / 6), S = Math.sin(Math.PI / 6);
@@ -24,8 +25,9 @@ const HOMES = new Int16Array(await bytes(MORE));
 const levelAt = (x, z) => { for (let k = L.length - 1; k >= 0; k--) { const l = L[k]; if (x >= l.x0 && x <= l.x1 && z >= l.z0 && z <= l.z1) return l; } return null; };
 const sample = (l, x, z) => { const n = l.n, u = (x - l.x0) / l.s, v = (z - l.z0) / l.s, i = Math.min(n - 2, Math.floor(u)), j = Math.min(n - 2, Math.floor(v)), a = u - i, b = v - j, H = l.H, p = j * n + i;
   return a + b <= 1 ? H[p] + a * (H[p + 1] - H[p]) + b * (H[p + n] - H[p]) : H[p + n + 1] + (1 - a) * (H[p + n] - H[p + n + 1]) + (1 - b) * (H[p + 1] - H[p + n + 1]); };
-// Height of the land at a point, on the drawn surface. Exactly 0 on the works site, the park, the station and the railway.
-export const ground = (x, z) => { const l = levelAt(x, z); return l ? sample(l, x, z) : 0; };
+// Height of the land at a point, on the drawn surface, with the finer bed and banks of the Bode (bed.js). Exactly 0 on the works site, the park, the station and the railway.
+export const ground = (x, z) => { const l = levelAt(x, z); return l ? sample(l, x, z) + fine(l, x, z) : 0; };
+export const coarse = sample; // the same without the river, for one level: river.js cuts its bed into it
 // Land cover: 1 forest, 2 grass, 3 fields, 4 built-up, 5 bare, 6 water
 export const cover = (x, z) => { const l = levelAt(x, z); if (!l) return 2; const t = (l.x1 - l.x0) / l.m, i = Math.min(l.m - 1, Math.floor((x - l.x0) / t)), j = Math.min(l.m - 1, Math.floor((z - l.z0) / t)); return l.K[j * l.m + i]; };
 // Lift instances or plain vertices that were built at y = 0 onto the land
@@ -74,7 +76,9 @@ export function sheet(P, m, up) {
 export function bands(list, m, up) {
   const v = [], idx = [];
   for (const [w, ...c] of list) { const P = []; for (let i = 0; i < c.length; i += 2) { if (i) { const n = Math.ceil(Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1]) / Math.min(9, levelAt(c[i], c[i + 1])?.s || 9)); for (let k = 1; k <= n; k++) P.push([c[i - 2] + (c[i] - c[i - 2]) * k / n, c[i - 1] + (c[i + 1] - c[i - 1]) * k / n]); } else P.push([c[0], c[1]]); }
-    P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * w / 2, nz = (b[0] - a[0]) / l * w / 2, k = v.length / 3; for (const s of [1, -1]) { const x = p[0] + nx * s, z = p[1] + nz * s, h = ground(x, z); v.push(x, h + (Math.abs(h) < .01 ? .09 : up), z); } if (i) idx.push(k - 2, k, k - 1, k - 1, k, k + 1); }); }
+    const wet = P.map(p => { const o = onRiver(...p); return o && o.d < 2.5 ? o : null; }), Y = P.map(p => ground(...p)); // a bridge: straight from bank to bank, clear of the water
+    for (let i = 0; i < P.length; i++) if (wet[i]) { let j = i; while (wet[j + 1]) j++; const clear = k => line.y[wet[k].i] + 1.8, a = Y[i - 1] ?? Y[j + 1] ?? clear(i), b = Y[j + 1] ?? a; for (let k = i; k <= j; k++) Y[k] = Math.max(a + (b - a) * (k - i + 1) / (j - i + 2), clear(k)); i = j; }
+    P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * w / 2, nz = (b[0] - a[0]) / l * w / 2, k = v.length / 3; for (const s of [1, -1]) { const x = p[0] + nx * s, z = p[1] + nz * s, h = wet[i] ? Y[i] : ground(x, z); v.push(x, h + (Math.abs(h) < .01 ? .09 : up), z); } if (i) idx.push(k - 2, k, k - 1, k - 1, k, k + 1); }); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(v.map((_, k) => k % 3 === 1 ? 1 : 0), 3)); g.setIndex(idx); m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -2; const o = new THREE.Mesh(g, m); o.receiveShadow = true; return o;
 }
 const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
@@ -91,7 +95,7 @@ function woods(small) {
   // rows: spacing, from, to (metres from the works), mean tree height. The outer rows stand wider apart, with broader crowns.
   [[11, 0, 1250, 21], [15, 1250, 2100, 23], [23, 2100, 3190, 26]].forEach(([d, r0, r1, h0], ring) => { if (small) d *= 1.3; for (let gx = -r1; gx < r1; gx += d) for (let gz = -r1; gz < r1; gz += d) { const x = gx + rn() * d * .8, z = gz + rn() * d * .8, m = Math.max(Math.abs(x), Math.abs(z)), s = .78 + rn() * .45; if (m < r0 || m > r1) continue;
     const c = cover(x, z), w = west(x, z), y = ground(x, z); if (Math.abs(y) < .01 && !w || wet.has(Math.round(x / 8) + ',' + Math.round(z / 8)) || inside(RIVER, x, z) || Math.abs((x + 164) * -.438 + (z + 88) * .899) < 52 && Math.abs((x + 164) * .899 + (z + 88) * .438) < 17) continue;
-    if (inside(TENDED, x, z)) continue; const steep = ring < 2 ? Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8 : 0; if (steep > .95 && rn() < .75) continue;
+    if (inside(TENDED, x, z)) continue; const water = onRiver(x, z); if (water && water.d < 5) continue; const steep = ring < 2 ? Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8 : 0; if (steep > .95 && rn() < .75) continue;
     const h = w && homes.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]), list = c === 1 && !h ? OPEN(x, z) ? 2 : 0 : w && x > -700 && (c === 4 || h) ? 1 : -1; if (list < 0) continue;
     const high = Math.max(0, y - 80), k = rn() < .08 + high / 480 ? 'spruce' : steep > .7 && rn() < .4 || rn() < .06 ? 'birch' : rn() < .62 - high / 700 ? 'oak' : 'beech', tall = h0 * s * (steep > .5 ? .72 : 1) * (k === 'spruce' ? 1.12 : k === 'birch' ? .85 : 1);
     const lift = list === 0 && underLift(x, z, y + tall); if (list === 1 && underLift(x, z, y + tall)) continue;
@@ -122,16 +126,17 @@ function names() {
 export function landscape(small) {
   const g = new THREE.Group(), land = L.map((l, k) => { const o = surface(l, L.slice(k + 1)); g.add(o); return o; }), tex = {};
   const blue = std(0x5b93ab, { roughness: .5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), pair = a => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
-  const river = new THREE.Group(), ponds = new THREE.Group(); WATERS.forEach(([r, ...c]) => (r ? river : ponds).add(sheet(pair(c), blue, .4))); river.add(bands(BODEGAP.map(l => [15, ...l]), blue.clone(), .4)); g.add(river, ponds);
+  const ponds = new THREE.Group(); WATERS.forEach(([r, ...c]) => { if (!r) ponds.add(sheet(pair(c), blue, .4)); }); g.add(ponds); // the Bode: river.js
   const big = bands(ROADS.filter(r => r[0] >= 6), std(0x9c9b97), .4), streets = bands(ROADS.filter(r => r[0] >= 5 && r[0] < 6), std(0xaaa79f), .4), tracks = bands(ROADS.filter(r => r[0] < 5), std(0xb9ab88), .35), rail = bands(RAILS2.map(l => [4, ...l]), std(0x6f675e), .5); g.add(big, streets, tracks, rail);
   const { all, young, later, before } = woods(small), homes = outskirts(), tags = names(); g.add(all, homes, ribs(), tags);
   // sky: paler towards the horizon
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() } }, vertexShader: 'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 a,b;varying vec3 v;void main(){gl_FragColor=vec4(mix(a,b,smoothstep(0.,.55,normalize(v).y)),1.);\n#include <colorspace_fragment>\n}' })); dome.renderOrder = -9; dome.frustumCulled = false; dome.scale.setScalar(5000); dome.onBeforeRender = (r, s, cam) => { dome.position.copy(cam.position); dome.updateMatrixWorld(); dome.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, dome.matrixWorld); }; g.add(dome);
-  let dug = false; const this_ = { g, tags,
+  let dug = false; const this_ = { g, tags, levels: L.map((l, k) => ({ l, mesh: land[k] })),
     year(y, open, labels) { // open: false while a hall is opened up
       g.visible = true; const past = y < 2026, old = y < 1880, open30 = y < 1950, key = +past + 2 * +old + 4 * +open30; land.forEach((o, k) => { o.visible = open || L[k].s <= 30; const id = L[k].s <= 30 ? key : 8 + +(y < 1959) + 2 * +open30, n = k + ':' + id, t = tex[n] ||= paint(L[k], past, L[k].s <= 30 ? old : y < 1959, open30); if (o.material.map !== t) { const first = !o.material.map; o.material.map = t; if (first) o.material.needsUpdate = true; } });
       young.visible = past; later.visible = !open30; homes.children.forEach(h => h.visible = open && y >= h.userData.y); streets.visible = open && y >= 1912; big.visible = open && y >= 1800; tracks.visible = open; rail.visible = y >= 1862; all.visible = open; before.hexe.visible = y < LIFT_FROM.hexe; before.ross.visible = y < LIFT_FROM.ross; this_.also?.(y, open); tags.visible = open && labels; ponds.visible = y >= 1900; },
     sky(low, high) { dome.material.uniforms.a.value.set(low); dome.material.uniforms.b.value.set(high); },
+    ramp: null, // called with the lowered heights of a photo view (river.js does the same to its bed)
     also: null, // called with every change of year, for what moves (motion.js)
     solid: [], // further groups to cut open in photo views
     leafy: [], // those of them that are trees
@@ -147,9 +152,10 @@ export function landscape(small) {
   }
   function dig(cam) {
     const D = 430; let planes = null; dug = !!cam; const p = cam && cam.position, f = cam && cam.getWorldDirection(new THREE.Vector3()).setY(0).normalize(), top = cam && p.y - 24;
-    L.forEach((l, n) => { if (l.s > 20) return; const a = land[n].geometry.attributes.position; for (let i = 0; i < l.H.length; i++) { let y = l.H[i]; if (cam) { const t = (a.array[i * 3] - p.x) * f.x + (a.array[i * 3 + 2] - p.z) * f.z; if (t < D && t > -500) y = Math.min(y, Math.max(0, top - top / D * t)); } a.array[i * 3 + 1] = y; } a.needsUpdate = true; });
+    const low = cam ? (x, y, z) => { const t = (x - p.x) * f.x + (z - p.z) * f.z; return t < D && t > -500 ? Math.min(y, Math.max(0, top - top / D * t)) : y; } : (x, y) => y; this_.ramp?.(low);
+    L.forEach((l, n) => { if (l.s > 20) return; const a = land[n].geometry.attributes.position; for (let i = 0; i < l.H.length; i++) a.array[i * 3 + 1] = low(a.array[i * 3], l.H[i], a.array[i * 3 + 2]); a.needsUpdate = true; });
     if (cam) planes = [new THREE.Plane().setFromNormalAndCoplanarPoint(f, p.clone().addScaledVector(f, D))];
-    for (const q of [river, big, streets, tracks, all, homes, ...this_.solid, ...this_.leafy]) q.traverse(m => { if (m.material) { m.material.clippingPlanes = planes; m.material.clipShadows = true; } });
+    for (const q of [big, streets, tracks, all, homes, ...this_.solid, ...this_.leafy]) q.traverse(m => { if (m.material) { m.material.clippingPlanes = planes; m.material.clipShadows = true; } });
   }
   return this_;
 }
