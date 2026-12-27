@@ -1,8 +1,8 @@
 import * as THREE from './vendor/three.js';
-import { OrbitControls } from './vendor/OrbitControls.js';
 import { SRC, ERAS, B, STEPS, UI, PHOTOS } from './data.js';
 import { HOUSES, NEW, RIVER, RAILS, PARKING, PARK, WESTSIDE, CENTRE, west } from './geo.js';
-import { landscape, ground, lift } from './terrain.js';
+import { ground, lift } from './terrain.js';
+import { $, root, still, stage, cam, ren, ctl, land, light, W, goto, arrive, follow, outside, size, frame, scene as space } from './world.js';
 import { park, landmarks, trees } from './park.js';
 import { house, detailed, corner1930 } from './houses.js';
 import { dress, skinned, pipes } from './works.js';
@@ -14,22 +14,14 @@ import { setup } from './prod-kit.js';
 import { VIEWS } from './prod-views.js';
 import { TOUR, TT, stopHTML } from './tour.js';
 
-const $ = id => document.getElementById(id), root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
-let view = 0, lang = store.get('ehw-lang') === 'de' ? 1 : 0, era = 5, sel = null, step = -1, stop = -1, inside = null, certain = false, labelsOn = true, shot = null, mix = 50, wipe = false, hadLabels = true;
+let view = 0, lang = W.lang, era = 5, sel = null, step = -1, stop = -1, inside = null, certain = false, labelsOn = true, shot = null, mix = 50, wipe = false, hadLabels = true;
 const T = k => UI[k][lang];
 
 /* ---------- scene ---------- */
-const stage = $('stage'), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 1, 90000);
-const ren = new THREE.WebGLRenderer({ antialias: true }); ren.setPixelRatio(Math.min(devicePixelRatio, 2)); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false; ren.localClippingEnabled = true; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.12; stage.prepend(ren.domElement);
-ren.domElement.setAttribute('aria-hidden', 'true');
-const ctl = new OrbitControls(cam, ren.domElement); ctl.enableDamping = !still; ctl.dampingFactor = .08; ctl.maxPolarAngle = 1.5; ctl.minDistance = 8; ctl.maxDistance = 14000; ctl.zoomToCursor = true;
-const hemi = new THREE.HemisphereLight(0xffffff, 0x8a8468, 1.5), sun = new THREE.DirectionalLight(0xfff0d8, 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .5; scene.add(hemi, sun, sun.target);
-function light(x, z, r, dx = .55, dz = .75) { sun.position.set(x + r * dx, r * .95, z + r * dz); sun.target.position.set(x, 0, z); const c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = r * 3; c.updateProjectionMatrix(); ren.shadowMap.needsUpdate = true; }
+const scene = new THREE.Group(); space.add(scene); // everything of the works; world.js holds the renderer, camera, light and landscape
 
 const gm = (c, o) => new THREE.MeshStandardMaterial({ color: c, roughness: 1, ...o });
 const grass = gm(0x9aa86a), yard = gm(0xa5988a), water = gm(0x5b93ab, { roughness: .25 }), meadow = gm(0xa9b174);
-const land = landscape(innerWidth < 760); scene.add(land.g); // terrain.js: hills, river, woods, outer town
 const YARD = [[-158,58],[-150,-60],[-112,-150],[-60,-235],[15,-330],[110,-440],[230,-470],[400,-432],[490,-345],[480,-240],[405,-130],[400,5],[150,12],[22,56],[-50,95],[-96,90]];
 const site = area(YARD, yard, .06); scene.add(site);
 // today's car park; the parked cars are only illustrative
@@ -99,8 +91,7 @@ function interior(k) {
 const roomSky = new THREE.HemisphereLight(0xdfe8f2, 0x6a5a4c, 1.35), roomSun = new THREE.DirectionalLight(0xfff1dc, 1.9); roomSun.castShadow = true; roomSun.shadow.mapSize.set(2048, 2048); roomSun.shadow.bias = -.0004; roomSun.shadow.normalBias = .03;
 for (const o of [roomSky, roomSun, roomSun.target]) { o.layers.set(1); scene.add(o); }
 const roomFog = new THREE.Fog(0x24282c, 60, 260), roomBack = new THREE.Color(0x1b1e21);
-function mood() { ctl.minDistance = inside ? 1.2 : 8; cam.layers.set(inside ? 1 : 0); if (inside) { scene.background = roomBack; scene.fog = roomFog; } else { scene.background = outBack; scene.fog = outFog; } }
-let outBack = null, outFog = null;
+function mood() { if (!inside) return outside(); ctl.minDistance = 1.2; cam.layers.set(1); space.background = roomBack; space.fog = roomFog; }
 
 // smoke, drifting towards the hills as in Fontane's "Cécile"
 const puffTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
@@ -119,12 +110,10 @@ function apply() {
   if (inside) interior(inside); for (const k in inner) inner[k].g.visible = inside === k; mood();
   smoke.visible = !inside && !certain; smoke.children.forEach(s => { const { b, c } = s.userData; s.visible = alive(b) && y >= c[3] && y <= Math.min(1991, c[4]); });
   const paint = (g, c) => g.traverse(o => { if (!o.isMesh || o.userData.keep || o.material === M.glass && !o.userData.m) return; o.userData.m ||= o.material; o.material = certain ? M['cert' + c.toUpperCase()] : o.userData.m; });
-  B.forEach(b => { paint(halls[b.id], b.cert); halls[b.id].userData.stacks.children.forEach(c => paint(c, only30(c.userData.s) ? 'd' : 'b')); }); sheds.forEach(g => paint(g, g.userData.b.cert)); life.parts.forEach(g => paint(g, g.userData.c)); paint(dawn.root, 'c'); ren.shadowMap.needsUpdate = true; dirty = true;
+  B.forEach(b => { paint(halls[b.id], b.cert); halls[b.id].userData.stacks.children.forEach(c => paint(c, only30(c.userData.s) ? 'd' : 'b')); }); sheds.forEach(g => paint(g, g.userData.b.cert)); life.parts.forEach(g => paint(g, g.userData.c)); paint(dawn.root, 'c'); ren.shadowMap.needsUpdate = true; W.dirty = true;
 }
 // matched on 1985 or 1994 as well: the chimneys at the patched halls, of the arc furnaces, the central boiler house and the powder hall
 function only30([x, z]) { return ![[-37, -76], [69, -224], [195, -359], [328, -629]].some(p => p[0] === x && p[1] === z); }
-let dirty = true, fly = null;
-function goto(tx, ty, tz, dir, dist, ms = 1400) { const t = new THREE.Vector3(tx, ty, tz), k = cam.aspect < 1 ? Math.min(1.75, 1.15 / cam.aspect) : 1, p = t.clone().add(new THREE.Vector3(...dir).normalize().multiplyScalar(dist * k)); if (still || !ms) { cam.position.copy(p); ctl.target.copy(t); fly = null; dirty = true; } else fly = { a: cam.position.clone(), b: p, c: ctl.target.clone(), d: t, s: performance.now(), ms }; }
 const overview = ms => { era > 3 ? light(190, -270, 620) : light(150, -150, 470); era < 1 ? goto(-92, 2, -66, [.85, .42, .62], 104, ms) : era < 2 ? goto(-62, 0, -44, [.5, .5, 1], 190, ms) : era < 4 ? goto(150, 0, -150, [-.55, .5, .9], 760, ms) : era < 6 ? goto(170, 0, -220, [-.5, .56, .9], 880, ms) : innerWidth > 760 ? goto(150, 0, -75, [-.5, .8, .9], 1080, ms) : goto(130, 0, -85, [-.5, 1, .9], 880, ms); };
 // Photo view: the camera takes the fitted position, turn, tilt and focal length, and the photo lies exactly over the frame.
 const img = $('pic');
@@ -134,10 +123,10 @@ function aim() {
   const R = r.clone().multiplyScalar(c).addScaledVector(u, s), U = u.clone().multiplyScalar(c).addScaledVector(r, -s);
   cam.position.set(x, y, z); cam.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(R, U, d.negate()));
   cam.fov = 2 * Math.atan(h / 2 / (f * 1000 * k)) * 180 / Math.PI; cam.setViewOffset(w, h, w / 2 - (l + pw / 2), h / 2 - (t + ph / 2), w, h); cam.near = 1; cam.updateProjectionMatrix(); land.open(cam);
-  Object.assign(img.style, { left: l + 'px', top: t + 'px', width: pw + 'px', height: ph + 'px' }); $('bar').style.cssText = `top:${t}px;height:${ph}px;left:${l + pw * mix / 100}px`; dirty = true;
+  Object.assign(img.style, { left: l + 'px', top: t + 'px', width: pw + 'px', height: ph + 'px' }); $('bar').style.cssText = `top:${t}px;height:${ph}px;left:${l + pw * mix / 100}px`; W.dirty = true;
 }
 function blend() { img.style.opacity = wipe ? 1 : mix / 100; img.style.clipPath = wipe ? `inset(0 ${100 - mix}% 0 0)` : 'none'; $('bar').hidden = !shot || !wipe; if (shot) aim(); }
-function setShot(p) { if (!shot) { hadLabels = labelsOn; labelsOn = false; } shot = p; fly = null; era = p.era; step = stop = -1; inside = null; sel = null; certain = false; ctl.enabled = false; img.src = `photos/${p.y}.jpg`; img.alt = SRC[p.s][0]; img.hidden = false; light(150, -150, 470); apply(); ui(); blend(); hash('photo-' + p.y); }
+function setShot(p) { if (!shot) { hadLabels = labelsOn; labelsOn = false; } shot = p; W.fly = null; era = p.era; step = stop = -1; inside = null; sel = null; certain = false; ctl.enabled = false; img.src = `photos/${p.y}.jpg`; img.alt = SRC[p.s][0]; img.hidden = false; light(150, -150, 470); apply(); ui(); blend(); hash('photo-' + p.y); }
 function endShot() { if (!shot) return false; shot = null; labelsOn = hadLabels; img.hidden = true; $('bar').hidden = true; ctl.enabled = true; cam.fov = 38; size(); return true; }
 
 function roomLight(c, d, dist) { const r = Math.min(44, Math.max(9, dist * .8)), v = new THREE.Vector3(d.x * .5 + d.z * .55, 0, d.z * .5 - d.x * .55).normalize(); roomSun.target.position.copy(c); roomSun.position.set(c.x + v.x * 40, c.y + 58, c.z + v.z * 40); const k = roomSun.shadow.camera; k.left = k.bottom = -r; k.right = k.top = r; k.near = 1; k.far = 140; k.updateProjectionMatrix(); }
@@ -153,7 +142,7 @@ const links = s => '<p class="src">' + s.map(k => `<a href="${SRC[k][1]}" target
 const today = b => year() === 2026 && b.now, nm = b => (today(b) ? b.now.n : b.n)[lang];
 const span = b => b.yt ? b.yt[lang] : b.y[1] >= 2026 ? `${T('since')} ${b.y[0]}` : `${b.y[0]} – ${b.y[1]}`;
 function ui() {
-  root.lang = lang ? 'de' : 'en'; $('tWorks').textContent = T('works'); $('tProd').textContent = T('prod'); $('tAbout').textContent = T('about'); $('tPhoto').textContent = T('photos'); $('tPhoto').setAttribute('aria-pressed', !!shot); root.classList.toggle('shot', !!shot); $('lang').textContent = lang ? 'English' : 'Deutsch';
+  $('tWorks').textContent = T('works'); $('tProd').textContent = T('prod'); $('tPhoto').textContent = T('photos'); $('tPhoto').setAttribute('aria-pressed', !!shot); root.classList.toggle('shot', !!shot); 
   $('cert').textContent = T('cert'); $('cert').setAttribute('aria-pressed', certain); $('lab').textContent = T('labels'); far.textContent = T('harz'); far.hidden = step >= 0 || stop >= 0 || !!shot; $('lab').setAttribute('aria-pressed', labelsOn);
   const guided = step >= 0 || stop >= 0; $('tTour').textContent = TT.tour[lang]; $('tTour').setAttribute('aria-pressed', stop >= 0);
   root.classList.toggle('tour', guided); $('tWorks').setAttribute('aria-pressed', !guided && !shot); $('tProd').setAttribute('aria-pressed', step >= 0);
@@ -173,13 +162,13 @@ function ui() {
 let tags = [];
 const hash = h => { try { history.replaceState(null, '', '#' + h); } catch {} };
 function setEra(i, ms) { if (endShot()) ms = 0; if (stop >= 0) sel = null; era = i; step = stop = -1; inside = null; if (sel && !alive(B.find(b => b.id === sel))) sel = null; apply(); ui(); hash('y' + year()); if (ms !== undefined) overview(ms); }
-function setStep(i, ms) { if (endShot()) ms = 0; sel = null; stop = -1; if (i < 0 || i >= STEPS.length) { setEra(5, 1200); return; } era = 5; step = i; view = 0; enter(STEPS[i].id); apply(); ui(); hash('step-' + (i + 1)); if (ms === 0 && fly) { cam.position.copy(fly.b); ctl.target.copy(fly.d); fly = null; } }
+function setStep(i, ms) { if (endShot()) ms = 0; sel = null; stop = -1; if (i < 0 || i >= STEPS.length) { setEra(5, 1200); return; } era = 5; step = i; view = 0; enter(STEPS[i].id); apply(); ui(); hash('step-' + (i + 1)); if (ms === 0) arrive(); }
 // Guided tour (tour.js): a stop shows a year and either a view of the site or the inside of a hall.
 function setStop(i, ms = 1800) {
   if (endShot()) ms = 0; if (i >= TOUR.length) { setEra(TOUR[TOUR.length - 1].era, 1200); return; }
   const s = TOUR[i]; stop = i; era = s.era; step = -1; sel = s.b || null; certain = false; inside = null;
   if (s.step) enter(s.step, s.step === 'vessel' ? 3 : 0); else { const [x, y, z, dir, dist] = s.view; era > 3 ? light(190, -270, 620) : light(150, -150, 470); goto(x, y, z, dir, dist, ms); }
-  apply(); ui(); hash('tour-' + (i + 1)); if (!ms && fly) { cam.position.copy(fly.b); ctl.target.copy(fly.d); fly = null; }
+  apply(); ui(); hash('tour-' + (i + 1)); if (!ms) arrive();
 }
 function select(id) { sel = id; ui(); if (id) { const b = B.find(b => b.id === id); const c = halls[id].position; goto(c.x, c.y + (b.lift || 0) + b.wdh[2] / 2, c.z, [-.5, .6, .9], Math.max(110, b.wdh[0] * 1.9)); } }
 function route(ms) { if (location.hash === '#harz') { setEra(6, 0); harz(ms); return; } const h = location.hash.slice(1), e = ERAS.findIndex(e => 'y' + e.y === h), s = /^step-([1-9])$/.exec(h), p = PHOTOS.find(p => 'photo-' + p.y === h), g = /^tour-(\d+)$/.exec(h); if (g && TOUR[g[1] - 1]) setStop(g[1] - 1, ms); else if (p) setShot(p); else if (s && STEPS[s[1] - 1]) setStep(s[1] - 1, ms); else setEra(e < 0 ? 5 : e, ms); }
@@ -188,46 +177,40 @@ $('eras').onclick = e => { const i = e.target.dataset.i; if (i !== undefined) { 
 $('tWorks').onclick = () => { sel = null; setEra(era, 1000); }; $('tProd').onclick = () => setStep(0); $('tTour').onclick = () => setStop(0);
 $('cert').onclick = () => { certain = !certain; if (certain && inside) setEra(era, 1000); else { apply(); ui(); } };
 $('lab').onclick = () => { labelsOn = !labelsOn; land.year(year(), !inside, labelsOn && !shot); ui(); };
-$('lang').onclick = () => { lang = 1 - lang; store.set('ehw-lang', lang ? 'de' : 'en'); ui(); about(); };
 $('panel').onclick = e => { const id = e.target.id; if (id === 'tStart') { setStop(0); $('panel').focus(); } else if (id === 'tNext' || id === 'tPrev') { setStop(stop + (id === 'tNext' ? 1 : -1)); ($(id)?.disabled ? $('panel') : $(id) || $('panel')).focus(); } else if (e.target.dataset.v) { view = +e.target.dataset.v; enter(STEPS[step].id, view); ui(); $(id).focus(); } else if (id === 'next') setStep(step + 1); else if (id === 'prev') setStep(step - 1); else if (id === 'shut') { sel = null; ui(); overview(900); } else if (id === 'photo') setShot(PHOTOS.find(p => p.era === era)); else if (e.target.dataset.y) setShot(PHOTOS.find(p => p.y === +e.target.dataset.y)); else if (id === 'mFade' || id === 'mWipe') { wipe = id === 'mWipe'; ui(); blend(); } else if (id === 'look') { const k = STEPS.findIndex(s => s.b === sel); setStep(k); } if (id === 'next' || id === 'prev') ($(id) || $('panel')).focus?.(); };
 $('panel').oninput = e => { if (e.target.id === 'mix') { mix = +e.target.value; blend(); } };
 $('tPhoto').onclick = () => setShot(PHOTOS.find(p => p.era === era) || PHOTOS[1]);
 $('labels').onclick = e => { if (e.target.dataset.id && !shot && stop < 0) select(e.target.dataset.id); };
-const dlg = $('about'); function about() { $('aboutBody').innerHTML = `<h2>${T('aboutH')}</h2>${UI.aboutP[lang].map(p => `<p>${p}</p>`).join('')}<ul>${Object.values(SRC).map(s => `<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul>`; $('aboutX').textContent = T('close'); }
-$('tAbout').onclick = () => { about(); dlg.showModal(); dlg.scrollTop = 0; }; $('aboutX').onclick = () => dlg.close(); dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
-addEventListener('keydown', e => { if (dlg.open) return; if (stop >= 0) { if (e.key === 'ArrowRight') setStop(stop + 1); if (e.key === 'ArrowLeft' && stop) setStop(stop - 1); if (e.key === 'Escape') setEra(era, 1000); return; } if (step < 0) return; if (e.key === 'ArrowRight') setStep(step + 1); if (e.key === 'ArrowLeft' && step) setStep(step - 1); if (e.key === 'Escape') setEra(5, 1000); });
+const dlg = $('about'); const about = () => `<h2>${T('aboutH')}</h2>${UI.aboutP[lang].map(p => `<p>${p}</p>`).join('')}<ul>${Object.values(SRC).map(s => `<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul>`;
+addEventListener('keydown', e => { if (dlg.open || !scene.visible) return; if (stop >= 0) { if (e.key === 'ArrowRight') setStop(stop + 1); if (e.key === 'ArrowLeft' && stop) setStop(stop - 1); if (e.key === 'Escape') setEra(era, 1000); return; } if (step < 0) return; if (e.key === 'ArrowRight') setStep(step + 1); if (e.key === 'ArrowLeft' && step) setStep(step - 1); if (e.key === 'Escape') setEra(5, 1000); });
 // a look from the foreland over the works into the Harz
 const far = document.createElement('button'); far.id = 'harz'; $('tools').prepend(far); const harz = ms => { if (shot || inside || step >= 0 || stop >= 0) setEra(era, 0); sel = null; ui(); light(190, -270, 620); goto(-420, 120, 420, [.86, .34, -.62], 3300, ms); hash('harz'); }; far.onclick = () => harz(1800);
-addEventListener('hashchange', () => route(1000));
 let down = null; const ray = new THREE.Raycaster();
-ren.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; fly = null; });
-ren.domElement.addEventListener('wheel', () => { fly = null; }, { passive: true });
-ren.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || inside || shot || stop >= 0) return; const r = ren.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam); const h = ray.intersectObjects(pick.filter(o => halls[o.userData.id].visible), false)[0]; if (h) select(h.object.userData.id); });
+ren.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+ren.domElement.addEventListener('pointerup', e => { if (!scene.visible || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || inside || shot || stop >= 0) return; const r = ren.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam); const h = ray.intersectObjects(pick.filter(o => halls[o.userData.id].visible), false)[0]; if (h) select(h.object.userData.id); });
 
-function theme() { const t = root.dataset.theme, night = t === 'dark' || !t && matchMedia('(prefers-color-scheme: dark)').matches, sky = night ? 0x15233f : 0xb9d9e6; const haze = night ? 0x1c2c4c : 0xcfe0e6; outBack = new THREE.Color(haze); outFog = new THREE.FogExp2(haze, 4.2e-5); mood(); land.sky(haze, night ? 0x0b142b : 0x86b7d6); hemi.intensity = night ? .75 : 1.5; hemi.color.set(night ? 0x8fa8dd : 0xffffff); sun.intensity = night ? 1.1 : 3; sun.color.set(night ? 0xa9c0ff : 0xfff0d8); M.glass.emissiveIntensity = night ? 1.3 : 0; smokeMat.forEach(m => m.color.set(night ? 0x5d6480 : 0x8c8782)); dirty = true; }
-new MutationObserver(theme).observe(root, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
-function size() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; ren.setSize(w, h); cam.aspect = w / h; if (shot) { aim(); return; } const p = $('panel').getBoundingClientRect(), s = stage.getBoundingClientRect(); cam.clearViewOffset(); if (innerWidth > 760) cam.setViewOffset(w, h, -(p.right - s.left) / 2, step < 0 && stop < 0 ? 20 : -30, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2 - 30, w, h); cam.updateProjectionMatrix(); dirty = true; }
-const ro = new ResizeObserver(size); ro.observe(stage);
+function theme(night) { M.glass.emissiveIntensity = night ? 1.3 : 0; smokeMat.forEach(m => m.color.set(night ? 0x5d6480 : 0x8c8782)); mood(); }
+function fit(w, h) { if (shot) { aim(); return; } const p = $('panel').getBoundingClientRect(), s = stage.getBoundingClientRect(); cam.clearViewOffset(); if (innerWidth > 760) cam.setViewOffset(w, h, -(p.right - s.left) / 2, step < 0 && stop < 0 ? 20 : -30, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2 - 30, w, h); }
 
 /* ---------- loop ---------- */
-const v = new THREE.Vector3(), compass = $('needle');
+const v = new THREE.Vector3();
 function place() {
   const w = stage.clientWidth, h = stage.clientHeight, sr = stage.getBoundingClientRect(), used = ['panel', 'eras', 'tools', 'key'].map(k => $(k).getBoundingClientRect()).filter(q => q.width).map(q => [q.left - sr.left, q.top - sr.top, q.right - sr.left, q.bottom - sr.top]), hide = !labelsOn || inside; $('labels').hidden = !!hide; if (!hide) {
     tags.forEach(t => { v.copy(halls[t.b.id].position); v.y += t.b.wdh[2] + 9 + (t.b.lift || 0); t.d = v.distanceTo(cam.position) - (t.b.id === sel ? 1e4 : 0) - (year() === 2026 && t.b.pri ? 5e3 : 0) - t.b.wdh[0]; v.project(cam); t.x = (v.x + 1) / 2 * w; t.y = (1 - v.y) / 2 * h; t.ok = v.z < 1; });
     [...tags].sort((a, b) => a.d - b.d).forEach(t => { let ok = false, r, up = 0, dx = 0;
       for (const [sx, sy] of year() === 2026 && t.b.pri ? [[0,0],[0,30],[0,60],[.4,0],[-.4,0],[.4,30],[-.4,30],[.4,60],[-.4,60],[0,90],[.4,90],[-.4,90],[0,-44],[-.4,-44],[0,-74]] : [[0,0]]) { up = sy; dx = sx * t.w; r = [t.x + dx - t.w / 2 - 3, t.y - 32 - up, t.x + dx + t.w / 2 + 3, t.y - up]; ok = t.ok && r[0] > 0 && r[2] < w && r[1] > 0 && r[3] < h && (stop >= 0 && innerWidth > 760 || t.y < used[innerWidth > 760 ? 1 : 0][1]) && !used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1]); if (ok) break; }
       t.el.style.visibility = ok ? '' : 'hidden'; if (ok) { used.push(r); t.el.style.setProperty('--stem', Math.max(0, up + 8) + 'px'); t.el.style.zIndex = Math.max(1, Math.round(t.y - up)); t.el.style.setProperty('--sx', `calc(50% - ${Math.round(dx)}px)`); t.el.style.transform = `translate(${Math.round(t.x + dx - t.w / 2)}px,${Math.round(t.y - 30 - up)}px)`; } }); }
-  const d = cam.getWorldDirection(v), head = Math.atan2(d.x, -d.z); compass.style.transform = `rotate(${(Math.PI / 6 - head)}rad)`; // true north lies 30° clockwise of -z
 }
-let clock = 0, last = 0;
-function frame(dt) {
-  clock += dt; if (fly) { const k = Math.min(1, (performance.now() - fly.s) / fly.ms), e = k * k * (3 - 2 * k); cam.position.lerpVectors(fly.a, fly.b, e); ctl.target.lerpVectors(fly.c, fly.d, e); if (k === 1) fly = null; dirty = true; }
-  if (!shot) { ctl.update(); if (!inside) land.keep(cam); const n = inside ? .25 : Math.max(1, Math.min(40, cam.position.distanceTo(ctl.target) * .02)); if (Math.abs(cam.near / n - 1) > .1) { cam.near = n; cam.updateProjectionMatrix(); } } if (inside) { inner[inside].update(clock); ren.shadowMap.needsUpdate = true; }
+function animate(clock) {
+  if (!shot) follow(inside ? .25 : 0); if (inside) { inner[inside].update(clock); ren.shadowMap.needsUpdate = true; }
   if (halls.forge.visible) halls.forge.userData.spin(clock); if (life.root.visible) life.update(clock);
   if (smoke.visible) smoke.children.forEach(s => { if (!s.visible) return; const u = s.userData, a = (u.i + (clock * .22 + u.o) % 1) / 7, k = 5 + a * 26; s.position.set(u.x - a * a * 95 - a * 12, u.y + 3 + a * 34, u.z + a * 14 * Math.sin(u.o * 9)); s.scale.set(k, k, 1); });
-  ren.render(scene, cam); place();
 }
-ctl.addEventListener('change', () => { dirty = true; });
-theme(); size(); route(0); if (era < 2) overview(0); frame(0); $('wait').remove();
-const manual = new URLSearchParams(location.search).has('manual'); window.ehw = { setStop, setShot, PHOTOS, frame, scene, halls, sheds, inner, setEra, setStep, select, cam, ctl, M, THREE };
-if (!manual) { const loop = now => { requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (still ? dirty : true) { dirty = false; frame(still ? 0 : dt); } }; requestAnimationFrame(loop); }
+// The ironworks as a focus point of the general view (main.js). Its addresses: #ehw, #y1912, #tour-1, #step-1, #photo-1930, #harz.
+export default {
+  live: true, frame: animate, place, size: fit, theme,
+  show(h, ms) { scene.visible = true; theme(W.night); route(ms); if (era < 2 && !ms) overview(0); },
+  hide() { endShot(); inside = null; sel = null; step = stop = -1; certain = false; apply(); root.classList.remove('shot', 'tour'); if (dlg.open) dlg.close(); scene.visible = false; },
+  text() { lang = W.lang; ui(); }, about
+};
+window.ehw = { setStop, setShot, PHOTOS, frame, scene: space, halls, sheds, inner, setEra, setStep, select, cam, ctl, M, THREE };
