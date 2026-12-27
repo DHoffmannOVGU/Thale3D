@@ -1,5 +1,5 @@
 // Start of the page: opens the journey through the subjects (start.js) or, by address, the map with its places (thale.js) or a subject listed in focus.js.
-import { $, W, root, store, run, frame, theme, size, finish, ren, cam, moving } from './world.js';
+import { $, W, root, store, run, frame, theme, size, finish } from './world.js';
 import { folding } from './phone.js';
 import { label } from './menu.js';
 import { FOCUS, TOURS } from './focus.js';
@@ -33,8 +33,6 @@ const go = h => { $('note').hidden = true; try { history.pushState(null, '', '#'
 // a view that covers two subjects reports when its address moves from one to the other
 addEventListener('subject', () => { const f = LOADED.find(f => f.routes?.test(location.hash.slice(1))); if (!f || f.id === root.dataset.view || !W.view || W.view === thale || W.view === start) return; root.dataset.view = f.id; enter(f); head(); $('title').textContent = f.title; });
 onGo(go); onStart(go); $('subjects').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); }; $('tHome').onclick = () => go('');
-// a tap on the light above a little scene goes there
-let down = null; ren.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; }); ren.domElement.addEventListener('click', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; const b = ren.domElement.getBoundingClientRect(), id = moving.small.lamps.hit(cam, e.clientX - b.left, e.clientY - b.top, b.width, b.height); if (id) go(id); });
 $('lang').onclick = () => { W.lang = 1 - W.lang; store.set('ehw-lang', W.lang ? 'de' : 'en'); text(); };
 const dlg = $('about'); $('tAbout').onclick = () => { $('aboutBody').innerHTML = W.view.about(); dlg.showModal(); dlg.scrollTop = 0; }; $('aboutX').onclick = () => dlg.close(); dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
 addEventListener('hashchange', () => open(location.hash.slice(1), 1000));
