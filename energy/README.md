@@ -70,6 +70,41 @@ Shares of the 77.9 GWh of electricity, calculated for every hour of 2010 to 2021
 Heat pumps and electric cars are not included and would raise the need, mostly in winter. The wind hours come from a 10 m mast in Quedlinburg and are raised to hub height only roughly.
 Limits of the power grid are not considered. The Wendefurth plant could store 531 MWh (Vattenfall), but it does not belong to the town.
 
+## Existing solar panels in the aerial images
+
+Searched in the state survey's aerial images (20 cm a pixel) of the two by two kilometres in the town centre, tile 326405734.
+
+| Image | Buildings with panels | Panel area seen from above |
+|---|---|---|
+| 29 March 2014 | 85 | 2,800 m² |
+| 21 April 2016 | 96 | 3,100 m² |
+| 9 April 2018 | 110 | 3,600 m² |
+| 13 August 2024 | 286 | 13,000 m² |
+| 29 May 2026 | 317 | 13,700 m² |
+
+**How.** A small neural network learned panels from about 10,000 labelled French roof images (BDAPPV) and then from 591 checked spots in Thale.
+It marked possible panels in every year. We then looked at each of its finds with the five images side by side, threw out greenhouses, roof windows and corrugated roofs, and noted the first year with panels.
+So the table is detected by the network and confirmed by eye.
+
+**How reliable.** We labelled 237 randomly chosen buildings over 40 m² by eye before seeing any result. 35 of them (15 %) have panels in 2026.
+
+| Year | Network alone: found | Missed | False alarms |
+|---|---|---|---|
+| 2014 | 4 | 3 | 8 |
+| 2016 | 5 | 3 | 10 |
+| 2018 | 5 | 4 | 7 |
+| 2024 | 22 | 6 | 5 |
+| 2026 | 29 | 6 | 5 |
+
+Alone, the network is too weak for the years up to 2018. The comparison of all years solves most of that: 32 of the 35 roofs were among the finds of at least one year (95 % range 78 to 97 %).
+About one roof in ten is therefore missing in the first table, mostly small systems.
+The sample and the check were done by the same eyes, so mistakes such as a glass roof taken for panels can be in both. Ten unclear finds are left out.
+Panels that were taken down before 2024 could be missing.
+
+**Against the register.** From April 2018 to August 2024 the area in the images grew 3.6 times. The registered power on buildings grew about 4 times in the whole municipality, from roughly 3,400 to 13,600 kWp (between the year ends).
+Newer modules give more power per area, so the two fit together. The register does not say which houses these are, so a comparison house by house is not possible.
+Solar heating collectors cannot be told apart from above and are included. The register does not list them.
+
 ## Planned: finding places for wind turbines ourselves
 
 Once the data is there, we search for the places in Thale where wind turbines would make sense.
@@ -90,6 +125,7 @@ The result will be a study, not a planning proposal.
 
 - `tools/register.py` counts systems by year. Result: `data/register.json`. It writes sums only, because small systems belong to private homes.
 - `tools/weather.py`, `lod2.py`, `roofs.py`, `summary.py` calculate the roof potential, in this order; `balance.py` then compares need and supply (`data/balance.json`). Result: `data/roofs.json`. Input files go to the folder named in `ENERGY_DATA`. Results for single houses stay out of the repository.
+- `tools/panels.py` searches for solar panels in the aerial images. Result: `data/panels.json`, sums only.
 - `tools/satellite.py` shows one spot year by year in Sentinel-2 images.
 
 ## Reports

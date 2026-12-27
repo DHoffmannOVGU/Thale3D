@@ -1,7 +1,7 @@
 import sys,json,concurrent.futures as cf, pyarrow.fs as fs, pyarrow.parquet as pq, pyarrow.compute as pc, os
 from shapely import wkb
 from shapely.geometry import mapping
-B=(10.955,51.695,11.11,51.785)
+B=tuple(map(float,os.environ['BOX'].split(','))) if 'BOX' in os.environ else (10.955,51.695,11.11,51.785)
 s3=fs.S3FileSystem(anonymous=True,region='us-west-2',proxy_options=os.environ.get('HTTPS_PROXY'),tls_ca_file_path=os.path.expanduser('~/.ccr/ca-bundle.crt')) if 'tls_ca_file_path' in fs.S3FileSystem.__init__.__doc__ or 0 else fs.S3FileSystem(anonymous=True,region='us-west-2',proxy_options=os.environ.get('HTTPS_PROXY'))
 def one(p):
     f=pq.ParquetFile(s3.open_input_file(p)); md=f.metadata; idx={md.schema.column(i).path:i for i in range(md.num_columns)}
