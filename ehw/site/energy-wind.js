@@ -132,7 +132,7 @@ function model() {
   const wing = new THREE.ExtrudeGeometry(blade, { depth: 1.1, bevelEnabled: false }), hub = new THREE.SphereGeometry(3.4, 12, 8); return parts = { white, tower, house, wing, hub };
 }
 const pins = new Map(); // a numbered pin above each turbine, the same size at every distance, since the turbines are thin from afar
-function pin(n) {
+export function pin(n) {
   if (pins.has(n)) return pins.get(n).clone(); const c = document.createElement('canvas'), g = c.getContext('2d'), css = getComputedStyle(document.documentElement), v = k => css.getPropertyValue(k).trim(); c.width = 64; c.height = 84;
   g.fillStyle = v('--thale-forest'); g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.beginPath(); g.moveTo(16, 56); g.lineTo(32, 83); g.lineTo(48, 56); g.fill(); g.fillStyle = v('--thale-green'); g.beginPath(); g.arc(32, 32, 25, 0, 7); g.fill();
   g.fillStyle = v('--thale-forest'); g.font = '700 30px Barlow, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 32, 34); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;

@@ -1,0 +1,58 @@
+{
+ "source": "50Hertz Transmission GmbH, EEG-Zahlungen Bewegungsdaten, netztransparenz.de",
+ "kw": {
+  "rappbode": 4500,
+  "drinking": 921,
+  "wendefurth": 733,
+  "therme": 99,
+  "private": 132
+ },
+ "years": {
+  "2024": {
+   "kwh": {
+    "rappbode": 6121216,
+    "drinking": 5131371,
+    "wendefurth": 2943266,
+    "therme": 59031,
+    "private": 606517
+   },
+   "rappbode_months": [
+    2369624,
+    1596383,
+    198238,
+    0,
+    0,
+    37913,
+    225723,
+    356520,
+    203015,
+    44702,
+    189762,
+    899336
+   ]
+  },
+  "2025": {
+   "kwh": {
+    "rappbode": 2315804,
+    "drinking": 1424691,
+    "wendefurth": 1556914,
+    "therme": null,
+    "private": 386054
+   },
+   "rappbode_months": [
+    945753,
+    2438,
+    24448,
+    365284,
+    142134,
+    175829,
+    198972,
+    180594,
+    220910,
+    59442,
+    0,
+    0
+   ]
+  }
+ }
+}
