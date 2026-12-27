@@ -3,10 +3,12 @@
 // - a subject with its own 3D content: an entry with load, which fetches a module whose default export is a view (see world.js),
 //   and routes, the addresses that belong to it. The module is only loaded when someone opens it.
 // - a village of the town: a place with village: true; the map lists these in a group of their own.
+// - a well-known building: a place with building: true, in a group of its own (sights-places.js).
 // Only list what has real content. Every sentence needs a source in s.
 import { SRC } from './data.js';
 import { toWorld } from './terrain.js';
 import { VILLAGES } from './villages.js';
+import { BUILDINGS } from './sights-places.js';
 
 Object.assign(SRC, {
   stadt: ['Stadt Thale: website, source of the colours', 'https://stadt.bodetal.de/'],
@@ -29,9 +31,9 @@ export const FOCUS = [
         'Die Bode hat sich tief in den harten Ramberg-Granit eingeschnitten. Die Schlucht zieht sich rund 10 km von Treseburg bis Thale und ist hier am tiefsten, wo der Fluss den Harz verlässt. Seit 1937 ist sie Naturschutzgebiet. Am häufigsten wächst die Traubeneiche, auch Eiben kommen vor.'], s: ['wbode', 'natura'],
     real: ['Heights are measured by laser scan. The trees stand where woods are mapped, but not one by one.', 'Die Höhen sind per Laserscan gemessen. Bäume stehen dort, wo Wald kartiert ist, aber nicht einzeln vermessen.'] },
   { id: 'hexentanzplatz', tag: 'Hexentanzplatz', at: toWorld(11.0252, 51.7328), up: 45, view: [[.5, .42, -.8], 900], n: ['Hexentanzplatz', 'Hexentanzplatz'], sub: ['Plateau, 454 m', 'Plateau, 454 m'], k: ['454 m', '454 m'],
-    t: ['The “witches’ dance floor” is a plateau high above the gorge. Remains of the Sachsenwall, a wall of granite blocks more than 1,500 years old, lie above it. The open-air theatre was founded in 1903 by Ernst Wachler and has 1,350 seats. A gondola lift runs up from Thale.',
-        'Der Hexentanzplatz ist ein Plateau hoch über der Schlucht. Oberhalb liegen Reste des Sachsenwalls, einer über 1.500 Jahre alten Mauer aus Granitblöcken. Das Bergtheater gründete Ernst Wachler 1903, es hat 1.350 Plätze. Von Thale fährt eine Kabinenbahn hinauf.'], s: ['whexe', 'osm'],
-    real: ['Heights are measured, and the cable car follows its mapped line. The theatre and the Sachsenwall are not modelled yet.', 'Die Höhen sind gemessen, die Kabinenbahn folgt ihrer kartierten Linie. Bergtheater und Sachsenwall sind noch nicht modelliert.'] },
+    t: ['The “witches’ dance floor” is a plateau high above the gorge. Remains of the Sachsenwall, a wall of granite blocks more than 1,500 years old, lie above it. The Walpurgis hall was built in 1901 with paintings of Goethe’s Walpurgis Night. The open-air theatre goes back to 1903, and the colourful witches’ village opened in 2024. A gondola lift runs up from Thale.',
+        'Der Hexentanzplatz ist ein Plateau hoch über der Schlucht. Oberhalb liegen Reste des Sachsenwalls, einer über 1.500 Jahre alten Mauer aus Granitblöcken. Die Walpurgishalle entstand 1901, mit Bildern der Walpurgisnacht aus Goethes „Faust“. Das Bergtheater gibt es seit 1903, das bunte Hexendorf seit 2024. Von Thale fährt eine Kabinenbahn hinauf.'], s: ['whexe', 'hwalp', 'mhex', 'dberg', 'lod2', 'dop', 'osm'],
+    real: ['Heights are measured, and the cable car follows its mapped line. Older buildings have surveyed outlines and roofs; the theatre and the witches’ village are traced from the aerial photo of 2026. Colours and details follow photos by eye. The Sachsenwall is not modelled yet.', 'Die Höhen sind gemessen, die Kabinenbahn folgt ihrer kartierten Linie. Ältere Gebäude haben vermessene Umrisse und Dächer, Bergtheater und Hexendorf sind vom Luftbild von 2026 abgezeichnet. Farben und Details sind nach Fotos geschätzt. Der Sachsenwall ist noch nicht modelliert.'] },
   { id: 'seilbahn', at: [-518, 862], up: 26, view: [[-.5, .5, .75], 72], n: ['Cable car', 'Seilbahn'], sub: ['Cabins above the gorge', 'Kabinen über der Schlucht'], k: ['728 m long, 244 m up', '728 m lang, 244 m hoch'],
     slide: { g: 'lift', k: ['244 m', '244 m'], kl: ['up to the Hexentanzplatz', 'hinauf zum Hexentanzplatz'], t: ['See 21 cabins move at their real speed, from the valley to the plateau.', 'Sehen Sie 21 Kabinen in echter Geschwindigkeit, vom Tal bis aufs Plateau.'], wide: 300 },
     t: ['The first cable car to the Hexentanzplatz opened on 7 October 1970 with small cabins for four. Today’s has run since 21 April 2012: 21 cabins for six people, ten of them with a glass floor, at up to 5 m/s. Its third pylon is 50 m high, and from there the rope hangs free over 455 m up to the rocks.',
@@ -42,17 +44,17 @@ export const FOCUS = [
     load: () => import('./companies.js'), routes: /^companies(-[a-z]+)?$/, title: 'Thale in 3D' },
   { id: 'rosstrappe', tag: 'Roßtrappe', at: toWorld(11.0187, 51.7352), up: 40, view: [[.86, .42, .1], 850], n: ['Roßtrappe', 'Roßtrappe'], sub: ['Granite crag, 403 m', 'Granitfelsen, 403 m'], k: ['403 m', '403 m'],
     t: ['A granite crag opposite the Hexentanzplatz. In the legend a king’s daughter flees from the giant Bodo. Her horse leaps across the gorge and leaves a hoofprint in the rock, while Bodo falls into the depths. A chair lift with 50 double chairs goes up from Thale in a good seven minutes.',
-        'Ein Granitfelsen gegenüber dem Hexentanzplatz. In der Sage flieht eine Königstochter vor dem Riesen Bodo. Ihr Pferd springt über die Schlucht und hinterlässt einen Hufabdruck im Fels, Bodo stürzt in die Tiefe. Von Thale fährt ein Sessellift mit 50 Doppelsesseln in gut sieben Minuten hinauf.'], s: ['wross', 'sessel', 'osm'],
-    real: ['Heights are measured, and the chair lift follows its mapped line at its real speed. The hotel at the top is not modelled in detail.', 'Die Höhen sind gemessen, der Sessellift folgt seiner kartierten Linie mit echter Geschwindigkeit. Das Berghotel ist nicht im Detail modelliert.'] },
+        'Ein Granitfelsen gegenüber dem Hexentanzplatz. In der Sage flieht eine Königstochter vor dem Riesen Bodo. Ihr Pferd springt über die Schlucht und hinterlässt einen Hufabdruck im Fels, Bodo stürzt in die Tiefe. Von Thale fährt ein Sessellift mit 50 Doppelsesseln in gut sieben Minuten hinauf.'], s: ['wross', 'sessel', 'lod2', 'osm'],
+    real: ['Heights are measured, and the chair lift follows its mapped line at its real speed. The hotel at the top has its surveyed outline and roof; windows and colours follow photos by eye.', 'Die Höhen sind gemessen, der Sessellift folgt seiner kartierten Linie mit echter Geschwindigkeit. Das Berghotel hat seinen vermessenen Umriss und sein vermessenes Dach, Fenster und Farben sind nach Fotos geschätzt.'] },
   { id: 'teufelsmauer', tag: 'Teufelsmauer', at: toWorld(11.0835, 51.7577), up: 45, view: [[.82, .3, -.5], 620], n: ['Teufelsmauer', 'Teufelsmauer'], sub: ['Sandstone ribs', 'Sandsteinrippen'], k: ['protected in 1852', '1852 geschützt'],
     t: ['Hard sandstone from the Late Cretaceous, tilted upright when the Harz rose. The softer rock around it wore away and left ribs up to 20 m high. In 1852 the district administrator protected them from quarrying. The part near Weddersleben has been a nature reserve since 1935, one of the oldest in Germany.',
         'Harter Sandstein aus der Oberkreide, steil gestellt, als sich der Harz hob. Das weichere Gestein ringsum wurde abgetragen, übrig blieben Rippen bis 20 m Höhe. 1852 schützte der Landrat sie vor dem Abbau. Der Abschnitt bei Weddersleben ist seit 1935 Naturschutzgebiet, eines der ältesten in Deutschland.'], s: ['wmauer', 'osm'],
     real: ['The outlines of the rocks are mapped, their heights in the model are assumed.', 'Die Umrisse der Felsen sind kartiert, ihre Höhen im Modell sind angenommen.'] },
-  ...VILLAGES
+  ...BUILDINGS, ...VILLAGES
 ];
 
 // The map with all places is a subject too, the last one. The header and the start page show every entry that has a slide:
 // h = headline (or n), k = key figure, kl = what it counts, t = one sentence, g = drawing in start.js, years = pictures over time,
 // view = camera if it differs from the entry's own, tall = the same for upright phones, wide = metres around it that get shadows.
-const MAP = { id: 'map', at: [-420, 420], n: ['Map', 'Karte'], slide: { h: ['Thale and the Harz', 'Thale und der Harz'], k: [0, 1].map(() => String(FOCUS.filter(f => !f.load).length)), kl: ['places to discover', 'Orte zum Entdecken'], list: () => FOCUS.filter(f => !f.load && !f.village).map(f => f.n), t: ['Fly over the town, the river and the mountains and pick a place.', 'Fliegen Sie über Stadt, Fluss und Berge und wählen Sie einen Ort.'], view: [[.62, .42, -.72], 3600], tall: [[.62, .5, -.72], 3300], wide: 1500 } };
+const MAP = { id: 'map', at: [-420, 420], n: ['Map', 'Karte'], slide: { h: ['Thale and the Harz', 'Thale und der Harz'], k: [0, 1].map(() => String(FOCUS.filter(f => !f.load).length)), kl: ['places to discover', 'Orte zum Entdecken'], list: () => FOCUS.filter(f => !f.load && !f.village && !f.building).map(f => f.n), t: ['Fly over the town, the river and the mountains and pick a place.', 'Fliegen Sie über Stadt, Fluss und Berge und wählen Sie einen Ort.'], view: [[.62, .42, -.72], 3600], tall: [[.62, .5, -.72], 3300], wide: 1500 } };
 export const SUBJECTS = [...FOCUS.filter(f => f.slide), MAP];

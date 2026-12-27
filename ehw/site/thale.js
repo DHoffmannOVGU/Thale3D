@@ -15,7 +15,7 @@ const T = {
   hint: ['Drag to turn, scroll or pinch to zoom.', 'Ziehen zum Drehen, Scrollen oder Spreizen zum Zoomen.'],
   own: ['An independent project, not a page of the town of Thale.', 'Ein unabhängiges Projekt, keine Seite der Stadt Thale.'],
   colours: ['The colours are based on the town’s website. The project is independent and does not speak for the town.', 'Die Farben orientieren sich an der städtischen Website. Das Projekt ist unabhängig und spricht nicht für die Stadt.'],
-  villages: ['Villages', 'Ortsteile'], all: ['All places', 'Alle Orte'], prev: ['Previous place', 'Voriger Ort'], next: ['Next place', 'Nächster Ort'],
+  villages: ['Villages', 'Ortsteile'], buildings: ['Buildings', 'Bauwerke'], all: ['All places', 'Alle Orte'], prev: ['Previous place', 'Voriger Ort'], next: ['Next place', 'Nächster Ort'],
   aboutH: ['About this model', 'Über dieses Modell'],
   about: ['The general view shows Thale today. Heights come from laser scans, and houses, roads, river and railway follow mapped outlines. The height, colour and roof shape of the houses are assumed, and trees stand where woods are mapped, not one by one. Their kinds (oak, beech, birch and spruce), heights and shapes are assumed. The ironworks opens with its own notes on what is known and what is guessed.',
     'Die Übersicht zeigt Thale heute. Die Höhen stammen aus Laserscans, Häuser, Straßen, Fluss und Bahn folgen kartierten Umrissen. Höhe, Farbe und Dachform der Häuser sind angenommen, und Bäume stehen dort, wo Wald kartiert ist, nicht einzeln vermessen. Ihre Art (Eiche, Buche, Birke und Fichte), Höhe und Form sind angenommen. Das Eisenhüttenwerk hat eigene Hinweise, was belegt ist und was geschätzt.']
@@ -41,7 +41,7 @@ const list = a => `<div class="list">${a.map(f => `<button data-go="${f.id}"><b>
 function draw() {
   const p = $('home'), l = W.lang;
   p.innerHTML = open ? `<h2>${open.n[l]}</h2><p class="big">${open.k[l]}</p><p>${open.t[l]}</p><p class="meta">${open.real[l]}</p>${links(open.s)}<div class="row"><button data-go="map">${L('all')}</button><button class="alt" data-go="${places[(places.indexOf(open) + 1) % places.length].id}">${L('next')}</button></div>`
-    : `<h2>${L('h')}</h2><p>${L('p')}</p>${list(FOCUS.filter(f => !f.village))}${FOCUS.some(f => f.village) ? `<h3>${L('villages')}</h3>${list(FOCUS.filter(f => f.village))}` : ''}<p class="meta hint drag">${L('hint')}</p><p class="meta hint own">${L('own')}</p>`;
+    : `<h2>${L('h')}</h2><p>${L('p')}</p>${list(FOCUS.filter(f => !f.village && !f.building))}<h3>${L('buildings')}</h3>${list(FOCUS.filter(f => f.building))}${FOCUS.some(f => f.village) ? `<h3>${L('villages')}</h3>${list(FOCUS.filter(f => f.village))}` : ''}<p class="meta hint drag">${L('hint')}</p><p class="meta hint own">${L('own')}</p>`;
   p.scrollTop = 0; $('pins').innerHTML = FOCUS.map(f => `<button class="tag" data-go="${f.id}" ${f === open ? 'aria-current="true"' : ''}>${f.n[l]}</button>`).join('');
   tags = [...$('pins').children].map((el, i) => ({ el, f: FOCUS[i], w: el.offsetWidth, h: el.offsetHeight })); size();
 }
