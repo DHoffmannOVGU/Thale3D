@@ -41,6 +41,21 @@ State: data collection. Nothing of this is on the page yet.
 - **Open-land solar.** Town: 148,500 MWh on areas the town chose, at 750 kWp per hectare (p. 62 f.).
 - **Solar park Westerhausen.** Own check: absent in the satellite image of 8 September 2023, present on 28 August 2024. The register gives 25 July 2024 as its start.
 
+## Planned: placing six wind turbines ourselves
+
+Once the data is there, an optimisation looks for the best places for six turbines and compares them with the town's assumption of 43,200 MWh.
+The result will be a study, not a planning proposal.
+
+| Input | State |
+|---|---|
+| Wind at hub height, by hour and direction | open |
+| Terrain | available (Mapterhorn, see `ehw/tools/terrain-bake/`) |
+| Homes and distances to them | outlines available (OpenStreetMap), use of many buildings unknown |
+| Forest | available coarsely (ESA WorldCover), finer from the forest work |
+| Protected areas | open, OpenStreetMap looks incomplete here |
+| Power lines and substations | available (OpenStreetMap), free grid capacity unknown |
+| Wind areas and distance rules of the regional plan | open, second draft of 2026 |
+
 ## Tools
 
 - `tools/register.py` counts systems by year. Result: `data/register.json`. It writes sums only, because small systems belong to private homes.
