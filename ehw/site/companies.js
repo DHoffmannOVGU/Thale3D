@@ -20,6 +20,7 @@ Object.assign(SRC, {
   impl: ['Implisense: THALETEC GmbH', 'https://implisense.com/en/companies/thaletec-gmbh-thale-DEOS3QAY2X69'],
   impl2: ['Implisense: company profiles', 'https://implisense.com/'],
   harznews: ['harz.news, 14 May 2025, on Schunk in Thale', 'https://harz.news/'],
+  kurier: ['Stadt Thale: Thale Kurier, issues July 2025 to December 2026', 'https://stadt.bodetal.de/thalekurier'],
   fair: ['Schweissen & Schneiden 2025: list of exhibitors', 'https://www.schweissen-schneiden.com/joining-cutting-surfacing/exhibitor-list/']
 });
 
@@ -35,17 +36,20 @@ const LISTS = { m: 'Meta', f: 'Foursquare', b: 'BrightQuery', i: 'Microsoft', u:
 const T = {
   h: ['Companies in Thale', 'Unternehmen in Thale'], find: ['Search by name or street', 'Name oder Straße suchen'], kind: ['Kind of business', 'Art des Betriebs'], show: ['Show on the map', 'Auf der Karte zeigen'], all: ['All businesses', 'Alle Betriebe'],
   part: ['Part of town', 'Ortsteil'], parts: ['All parts of town', 'Alle Ortsteile'], core: ['Thale (town)', 'Thale (Kernstadt)'], sure: ['How sure', 'Wie sicher'],
-  s0: ['Probably open', 'Vermutlich geöffnet'], s1: ['Checked only', 'Nur geprüfte'], s2: ['Checked or in 2+ lists', 'Geprüft oder in 2+ Listen'], s4: ['Also possibly closed', 'Auch evtl. geschlossene'],
+  s0: ['Incl. unsure', 'Auch unsichere'], s1: ['Confirmed only', 'Nur bestätigte'], s2: ['Without unsure', 'Ohne unsichere'], s4: ['Also possibly closed', 'Auch evtl. geschlossene'],
+  key: ['unsure: not confirmed that they still exist', 'unsicher: Bestehen nicht bestätigt'], still: ['Still there?', 'Gibt es ihn noch?'],
+  k: [{ kurier: 'In the Thale Kurier of ', active: 'Own website in use, December 2026', undated: 'Website online, but nothing recent on it', silent: 'Website did not answer, December 2026', gone: 'The old web address now shows something else', moved: 'Seems to have moved away', 3: 'Not confirmed', 4: 'Probably not' },
+    { kurier: 'Im Thale Kurier, ', active: 'Eigene Website in Betrieb, Dezember 2026', undated: 'Website erreichbar, aber ohne aktuelle Angaben', silent: 'Website antwortete nicht, Dezember 2026', gone: 'Die alte Webadresse zeigt jetzt etwas anderes', moved: 'Offenbar weggezogen', 3: 'Nicht bestätigt', 4: 'Vermutlich nicht' }],
   off: ['Switch on a group above to see it on the map.', 'Schalten Sie oben eine Gruppe ein, um sie auf der Karte zu sehen.'], none: ['Nothing matches these filters.', 'Kein Eintrag passt zu diesen Filtern.'], reset: ['Clear filters', 'Filter löschen'], more: ['Show more', 'Mehr anzeigen'], back: ['Back to the list', 'Zurück zur Liste'], here: ['at this place', 'an diesem Ort'],
   st: [['', 'Checked with a second, reliable source', 'Listed in several data sets, not checked further', 'In one data set only, not confirmed', 'May be closed: an old entry, or marked as closed'],
     ['', 'Mit einer zweiten, verlässlichen Quelle geprüft', 'In mehreren Datensätzen, nicht weiter geprüft', 'Nur in einem Datensatz, nicht bestätigt', 'Vielleicht geschlossen: alter oder als geschlossen markierter Eintrag']],
-  short: [['', 'checked', 'several lists', 'one list', 'may be closed'], ['', 'geprüft', 'mehrere Listen', 'eine Liste', 'evtl. geschlossen']],
+  short: [['', 'checked', 'several lists', 'unsure', 'may be closed'], ['', 'geprüft', 'mehrere Listen', 'unsicher', 'evtl. geschlossen']],
   area: ['Only the area is shown, because this may be run from a home.', 'Nur die Gegend ist gezeigt, weil es ein Betrieb in einer Wohnung sein kann.'], jobs: ['Employees', 'Beschäftigte'], since: ['Founded', 'Gegründet'], web: ['Website', 'Website'], lists: ['Data', 'Daten'],
   chain: ['Branch list of the company', 'Filialliste des Unternehmens'], david: ['Local knowledge', 'Ortskenntnis'], aboutH: ['About the company map', 'Über die Unternehmenskarte']
 };
 const L = k => T[k][W.lang], name = c => CAT[c][1 + W.lang], partName = p => p ? PARTS[p] : L('core');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
-const FIRMS = ROWS.map(([n, c, p, st, x, z, a, area, web, src, ref, jobs, since]) => ({ n, c: CATS[c], p, st, x, z, y: ground(x, z) + 6, a, area, web: /^https?:\/\//.test(web) ? web : '', src, ref, jobs, since, q: fold(n + ' ' + a) }));
+const FIRMS = ROWS.map(([n, c, p, st, x, z, a, area, web, src, ref, jobs, since, k]) => ({ n, c: CATS[c], p, st, x, z, y: ground(x, z) + 6, a, area, web: /^https?:\/\//.test(web) ? web : '', src, ref, jobs, since, k, q: fold(n + ' ' + a) }));
 
 // ---- filters
 const F = { on: new Set(['biz', 'make']), cats: new Set(), part: -1, sure: 0, q: '' }; let hits = [], sel = null, group = null, max = 60;
@@ -94,22 +98,24 @@ function shell() {
     <div class="fl" tabindex="-1"></div>`;
   box.querySelector('input').value = F.q; const s = sel; filter(); if (s && hits.includes(s)) { sel = s; list(); }
 }
-const line = f => `<button data-i="${FIRMS.indexOf(f)}"><i style="background:${CAT[f.c][0]}"></i><span><b>${esc(f.n)}</b><small>${esc([f.a, partName(f.p)].filter(Boolean).join(', '))}${f.st > 2 ? ' · ' + T.short[W.lang][f.st] : ''}</small></span></button>`;
+const dot = f => f.st > 2 ? `<i class="q" style="border-color:${CAT[f.c][0]}">?</i>` : `<i style="background:${CAT[f.c][0]}"></i>`;
+const seen = f => { const t = T.k[W.lang], m = /^(\d{4})-(\d\d)$/.exec(f.k); return m ? t.kurier + new Date(+m[1], m[2] - 1).toLocaleDateString(W.lang ? 'de' : 'en-GB', { month: 'long', year: 'numeric' }) : t[f.k] || t[f.st] || ''; };
+const line = f => `<button data-i="${FIRMS.indexOf(f)}">${dot(f)}<span><b>${esc(f.n)}</b><small>${esc([f.a, partName(f.p)].filter(Boolean).join(', '))}${f.st > 2 ? ' · ' + T.short[W.lang][f.st] : ''}</small></span></button>`;
 function list(keep) {
   const el = box.querySelector('.fl'), shown = group || hits, y = el.scrollTop; box.classList.toggle('one', !!sel); box.querySelector('.fn').textContent = hits.length;
-  el.innerHTML = sel ? card(sel) : (group ? `<p class="meta">${group.length} ${L('here')}</p>` : '') + (shown.length ? shown.slice(0, max).map(line).join('') : F.on.size ? `<p>${L('none')}</p><button class="go" data-reset>${L('reset')}</button>` : `<p>${L('off')}</p>`) + (shown.length > max ? `<button class="go" data-more>${L('more')}</button>` : '') + (group ? `<button class="go" data-back>${L('back')}</button>` : '');
+  el.innerHTML = sel ? card(sel) : (group ? `<p class="meta">${group.length} ${L('here')}</p>` : '') + (shown.some(f => f.st > 2) ? `<p class="key"><i class="q">?</i>${shown.filter(f => f.st > 2).length} ${L('key')}</p>` : '') + (shown.length ? shown.slice(0, max).map(line).join('') : F.on.size ? `<p>${L('none')}</p><button class="go" data-reset>${L('reset')}</button>` : `<p>${L('off')}</p>`) + (shown.length > max ? `<button class="go" data-more>${L('more')}</button>` : '') + (group ? `<button class="go" data-back>${L('back')}</button>` : '');
   el.scrollTop = keep ? y : 0;
 }
 function card(f) {
   const link = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(t)}</a>`, refs = f.ref === 'town' ? f.c === 'svc' ? ['town3'] : ['town'] : [f.ref], row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
   const ref = f.ref === 'chain' || f.ref === 'david' ? L(f.ref) : f.ref ? refs.map(r => link(SRC[r][1], SRC[r][0])).join('') : '', data = [...f.src].map(k => LISTS[k]).join(', ');
-  return `<button class="go" data-back>‹ ${L('back')}</button><h3>${esc(f.n)}</h3><p class="kind"><i style="background:${CAT[f.c][0]}"></i>${esc(name(f.c))}</p><p>${esc([f.a, partName(f.p)].filter(Boolean).join(', '))}</p>${f.area ? `<p class="meta">${L('area')}</p>` : ''}
-    <dl>${row(L('jobs'), esc(f.jobs))}${row(L('since'), esc(f.since))}${row(L('web'), f.web && link(f.web, f.web.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]))}${row(L('sure'), T.st[W.lang][f.st])}${row(L('lists'), [data, ref].filter(Boolean).join('<br>'))}</dl>`;
+  return `<button class="go" data-back>‹ ${L('back')}</button><h3>${esc(f.n)}</h3><p class="kind">${dot(f)}${esc(name(f.c))}</p><p>${esc([f.a, partName(f.p)].filter(Boolean).join(', '))}</p>${f.area ? `<p class="meta">${L('area')}</p>` : ''}
+    <dl>${row(L('jobs'), esc(f.jobs))}${row(L('since'), esc(f.since))}${row(L('web'), f.web && link(f.web, f.web.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]))}${row(L('still'), seen(f))}${row(L('sure'), T.st[W.lang][f.st])}${row(L('lists'), [data, ref].filter(Boolean).join('<br>'))}</dl>`;
 }
 function pick(f, fly) { sel = f; list(); W.dirty = true; if (fly) { const d = cam.position.clone().sub(ctl.target).normalize(); goto(f.x, f.y, f.z, [d.x, Math.max(.45, d.y), d.z], Math.min(f.p ? 1300 : 700, cam.position.distanceTo(ctl.target)), 900); } }
 
 // ---- dots on the map, drawn over the picture; dots that would touch are joined into one with a number
-let dots = []; const colour = k => getComputedStyle(root).getPropertyValue(k).trim(); let ink = {};
+const GREY = '#c3c8bf'; let dots = []; const colour = k => getComputedStyle(root).getPropertyValue(k).trim(); let ink = {};
 const at = (cx, cy, slack) => { const s = stage.getBoundingClientRect(), x = cx - s.left, y = cy - s.top; let best = null, d = 1e9; for (const o of dots) { const q = Math.hypot(o.x - x, o.y - y) - o.r; if (q < slack && q < d) { d = q; best = o; } } return best; };
 function tap(cx, cy, slack) {
   const o = at(cx, cy, slack); if (!o) return; if (folded()) box.querySelector('.folder').click(); if (o.f.length === 1) { pick(o.f[0]); return; }
@@ -126,14 +132,16 @@ function place() {
     let o = null; if (f !== sel) { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); for (let a = i - 1; a <= i + 1 && !o; a++) for (let b = j - 1; b <= j + 1 && !o; b++) o = (grid.get(a + '|' + b) || []).find(p => p.k === groupOf(f.c) && Math.hypot(p.x - x, p.y - y) < 26); if (o) { o.f.push(f); continue; } }
     o = { x, y, k: groupOf(f.c), f: [f] }; dots.push(o); if (f !== sel) { const k = Math.floor(x / CELL) + '|' + Math.floor(y / CELL); grid.has(k) ? grid.get(k).push(o) : grid.set(k, [o]); }
   }
-  for (const o of dots) o.r = o.f[0] === sel ? 11 : o.f.length > 1 ? Math.min(20, 10 + Math.log2(o.f.length) * 1.7) : 7;
+  for (const o of dots) o.r = o.f[0] === sel ? 11 : o.f.length > 1 ? Math.min(20, 10 + Math.log2(o.f.length) * 1.7) : o.f[0].st > 2 ? 8 : 7;
   for (let i = 0; i < 6 && dots.length < 250; i++) for (let m = 0; m < dots.length; m++) for (let j = m + 1; j < dots.length; j++) { // groups are not joined: where dots overlap, they move aside
     const a = dots[m], b = dots[j];
     const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), q = (a.r + b.r + 1 - d) / 2; if (q > 0) { const ux = d > .5 ? dx / d : 1, uy = d > .5 ? dy / d : 0, ka = a.f[0] === sel ? 0 : 1, kb = b.f[0] === sel ? 0 : 1; a.x -= ux * q * ka; a.y -= uy * q * ka; b.x += ux * q * kb; b.y += uy * q * kb; } }
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 2; const few = dots.length <= 28, used = [];
   for (const o of [...dots].reverse()) {
     const n = o.f.length, me = o.f[0] === sel, same = o.f.every(f => f.c === o.f[0].c);
-    g.beginPath(); g.arc(o.x, o.y, o.r, 0, 7); g.fillStyle = n > 1 ? ink.card : CAT[o.f[0].c][0]; g.fill(); g.strokeStyle = me ? ink.ink : n > 1 ? same ? CAT[o.f[0].c][0] : ink.brand : '#fff'; g.lineWidth = me ? 4 : n > 1 ? 3.5 : 2; g.stroke();
+    g.beginPath(); g.arc(o.x, o.y, o.r, 0, 7); const c = CAT[o.f[0].c][0], odd = o.f.filter(f => f.st > 2).length; g.fillStyle = n > 1 ? ink.card : odd ? GREY : c; g.fill(); g.strokeStyle = me ? ink.ink : n > 1 ? same ? c : ink.brand : odd ? c : '#fff'; g.lineWidth = me ? 4 : n > 1 ? 3.5 : 2; g.stroke();
+    if (n > 1 && odd) { g.beginPath(); g.arc(o.x, o.y, o.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * odd / n); g.strokeStyle = GREY; g.stroke(); } // the grey part of the ring: the share of unsure entries
+    if (n === 1 && odd) { g.fillStyle = '#1b1f1a'; g.font = '700 11px Barlow,system-ui,sans-serif'; g.fillText('?', o.x, o.y + .5); }
     if (n > 1) { g.fillStyle = ink.ink; g.font = '600 13px Barlow,system-ui,sans-serif'; g.fillText(n, o.x, o.y + .5); }
   }
   g.font = '600 13px Barlow,system-ui,sans-serif'; g.textAlign = 'left'; // names, where there is room
@@ -154,17 +162,19 @@ const view = {
     const de = W.lang, let_ = n(f => f.c === 'let'), N = FIRMS.length, k = [1, 2, 3, 4].map(i => n(f => f.st === i)), P = de ? [
       `Die Karte zeigt ${N} Einträge im Gebiet der Stadt Thale mit allen Ortsteilen, darunter ${let_} Ferienwohnungen und Ferienhäuser. Betriebe, Industrie und Ferienwohnungen sind getrennte Gruppen mit eigenem Schalter; die Ferienwohnungen sind zunächst ausgeschaltet. Die Karte ist kein amtliches Verzeichnis. Ein vollständiges, offenes Verzeichnis gibt es nicht.`,
       `Grundlage sind ${STATS.listings.toLocaleString('de')} Einträge aus offenen Ortsdaten mehrerer Anbieter. Einträge zum selben Betrieb sind zusammengefasst, ${STATS.merged.toLocaleString('de')} blieben übrig. Weggelassen sind ${STATS.person}, die nur den Namen einer Privatperson nennen, und Orte, die keine Betriebe sind, etwa Schulen, Kirchen und Denkmäler.`,
-      `Wie sicher: ${k[0]} sind mit einer zweiten Quelle geprüft, ${k[1]} stehen in mehreren Datensätzen, ${k[2]} nur in einem. Weitere ${k[3]} sind vielleicht geschlossen und zunächst ausgeblendet.`,
+      `Wie sicher: ${k[0]} sind mit einer zweiten Quelle geprüft, ${k[1]} stehen in mehreren Datensätzen oder haben eine aktuelle Website, ${k[2]} sind unsicher. Weitere ${k[3]} sind vielleicht geschlossen und zunächst ausgeblendet. Unsichere sind grau mit Fragezeichen; bei Punkten mit Zahl zeigt der graue Teil des Rings ihren Anteil.`,
+      `Gibt es sie noch: Dafür wurden 18 Ausgaben des Thale Kuriers von Juli 2025 bis Dezember 2026 durchsucht; ${STATS.kurier} Einträge kommen dort als bestehender Betrieb vor. Außerdem wurden am 27. Dezember 2026 die Websites von ${STATS.web} unsicheren Einträgen aufgerufen, ${STATS.active} davon mit Angaben ab 2024. Eine stumme Website beweist keine Schließung, und nicht jeder bestehende Betrieb steht in der Zeitung.`,
       `Wie vollständig: Von 44 Praxen, Apotheken, Pflegeeinrichtungen und Wohnungsunternehmen auf den Listen der Stadt enthielten die offenen Daten 38, also 86 %. Die sechs fehlenden sind ergänzt. Von ${STATS.osm} Betrieben, die Freiwillige in OpenStreetMap eingetragen haben (Stand November 2024), waren ${STATS.osmKnown} schon enthalten, also ${Math.round(STATS.osmKnown / STATS.osm * 100)} %; auch die übrigen sind ergänzt. Bei Handwerk und kleinen Betrieben ist die Lücke unbekannt und vermutlich größer. Zum Vergleich: Für ihr Konzept Thale 2040 schrieb die Stadt 399 Betriebe und Einrichtungen an.`,
       'Private Angaben: Es gibt keine Telefonnummern und Mailadressen. Betriebe, die in einer Wohnung liegen können, sind nur in der Straßenmitte oder im Ortsteil gezeigt. Wer einen Fehler findet oder nicht gezeigt werden möchte, kann das im Projekt auf GitHub melden.',
       'Branchen sind aus den Daten abgeleitet und von Hand durchgesehen. Beschäftigte und Gründungsjahr stehen nur dort, wo eine Quelle sie nennt.'] : [
       `The map shows ${N} entries in the municipality of Thale with all its villages, ${let_} of them holiday lets. Businesses, industry and holiday lets are separate groups with their own switch; the holiday lets are off at first. The map is not an official register. No complete open register exists.`,
       `It is based on ${STATS.listings.toLocaleString('en')} listings in open place data from several providers. Listings of the same business were joined, which left ${STATS.merged.toLocaleString('en')}. Left out are ${STATS.person} that only name a private person, and places that are not businesses, such as schools, churches and monuments.`,
-      `How sure: ${k[0]} are checked with a second source, ${k[1]} are in several data sets, ${k[2]} in only one. Another ${k[3]} may be closed and are hidden at first.`,
+      `How sure: ${k[0]} are checked with a second source, ${k[1]} are in several data sets or have a current website, ${k[2]} are unsure. Another ${k[3]} may be closed and are hidden at first. Unsure ones are grey with a question mark; on dots with a number, the grey part of the ring shows their share.`,
+      `Do they still exist: 18 issues of the town’s paper Thale Kurier, from July 2025 to December 2026, were searched, and ${STATS.kurier} entries appear there as working businesses. On 27 December 2026 the websites of ${STATS.web} unsure entries were opened too, and ${STATS.active} of them carry something from 2024 or later. A silent website does not prove a closure, and not every working business is in the paper.`,
       `How complete: of 44 practices, pharmacies, care homes and housing companies on the town’s own lists, the open data held 38, or 86%. The six missing ones were added. Of ${STATS.osm} businesses that volunteers mapped in OpenStreetMap (as of November 2024), ${STATS.osmKnown} were already there, or ${Math.round(STATS.osmKnown / STATS.osm * 100)}%; the others were added too. For trades and small firms the gap is unknown and probably larger. For comparison, the town wrote to 399 businesses and institutions for its plan Thale 2040.`,
       'Private details: there are no telephone numbers or mail addresses. Businesses that may be run from a home are shown only in the middle of their street or part of town. To report a mistake, or to be taken off the map, use the project on GitHub.',
       'Industries come from the data and were gone through by hand. Employees and founding year are given only where a source names them.'];
-    const used = ['ovt', 'fsq', 'addr', 'osm', 'town', 'town2', 'town3', 'isek', 'museum', 'ddw', 'impl', 'impl2', 'harznews', 'fair'], a = k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`;
+    const used = ['ovt', 'fsq', 'addr', 'osm', 'town', 'town2', 'town3', 'isek', 'museum', 'ddw', 'impl', 'impl2', 'harznews', 'fair', 'kurier'], a = k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`;
     return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${used.map(a).join('')}<li><a href="https://github.com/DHoffmannOVGU/thale3d" target="_blank" rel="noopener">GitHub: thale3d</a></li></ul>`;
   }
 };

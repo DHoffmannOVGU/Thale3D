@@ -275,3 +275,4 @@ osm 237677291 c405e1
 osm 234029813 06b95c
 osm 234397516 skip
 set 180119411 n=Dorfgemeinschaftshaus mit Heimatstube
+add Kleiner Allerlei Laden | shop | Karl-Marx-Straße 27, Thale | kurier | 2025-09

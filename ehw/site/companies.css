@@ -30,3 +30,4 @@
 @media (max-height:500px) and (orientation:landscape){ /* the whole panel scrolls */
   #firms{left:8px;top:8px;bottom:8px;width:min(330px,42%);overflow:auto}.fl{flex:none;overflow:visible}.fold #firms{bottom:auto}
 }
+#firms i.q{display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:16px;height:16px;margin-left:-3px;border:2px solid var(--soft);border-radius:50%;background:#c3c8bf;color:#1b1f1a;font:700 10px/1 Barlow,system-ui,sans-serif;font-style:normal}#firms .key{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px;color:var(--soft)}
