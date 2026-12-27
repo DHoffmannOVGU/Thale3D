@@ -47,7 +47,7 @@ export const outside = () => { edge.set(); cam.layers.set(0); scene.background =
 
 export function theme() {
   const t = root.dataset.theme, night = t === 'dark' || !t && matchMedia('(prefers-color-scheme: dark)').matches, haze = night ? 0x1c2c4c : 0xcfe0e6; W.night = night; W.sky = new THREE.Color(haze); W.fog = new THREE.FogExp2(haze, 4.2e-5);
-  land.sky(haze, night ? 0x0b142b : 0x86b7d6); hemi.intensity = night ? .75 : 1.5; hemi.color.set(night ? 0x8fa8dd : 0xffffff); sun.intensity = night ? 1.1 : 3; sun.color.set(night ? 0xa9c0ff : 0xfff0d8); outside(); paving.night(night); W.view?.theme?.(night); W.dirty = true;
+  land.sky(haze, night ? 0x0b142b : 0x86b7d6); hemi.intensity = night ? .75 : 1.5; hemi.color.set(night ? 0x8fa8dd : 0xffffff); sun.intensity = night ? 1.1 : 3; sun.color.set(night ? 0xa9c0ff : 0xfff0d8); outside(); paving.night(night); moving.small.night(night); W.view?.theme?.(night); W.dirty = true;
 }
 new MutationObserver(theme).observe(root, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
 

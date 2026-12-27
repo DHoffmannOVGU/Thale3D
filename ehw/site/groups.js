@@ -2,6 +2,7 @@
 // A use case with a single entry opens that entry at once. An id that does not exist yet is skipped, so a new subject shows up here once focus.js has it.
 import { FOCUS, TOURS, MAP } from './focus.js';
 import { VILLAGES } from './villages.js';
+import { MINI } from './mini-places.js';
 
 // list = ids from focus.js, or [address of a tour, or id, when it began]; at and view = camera of the page, tall = the same for upright phones
 // top = the most important ones, whose names stand on the start page. Keep it to two or so
@@ -26,7 +27,9 @@ const DEF = [
     list: ['bodetal', 'teufelsmauer', 'rosstrappe', 'hexentanzplatz', 'forest', 'rain'], top: ['bodetal', 'teufelsmauer'],
     slide: { at: FOCUS.find(f => f.id === 'bodetal').at, g: 'gorge', k: ['280 m', '280 m'], kl: ['deep, roughly: the Bode gorge', 'tief, ungefähr: das Bodetal'], view: [[.72, .52, -.5], 1400], wide: 900 } }, // what is worth seeing comes first, then losses and risks, told just as honestly
   { id: 'wildlife', n: ['Animals', 'Tiere'], list: ['animals'], top: ['animals'],
-    slide: { at: [-1530, 4280], k: ['13', '13'], kl: ['animals to walk, swim and fly along with', 'Tiere, die Sie begleiten können'], view: [[.6, .2, .9], 17], tall: [[.6, .24, .9], 15], wide: 60 } } // at: the roe deer of animals-wild.js, which appear when the camera comes near; k: the list in animals.js
+    slide: { at: [-1530, 4280], k: ['13', '13'], kl: ['animals to walk, swim and fly along with', 'Tiere, die Sie begleiten können'], view: [[.6, .2, .9], 17], tall: [[.6, .24, .9], 15], wide: 60 } }, // at: the roe deer of animals-wild.js, which appear when the camera comes near; k: the list in animals.js
+  // quiet: a page without a button in the header and without a teaser; the map and the page of the towns lead to it
+  { id: 'mini', quiet: true, n: ['Little scenes', 'Kleine Szenen'], p: ['All invented, for fun. One more scene is hidden. Can you find it?', 'Alles ausgedacht, zum Spaß. Eine Szene ist versteckt. Finden Sie sie?'], at: [420, 330], view: [[-.62, .5, .72], 2900], tall: [[-.62, .6, .72], 3300], list: MINI.map(f => f.id), top: [] }
 ];
 const find = id => FOCUS.find(f => f.id === id) || TOURS.find(f => f.go === id);
 const listed = new Set(DEF.flatMap(g => g.list.map(e => [e].flat()[0])));
@@ -40,5 +43,5 @@ export const here = { g: null };
 export function enter(f) { const own = g => g.list.includes(f); here.g = !f ? null : GROUPS.includes(f) ? f : here.g && own(here.g) ? here.g : GROUPS.find(own) || null; return here.g; }
 
 // The stops of the start page: the open map, then one teaser for each use case
-export const STOPS = [MAP, ...GROUPS];
+export const STOPS = [MAP, ...GROUPS.filter(g => !g.quiet)];
 export const TOP = GROUPS.flatMap(g => g.top.map(id => ({ f: FOCUS.find(f => f.id === id), g }))).filter(t => t.f);
