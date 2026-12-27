@@ -132,7 +132,7 @@ export function corner1930() {
   K.at(-82, -33, -18); K.box(C.cream, 97, 2.4, .5).box(C.grey, 97.4, .25, .9, 0, 2.4, 0); return K.done();
 }
 
-const make = { zehn, admin, museum, church, long }, NOW = { zehn: [zehnNow, 2019] }; // buildings that look different today, and from when on
+const make = { zehn, admin, museum, church, long }, NOW = { zehn: [zehnNow, 2019], museum: [() => {}, 2019] }; // buildings that look different today, and from when on
 export const detailed = id => id in make;
 export function house(b) {
   const g = new THREE.Group(), draw = f => { const K = kit(); f(K); return K.done(); }, none = () => new THREE.Group(), shell = new THREE.Group(), old = draw(make[b.id]); frame(g, b); shell.add(old); g.add(shell); g.userData = { b, shell, cut: none(), back: none(), stacks: none() };
