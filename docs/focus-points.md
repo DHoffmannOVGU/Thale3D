@@ -14,6 +14,8 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `animals.js`, `animals.css` | The animals as a subject: list, texts, sources, camera that follows an animal |
 | `animals-wild.js` | Where each animal lives in the landscape and how it moves; built only when the camera comes near |
 | `animals-kinds.js`, `animals-shape.js` | The animals themselves: `KINDS` holds body, bones, coat and movement of each kind; `animals-shape.js` turns rounded limbs into one smooth skin with fur or feathers |
+| `plants.js`, `plants.css` | The trees, flowers and grasses as a subject: list, texts, months in bloom, sources |
+| `plants-wild.js`, `plants-kinds.js` | Where each plant stands and what it grows on, built only when its page is open; the shapes, `TREES` with leaves of their own and `FLOWERS` made of blades, stalks and balls |
 | `trails.js`, `trails.css` | The hiking trails as a subject: list, texts, height profile, walk along a trail |
 | `trails-line.js` | Lines on the land that stay equally wide on the screen: `ribbon(courses, look)`, also for other routes |
 | `trails-data.js` | Courses, heights, signs and places of the trails, baked by `ehw/tools/trail-bake` |
@@ -110,3 +112,11 @@ Most visitors use a phone. All phone styles are in `phone.css`, and `phone.js` t
 3. Add its texts and sources to `animals.js`. Its address is `#animals-<id>`.
 
 Only add animals with a source for this area. Never show real nests, dens or roosts of rare animals: place them roughly, and say so in the text.
+
+## Add a plant
+
+1. For a flower, build its shape in `FLOWERS` in `plants-kinds.js`, in metres and true to size; the function gets 0, 1 or 2 for three variants. For a tree, add its crown and leaf to `TREES`.
+2. Give it a place in `PLACES` in `plants-wild.js`: the ground it grows on (`rock`, `leaves`, `grass`, `dry`), how many, and the camera. `glade()` in `trees.js` hides other trees in the way.
+3. Add its texts, months in bloom and sources to `PLANTS` in `plants.js`. Its address is `#plants-<id>`.
+
+Only add plants with a source for this area. Mark rare or protected ones with `shy: true` and place them roughly.
