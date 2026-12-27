@@ -25,6 +25,6 @@ Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in E
 
 ## Colours
 
-Use the names in `colors.css` for everything on the page: `--brand` for buttons and labels, `--accent` for what is selected, `--card`, `--ink`, `--soft` and `--line` for panels. They are green and white, based on the town's website. Add no other interface colours. Map and chart colours that carry meaning, such as water depth, are free, but check them in light and dark mode.
+Use the names in `colors.css` for everything on the page: `--brand` for buttons and labels, `--accent` for what is selected, `--card`, `--ink`, `--soft` and `--line` for panels. The town's bright green comes first, white second. White text on `--brand` needs `text-shadow: var(--edge)`, bold type and at least 16 px; smaller text goes dark on white. `--accent` is white, so give it an outline in `--brand`. Add no other interface colours. Map and chart colours that carry meaning, such as water depth, are free, but check them in light and dark mode.
 
 Only list a focus point once it has real content.
