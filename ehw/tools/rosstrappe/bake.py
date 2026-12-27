@@ -6,8 +6,8 @@ crag-data.js:   ground of a square of 320 m every 2 m, trees, railings. Loaded w
 crag-detail.js: the rock as a fine mesh, the slab with the hoofprint, shrubs. Loaded when the camera comes near.
 README.md in this folder names the input files and says what is measured and what is made up. Heights are metres above y = 0 (171 m above sea level).
 """
-import base64, glob, os, sys, zlib
-import numpy as np, pyfqmr
+import glob, os, sys
+import numpy as np
 from PIL import Image
 from scipy import ndimage as ni
 from scipy.spatial import cKDTree
@@ -16,6 +16,7 @@ from shapely import contains_xy
 from shapely.geometry import LineString, Polygon
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../survey-buildings'))
 from bake import utm
+from granite import blocks, normals, pack, smooth, thin, z64
 
 D, SITE = sys.argv[1], sys.argv[2]
 X0, X1, Z0, Z1, STEP, VOX = -1304, -1000, 560, 800, 2, .5           # the fine rock
@@ -29,31 +30,6 @@ RAILS = [
     [(-1169, 637.8), (-1172.3, 634.5)]]
 PATHS = [[(-1082, 562), (-1083.4, 574), (-1091.7, 582), (-1104, 593), (-1115, 602), (-1125, 608), (-1127.9, 616), (-1131, 622.7), (-1138, 626.6), (-1146, 630), (-1152, 632.2), (-1160, 635.3), (-1169, 638.6), (-1176, 645), (-1186, 654), (-1191, 658.6), (-1198.8, 660.1), (-1203, 656.9), (-1208, 657.2)], [(-1147, 629.8), (-1151.5, 626.8), (-1159.5, 620.5)], [(-1125.5, 607.5), (-1130, 606)]]
 SLAB = Polygon([(-1187.9, 656.6), (-1188.6, 650.9), (-1186, 645.6), (-1182.9, 644.8), (-1177, 641.8), (-1170.9, 641), (-1171, 646.5), (-1174.3, 650), (-1181.3, 653.4), (-1184.3, 656.4)])  # bare, trodden rock on the images
-
-
-def smooth(a, b, v):
-    t = np.clip((v - a) / (b - a), 0, 1)
-    return t * t * (3 - 2 * t)
-
-
-def rnd(i, j, k, s):
-    h = (i.astype(np.int64) * 374761393 + j.astype(np.int64) * 668265263 + k.astype(np.int64) * 2147483647 + s * 1274126177) & 0xffffffff
-    h = ((h ^ (h >> 13)) * 1274126177) & 0xffffffff
-    return ((h ^ (h >> 16)) & 0xffffff).astype(np.float32) / 0xffffff
-
-
-def blocks(u, v, w, s):
-    """Uneven blocks: a random number for the block at each point, and the distance to the nearest joint (0 at the joint)"""
-    i, j, k = (np.floor(q).astype(np.int32) for q in (u, v, w))
-    a = np.full(np.shape(u), 9., np.float32); b, n = a.copy(), np.zeros(np.shape(u), np.float32)
-    for di in (-1, 0, 1):
-        for dj in (-1, 0, 1):
-            for dk in (-1, 0, 1):
-                I, J, K = i + di, j + dj, k + dk
-                d = np.maximum(np.maximum(np.abs(I + .15 + .7 * rnd(I, J, K, s) - u), np.abs(J + .2 + .6 * rnd(I, J, K, s + 1) - v)), np.abs(K + .15 + .7 * rnd(I, J, K, s + 2) - w))
-                new = d < a
-                b = np.where(new, a, np.minimum(b, d)); n = np.where(new, rnd(I, J, K, s + 3), n); a = np.where(new, d, a)
-    return n, b - a
 
 
 survey = np.load(D + '/bdom20.npz')
@@ -186,18 +162,6 @@ print(len(f), 'triangles before thinning', flush=True)
 solid = [ni.gaussian_filter((F[::k, ::k, ::k] > 0).astype(np.float32), 1.6) for k in (1, 3)]
 
 
-def thin(v, f, count, border=False):
-    used = np.unique(f); new = np.zeros(len(v), np.int64); new[used] = np.arange(len(used)); q = pyfqmr.Simplify()
-    q.setMesh(v[used].astype(np.float64), new[f].astype(np.int32)); q.simplify_mesh(target_count=count, aggressiveness=7, preserve_border=border, verbose=False)
-    p, g, _ = q.getMesh(); return p, g
-
-
-def normals(p, g):
-    n = np.zeros_like(p); c = np.cross(p[g[:, 1]] - p[g[:, 0]], p[g[:, 2]] - p[g[:, 0]])
-    for k in range(3): np.add.at(n, g[:, k], c)
-    return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9)
-
-
 tone = ni.gaussian_filter(crop(photo, x, z), 2.5); tone = np.clip(tone / ni.gaussian_filter(tone, 90) - .5, 0, 1)   # light and dark rock on the image without leaves
 
 
@@ -213,18 +177,6 @@ def look(P, n):
     at = np.column_stack([(P[:, 2] - Z0) / VOX, (P[:, 0] - X0) / VOX, (P[:, 1] - ys[0]) / VOX]); m = n[:, [2, 0, 1]]
     o1 = ni.map_coordinates(solid[0], (at + m * 2.4).T, order=1, mode='nearest'); o2 = ni.map_coordinates(solid[1], ((at + m * 9) / 3).T, order=1, mode='nearest')
     return [np.clip(1.15 - 1. * o1 - .8 * o2, 0, 1), pick(stone, P[:, 0], P[:, 2]), pick(tone, P[:, 0], P[:, 2]) * (1 - .85 * joint(P)), np.maximum(pick(on, P[:, 0], P[:, 2]), pick(walk, P[:, 0], P[:, 2]))]
-
-
-z64 = lambda a: base64.b64encode(zlib.compress(a.tobytes(), 9)).decode()
-
-
-def pack(P, f, extra, unit):
-    """Orders a mesh so that neighbours lie together, and stores it as differences"""
-    f = f[np.lexsort((np.floor(P[f[:, 0], 0] / 4), np.floor(P[f[:, 0], 2] / 4)))]
-    _, first = np.unique(f.ravel(), return_index=True); seq = f.ravel()[np.sort(first)]; back = np.zeros(len(P), np.int64); back[seq] = np.arange(len(seq))
-    o = np.round(P[seq[0]], 1); Q = np.diff(np.round((P[seq] - o) / unit).astype(np.int64), axis=0, prepend=0).T.ravel(); assert abs(Q).max() < 32768
-    B = np.stack([np.clip(np.round(b[seq] * 255), 0, 255) for b in extra], 1).astype(np.uint8)
-    return "{n:%d,o:%s,u:%g,p:'%s',i:'%s',b:'%s'}" % (len(seq), [float(t) for t in o], unit, z64(Q.astype('<i2')), z64(np.diff(back[f].ravel(), prepend=0).astype('<i4')), z64(B.T))
 
 
 p, g3 = thin(v, f, 215000)
