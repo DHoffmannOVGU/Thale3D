@@ -5,6 +5,7 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 import { landscape } from './terrain.js';
 import { plant, around } from './trees.js';
 import { motion } from './motion.js';
+import { areas } from './areas.js';
 import { small } from './phone.js';
 
 export const $ = id => document.getElementById(id), root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,7 +19,8 @@ const hemi = new THREE.HemisphereLight(0xffffff, 0x8a8468, 1.5), sun = new THREE
 export function light(x, z, r, dx = .55, dz = .75) { sun.position.set(x + r * dx, r * .95, z + r * dz); sun.target.position.set(x, 0, z); const c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = r * 3; c.updateProjectionMatrix(); ren.shadowMap.needsUpdate = true; }
 plant(ren); ren.domElement.addEventListener('webglcontextrestored', () => { plant(ren); W.dirty = true; }); // pictures for the far trees
 export const land = landscape(small()); scene.add(land.g); // terrain.js: hills, river, woods, outer town
-export const moving = motion(); scene.add(moving.g); land.solid.push(moving.g); land.also = moving.year; // lifts, train and the flowing river
+export const moving = motion(); scene.add(moving.g); land.solid.push(moving.g); // lifts, train and the flowing river
+export const wide = areas(land, ren); scene.add(wide.g); land.also = (y, open) => { moving.year(y, open); wide.year(y, open); }; // the villages of the town
 
 // Shared state. dirty: draw a new picture. fly: the running camera flight. view: the open view.
 export const W = { dirty: true, fly: null, view: null, lang: store.get('ehw-lang') === 'de' ? 1 : 0, sky: null, fog: null };
@@ -49,7 +51,7 @@ ren.domElement.addEventListener('pointerdown', () => { W.fly = null; }); ren.dom
 // in view, then at about 30 pictures a second. That saves the battery.
 export function run() {
   let owed = 0, pace = 16; const loop = now => {
-    requestAnimationFrame(loop); const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = now; if (!W.fly && !W.view?.live) ctl.update();
+    requestAnimationFrame(loop); const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = now; if (!W.fly && !W.view?.live) ctl.update(); if (wide.step(cam, ctl.target)) W.dirty = true;
     const soon = W.dirty || W.fly || W.view?.live && !still, idle = !soon && !still && moving.near(cam); owed = soon || idle ? owed + dt : 0;
     if (idle && gap < 500) pace += (gap - pace) * .05; // a slow phone gets half as many pictures, so that it stays cool and quick to touch
     if (soon || idle && owed > (pace > 34 ? .06 : .028)) { W.dirty = false; frame(still ? 0 : owed); owed = 0; }
