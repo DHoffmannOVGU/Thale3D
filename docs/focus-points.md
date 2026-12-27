@@ -15,6 +15,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `animals-wild.js` | Where each animal lives in the landscape and how it moves; built only when the camera comes near |
 | `animals-kinds.js`, `animals-shape.js` | The animals themselves: `KINDS` holds body, bones, coat and movement of each kind; `animals-shape.js` turns rounded limbs into one smooth skin with fur or feathers |
 | `plants.js`, `plants.css` | The trees, flowers and grasses as a subject: list, texts, months in bloom, sources |
+| `plants-list.js`, `plants-list-data.js` | The searchable list of all recorded plants at `#plants-list`, loaded only when opened; made by `ehw/tools/plants-list/` from totals of GBIF.org |
 | `plants-wild.js`, `plants-kinds.js` | Where each plant stands and what it grows on, built only when its page is open; the shapes, `TREES` with leaves of their own and `FLOWERS` made of blades, stalks and balls |
 | `legends.js`, `legends.css` | The legends as a subject: list, texts, sources, and the player for the films |
 | `tales.js` | Which legend belongs to which place; both sides link to each other |
