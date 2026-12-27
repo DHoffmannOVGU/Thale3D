@@ -141,10 +141,10 @@ for i, g in sorted(G.items()):
     firm = re.search(COMPANY, n, re.I); door = any(k in OPEN_DOOR for k in kinds)
     home = st != 1 and not firm and (c == 'let' or re.search(ALONE, n, re.I) or c in ('craft', 'svc', 'auto', 'farm', 'make') and not door or any(k in AT_HOME for k in kinds) or c in ('shop', 'fun') and st > 2 and not any(r['websites'] for r in g))
     rows.append(dict(n=n, c=c, st=st, at=at, street=street, no=no, home=bool(home), w=site(g, n), src=''.join(sorted(src)), r=s.get('r', ''), e=s.get('e', ''), y=s.get('y', ''), id=i))
-for n, c, a, r in NEW:
+for n, c, a, r, *k in NEW:
     street, no = split(a.split(', ')[0]); q = locate(street, no) or min((p for p in STREET[key(street)] if a.endswith(part(*p[:2]))), default=None, key=lambda p: p[0])
     if not q: raise SystemExit(f'no address for {n}: {a}')
-    rows.append(dict(n=n, c=c, st=1, at=q[:2], street=q[2], no=no, home=False, w='', src='', r=r, e='', y='', id='add'))
+    rows.append(dict(n=n, c=c, st=1, at=q[:2], street=q[2], no=no, home=False, w='', src='', r=r, e='', y='', id='add', k=''.join(k)))
 
 # ---- OpenStreetMap as an independent check: people who were there. A match raises an entry, and what is missing is added.
 SKIP, LINK = set(), {}
@@ -182,6 +182,21 @@ for o in json.load(open(D + 'osm.json', encoding='utf8')):
         osm_n['new'] += 1; extra.append(dict(n=n, c=c, st=3 if o['year'] >= 2022 else 4, at=at, street=street, no=no, home=c in ('let', 'craft') and not re.search(COMPANY, n, re.I), w=re.sub(r'[?#].*', '', t.get('website', '')) if t.get('website', '').startswith('http') else '', src='o', r='', e='', y='', id=str(o['id']), osm=[n]))
 for r in extra: s = SET.get(r['id'], {}); r.update({k: s[k] for k in 'ncrey' if k in s}); r['st'] = int(s.get('st', r['st']))
 rows += extra
+# ---- does it still exist: the town's paper and the own websites (checks.txt)
+CHECK = collections.Counter(); byid = {r['id']: r for r in rows if r['id'] != 'add'}
+for r in rows: r.setdefault('k', '')
+for l in open('companies/checks.txt', encoding='utf8'):
+    v = l.split()
+    if not v or v[0] == '#': continue
+    if miss := [i for i in v[2:] if i not in byid]: raise SystemExit(f'checks.txt: unknown ids {miss}')
+    for r in (byid[i] for i in v[2:]):
+        CHECK[v[0] if v[0] != 'web' else v[1]] += 1
+        if v[0] == 'kurier': r['k'], r['st'] = v[1], 1
+        elif v[0] == 'closed': r['k'], r['st'] = v[1], 4
+        else:
+            r['k'] = r['k'] or v[1]
+            if v[1] == 'active': r['st'] = min(r['st'], 2)
+            if v[1] == 'gone': r['w'] = ''
 for r in rows:
     r['p'] = part(*r['at'])
     if r['home']:  # only the street: middle of its address points in that part of town, or of the whole part if the street is short
@@ -191,10 +206,10 @@ for r in rows:
 
 if __name__ == '__main__':
     order = ['make', 'craft', 'auto', 'farm', 'shop', 'food', 'stay', 'let', 'fun', 'health', 'svc']; rows.sort(key=lambda r: (order.index(r['c']), r['n'].lower()))
-    out = [[r['n'], order.index(r['c']), PARTS.index(r['p']), r['st'], *world(*r['at']), (r['street'] + ' ' + r['no']).strip(), int(r['home']), r['w'], r['src'], r['r'], r['e'], r['y']] for r in rows]
+    out = [[r['n'], order.index(r['c']), PARTS.index(r['p']), r['st'], *world(*r['at']), (r['street'] + ' ' + r['no']).strip(), int(r['home']), r['w'], r['src'], r['r'], r['e'], r['y'], r['k']] for r in rows]
     C = collections.Counter
-    stats = dict(listings=len(P), merged=merged, person=why['person'], shown=len(rows), osm=osm_n['all'] - osm_n['skip'], osmKnown=osm_n['match'])
+    stats = dict(listings=len(P), merged=merged, person=why['person'], shown=len(rows), osm=osm_n['all'] - osm_n['skip'], osmKnown=osm_n['match'], kurier=CHECK['kurier'], web=sum(CHECK[k] for k in ('active', 'undated', 'silent', 'gone')), active=CHECK['active'])
     with open(OUT, 'w', encoding='utf8') as f:
         f.write('// Written by companies/build.py, do not edit by hand. Listings: Overture Maps places, December 2026 (Meta, Microsoft and others CDLA-Permissive-2.0,\n// Foursquare Apache-2.0, AllThePlaces CC0). © OpenStreetMap contributors, ODbL 1.0, November 2024. Address points: © GeoBasis-DE / LVermGeo ST, dl-de/by-2-0, via OpenAddresses and Overture; streets of possible home businesses blurred.\n')
-        f.write(f'export const PARTS = {json.dumps(PARTS, ensure_ascii=False)}, CATS = {json.dumps(order)}, STATS = {json.dumps(stats)};\n// name, category, part of town, how sure (1 checked, 2 several lists, 3 one list, 4 may be closed), x, z, address, street only, website, lists, reference, employees, founded\nexport const ROWS = [\n' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in out) + '\n];\n')
+        f.write(f'export const PARTS = {json.dumps(PARTS, ensure_ascii=False)}, CATS = {json.dumps(order)}, STATS = {json.dumps(stats)};\n// name, category, part of town, how sure (1 checked, 2 several lists, 3 one list, 4 may be closed), x, z, address, street only, website, lists, reference, employees, founded, check (year-month in the town paper, or state of the website)\nexport const ROWS = [\n' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in out) + '\n];\n')
     print('OpenStreetMap', dict(osm_n)); print(stats, dict(why), 'street only', home_n); print(C(r['c'] for r in rows)); print(C(r['st'] for r in rows)); print(C(r['p'] for r in rows))

@@ -1,6 +1,6 @@
 # Focus points
 
-The page opens on the open 3D map of Thale. It shows the names of the most important places and one teaser for each use case: History, Businesses, Towns, Energy, Nature. The teasers take turns and the camera flies to a scene of each; whoever drags or zooms the map keeps it. The header holds the same use cases. The map (`#map`) shows every place.
+The page opens on the open 3D map of Thale. It shows the names of the most important places and one teaser for each use case: History, Businesses, Towns, Stay & eat, Energy, Nature. The teasers take turns and the camera flies to a scene of each; whoever drags or zooms the map keeps it. The header holds the same use cases. The map (`#map`) shows every place.
 
 | File in `ehw/site/` | Role |
 |---|---|
@@ -23,8 +23,10 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `focus.js` | The list of focus points: subjects, places and tours |
 | `groups.js`, `groups.css` | The use cases: what belongs to each, its page, its teaser on the start page |
 | `forest.js` | Forest change tree by tree; its data comes from `forest/`, see the README there |
+| `clearings.js` | `cleared(x, z)`: where conifers were lost by 2024. `terrain.js` and `areas.js` leave these places open today; earlier years keep the wood |
 | `menu.js`, `menu.css` | The header: use cases side by side on wide screens, a drop-down on phones and tablets |
 | `start.js`, `start.css` | The start page: the map, its names, the teasers and the camera |
+| `companies.js`, `company-tabs.js` | The map with filters for two tabs: businesses, and places to stay and eat |
 | `overlays.js` | Key graphics drawn into the landscape, such as the section across the gorge |
 | `years.js` | The halls of the ironworks in other years, for the start page |
 | `thale.js` | The map with all places, and the panel for places in the landscape |
