@@ -45,6 +45,8 @@ export function skin(folk, o = {}) {
   return m;
 }
 const SKINS = {}; const skinOf = folk => SKINS[+folk] ||= skin(folk);
+// The figures and things of a scene are a touch warmer and brighter than the ordinary traffic; this is the only thing that marks a scene
+const WARM = {}; export const warm = m => { for (const k in SKINS) if (m.material === SKINS[k]) m.material = WARM[k] ||= skin(k === '1', { emissive: 0x2a1c08 }); };
 
 /* ---------- a crowd: many figures or vehicles of one shape ---------- */
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), p4 = V(), s4 = V();
