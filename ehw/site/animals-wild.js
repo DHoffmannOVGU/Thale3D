@@ -43,7 +43,14 @@ export const PLACES = {
   zooowl: { at: [-1350.8, 1394.9], ring: 5, reach: 110 },
   uralowl: { at: [-1277, 1385.6], ring: 4, reach: 110 },
   raven: { at: [-1248.6, 1464.3], ring: 3, reach: 110 },
-  petting: { at: [-1184.5, 1422], ring: 6, reach: 160 }
+  petting: { at: [-1184.5, 1422], ring: 6, reach: 160 },
+  raccoon: { at: [-1475.5, 1308], ring: 4, reach: 130 },
+  eagle: { at: [-1477.5, 1199.3], ring: 4, reach: 120 },
+  hawkowl: { at: [-1482.4, 1245.7], ring: 3, reach: 90 },
+  caper: { at: [-1439.6, 1347], ring: 3, reach: 90 },
+  row: { at: [-1290, 1281], ring: 24, reach: 90 },
+  redkite: { at: [-1221, 1287.5], ring: 3, reach: 90 },
+  zoostork: { at: [-1254, 1498.5], ring: 7, reach: 170 }
 };
 
 /* ---------- moving ---------- */
@@ -135,6 +142,13 @@ const LIFE = {
   zooowl: perch([['eagleowl', -1350.6, 1.6, 1394.6, 1.1], ['snowyowl', -1371.6, .6, 1382, .9], ['snowyowl', -1373, .02, 1381.2, 1.3, .94]]),
   uralowl: perch([['uralowl', -1277.4, 2, 1385.9, 1.2]]),
   raven: perch([['raven', -1248.95, 1.4, 1464.06, .5], ['raven', -1248.25, 1.4, 1464.54, .9, .95]]),
+  raccoon: pack('raccoon', [[0, 0, 2.5], [0, 0, 1.4, .9]], { v: .3, walk: 6, stand: 9, long: .34 }),
+  eagle: perch([['eagle', -1477.95, 1.5, 1199.44, -.5], ['eagle', -1477.05, 1.5, 1199.16, -.9, 1.06]]),
+  hawkowl: perch([['hawkowl', -1482.4, 1.5, 1245.7, .1]]),
+  caper: perch([['capercaillie', -1439.8, .02, 1347, -1.2]]),
+  row: perch([['pheasant', -1259.5, .02, 1280.8, -1.9], ['crow', -1280, 1.5, 1280, -1.4], ['buzzard', -1308, 1.5, 1282, -1.5], ['buzzard', -1303.4, 1.5, 1281.6, -1.2, .95]]),
+  redkite: perch([['redkite', -1221, 1.5, 1287.5, -1.9]]),
+  zoostork: perch([['stork', -1254.4, .02, 1498.8, 2.2], ['stork', -1252.6, .02, 1497.4, 2.9, .95]]),
   petting: async (K, p) => { const make = await K.sheep(), all = [[0, 0, 1.6], [12, 2, 1.8], [2, 3, 1.1]].map(([u, w, r], i) => ({ a: make(i, .82 - i * .06), u, w, r })); return { all: all.map(o => o.a.g), first: all[0].a.g, move(t) { for (const { a, u, w, r } of all) stroll(a, t, p.at[0] + u, p.at[1] + w, { r, v: .35, walk: 4, stand: 14, long: .5, a0: u, graze: 1.2, tilt: .45 }); } }; }
 };
 
