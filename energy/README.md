@@ -284,6 +284,55 @@ The test is rough: road lines are good to about a metre, the shapes of the two v
 - **Bridges on state and district roads:** we found no public load data. On these ways that includes the 77 m bridge in Thale (L 240, L 92) and one of 20 m on the L 95 before Allrode. The heaviest tower parts weigh up to 98 t without the vehicle (Nordex guide).
 - **The last stretch:** the 7 places lie 160 to 1,640 m from the nearest road, and 35 to 160 m from a mapped track or road. Tracks would have to be widened to about 4.5 m and made firm.
 
+## Battery and a solar park of the town
+
+`tools/battery.py`, results in `data/battery.json`, shown in the tab "Battery" (`ehw/site/energy-battery.js`). A study of sizes, no planning for a site.
+Question: wind power is unlikely in Thale; could a solar park of the town with a large battery take its place?
+
+**Coverage.** Share of the 77.9 GWh covered at the moment it is needed, battery run for the town, mean of 2010 to 2021. The solar systems of early 2025 are always included.
+
+| New park, battery | Year | Nights March to October | November to February | December |
+|---|---|---|---|---|
+| none, none | 35 % | 0 % | 15 % | 10 % |
+| none, 100 MWh | 47 % | 30 % | 17 % | 10 % |
+| 40 MWp, none | 44 % | 0 % | 23 % | 16 % |
+| **40 MWp, 100 MWh** | **67 %** | **71 %** | **32 %** | **21 %** |
+| 40 MWp, 200 MWh | 70 % | 78 % | 33 % | 21 % |
+| 120 MWp, 400 MWh | 85 % | 97 % | 60 % | 40 % |
+| 6 turbines of the heat plan, 100 MWh | 78 % | 74 % | 62 % | 63 % |
+
+- **About 100 MWh is the useful size with 40 MWp**: an average night needs 80 MWh. Twice the battery adds 3 points.
+- **The winter stays open.** With 40 MWp and 100 MWh, 18.4 GWh are missing from November to February, 184 full batteries. Steep panels (65 degrees) bring December from 21 to 23 %.
+- 40 MWp need about 53 ha at the 750 kWp a hectare of the heat plan. 546 ha of suited open land lie outside all protected areas, mostly cropland.
+
+**Money.** Million EUR a year for 40 MWp and 100 MWh (25 MW), battery run for the price, ageing included:
+
+| | 2023 | 2024 | 2025 | Dec 2025 to Nov 2026 |
+|---|---|---|---|---|
+| Income | 5.2 | 4.7 | 5.1 | 6.7 |
+| Cost, middle (low to high) | 4.5 (3.5 to 5.8) | the same | the same | the same |
+| Income when run for the town | 3.1 | 2.4 | 2.7 | 3.9 |
+
+- Investment about 49 million EUR (24 park, 25 battery).
+- The middle case pays, but narrowly, and at high cost only in the last period. If the battery earned half as much, it would lose money in the first three.
+- A battery that follows the price covers 54 to 56 % of the need, one that follows the need 64 to 70 %, in the same years. The second would have lost 0.6 to 2.1 million EUR a year.
+- 2026 was a year of high prices (mean 122 EUR/MWh from December 2025 to November 2026, against 79 in 2024). It should not be taken as normal.
+
+**Assumed.** 600 EUR/kWp (500 to 800) for the park: Fraunhofer ISE has 700 to 900 for 2024, trade figures for parks over 10 MWp are 450 to 550, and the tender of December 2026 closed at 4.48 ct/kWh on average, which our middle (4.8 ct) already exceeds. 13.3 EUR/kWp a year to run it (ISE).
+250 EUR/kWh (180 to 330) for the battery with grid connection: announced German projects cost about 330 EUR/kWh at two hours and 213 to 250 at four hours; worldwide surveys are lower. 2 % a year to run it, 90 % round trip, 15 years, 85 % of its size on average.
+3.5 % interest above inflation, 30 years for the park. The new park may feed in 70 % of its power (EEG 2027). The coverage leaves this cap out, because the battery takes what is above it.
+
+**How reliable.**
+
+- Coverage in single years: 63 to 71 %. An even need day and night gives 66 %, a need mostly by day 69 %.
+- Sun from Braunschweig instead of Leipzig changes the income by 3 % at most. Harzgerode has no sun record after September 2024; both stations are scaled to it over 2020 to 2023.
+- The plan knows all prices of a month in advance. Planning one day at a time gives 1 % less, since prices are known a day ahead anyway; errors in the sun forecast are not included.
+- Income from balancing power and trade within the day is left out. Trade reports see it as large in 2025 and falling, since many batteries compete for it.
+- Not included: taxes, the site and its price, free capacity of the grid, support payments, heat pumps and electric cars. From 2029 new storage may have to pay grid fees (draft of the Bundesnetzagentur, August 2026; not decided when checked).
+- Electricity of the park reaches homes over the public grid, with its fees. The town may run such plants if they are proportionate to its means (section 128 KVG LSA).
+
+**Prices:** Bundesnetzagentur | SMARD.de, CC BY 4.0. The agency is checking the licence of the exchange prices, so only sums are in the repository; `battery.py fetch` loads the hours.
+
 ## Tools
 
 - `tools/register.py` counts systems by year. Result: `data/register.json`. It writes sums only, because small systems belong to private homes.
@@ -291,6 +340,7 @@ The test is rough: road lines are good to about a metre, the shapes of the two v
 - `tools/panels.py` searches for solar panels in the aerial images. Result: `data/panels.json`, sums only.
 - `tools/land.py` finds open land that is not ruled out for solar parks or wind. Result: `data/land.json`.
 - `tools/turbines.py` searches for places for wind turbines (needs numba). Result: `data/turbines.json`; `tools/turbines.py best` writes the steps and the best places, ten at most, to `data/wind_steps.json`, and `tools/page.py wind` the page's copy of both.
+- `tools/battery.py` calculates a battery with a solar park of the town: coverage and money. Result: `data/battery.json`; `tools/page.py battery` writes the page's copy.
 - `tools/kites.py` fits the traced density centre of the red kite to coordinates, for `turbines.py`.
 - `tools/roads.py` checks four ways to Allrode for blade transports. Result: `data/roads.json`.
 - `tools/left.py` takes the found panels off the well-suited roofs. Results: `data/left.json` and `ehw/site/energy/left.js`, sums by street and district only.
