@@ -1,0 +1,25 @@
+// Key graphics drawn into the landscape itself, at their true place and size. An entry with slide.g in focus.js names one of them.
+// Each function returns { g, grow(k) }: a group, and how far it has appeared, from 0 to 1.
+import * as THREE from './vendor/three.js';
+import { ground, toWorld } from './terrain.js';
+
+const colour = k => new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue(k).trim());
+const flat = (c, o) => new THREE.MeshBasicMaterial({ color: colour(c), fog: false, toneMapped: false, side: THREE.DoubleSide, ...o });
+
+export const OVERLAYS = {
+  // section across the gorge, from the Roßtrappe to the Hexentanzplatz: the space between the two rims, down to the Bode.
+  // Drawn over trees and slopes in front of it, so that the whole section can be seen
+  gorge() {
+    const a = toWorld(11.0187, 51.7352), b = toWorld(11.0252, 51.7328), n = 120, top = [ground(...a), ground(...b)], g = new THREE.Group(), v = [], idx = [], at = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], line = [], floor = [];
+    for (let i = 0; i <= n; i++) { const t = i / n, [x, z] = at(t), y = ground(x, z), h = Math.max(y, top[0] + (top[1] - top[0]) * t); v.push(x, y, z, x, h, z); line.push(new THREE.Vector3(x, h + 1, z)); floor.push(new THREE.Vector3(x, y + 2, z)); if (i) idx.push(2 * i - 2, 2 * i, 2 * i - 1, 2 * i - 1, 2 * i, 2 * i + 1); }
+    const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); q.setIndex(idx); const wall = new THREE.Mesh(q, flat('--brand', { transparent: true, opacity: .55, depthWrite: false, depthTest: false })), tube = p => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), n, 3, 6), flat('--thale-white', { depthTest: false, transparent: true })), lines = [tube(line), tube(floor)];
+    g.add(wall, ...lines); return { g, grow(k) { const m = Math.round(k * n); wall.geometry.setDrawRange(0, m * 6); lines.forEach(l => l.geometry.setDrawRange(0, m * 36)); } };
+  },
+  // the entries of the company map as columns at their address, without holiday lets and those that may be closed
+  firms() {
+    const g = new THREE.Group(); let o = null, p = [], at = 0; const M = new THREE.Matrix4();
+    const grow = k => { at = k; if (!o) return; p.forEach(([x, y, z, d], i) => { const h = Math.min(1, Math.max(0, k * 2 - d)); M.makeScale(1, Math.max(.001, h * (2 - h)), 1).setPosition(x, y, z); o.setMatrixAt(i, M); }); o.instanceMatrix.needsUpdate = true; };
+    import('./companies-data.js').then(({ ROWS, CATS }) => { p = ROWS.filter(r => r[3] < 4 && CATS[r[1]] !== 'let').map(r => [r[4], ground(r[4], r[5]), r[5], Math.min(1, Math.hypot(r[4] - 900, r[5] + 160) / 2200)]); o = new THREE.InstancedMesh(new THREE.CylinderGeometry(7, 7, 62, 8).translate(0, 31, 0), new THREE.MeshLambertMaterial({ color: colour('--brand'), emissive: colour('--brand'), emissiveIntensity: .35 }), p.length); o.frustumCulled = false; g.add(o); grow(at); }).catch(() => {});
+    return { g, grow };
+  }
+};

@@ -1,5 +1,5 @@
 // Start of the page: opens the rotation of subjects (start.js) or, by address, the map with its places (thale.js) or a subject listed in focus.js.
-import { $, W, root, store, run, frame, theme, size } from './world.js';
+import { $, W, root, store, run, frame, theme, size, finish } from './world.js';
 import { folding } from './phone.js';
 import { FOCUS, SUBJECTS } from './focus.js';
 import thale, { onGo } from './thale.js';
@@ -12,6 +12,7 @@ let turn = 0;
 
 async function open(h, ms) {
   const me = ++turn, f = FOCUS.find(f => f.routes?.test(h)); const place = h === 'map' || FOCUS.some(f => !f.load && f.id === h); let view = place ? thale : start;
+  if (view !== start || f) finish();
   if (f) { if (!f.mod) { wait(TX.wait[W.lang]); await tick(); try { f.mod = (await f.load()).default; } catch (e) { console.error(e); if (me === turn) { wait(''); if (!W.view) await open('', 0); $('note').textContent = TX.fail[W.lang]; $('note').hidden = false; } return; } if (me !== turn) return; } view = f.mod; }
   if (W.view && W.view !== view) W.view.hide?.();
   const changed = W.view !== view; W.view = view; W.fly = null; root.classList.toggle('home', view === thale); root.classList.toggle('start', view === start); root.dataset.view = f ? f.id : place ? h : 'start'; head(); $('title').textContent = f ? f.title : 'Thale in 3D'; $('note').hidden = true;
