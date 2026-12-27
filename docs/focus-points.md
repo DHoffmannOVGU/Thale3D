@@ -23,3 +23,7 @@ Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in E
 4. Add an entry to `FOCUS` with `load: () => import('./your-module.js')`, `routes` for its addresses, and `title`. The module and its data load only when someone opens it.
 
 Only list a focus point once it has real content.
+
+## Add something that moves in the landscape
+
+`motion.js` drives the lifts (`lifts.js`), the train (`train.js`) and the river (`river.js`). They move only while they are near and in the picture, and not when the device asks for reduced motion. To add one, write a module that returns `{ g, year(y, open), movers() }` and list it there; the comment at the top of `motion.js` says what a mover needs. Do not set `live` for it.

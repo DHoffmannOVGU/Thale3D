@@ -12,6 +12,8 @@ The project's own code, texts and 3D models: © 2026 Thale 3D contributors, [CC 
 | Ground heights, resampled | `ehw/site/terrain-data.js` | © LGLN Niedersachsen, via Mapterhorn | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Land cover, resampled | `ehw/site/terrain-data.js` | © ESA WorldCover 2021, contains modified Copernicus Sentinel data (2021) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Facts in the texts of the landscape focus points, in our own words | `ehw/site/focus.js` | Wikipedia (Bode Gorge, Hexentanzplatz, Roßtrappe, Teufelsmauer) and Regionalverband Harz, Natura-Tipp 4; linked at each point | Facts only, no text taken over |
+| Course of the Bode, positions of pylons and lift stations | `ehw/site/river.js`, `ehw/site/lifts.js` | © OpenStreetMap contributors, via Overture Maps | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| Facts about the lifts and the railway, in our own words | `ehw/site/lifts.js`, `ehw/site/train.js`, `ehw/site/focus.js` | [Seilbahnen Thale](https://www.seilbahnen-thale.de/bodetal/kabinenbahn), Wikipedia (Bodetal-Seilbahn, Thale Hauptbahnhof), [Lift-World](https://lift-world.info/en/lifts/15766/datas.htm) | Facts only. Photos were only looked at; none is included, and the operator's logo is left out on purpose |
 | three.js r160 with OrbitControls and BufferGeometryUtils | `ehw/site/vendor/` | © three.js authors | MIT, see `three-LICENSE.txt` |
 
 The photo files carry their credit inside the image file as well. Keep it there.
