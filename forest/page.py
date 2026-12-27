@@ -1,4 +1,5 @@
-"""Writes ehw/site/forest-data.js, the trees and cleared ground that forest.js shows.
+"""Writes ehw/site/forest-data.js, the trees and cleared ground that forest.js shows, and ehw/site/clearings.js, a small map of
+the cleared ground for the general landscape.
 
     python3 page.py        needs numpy and pyproj; reads trees, regrowth and growth (.csv.gz) in results/
 
@@ -63,5 +64,21 @@ with open(f'{HERE}/../ehw/site/forest-data.js', 'w') as f:
     f.write(f'export const TO = {to.T.round(8).tolist()}, BACK = {back.T.round(8).tolist()};\n')
     f.write(f'export const TREES = "{pack(np.concatenate(parts, axis=1))}";\n')
     f.write(f'export const GROUND = "{pack(ground)}";\n')
+# 10 m cells, one bit each: cleared where at least half of the ground lies near a lost conifer
+half = np.zeros((200, 200))
+for c in rows('regrowth'):
+    half[int((float(c['N']) - N0) // 10), int((float(c['E']) - E0) // 10)] += float(c['cleared_share']) / 4
+with open(f'{HERE}/../ehw/site/clearings.js', 'w') as f:
+    f.write('''// Where conifers were lost between 2014 and 2024 around the Bode gorge, in cells of 10 m, for today's landscape.
+// Written by forest/page.py from forest/results. © GeoBasis-DE / LVermGeo ST, dl-de/by-2-0, edited. Do not edit by hand.
+import { bytes } from './unpack.js';
+''')
+    f.write(f'const BACK = {back.T.round(8).tolist()}, MAP = new Uint8Array(await bytes("{pack(np.packbits(half >= .5))}"));\n')
+    f.write('''export const cleared = (x, z) => {
+  const [e, n] = BACK.map(r => Math.floor((r[0] + r[1] * x + r[2] * z) / 10)); if (e < 0 || e > 199 || n < 0 || n > 199) return false;
+  const i = n * 200 + e; return !!(MAP[i >> 3] >> 7 - (i & 7) & 1);
+};
+''')
+print('cleared in 10 m cells, ha', (half >= .5).sum() / 100)
 print(counts, 'cells', len(cells), 'KB', os.path.getsize(f'{HERE}/../ehw/site/forest-data.js') // 1024)
 print('focus point', world(638900, 5732500))

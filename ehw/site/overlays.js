@@ -2,6 +2,7 @@
 // Each function returns { g, grow(k) }: a group, and how far it has appeared, from 0 to 1.
 import * as THREE from './vendor/three.js';
 import { ground, toWorld } from './terrain.js';
+import { entries } from './company-tabs.js';
 
 const colour = k => new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue(k).trim());
 const flat = (c, o) => new THREE.MeshBasicMaterial({ color: colour(c), fog: false, toneMapped: false, side: THREE.DoubleSide, ...o });
@@ -15,11 +16,12 @@ export const OVERLAYS = {
     const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); q.setIndex(idx); const wall = new THREE.Mesh(q, flat('--brand', { transparent: true, opacity: .55, depthWrite: false, depthTest: false })), tube = p => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), n, 3, 6), flat('--thale-white', { depthTest: false, transparent: true })), lines = [tube(line), tube(floor)];
     g.add(wall, ...lines); return { g, grow(k) { const m = Math.round(k * n); wall.geometry.setDrawRange(0, m * 6); lines.forEach(l => l.geometry.setDrawRange(0, m * 36)); } };
   },
-  // the entries of the company map as columns at their address, without holiday lets and those that may be closed
-  firms() {
+  // the entries of the company map as columns at their address, without those that may be closed: businesses, or places to stay and eat
+  visit: () => OVERLAYS.firms(true),
+  firms(visit = false) {
     const g = new THREE.Group(); let o = null, p = [], at = 0; const M = new THREE.Matrix4();
     const grow = k => { at = k; if (!o) return; p.forEach(([x, y, z, d], i) => { const h = Math.min(1, Math.max(0, k * 2 - d)); M.makeScale(1, Math.max(.001, h * (2 - h)), 1).setPosition(x, y, z); o.setMatrixAt(i, M); }); o.instanceMatrix.needsUpdate = true; };
-    import('./companies-data.js').then(({ ROWS, CATS }) => { p = ROWS.filter(r => r[3] < 4 && CATS[r[1]] !== 'let').map(r => [r[4], ground(r[4], r[5]), r[5], Math.min(1, Math.hypot(r[4] - 900, r[5] + 160) / 2200)]); o = new THREE.InstancedMesh(new THREE.CylinderGeometry(7, 7, 62, 8).translate(0, 31, 0), new THREE.MeshLambertMaterial({ color: colour('--brand'), emissive: colour('--brand'), emissiveIntensity: .35 }), p.length); o.frustumCulled = false; g.add(o); grow(at); }).catch(() => {});
+    import('./companies-data.js').then(m => { p = entries(m, visit).map(r => [r[4], ground(r[4], r[5]), r[5], Math.min(1, Math.hypot(r[4] - 900, r[5] + 160) / 2200)]); o = new THREE.InstancedMesh(new THREE.CylinderGeometry(7, 7, 62, 8).translate(0, 31, 0), new THREE.MeshLambertMaterial({ color: colour('--brand'), emissive: colour('--brand'), emissiveIntensity: .35 }), p.length); o.frustumCulled = false; g.add(o); grow(at); }).catch(() => {});
     return { g, grow };
   },
   // the measured roofs of the centre, coloured by what they could yield in a year, as in the view "Solar and wind"

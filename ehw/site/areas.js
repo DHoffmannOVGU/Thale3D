@@ -12,6 +12,7 @@ import { small as phone } from './phone.js';
 import { inWall, HOLES } from './wall.js';
 import { plain, forget } from './paved.js';
 import { taken } from './sights-plan.js';
+import { cleared } from './clearings.js';
 
 const T = 3200, REACH = phone() ? 1500 : 2400, KEEP = phone() ? 3 : 7, SPARE = phone() ? 5 : 9; // metres to the camera; squares in memory; milliseconds of work per frame
 const WALLS = [0xe9dec8, 0xdccdb0, 0xd4c8b6, 0xe6dbcf, 0xc9b592], ROOFS = [0x9e5140, 0x8c4638, 0xa65d44, 0x744740, 0x565e66], FLAT = 0x8d8b86, HALL = 0xd3cec2; // assumed
@@ -67,7 +68,7 @@ function outcrops(list) {
 // Woods of one square. Kinds, heights and places of single trees are assumed, as in terrain.js.
 function* woods(x0, z0) {
   const d = phone() ? 25 : 18, list = []; let r = 1 + Math.abs(x0 * 7 + z0 * 13); const rn = () => (r = r * 16807 % 2147483647) / 2147483647; rn();
-  for (let gx = 0; gx < T; gx += d) { if (gx / d % 20 === 19) yield; for (let gz = 0; gz < T; gz += d) { const x = x0 + Math.min(T - 1, gx + rn() * d * .9), z = z0 + Math.min(T - 1, gz + rn() * d * .9), s = .78 + rn() * .45; if (cover(x, z) !== 1 || inWall(x, z)) continue; const y = ground(x, z), steep = Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8; if (steep > .95 && rn() < .75) continue;
+  for (let gx = 0; gx < T; gx += d) { if (gx / d % 20 === 19) yield; for (let gz = 0; gz < T; gz += d) { const x = x0 + Math.min(T - 1, gx + rn() * d * .9), z = z0 + Math.min(T - 1, gz + rn() * d * .9), s = .78 + rn() * .45; if (cover(x, z) !== 1 || inWall(x, z) || cleared(x, z)) continue; const y = ground(x, z), steep = Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8; if (steep > .95 && rn() < .75) continue;
     const high = Math.max(0, y - 80), k = rn() < .08 + high / 480 ? 'spruce' : steep > .7 && rn() < .4 || rn() < .06 ? 'birch' : rn() < .62 - high / 700 ? 'oak' : 'beech'; list.push([x, z, 23 * s * (steep > .5 ? .72 : 1) * (k === 'spruce' ? 1.12 : k === 'birch' ? .85 : 1), k, d * (k === 'spruce' ? .62 : k === 'birch' ? .72 : 1.05) * s]); } }
   const g = new THREE.Group(), cells = new Map(); for (const t of list) { const k = Math.floor(t[0] / 800) + ',' + Math.floor(t[1] / 800); cells.get(k)?.push(t) ?? cells.set(k, [t]); }
   for (const l of cells.values()) { yield; g.add(forest(l, ground, { size: 800, seed: l.length })); } return g;
