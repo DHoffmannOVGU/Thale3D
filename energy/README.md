@@ -126,6 +126,31 @@ In the 94 % of buildings covered, about 89 of 101 MWp are free, or 77 GWh a year
 **No house is named.** The page shows the potential of every roof by address, but existing panels only as a sum. A street gets its own figure only with at least 15 addresses, three buildings with and three without panels, and no system that makes up more than 60 % of the area.
 81 of 328 streets meet this; the others show their district. Figures of streets are rounded to 10 kWp and 5 %.
 
+## Open land for solar parks and wind
+
+85 % of the municipality is under some kind of protection: 6,538 of 13,779 ha are Natura 2000 or nature reserve, 11,590 ha are landscape protection area (they overlap). 7,715 ha are forest.
+
+| Open land that could hold solar parks | Area | Of it cropland | Possible yield |
+|---|---|---|---|
+| Outside Natura 2000 and nature reserves | 3,212 ha | 2,447 ha | 2,409 GWh |
+| Also outside landscape protection | 546 ha | 454 ha | 410 GWh |
+| Within 200 m of the A36, landscape protection allowed | 184 ha | 170 ha | 138 GWh |
+| Within 200 m of the A36, outside all protection | 7 ha | 7 ha | 5 GWh |
+
+The town's 148.5 GWh would need about 200 ha. That fits, but nearly only on cropland, or in the landscape protection area along the motorway.
+Within 200 m of a motorway a solar park needs no development plan (section 35 BauGB); the first 40 m must stay free of buildings (section 9 FStrG), which is not taken off here. Whether landscape protection stands against it is decided case by case. The state's guide for solar parks advises against landscape protection areas and good cropland.
+
+| Land for wind turbines, by distance to homes | Outside Natura 2000 and reserves | Of it without forest | Also outside landscape protection |
+|---|---|---|---|
+| 600 m | 2,134 ha | 1,453 ha | 176 ha |
+| 800 m | 1,638 ha | 1,080 ha | 114 ha |
+| 1,000 m | 1,215 ha | 749 ha | 41 ha |
+
+Wind turbines may stand in landscape protection areas until the wind area targets are met, and in designated wind areas after that (section 26 BNatSchG). Wind speed, species protection, the regional plan and radar are not included yet.
+
+**Assumed:** 750 kWp a hectare and 1,000 kWh per kWp, as in the town's heat plan; slopes up to 15 degrees, no north slopes over 5 degrees for solar; 30 m from buildings, 20 m from water; patches of at least 2 ha (wind: 10 ha). For wind also 100 m from any building and 150 m from main roads and railways.
+The nature park, protected biotopes and soil quality are not included. Calculated by `tools/land.py`, result in `data/land.json`. The outlines of the protected areas are not in the repository, because their licence is stated in two ways.
+
 ## Planned: finding places for wind turbines ourselves
 
 Once the data is there, we search for the places in Thale where wind turbines would make sense.
@@ -138,7 +163,7 @@ The result will be a study, not a planning proposal.
 | Terrain | available (Mapterhorn, see `ehw/tools/terrain-bake/`) |
 | Homes and distances to them | outlines available (OpenStreetMap), use of many buildings unknown |
 | Forest | available coarsely (ESA WorldCover), finer from the forest work |
-| Protected areas | open, OpenStreetMap looks incomplete here |
+| Protected areas | available from the state agency (LAU), outlines not published here |
 | Power lines and substations | available (OpenStreetMap), free grid capacity unknown |
 | Wind areas and distance rules of the regional plan | open, second draft of 2026 |
 
@@ -147,6 +172,7 @@ The result will be a study, not a planning proposal.
 - `tools/register.py` counts systems by year. Result: `data/register.json`. It writes sums only, because small systems belong to private homes.
 - `tools/weather.py`, `lod2.py`, `roofs.py`, `summary.py` calculate the roof potential, in this order; `balance.py` then compares need and supply (`data/balance.json`). Result: `data/roofs.json`. Input files go to the folder named in `ENERGY_DATA`. Results for single houses stay out of the repository.
 - `tools/panels.py` searches for solar panels in the aerial images. Result: `data/panels.json`, sums only.
+- `tools/land.py` finds open land that is not ruled out for solar parks or wind. Result: `data/land.json`.
 - `tools/left.py` takes the found panels off the well-suited roofs. Results: `data/left.json` and `ehw/site/energy/left.js`, sums by street and district only.
 - `tools/sample.py` draws the random modules for the check of chimneys and windows.
 - `tools/page.py` writes the data of the page to `ehw/site/energy/`.
