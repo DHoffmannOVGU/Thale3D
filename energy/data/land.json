@@ -7,7 +7,7 @@
  "solar": {
   "no_protection_considered": {
    "ha": 3636,
-   "of_it_cropland_ha": 2562,
+   "of_it_cropland_ha": 2563,
    "gwh": 2727
   },
   "outside_natura2000_and_reserves": {
@@ -34,21 +34,21 @@
  "wind": [
   {
    "distance_to_homes_m": 600,
-   "outside_natura2000_and_reserves_ha": 2134,
-   "of_it_without_forest_ha": 1453,
-   "also_outside_landscape_protection_ha": 176
+   "outside_natura2000_and_reserves_ha": 2035,
+   "of_it_without_forest_ha": 1361,
+   "also_outside_landscape_protection_ha": 169
   },
   {
    "distance_to_homes_m": 800,
-   "outside_natura2000_and_reserves_ha": 1638,
-   "of_it_without_forest_ha": 1080,
-   "also_outside_landscape_protection_ha": 114
+   "outside_natura2000_and_reserves_ha": 1494,
+   "of_it_without_forest_ha": 945,
+   "also_outside_landscape_protection_ha": 101
   },
   {
    "distance_to_homes_m": 1000,
-   "outside_natura2000_and_reserves_ha": 1215,
-   "of_it_without_forest_ha": 749,
-   "also_outside_landscape_protection_ha": 41
+   "outside_natura2000_and_reserves_ha": 1041,
+   "of_it_without_forest_ha": 604,
+   "also_outside_landscape_protection_ha": 26
   }
  ]
 }

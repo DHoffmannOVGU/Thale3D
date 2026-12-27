@@ -1,6 +1,6 @@
 # Focus points
 
-The page opens on the open 3D map of Thale. It shows the names of the most important places and one teaser for each use case: History, Businesses, Towns, Energy, Nature. The teasers take turns and the camera flies to a scene of each; whoever drags or zooms the map keeps it. The header holds the same use cases. The map (`#map`) shows every place.
+The page opens on the open 3D map of Thale. It shows the names of the most important places and one teaser for each use case: History, Businesses, Towns, Stay & eat, Energy, Nature. The teasers take turns and the camera flies to a scene of each; whoever drags or zooms the map keeps it. The header holds the same use cases. The map (`#map`) shows every place.
 
 | File in `ehw/site/` | Role |
 |---|---|
@@ -11,6 +11,9 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `river.js`, `bed.js`, `bode-data.js` | The Bode: `bed.js` holds the finer ground along it, `river.js` draws bed, flowing water, boulders and bridges. `riverAt(s)` gives the point s metres down the river; `waterMaterial()` serves other running water too |
 | `rock.js` | Granite for boulders and rock faces: `rocky(material, moss)` |
 | `bode.js`, `bode.css` | The Bode gorge as a subject: places along the river, height profile, flight |
+| `animals.js`, `animals.css` | The animals as a subject: list, texts, sources, camera that follows an animal |
+| `animals-wild.js` | Where each animal lives in the landscape and how it moves; built only when the camera comes near |
+| `animals-kinds.js`, `animals-shape.js` | The animals themselves: `KINDS` holds body, bones, coat and movement of each kind; `animals-shape.js` turns rounded limbs into one smooth skin with fur or feathers |
 | `areas.js`, `areas/` | The villages: simple houses from afar, finer land and measured roofs in squares of 3.2 km that load near the camera and are dropped again |
 | `town-roofs.js` | Surveyed heights and roofs of the houses in Thale, used by `town()` in `build.js` and `outskirts()` in `terrain.js` |
 | `villages.js` | The villages as places on the map |
@@ -20,8 +23,10 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `focus.js` | The list of focus points: subjects, places and tours |
 | `groups.js`, `groups.css` | The use cases: what belongs to each, its page, its teaser on the start page |
 | `forest.js` | Forest change tree by tree; its data comes from `forest/`, see the README there |
+| `clearings.js` | `cleared(x, z)`: where conifers were lost by 2024. `terrain.js` and `areas.js` leave these places open today; earlier years keep the wood |
 | `menu.js`, `menu.css` | The header: use cases side by side on wide screens, a drop-down on phones and tablets |
 | `start.js`, `start.css` | The start page: the map, its names, the teasers and the camera |
+| `companies.js`, `company-tabs.js` | The map with filters for two tabs: businesses, and places to stay and eat |
 | `overlays.js` | Key graphics drawn into the landscape, such as the section across the gorge |
 | `years.js` | The halls of the ironworks in other years, for the start page |
 | `thale.js` | The map with all places, and the panel for places in the landscape |
@@ -86,3 +91,11 @@ Add it to `STOPS` in `bode.js`: `s` is the distance in metres down the river, `v
 ## Phones
 
 Most visitors use a phone. All phone styles are in `phone.css`, and `phone.js` tells the code which layout applies: `small()` is any phone, `side()` means that the panel stands beside the model (desktop, or a phone held sideways). Names on the model use the class `tag`, which is small on phones but keeps a 40 px touch area. A new panel gets the fold button by adding its id to `folding()` in `main.js`. Check 360 × 640, 393 × 727 and 780 × 330 in both languages.
+
+## Add an animal
+
+1. Model it as a function in `KINDS` in `animals-kinds.js`. Four-legged animals use `four()`, birds use `bird()`.
+2. Give it a place in `PLACES` (`at` in metres, or `s` in metres down the Bode; `eye` is camera direction and distance) and a movement in `LIFE`, both in `animals-wild.js`.
+3. Add its texts and sources to `animals.js`. Its address is `#animals-<id>`.
+
+Only add animals with a source for this area. Never show real nests, dens or roosts of rare animals: place them roughly, and say so in the text.

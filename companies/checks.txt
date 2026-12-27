@@ -1,0 +1,33 @@
+# Does the business still exist? Checked on 27 December 2026. Read by build.py.
+# kurier <year-month> ids   last named or advertising as a working business in the town's paper Thale Kurier; all issues from July 2025 to December 2026
+#                           were searched for telephone numbers, web addresses and names, and each hit without a number was read. Lifts an entry to 1.
+# web active ids            the own website is online and carries something dated 2024 or later. Lifts an entry to at least 2.
+# web undated ids           online, but nothing on it is newer than 2023, or no date at all. No change.
+# web silent ids            the website did not answer. That alone does not prove a closure. No change.
+# web gone ids              the address now shows an empty page or somebody else's content. No change, but the link is dropped.
+# closed <reason> ids       moved away or given up. Becomes 4, may be closed.
+
+kurier 2026-12 00fcad 06b95c 177240 2c12da 2d3cde 364533 3df1a2 4362ac 4951c6 4a6ecf 58e6fa 5b8660 72e817 7531f6 75dbb4 85078e 883393 8b3803 90831a 9d48f5 a28b67 cb4e11 dd23bc f16d99 f6a174 95cdd0 1324040919
+kurier 2026-11 3497b4 73c298 b24c55 b77b92 c82131
+kurier 2026-10 054f18 356bf3 666206 bae141
+kurier 2026-09 76bb82
+kurier 2026-08 fe2936
+kurier 2026-07 5be28e 237681733
+kurier 2026-06 a6a2a5 d52e6c dc1923 220166462 678861144
+kurier 2026-05 433864 4b7d1b 6c133d 9f720a beaed2 c03c24 f0e21a 231279469
+kurier 2026-04 2ce863 bc37eb 100354223
+kurier 2026-03 9f8c2a 11482629577
+kurier 2026-02 197243 3c7026 85c035 f00040 4a1916 925350 b6cc1c e4007d ca6e9d e3c219
+kurier 2026-01 b034f8 bd5f48 62d956 9946550425
+kurier 2025-12 0c8da0 8c8efa b60bd9 c83efa da07c1 6bed94
+kurier 2025-09 1de283 96785e
+kurier 2025-10 97561e
+kurier 2025-08 84172f 5aa59c d15292 917948285 8576bf
+kurier 2025-07 01b200 b6cb8e ba3670
+
+web active d35e77 125c99 fdcc2a a0f7f0 48f168 b4a13d 532474 badae9 2b07b7 5e5677 f6f092 abfdbd bb452d 9da296 981c4c 342387 05ae61 dc452a 7e6909 9072e8 3ffa6e 834c08 39245c 7ae769 3a28f0 12238754704 2e5a0a 749115 040781 71e429 230851320 adb327
+web undated 6de5c8 0b1d44 b7d79e 26d54c 287062899 51aa82 65b0f0 30a1ed f10124 097568 9b8879 a1cf05 aa023f caf87f c9b56a 3eb63b 5b699f 54c4c4 cb481b f0d06a a99907 2286ba fc9b1b 541150 0a53f4
+web silent 2f9c41 292188246 9e50bb 1aa386 9c1ba2 cfdc3d 511935 9e3d87 ea8a33 b15e75 a8e330 566460 954fbb e1fcab 68afce 4e4381 080c4d 1541eb ba83f5 983058 8570aa fd4aed d8595f 7d6cd3 edf77d af9e7f 4054ee 9787ca 32043a fe2a0f 499296 6cbaac
+web gone 32353c bfa360 bdde55 a56caf 97392c
+
+closed moved 3fb460 ed0113 835a1b

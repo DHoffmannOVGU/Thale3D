@@ -17,7 +17,7 @@ export const ren = new THREE.WebGLRenderer({ antialias: true }); ren.setPixelRat
 ren.domElement.setAttribute('aria-hidden', 'true');
 export const ctl = new OrbitControls(cam, ren.domElement); ctl.enableDamping = !still; ctl.dampingFactor = .08; ctl.maxPolarAngle = 1.5; ctl.minDistance = 8; ctl.maxDistance = 17000; ctl.zoomToCursor = true;
 const hemi = new THREE.HemisphereLight(0xffffff, 0x8a8468, 1.5), sun = new THREE.DirectionalLight(0xfff0d8, 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .5; scene.add(hemi, sun, sun.target);
-export function light(x, z, r, dx = .55, dz = .75) { sun.position.set(x + r * dx, r * .95, z + r * dz); sun.target.position.set(x, 0, z); const c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = r * 3; c.updateProjectionMatrix(); ren.shadowMap.needsUpdate = true; }
+export function light(x, z, r, dx = .55, dz = .75, y = 0) { sun.position.set(x + r * dx, y + r * .95, z + r * dz); sun.target.position.set(x, y, z); const c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = r * 3; c.updateProjectionMatrix(); ren.shadowMap.needsUpdate = true; }
 plant(ren); ren.domElement.addEventListener('webglcontextrestored', () => { plant(ren); W.dirty = true; }); // pictures for the far trees
 export const land = landscape(small()); scene.add(land.g); // terrain.js: hills, river, woods, outer town
 export const moving = motion(land); scene.add(moving.g); land.solid.push(moving.g); // lifts, train and the flowing river

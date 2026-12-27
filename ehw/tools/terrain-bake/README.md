@@ -10,3 +10,4 @@ To extend into the Harz, add a square to `LV` in bake.py with a finer step, alig
 and picks the finest level by itself. The baked squares must be nested or separate, and the levels up to 20 m steps must stay near the works.
 bake.py keeps the works yard, station and railway exactly at height 0 (`FLAT`). The park, St. Petri and Zehnpfund stand on their real slope (5 m level `park`); `CLEAR` marks where no houses are filled in.
 At the end it prints model and laser heights at a few check points.
+`relevel.py` works out one area of the 20 m level again after `FLAT` has changed, without the full bake; run ../river-bake afterwards.
