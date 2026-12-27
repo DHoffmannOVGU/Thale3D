@@ -29,3 +29,7 @@ Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in E
 Use the names in `colors.css` for everything on the page: `--brand` for buttons and labels, `--accent` for what is selected, `--card`, `--ink`, `--soft` and `--line` for panels. The town's bright green comes first, white second. White text on `--brand` needs `text-shadow: var(--edge)`, bold type and at least 16 px; smaller text goes dark on white. `--accent` is white, so give it an outline in `--brand`. Add no other interface colours. Map and chart colours that carry meaning, such as water depth, are free, but check them in light and dark mode.
 
 Only list a focus point once it has real content.
+
+## Phones
+
+Most visitors use a phone. All phone styles are in `phone.css`, and `phone.js` tells the code which layout applies: `small()` is any phone, `side()` means that the panel stands beside the model (desktop, or a phone held sideways). Names on the model use the class `tag`, which is small on phones but keeps a 40 px touch area. A new panel gets the fold button by adding its id to `folding()` in `main.js`. Check 360 × 640, 393 × 727 and 780 × 330 in both languages.

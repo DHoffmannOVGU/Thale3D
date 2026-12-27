@@ -3,6 +3,7 @@ import { SRC, ERAS, B, STEPS, UI, PHOTOS } from './data.js';
 import { HOUSES, NEW, RIVER, RAILS, PARKING, PARK, WESTSIDE, CENTRE, west } from './geo.js';
 import { ground } from './terrain.js';
 import { $, root, still, stage, cam, ren, ctl, land, light, W, goto, arrive, follow, outside, size, frame, scene as space } from './world.js';
+import { small, side, folded } from './phone.js';
 import { trees } from './park.js';
 import { forest } from './trees.js';
 import { corner1930 } from './houses.js';
@@ -112,11 +113,11 @@ function apply() {
 }
 // matched on 1985 or 1994 as well: the chimneys at the patched halls, of the arc furnaces, the central boiler house and the powder hall
 function only30([x, z]) { return ![[-37, -76], [69, -224], [195, -359], [328, -629]].some(p => p[0] === x && p[1] === z); }
-const overview = ms => { era > 3 ? light(190, -270, 620) : light(150, -150, 470); era < 1 ? goto(-92, 2, -66, [.85, .42, .62], 104, ms) : era < 2 ? goto(-62, 0, -44, [.5, .5, 1], 190, ms) : era < 4 ? goto(150, 0, -150, [-.55, .5, .9], 760, ms) : era < 6 ? goto(170, 0, -220, [-.5, .56, .9], 880, ms) : innerWidth > 760 ? goto(150, 0, -75, [-.5, .8, .9], 1080, ms) : goto(130, 0, -85, [-.5, 1, .9], 880, ms); };
+const overview = ms => { era > 3 ? light(190, -270, 620) : light(150, -150, 470); era < 1 ? goto(-92, 2, -66, [.85, .42, .62], 104, ms) : era < 2 ? goto(-62, 0, -44, [.5, .5, 1], 190, ms) : era < 4 ? goto(150, 0, -150, [-.55, .5, .9], 760, ms) : era < 6 ? goto(170, 0, -220, [-.5, .56, .9], 880, ms) : side() ? goto(150, 0, -75, [-.5, .8, .9], 1080, ms) : goto(130, 0, -85, [-.5, 1, .9], 880, ms); };
 // Photo view: the camera takes the fitted position, turn, tilt and focal length, and the photo lies exactly over the frame.
 const img = $('pic');
 function aim() {
-  const [x, y, z, yaw, pit, rol, f] = shot.c, w = stage.clientWidth, h = stage.clientHeight, free = h - $('panel').offsetHeight - 24, k = Math.min(w / shot.w, free / shot.h), pw = shot.w * k, ph = shot.h * k, l = (w - pw) / 2, t = Math.max(0, (free - ph) / 2);
+  const [x, y, z, yaw, pit, rol, f] = shot.c, w = stage.clientWidth, h = stage.clientHeight, q = $('panel'), left = small() && side() ? q.offsetLeft + q.offsetWidth + 8 : 0, free = left ? h : h - q.offsetHeight - 24, k = Math.min((w - left) / shot.w, free / shot.h), pw = shot.w * k, ph = shot.h * k, l = left + (w - left - pw) / 2, t = Math.max(0, (free - ph) / 2);
   const d = new THREE.Vector3(Math.cos(yaw) * Math.cos(pit), Math.sin(pit), Math.sin(yaw) * Math.cos(pit)), r = new THREE.Vector3().crossVectors(d, new THREE.Vector3(0, 1, 0)).normalize(), u = new THREE.Vector3().crossVectors(r, d), c = Math.cos(rol), s = Math.sin(rol);
   const R = r.clone().multiplyScalar(c).addScaledVector(u, s), U = u.clone().multiplyScalar(c).addScaledVector(r, -s);
   cam.position.set(x, y, z); cam.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(R, U, d.negate()));
@@ -149,13 +150,13 @@ function ui() {
   const p = $('panel'); let h;
   if (shot) h = `<div class="row">${PHOTOS.map(q => `<button class="alt" data-y="${q.y}" aria-pressed="${q === shot}">${q.y}</button>`).join('')}<span class="gap"></span><button class="alt" id="mFade" aria-pressed="${!wipe}">${T('fade')}</button><button class="alt" id="mWipe" aria-pressed="${wipe}">${T('wipe')}</button></div><label class="mix"><span>${T('model')}</span><input id="mix" type="range" min="0" max="100" value="${mix}" aria-label="${T('model')} / ${T('pic')}"><span>${T('pic')}</span></label><p>${shot.t[lang]}</p><p class="src"><a href="${SRC[shot.s][1]}" target="_blank" rel="noopener">${T('credit')}</a></p>`;
   else if (stop >= 0) h = stopHTML(stop, lang, year(), B.find(b => b.id === TOUR[stop].b)?.cert === 'c', links);
-  else if (step >= 0) { const s = STEPS[step]; h = `<p class="meta">${T('step')} ${step + 1} ${T('of')} ${STEPS.length} · ${T('year')}</p><h2>${s.n[lang]}</h2><p class="big">${s.k[lang]}</p><div class="row" style="position:static;padding:0;margin:0 0 12px${innerWidth > 760 ? '' : ';flex-wrap:nowrap;overflow-x:auto'}" role="group" aria-label="${lang ? 'Standort' : 'Viewpoint'}">${VIEWS[s.id].map((v, i) => `<button class="alt" style="flex:none" id="spot${i}" data-v="${i}" aria-pressed="${i === view}">${v[0][lang]}</button>`).join('')}</div><p>${s.t[lang]}</p>${links(s.s)}<div class="row"><button id="prev" ${step ? '' : 'disabled'}>${T('prev')}</button><button id="next">${step < STEPS.length - 1 ? T('next') : T('back')}</button></div>`; }
+  else if (step >= 0) { const s = STEPS[step]; h = `<p class="meta">${T('step')} ${step + 1} ${T('of')} ${STEPS.length} · ${T('year')}</p><h2>${s.n[lang]}</h2><p class="big">${s.k[lang]}</p><div class="row" style="position:static;padding:0;margin:0 0 12px${small() ? ';flex-wrap:nowrap;overflow-x:auto' : ''}" role="group" aria-label="${lang ? 'Standort' : 'Viewpoint'}">${VIEWS[s.id].map((v, i) => `<button class="alt" style="flex:none" id="spot${i}" data-v="${i}" aria-pressed="${i === view}">${v[0][lang]}</button>`).join('')}</div><p>${s.t[lang]}</p>${links(s.s)}<div class="row"><button id="prev" ${step ? '' : 'disabled'}>${T('prev')}</button><button id="next">${step < STEPS.length - 1 ? T('next') : T('back')}</button></div>`; }
   else if (sel) { const b = B.find(b => b.id === sel), can = b.inside && year() === 1985 || b.inside === 'mill' && b.id === 'engine' && year() >= 1912; h = `<p class="meta">${span(b)}</p><h2>${nm(b)}</h2>${today(b) ? `<p>${b.now.t[lang]}</p>${b.now.same ? '' : `<p class="lead">${T('before')}: ${b.n[lang]}</p>`}` : ''}<p>${b.t[lang]}</p><p class="cert"><i class="k${b.cert}"></i>${T(b.cert)}</p>${links(today(b) ? [...new Set([...b.now.s, ...b.s])] : b.s)}<div class="row">${can ? `<button id="look">${T('inside')}</button>` : ''}<button id="shut">${T('close')}</button></div>`; }
   else { const e = ERAS[era]; h = `<h2 class="big">${e.fig[lang]}</h2><p class="lead">${e.figl[lang]}</p><p>${e.t[lang]}</p>${links(e.s)}<div class="row"><button id="tStart">${TT.start[lang]}</button>${PHOTOS.some(p => p.era === era) ? `<button id="photo">${T('photo')}</button>` : ''}</div><p class="meta hint">${T('hint')}</p>`; }
   p.innerHTML = h; p.scrollTop = 0;
   $('labels').hidden = false; // widths can only be measured while shown
   $('labels').innerHTML = B.filter(b => shown(b) && (stop < 0 || b.id === TOUR[stop].b)).map(b => `<button class="tag" data-id="${b.id}" ${b.id === sel ? 'aria-pressed="true"' : ''}>${nm(b).split(',')[0]}</button>`).join('');
-  tags = [...$('labels').children].map(el => ({ el, b: B.find(b => b.id === el.dataset.id), w: 0 })); tags.forEach(t => t.w = t.el.offsetWidth); size();
+  tags = [...$('labels').children].map(el => ({ el, b: B.find(b => b.id === el.dataset.id), w: 0 })); tags.forEach(t => { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; }); size();
 }
 let tags = [];
 const hash = h => { try { history.replaceState(null, '', '#' + h); } catch {} };
@@ -188,16 +189,18 @@ ren.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clien
 ren.domElement.addEventListener('pointerup', e => { if (!scene.visible || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || inside || shot || stop >= 0) return; const r = ren.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam); const h = ray.intersectObjects(pick.filter(o => halls[o.userData.id].visible), false)[0]; if (h) select(h.object.userData.id); });
 
 function theme(night) { M.glass.emissiveIntensity = night ? 1.3 : 0; smokeMat.forEach(m => m.color.set(night ? 0x5d6480 : 0x8c8782)); mood(); }
-function fit(w, h) { if (shot) { aim(); return; } const p = $('panel').getBoundingClientRect(), s = stage.getBoundingClientRect(); cam.clearViewOffset(); if (innerWidth > 760) cam.setViewOffset(w, h, -(p.right - s.left) / 2, step < 0 && stop < 0 ? 20 : -30, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2 - 30, w, h); }
+function fit(w, h) { if (shot) { aim(); return; } const p = $('panel').getBoundingClientRect(), s = stage.getBoundingClientRect(); cam.clearViewOffset(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, step < 0 && stop < 0 ? 20 : -30, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2 - 30, w, h); }
 
 /* ---------- loop ---------- */
 const v = new THREE.Vector3();
 function place() {
+  // on phones labels keep a distance, and only a few show until the visitor zooms in
+  const gap = small() ? 9 : 0, most = small() && stop < 0 && cam.position.distanceTo(ctl.target) > 700 ? 5 : 99; let count = 0;
   const w = stage.clientWidth, h = stage.clientHeight, sr = stage.getBoundingClientRect(), used = ['panel', 'eras', 'tools', 'key'].map(k => $(k).getBoundingClientRect()).filter(q => q.width).map(q => [q.left - sr.left, q.top - sr.top, q.right - sr.left, q.bottom - sr.top]), hide = !labelsOn || inside; $('labels').hidden = !!hide; if (!hide) {
     tags.forEach(t => { v.copy(halls[t.b.id].position); v.y += t.b.wdh[2] + 9 + (t.b.lift || 0); t.d = v.distanceTo(cam.position) - (t.b.id === sel ? 1e4 : 0) - (year() === 2026 && t.b.pri ? 5e3 : 0) - t.b.wdh[0]; v.project(cam); t.x = (v.x + 1) / 2 * w; t.y = (1 - v.y) / 2 * h; t.ok = v.z < 1; });
     [...tags].sort((a, b) => a.d - b.d).forEach(t => { let ok = false, r, up = 0, dx = 0;
-      for (const [sx, sy] of year() === 2026 && t.b.pri ? [[0,0],[0,30],[0,60],[.4,0],[-.4,0],[.4,30],[-.4,30],[.4,60],[-.4,60],[0,90],[.4,90],[-.4,90],[0,-44],[-.4,-44],[0,-74]] : [[0,0]]) { up = sy; dx = sx * t.w; r = [t.x + dx - t.w / 2 - 3, t.y - 32 - up, t.x + dx + t.w / 2 + 3, t.y - up]; ok = t.ok && r[0] > 0 && r[2] < w && r[1] > 0 && r[3] < h && (stop >= 0 && innerWidth > 760 || t.y < used[innerWidth > 760 ? 1 : 0][1]) && !used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1]); if (ok) break; }
-      t.el.style.visibility = ok ? '' : 'hidden'; if (ok) { used.push(r); t.el.style.setProperty('--stem', Math.max(0, up + 8) + 'px'); t.el.style.zIndex = Math.max(1, Math.round(t.y - up)); t.el.style.setProperty('--sx', `calc(50% - ${Math.round(dx)}px)`); t.el.style.transform = `translate(${Math.round(t.x + dx - t.w / 2)}px,${Math.round(t.y - 30 - up)}px)`; } }); }
+      for (const [sx, sy] of year() === 2026 && t.b.pri ? [[0,0],[0,30],[0,60],[.4,0],[-.4,0],[.4,30],[-.4,30],[.4,60],[-.4,60],[0,90],[.4,90],[-.4,90],[0,-44],[-.4,-44],[0,-74]] : [[0,0]]) { up = sy; dx = sx * t.w; r = [t.x + dx - t.w / 2 - 3, t.y - t.h - 4 - up, t.x + dx + t.w / 2 + 3, t.y - up]; ok = t.ok && count < most && r[0] > 0 && r[2] < w && r[1] > 0 && r[3] < h && (stop >= 0 && side() || t.y < used[side() ? 1 : 0][1]) && !used.some(u => r[0] < u[2] + gap && r[2] > u[0] - gap && r[1] < u[3] + gap && r[3] > u[1] - gap); if (ok) break; }
+      t.el.style.visibility = ok ? '' : 'hidden'; if (ok) { count++; used.push(r); t.el.style.setProperty('--stem', Math.max(0, up + 8) + 'px'); t.el.style.zIndex = Math.max(1, Math.round(t.y - up)); t.el.style.setProperty('--sx', `calc(50% - ${Math.round(dx)}px)`); t.el.style.transform = `translate(${Math.round(t.x + dx - t.w / 2)}px,${Math.round(t.y - t.h - 2 - up)}px)`; } }); }
 }
 function animate(clock) {
   if (!shot) follow(inside ? .25 : 0); if (inside) { inner[inside].update(clock); ren.shadowMap.needsUpdate = true; }
