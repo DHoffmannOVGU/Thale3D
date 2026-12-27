@@ -1,6 +1,6 @@
 # Focus points
 
-The page opens on the open 3D map of Thale. It shows the names of the most important places and one teaser for each use case: History, Businesses, Towns, Stay & eat, Energy, Nature. The teasers take turns and the camera flies to a scene of each; whoever drags or zooms the map keeps it. The header holds the same use cases. The map (`#map`) shows every place.
+The page opens on the open 3D map of Thale. It shows the names of the most important places and one teaser for each use case: History, Businesses, Towns, Stay & eat, Trails, Energy, Nature. The teasers take turns and the camera flies to a scene of each; whoever drags or zooms the map keeps it. The header holds the same use cases. The map (`#map`) shows every place.
 
 | File in `ehw/site/` | Role |
 |---|---|
@@ -14,6 +14,9 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `animals.js`, `animals.css` | The animals as a subject: list, texts, sources, camera that follows an animal |
 | `animals-wild.js` | Where each animal lives in the landscape and how it moves; built only when the camera comes near |
 | `animals-kinds.js`, `animals-shape.js` | The animals themselves: `KINDS` holds body, bones, coat and movement of each kind; `animals-shape.js` turns rounded limbs into one smooth skin with fur or feathers |
+| `trails.js`, `trails.css` | The hiking trails as a subject: list, texts, height profile, walk along a trail |
+| `trails-line.js` | Lines on the land that stay equally wide on the screen: `ribbon(courses, look)`, also for other routes |
+| `trails-data.js` | Courses, heights, signs and places of the trails, baked by `ehw/tools/trail-bake` |
 | `areas.js`, `areas/` | The villages: simple houses from afar, finer land and measured roofs in squares of 3.2 km that load near the camera and are dropped again |
 | `town-roofs.js` | Surveyed heights and roofs of the houses in Thale, used by `town()` in `build.js` and `outskirts()` in `terrain.js` |
 | `villages.js` | The villages as places on the map |
@@ -91,6 +94,10 @@ Only list a focus point once it has real content.
 ## Add a place on the Bode
 
 Add it to `STOPS` in `bode.js`: `s` is the distance in metres down the river, `view` is camera distance down the river, height above the water, metres to the side, then the point looked at and its height. Every place has an address such as `#bodetal-kessel`.
+
+## Add or update a hiking trail
+
+The trails come from route relations in OpenStreetMap. Add the number of the relation with an address, a group and a name to `LIST` in `ehw/tools/trail-bake/bake.py` and bake again (see the README there). A trail with a story of its own gets an entry in `STORY` in `trails.js`. Its address is `#trails-<id>`. The winter closure of the gorge switches by date, from November to March; long closures are only linked, because they change too often.
 
 ## Phones
 
