@@ -19,6 +19,8 @@ Object.assign(SRC, {
 export const FOCUS = [
   { id: 'ehw', at: [90, -140], up: 60, n: ['Ironworks', 'Eisenhüttenwerk'], sub: ['1686 to today', '1686 bis heute'],
     load: () => import('./app.js'), routes: /^(ehw|harz|y\d{4}|step-\d|tour-\d+|photo-\d{4})$/, title: 'Eisenhüttenwerk Thale' },
+  { id: 'forest', at: toWorld(11.0118, 51.7262), up: 45, n: ['Forest change', 'Waldwandel'], sub: ['Tree by tree', 'Baum für Baum'],
+    load: () => import('./forest.js'), routes: /^forest(-\d{4})?$/, title: 'Thale in 3D' },
   { id: 'bodetal', at: toWorld(11.0212, 51.7347), up: 40, view: [[.72, .52, -.5], 1250], n: ['Bode gorge', 'Bodetal'], sub: ['Granite ravine', 'Schlucht im Granit'], k: ['about 280 m deep', 'rund 280 m tief'],
     t: ['The Bode has cut deep into the hard Ramberg granite. The gorge runs about 10 km from Treseburg to Thale and is deepest here, where the river leaves the Harz. It has been a nature reserve since 1937. Sessile oak is the most common tree, and yew grows here too.',
         'Die Bode hat sich tief in den harten Ramberg-Granit eingeschnitten. Die Schlucht zieht sich rund 10 km von Treseburg bis Thale und ist hier am tiefsten, wo der Fluss den Harz verlässt. Seit 1937 ist sie Naturschutzgebiet. Am häufigsten wächst die Traubeneiche, auch Eiben kommen vor.'], s: ['wbode', 'natura'],

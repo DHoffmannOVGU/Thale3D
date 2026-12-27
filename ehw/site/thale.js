@@ -34,6 +34,8 @@ function build() {
   for (const l of RAILS.map(l => l.filter(p => p[0] < 1700))) if (l.length > 1) base.add(track(l));
 }
 
+export const today = on => { if (on && !base) build(); if (base) base.visible = on; }; // the town of today, for focus points that need it
+
 const esc = s => s.replace(/&/g, '&amp;'), links = s => '<p class="src">' + s.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join('') + '</p>';
 function draw() {
   const p = $('home'), l = W.lang;
