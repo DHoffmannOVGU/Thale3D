@@ -16,6 +16,12 @@ export const OVERLAYS = {
     const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); q.setIndex(idx); const wall = new THREE.Mesh(q, flat('--brand', { transparent: true, opacity: .55, depthWrite: false, depthTest: false })), tube = p => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), n, 3, 6), flat('--thale-white', { depthTest: false, transparent: true })), lines = [tube(line), tube(floor)];
     g.add(wall, ...lines); return { g, grow(k) { const m = Math.round(k * n); wall.geometry.setDrawRange(0, m * 6); lines.forEach(l => l.geometry.setDrawRange(0, m * 36)); } };
   },
+  // the leap of the legend, from the Hexentanzplatz to the Roßtrappe: hoofprints of light in a high arc (the same points as in legends-scenes.js)
+  leap() {
+    const a = [-925, 1069], b = [-1155, 657], y0 = ground(...a), y1 = ground(...b), n = 60, p = Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return new THREE.Vector3(a[0] + (b[0] - a[0]) * t, y0 + (y1 - y0) * t + 4 + 60 * 4 * t * (1 - t), a[1] + (b[1] - a[1]) * t); }), c = new THREE.CatmullRomCurve3(p), g = new THREE.Group();
+    const line = new THREE.Mesh(new THREE.TubeGeometry(c, 120, 3.2, 8), flat('--brand', { transparent: true })), steps = Array.from({ length: 9 }, (_, i) => { const o = new THREE.Mesh(new THREE.TorusGeometry(9, 3, 8, 20, 4.9).rotateZ(-.88), flat('--thale-white', { transparent: true })); o.position.copy(c.getPoint((i + .5) / 9)); o.userData.t = (i + .5) / 9; o.onBeforeRender = (_, s, cam) => o.quaternion.copy(cam.quaternion); g.add(o); return o; });
+    g.add(line); return { g, grow(k) { line.geometry.setDrawRange(0, Math.round(k * 120) * 48); steps.forEach(o => { const s = Math.max(.001, Math.min(1, (k - o.userData.t) * 8 + .001)); o.scale.setScalar(s); o.visible = s > .01; }); } };
+  },
   // the entries of the company map as columns at their address, without those that may be closed: businesses, or places to stay and eat
   visit: () => OVERLAYS.firms(true),
   firms(visit = false) {

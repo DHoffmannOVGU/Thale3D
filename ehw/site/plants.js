@@ -102,12 +102,12 @@ function make() {
 function open(id) { const h = id ? 'plants-' + id : 'plants'; try { history.pushState(null, '', '#' + h); } catch {} view.show(h, 2600); box.focus({ preventScroll: true }); }
 function travel(a, b, ms) { if (still || !ms) { cam.position.copy(a); ctl.target.copy(b); W.fly = null; } else W.fly = { a: cam.position.clone(), b: a, c: ctl.target.clone(), d: b, s: performance.now(), ms }; W.dirty = true; }
 const wait = on => { $('wait').hidden = !on; $('wait').textContent = on ? L('wait') : ''; };
-function leave() { turn++; if (here) { drop(here.g); here = null; } glade(); sun.shadow.normalBias = soft; wait(false); ren.shadowMap.needsUpdate = true; }
+function leave() { turn++; if (here) { drop(here.g); here = null; } glade([]); sun.shadow.normalBias = soft; wait(false); ren.shadowMap.needsUpdate = true; }
 
 // The squares of finer land load while the camera comes closer, and the plant is set again when the ground under it has changed
 function plant() {
   const p = PLACES[cur.id], [x, z] = p.at, far = p.eye[1], d = far * (side() ? 1 : p.tree ? 1.9 : 1.15), old = here; here = { ...build(cur.id), y: ground(x, z), d }; if (old) drop(old.g); scene.add(here.g);
-  const e = v.set(...p.eye[0]).normalize(), r = p.tree ? d * .62 : 5; glade(x + e.x * d * (p.tree ? .5 : 0), z + e.z * d * (p.tree ? .5 : 0), r + (p.tree ? 3 : 0)); // no other tree between plant and camera
+  const e = v.set(...p.eye[0]).normalize(), r = p.tree ? d * .72 : 5; glade([[x + e.x * d * (p.tree ? .35 : 0), z + e.z * d * (p.tree ? .35 : 0), r + (p.tree ? 3 : 0)]]); // no other tree between plant and camera
   light(x, z, p.tree ? p.h * 1.5 : 2.6, e.x * .75 + e.z * .55, e.z * .75 - e.x * .55, /* the sun stands to one side behind the viewer */ here.spot.y - p.aim); sun.shadow.normalBias = p.tree ? .1 : .006; W.dirty = true; return e.clone().multiplyScalar(d);
 }
 function visit(ms) {

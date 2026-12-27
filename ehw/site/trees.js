@@ -75,7 +75,7 @@ export function shape(K, seed) {
 const COVER = 'diffuseColor.a=(diffuseColor.a-.42)/max(fwidth(diffuseColor.a),.0001)+.5;if(diffuseColor.a<.02)discard;diffuseColor.a=min(1.,diffuseColor.a);';
 const THROUGH = 'gl_FragColor=vec4(outgoingLight+diffuseColor.rgb*directionalLights[0].color*vec3(.09,.1,.045),diffuseColor.a);'; // sunlight that shines through the leaves
 const swap = (s, from, to) => { if (!s.includes(from)) throw new Error('trees.js: shader part missing: ' + from); return s.replace(from, to); };
-const leaves = sheet(), eye = { value: new THREE.Vector4(0, 0, 0, 0) }, open = { value: new THREE.Vector3(0, 0, 0) }, looks = { value: null }, bumps = { value: null }; // eye: where the near trees were chosen, and how far they reach; open: see glade()
+const leaves = sheet(), eye = { value: new THREE.Vector4(0, 0, 0, 0) }, looks = { value: null }, bumps = { value: null }; // eye: where the near trees were chosen, and how far they reach
 
 // Coverage smooths the edges, but the canvas itself must stay opaque, or the page behind it shines through.
 const edges = { alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
@@ -96,15 +96,15 @@ const TURN = near => `
   vR=normalize(cross(D,up)+vec3(.0001,0.,0.));vU=cross(vR,D);vD=D;
   float se=clamp(-dot(D,up),0.,1.),hh=aP.w*sqrt(1.-se*se+aK.x*aK.x*se*se),ww=aP.w*aK.x;
   vTilt=asin(se)/1.5708*${(TILTS - 1).toFixed(1)};vCell=vec2(position.x*aK.z,position.y)*.5+.5;vCol=aK.y;
-  ${near ? 'float gone=max(step(distance(vec3(aP.x,aP.y+aP.w*.5,aP.z),uEye.xyz),uEye.w),step(distance(aP.xz,uOpen.xy),uOpen.z));' : 'float gone=step(distance(aP.xz,uOpen.xy),uOpen.z);'}
+  ${near ? 'float gone=step(distance(vec3(aP.x,aP.y+aP.w*.5,aP.z),uEye.xyz),uEye.w);' : 'float gone=0.;'}
   mvPosition.xyz+=(vR*position.x*ww+vU*position.y*hh)*${(HALF).toFixed(2)}*(1.-gone);
   ${near ? 'mvPosition.xyz-=D*min(aP.w*.25,-mvPosition.z*.2);' : ''}
   gl_Position=projectionMatrix*mvPosition;if(gone>.5)gl_Position=vec4(2.,2.,2.,1.);`;
-const HEAD = 'attribute vec4 aP;attribute vec3 aK;attribute vec3 aC;uniform vec4 uEye;uniform vec3 uOpen;varying vec3 vR,vU,vD,vTint;varying vec2 vCell;varying float vTilt,vCol;\n';
+const HEAD = 'attribute vec4 aP;attribute vec3 aK;attribute vec3 aC;uniform vec4 uEye;varying vec3 vR,vU,vD,vTint;varying vec2 vCell;varying float vTilt,vCol;\n';
 const READ = `varying vec3 vR,vU,vD,vTint;varying vec2 vCell;varying float vTilt,vCol;uniform sampler2D uLook,uBump;
   vec4 pick(sampler2D t){float a=min(floor(vTilt),${(TILTS - 2).toFixed(1)});vec2 u=vec2((vCol+vCell.x)/${COLS}.,(a+vCell.y)/${TILTS}.),d=vec2(0.,1./${TILTS}.);return mix(texture2D(t,u),texture2D(t,u+d),clamp(vTilt-a,0.,1.));}
   float level(){vec2 p=vec2(vCell.x,vCell.y)*${CELL}.;return max(0.,.5*log2(max(dot(dFdx(p),dFdx(p)),dot(dFdy(p),dFdy(p)))));}\n`;
-const tie = s => { s.uniforms.uEye = eye; s.uniforms.uOpen = open; s.uniforms.uLook = looks; s.uniforms.uBump = bumps; };
+const tie = s => { s.uniforms.uEye = eye; s.uniforms.uLook = looks; s.uniforms.uBump = bumps; };
 const farMat = new THREE.MeshLambertMaterial({ ...edges, shadowSide: THREE.DoubleSide });
 farMat.onBeforeCompile = s => {
   tie(s); s.vertexShader = swap(HEAD + s.vertexShader, '#include <project_vertex>', TURN(true) + 'vTint=aC;');
@@ -133,6 +133,10 @@ export function plant(ren) {
 }
 
 const quad = new THREE.PlaneGeometry(2, 2), blocks = [], dark = new THREE.Color();
+// Opens clearings in all woods, now and in what is planted later: spots = [[x, z, radius], …]. An empty list closes them again
+let holes = [];
+const thin = o => { const a = o.geometry.attributes.aP, h = o.userData.tall ||= Float32Array.from({ length: a.count }, (_, i) => a.getW(i)); let changed = false; for (let i = 0; i < a.count; i++) { const x = a.getX(i), z = a.getZ(i), w = holes.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < q[2] * q[2]) ? 0 : h[i]; if (a.getW(i) !== w) { a.setW(i, w); changed = true; } } if (changed) a.needsUpdate = true; };
+export function glade(spots) { holes = spots; blocks.forEach(thin); if (near) near.key = ''; }
 // Takes a forest away again and frees its memory
 export function fell(g) { g.removeFromParent(); g.traverse(o => { const i = blocks.indexOf(o); if (i < 0) return; blocks.splice(i, 1); const q = o.geometry; for (const n of ['position', 'normal', 'uv']) q.deleteAttribute(n); q.setIndex(null); q.dispose(); }); } // the shared card stays
 export function forest(list, ground, { size = 800, shadow = true, seed = 7 } = {}) {
@@ -144,14 +148,12 @@ export function forest(list, ground, { size = 800, shadow = true, seed = 7 } = {
       dark.setRGB(.76 + t * .3 + warm * .12, .78 + t * .28, .78 + t * .28 - warm * .1); c.set([dark.r, dark.g, dark.b], i * 3); box.expandByPoint(v.set(x, y + h / 2, z)); top = Math.max(top, h);
     });
     const q = new THREE.InstancedBufferGeometry(); q.index = quad.index; for (const n of ['position', 'normal', 'uv']) q.setAttribute(n, quad.attributes[n]); q.setAttribute('aP', new THREE.InstancedBufferAttribute(p, 4)); q.setAttribute('aK', new THREE.InstancedBufferAttribute(k, 3)); q.setAttribute('aC', new THREE.InstancedBufferAttribute(c, 3)); q.instanceCount = l.length; q.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); q.boundingSphere.radius += top;
-    const o = new THREE.Mesh(q, farMat); o.customDepthMaterial = shadeMat; o.castShadow = shadow; o.raycast = () => {}; o.userData.keep = true; blocks.push(o); g.add(o);
+    const o = new THREE.Mesh(q, farMat); o.customDepthMaterial = shadeMat; o.castShadow = shadow; o.raycast = () => {}; o.userData.keep = true; blocks.push(o); if (holes.length) thin(o); g.add(o);
   }
   return g;
 }
 
 // Before each picture: gives the trees around the camera their real shape. Works out a new choice only after the camera has moved.
-// Hides the trees within r metres of a point, so that something there can be seen; glade() brings them back
-export const glade = (x = 0, z = 0, r = 0) => { open.value.set(x, z, r); stir(); };
 export const stir = () => { if (near) near.key = ''; }; // after trees were moved
 const seen = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
 export const stand = new THREE.Group(); stand.name = 'near trees';
@@ -159,7 +161,7 @@ export function around(cam) {
   const p = cam.position; near ||= { key: '', at: new THREE.Vector3(1e9, 0, 0), sets: shapes.map(g => { const o = new THREE.InstancedMesh(g, nearMat, MOST); o.setColorAt(0, dark); o.count = 0; o.frustumCulled = false; o.raycast = () => {}; stand.add(o); return o; }) };
   const close = blocks.filter(b => { const s = b.geometry.boundingSphere; return s.center.distanceTo(p) < s.radius + REACH && seen(b); }), key = close.map(b => b.id).join();
   if (key === near.key && near.at.distanceTo(p) < 3) return; near.key = key; near.at.copy(p);
-  const got = []; for (const b of close) { const a = b.geometry.attributes.aP.array; for (let i = 0; i < a.length; i += 4) { const d = Math.hypot(a[i] - p.x, a[i + 1] + a[i + 3] * .5 - p.y, a[i + 2] - p.z); if (d < REACH && (!open.value.z || Math.hypot(a[i] - open.value.x, a[i + 2] - open.value.y) > open.value.z)) got.push([d, b, i / 4]); } }
+  const got = []; for (const b of close) { const a = b.geometry.attributes.aP.array; for (let i = 0; i < a.length; i += 4) { const d = Math.hypot(a[i] - p.x, a[i + 1] + a[i + 3] * .5 - p.y, a[i + 2] - p.z); if (d < REACH) got.push([d, b, i / 4]); } }
   got.sort((a, b) => a[0] - b[0]); const reach = got.length > MOST ? got[MOST][0] - .001 : REACH; got.length = Math.min(got.length, MOST); eye.value.set(p.x, p.y, p.z, got.length ? reach : 0);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), s = new THREE.Vector3(); near.sets.forEach(o => { o.count = 0; });
   for (const [, b, i] of got) { const { aP, aK, aC } = b.geometry.attributes, o = near.sets[aK.getY(i)], h = aP.getW(i), w = h * aK.getX(i), x = aP.getX(i), z = aP.getZ(i); m.compose(at.set(x, aP.getY(i), z), q.setFromAxisAngle(up, (x * 7.3 + z * 3.1) % 6.283), s.set(w, h, w)); o.setMatrixAt(o.count, m); o.setColorAt(o.count++, dark.setRGB(aC.getX(i), aC.getY(i), aC.getZ(i))); }

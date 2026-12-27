@@ -16,6 +16,10 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `animals-kinds.js`, `animals-shape.js` | The animals themselves: `KINDS` holds body, bones, coat and movement of each kind; `animals-shape.js` turns rounded limbs into one smooth skin with fur or feathers |
 | `plants.js`, `plants.css` | The trees, flowers and grasses as a subject: list, texts, months in bloom, sources |
 | `plants-wild.js`, `plants-kinds.js` | Where each plant stands and what it grows on, built only when its page is open; the shapes, `TREES` with leaves of their own and `FLOWERS` made of blades, stalks and balls |
+| `legends.js`, `legends.css` | The legends as a subject: list, texts, sources, and the player for the films |
+| `tales.js` | Which legend belongs to which place; both sides link to each other |
+| `legends-scenes.js` | One film for each legend at its real place: figures, light and camera, all worked out from the time in the film |
+| `legends-cast.js` | The figures and things in the films: `person(name)` with walk, ride, arms and head, `horse`, `stag`, `hound`, `raven`, cloth, fire, castle |
 | `trails.js`, `trails.css` | The hiking trails as a subject: list, texts, height profile, walk along a trail |
 | `trails-line.js` | Lines on the land that stay equally wide on the screen: `ribbon(courses, look)`, also for other routes |
 | `trails-data.js` | Courses, heights, signs and places of the trails, baked by `ehw/tools/trail-bake` |
@@ -134,3 +138,13 @@ Only add animals with a source for this area. Never show real nests, dens or roo
 3. Add its texts, months in bloom and sources to `PLANTS` in `plants.js`. Its address is `#plants-<id>`.
 
 Only add plants with a source for this area. Mark rare or protected ones with `shy: true` and place them roughly.
+
+## Add a legend
+
+1. Choose a legend from a published source that names a place around Thale, and retell it in your own words.
+2. Add a film to `SCENES` in `legends-scenes.js`. `act(t)` sets every figure from the time alone, so that any moment can be drawn by itself; `film` lists the camera shots, `beats` says when each part of the text begins, `glade` lists places kept free of trees.
+3. Add the place in words, the text of each part, the background and the sources to `LEGENDS` in `legends.js`. Say what is real and what is assumed. Its address is `#legends-<id>`.
+4. Look at single moments: open the page with `?manual#legends-<id>`, then call `thale.W.view.seek(12)` and `thale.frame(0)` in the browser console.
+5. Add it to `TALES` in `tales.js` with its name and its places. The pages of those places then link to the legend, the legend links back, and its name stands on the map.
+
+The films only stand in the landscape while a legend is open. The page then has the class `legends`.

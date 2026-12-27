@@ -90,17 +90,18 @@ export function areas(land, ren) {
     year(now, open); squares();
   }
   // Builds one square in small steps, so that the picture keeps moving
+  let wild = false;
   function* build(k, i, j, d, level, home) {
-    const t = { i, j, g: new THREE.Group(), level, ready: false, used: clock }, x0 = i * T, z0 = j * T, put = o => { t.g.add(o); return o; }; let old = null;
+    const t = { i, j, g: new THREE.Group(), level, ready: false, used: clock }, x0 = i * T, z0 = j * T, put = o => { t.g.add(o); return o; }, built = o => { t.made.add(o); return o; }; let old = null; t.made = new THREE.Group(); t.made.visible = !wild; t.g.add(t.made);
     if (level) {
       const m = yield* picture(level); yield; const o = put(surface(level, HOLES)); o.frustumCulled = true; o.userData.own = true; o.material.map = m; yield;
       t.sides = [[0, -1], [0, 1], [-1, 0], [1, 0]].map(([di, dj]) => { const v = [], idx = []; for (let q = 0; q <= 160; q++) { const x = di ? x0 + (di > 0 ? T : 0) : x0 + q * 20, z = dj ? z0 + (dj > 0 ? T : 0) : z0 + q * 20, a = di ? q * 161 + (di > 0 ? 160 : 0) : (dj > 0 ? 160 * 161 : 0) + q, n = v.length / 3; v.push(x, level.H[a], z, x, land.coarse(x, z), z); if (q && !inWall(x, z)) idx.push(n - 2, n, n - 1, n - 1, n, n + 1); } const s = new THREE.BufferGeometry(); s.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); s.setIndex(idx); s.computeVertexNormals(); return [put(new THREE.Mesh(s, edge)), i + di, j + dj]; });
       yield; land.areas([...up(), level], up()); old = true; // from here on heights are read from the finer square; the coarse one is still drawn until everything stands
     }
     try {
-      put(yield* houses(home, x0, z0)); yield;
+      built(yield* houses(home, x0, z0)); yield;
       if (level) {
-        for (const [m, list, h] of [[road, d.r.filter(r => r[0] >= 6), .4], [street, d.r.filter(r => r[0] >= 5 && r[0] < 6), .4], [track, d.r.filter(r => r[0] < 5), .35], [rail, d.t.map(l => [4, ...l]), .5], [brook, d.l, .4]]) for (let q = 0; q < list.length; q += 40) { { const o = put(bands(list.slice(q, q + 40), m, h)); if (m === road || m === street) plain(k, o); } yield; }
+        for (const [m, list, h] of [[road, d.r.filter(r => r[0] >= 6), .4], [street, d.r.filter(r => r[0] >= 5 && r[0] < 6), .4], [track, d.r.filter(r => r[0] < 5), .35], [rail, d.t.map(l => [4, ...l]), .5], [brook, d.l, .4]]) for (let q = 0; q < list.length; q += 40) { { const o = (m === brook ? put : built)(bands(list.slice(q, q + 40), m, h)); if (m === road || m === street) plain(k, o); } yield; }
         for (const [, ...c] of d.w) { put(sheet(pairs(c), blue, .4)); yield; } const bare = d.s.filter(r => !inWall(r[0], r[1])); if (bare.length) { put(outcrops(bare)); yield; } for (const a of d.d) put(dam(a));
         t.trees = yield* woods(x0, z0); t.g.add(t.trees);
       }
@@ -113,6 +114,7 @@ export function areas(land, ren) {
   const gap = (f, p) => Math.hypot(Math.max(0, Math.abs(p.x - f.x) - T / 2), Math.max(0, Math.abs(p.z - f.z) - T / 2));
   function year(y, o) { now = y; open = o; g.visible = o; for (const f of far.values()) { f.a.show(share(y)); f.beyond.show(share(y)); if (f.roads) f.roads.visible = y >= 1800; } if (far.size) squares(); }
   return { g, year,
+    bare(on) { wild = on; for (const t of live.values()) t.made.visible = !on; }, // land without houses and roads near the camera (legends.js)
     get idle() { return asked === 2 && !busy; }, get squares() { return [...live.keys()]; },
     // Called with every frame. Works for a few milliseconds at most; true if there is something new to draw.
     step(cam, target) {
