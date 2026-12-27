@@ -1,7 +1,7 @@
 """Merge the raw place lists into the company map: python companies/build.py   (needs pyarrow, shapely; run fetch.py first)
 
 Steps: cut to the municipality, set each place on its official address point, join listings of the same business, apply the hand
-review (review.txt), grade how sure an entry is, blur the place of businesses that may be run from home, write companies-data.js.
+review (review.txt), grade how sure an entry is, compare with OpenStreetMap, blur the place of businesses that may be run from home, write companies-data.js.
 Private people are left out, and telephone numbers and mail addresses never leave this script.
 """
 import collections, difflib, json, math, re
@@ -143,6 +143,43 @@ for n, c, a, r in NEW:
     street, no = split(a.split(', ')[0]); q = locate(street, no) or min((p for p in STREET[key(street)] if a.endswith(part(*p[:2]))), default=None, key=lambda p: p[0])
     if not q: raise SystemExit(f'no address for {n}: {a}')
     rows.append(dict(n=n, c=c, st=1, at=q[:2], street=q[2], no=no, home=False, w='', src='', r=r, e='', y='', id='add'))
+
+# ---- OpenStreetMap as an independent check: people who were there. A match raises an entry, and what is missing is added.
+SKIP, LINK = set(), {}
+for l in open('companies/review.txt', encoding='utf8'):
+    v = l.split()
+    if v[:1] == ['osm']: LINK[int(v[1])] = v[2]  # osm <OpenStreetMap id> <id of our entry, or skip>
+OSM = {
+ 'food': 'amenity=restaurant cafe fast_food bar pub ice_cream biergarten;shop=bakery confectionery', 'auto': 'amenity=fuel car_wash;shop=car car_repair car_parts tyres motorcycle caravan',
+ 'health': 'amenity=doctors dentist veterinary clinic nursing_home;healthcare=*;shop=hearing_aids medical_supply', 'svc': 'amenity=bank post_office;shop=hairdresser beauty cosmetics travel_agency funeral_directors tattoo lottery massage;office=*',
+ 'fun': 'amenity=cinema theatre nightclub;tourism=museum theme_park zoo;leisure=fitness_centre water_park escape_game', 'stay': 'tourism=hotel guest_house hostel motel camp_site caravan_site', 'let': 'tourism=apartment chalet',
+ 'craft': 'craft=*', 'make': 'industrial=*', 'shop': 'amenity=pharmacy;shop=*'}
+def osm_cat(t):
+    for exact in (1, 0):
+        for c, v in OSM.items():
+            for q in v.split(';'):
+                k, w = q.split('=')
+                if k in t and (t[k] in w.split() if exact else w == '*'): return c
+osm_n = collections.Counter(); extra = []
+for o in json.load(open(D + 'osm.json', encoding='utf8')):
+    t = o['tags']; at = o['x'], o['y']; c = osm_cat(t); n = t.get('name') or t.get('brand') or ''
+    if not c or not n or t.get('office') in ('government', 'association', 'ngo', 'religion') or t.get('shop') in ('vacant', 'ticket') or not TOWN.contains(shapely.Point(at)): continue
+    osm_n['all'] += 1; w = set(words(n)); best = None
+    for r in rows if o['id'] not in LINK else [r for r in rows if r['id'] == LINK[o['id']]]:
+        d = dist(at, r['at']); v = set(words(r['n'])); core = (w & v) - COMMON; s = difflib.SequenceMatcher(None, ''.join(words(n)), ''.join(words(r['n']))).ratio()
+        good = d < 150 and (core and len(core) / max(1, min(len(w - COMMON), len(v - COMMON))) >= .5 and (c == r['c'] or s > .55) or s > .8)
+        if (o['id'] in LINK or good) and (not best or (len(core) + s - d / 100) > best[0]): best = len(core) + s - d / 100, r, d
+    if LINK.get(o['id']) == 'skip': osm_n['skip'] += 1; continue
+    if best:
+        r = best[1]; osm_n['match'] += 1; r['src'] = r['src'].replace('o', '') + 'o'
+        if o['year'] >= 2022 and r['st'] > 2: r['st'] = 2  # still there for someone in 2022 or later
+        r.setdefault('osm', []).append(n)
+    elif not any(dist(at, q['at']) < 80 and set(words(q['n'])) == w for q in extra):
+        street, no = t.get('addr:street', ''), t.get('addr:housenumber', '').lower()
+        if not street: q = min((p for v in ADDR.values() for p in v), key=lambda p: dist(p, at)); street = q[2] if dist(q, at) < 60 else ''
+        osm_n['new'] += 1; extra.append(dict(n=n, c=c, st=3 if o['year'] >= 2022 else 4, at=at, street=street, no=no, home=c in ('let', 'craft') and not re.search(COMPANY, n, re.I), w=re.sub(r'[?#].*', '', t.get('website', '')) if t.get('website', '').startswith('http') else '', src='o', r='', e='', y='', id=str(o['id']), osm=[n]))
+for r in extra: s = SET.get(r['id'], {}); r.update({k: s[k] for k in 'ncrey' if k in s}); r['st'] = int(s.get('st', r['st']))
+rows += extra
 for r in rows:
     r['p'] = part(*r['at'])
     if r['home']:  # only the street: middle of its address points in that part of town, or of the whole part if the street is short
@@ -154,8 +191,8 @@ if __name__ == '__main__':
     order = ['make', 'craft', 'auto', 'farm', 'shop', 'food', 'stay', 'let', 'fun', 'health', 'svc']; rows.sort(key=lambda r: (order.index(r['c']), r['n'].lower()))
     out = [[r['n'], order.index(r['c']), PARTS.index(r['p']), r['st'], *world(*r['at']), (r['street'] + ' ' + r['no']).strip(), int(r['home']), r['w'], r['src'], r['r'], r['e'], r['y']] for r in rows]
     C = collections.Counter
-    stats = dict(listings=len(P), merged=merged, person=why['person'], shown=len(rows))
+    stats = dict(listings=len(P), merged=merged, person=why['person'], shown=len(rows), osm=osm_n['all'] - osm_n['skip'], osmKnown=osm_n['match'])
     with open(OUT, 'w', encoding='utf8') as f:
-        f.write('// Written by companies/build.py, do not edit by hand. Listings: Overture Maps places, December 2026 (Meta, Microsoft and others CDLA-Permissive-2.0,\n// Foursquare Apache-2.0, AllThePlaces CC0). Address points: © GeoBasis-DE / LVermGeo ST, dl-de/by-2-0, via OpenAddresses and Overture; streets of possible home businesses blurred.\n')
+        f.write('// Written by companies/build.py, do not edit by hand. Listings: Overture Maps places, December 2026 (Meta, Microsoft and others CDLA-Permissive-2.0,\n// Foursquare Apache-2.0, AllThePlaces CC0). © OpenStreetMap contributors, ODbL 1.0, November 2024. Address points: © GeoBasis-DE / LVermGeo ST, dl-de/by-2-0, via OpenAddresses and Overture; streets of possible home businesses blurred.\n')
         f.write(f'export const PARTS = {json.dumps(PARTS, ensure_ascii=False)}, CATS = {json.dumps(order)}, STATS = {json.dumps(stats)};\n// name, category, part of town, how sure (1 checked, 2 several lists, 3 one list, 4 may be closed), x, z, address, street only, website, lists, reference, employees, founded\nexport const ROWS = [\n' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in out) + '\n];\n')
-    print(stats, dict(why), 'street only', home_n); print(C(r['c'] for r in rows)); print(C(r['st'] for r in rows)); print(C(r['p'] for r in rows))
+    print('OpenStreetMap', dict(osm_n)); print(stats, dict(why), 'street only', home_n); print(C(r['c'] for r in rows)); print(C(r['st'] for r in rows)); print(C(r['p'] for r in rows))
