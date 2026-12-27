@@ -1,4 +1,4 @@
-"""Step 4: sums over all roofs for energy/results/roofs.json. No single building is written.
+"""Step 4: sums over all roofs for energy/data/roofs.json. No single building is written.
 
 python summary.py <output.json>
 """

@@ -75,7 +75,7 @@ The result will be a study, not a planning proposal.
 ## Tools
 
 - `tools/register.py` counts systems by year. Result: `data/register.json`. It writes sums only, because small systems belong to private homes.
-- `tools/weather.py`, `lod2.py`, `roofs.py`, `summary.py` calculate the roof potential, in this order. Result: `results/roofs.json`. Input files go to the folder named in `ENERGY_DATA`. Results for single houses stay out of the repository.
+- `tools/weather.py`, `lod2.py`, `roofs.py`, `summary.py` calculate the roof potential, in this order. Result: `data/roofs.json`. Input files go to the folder named in `ENERGY_DATA`. Results for single houses stay out of the repository.
 - `tools/satellite.py` shows one spot year by year in Sentinel-2 images.
 
 ## Reports
