@@ -5,6 +5,7 @@ python page.py numbers      ehw/site/energy/numbers.js: need against supply for 
 
 The squares of 3.2 km are the same as in ehw/site/areas/. The page fetches them only near the camera.
 Roof yields are estimates from the shape of the roof. Which house already has panels is not written, nor any owner.
+python page.py hours        ehw/site/energy/year.js: one measured year, hour by hour, for the simulation
 """
 import base64
 import json
@@ -95,10 +96,9 @@ def roofs():
 
 def numbers():
     import pandas as pd
-    from balance import NEED, YEARS, need, run, solar, wind
+    from balance import NEED, YEARS, need, run, solar, weather, wind
 
-    h = pd.read_pickle(DATA + "met.pkl")
-    h = h[(h.index.year >= YEARS[0]) & (h.index.year <= YEARS[-1])]
+    h = weather()
     n, month, load_ = len(YEARS), h.index.month.values, need(h.index)
     one = lambda x: x / (x.sum() / n) * 1000  # 1 GWh a year, in MWh for each hour
     roof = one(sum(w * solar(h, t, a) for w, t, a in ((0.5, 30, 180), (0.25, 25, 90), (0.25, 25, 270))))
@@ -126,5 +126,31 @@ def numbers():
     print(json.dumps(out))
 
 
+def hours():
+    """One measured year for the simulation: the one whose sun and wind come closest to the average of 2010 to 2021, among the years with less than a day of gaps."""
+    import pandas as pd
+    import pvlib
+    from balance import YEARS, need, solar, weather, wind
+
+    h = weather()
+    one = lambda x: x / (x.sum() / len(YEARS)) * 1000
+    roof = one(sum(w * solar(h, t, a) for w, t, a in ((0.5, 30, 180), (0.25, 25, 90), (0.25, 25, 270))))
+    park, turbine, load_ = one(solar(h, 20, 180)), one(wind(h)[0]), need(h.index)
+    year = h.index.year.values
+    off = {y: abs(roof[year == y].sum() / 1000 - 1) + abs(turbine[year == y].sum() / 1000 - 1) for y in YEARS if y % 4 and h.attrs["ghi"][y] < 24}
+    best = min(off, key=off.get)
+    mid = h.index.tz_localize("UTC") + pd.Timedelta("30min")
+    clear = pvlib.location.Location(51.75, 11.03, "UTC", 200).get_clearsky(mid, model="haurwitz")["ghi"].values
+    bright = np.where(clear > 40, h.ghi.values / np.maximum(clear, 40), 1).clip(0, 1)  # 1: clear sky
+    m = year == best
+    assert m.sum() == 8760, m.sum()
+    rows = [np.round(x[m]).astype("<u2") for x in (load_ * 100, roof * 10000, park * 10000, turbine * 10000, bright * 100)]
+    text = base64.b64encode(zlib.compress(np.concatenate(rows).tobytes(), 9)).decode()
+    write("year.js", f"// Written by energy/tools/page.py: hours of {best} in UTC. Weather: Deutscher Wetterdienst (CC BY 4.0), changed. Five rows of 8760:\n"
+          "// need in 10 kW; roofs, open land and wind in 0.1 kW for each GWh a year; brightness of the sky in percent\n"
+          f"export const YEAR = {best};\nexport default '{text}';\n")
+    print(best, {k: round(v, 3) for k, v in off.items()}, len(text))
+
+
 if __name__ == "__main__":
-    {"roofs": roofs, "numbers": numbers}[sys.argv[1]]()
+    {"roofs": roofs, "numbers": numbers, "hours": hours}[sys.argv[1]]()

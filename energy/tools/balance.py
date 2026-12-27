@@ -24,6 +24,19 @@ YEARS = range(2010, 2022)
 NEED, HOUSEHOLDS = 77.9, 22.0  # GWh a year
 
 
+def weather():
+    """Hourly weather of the balance years. Hours without sun measurements get the mean of the same hour on the five days before and after."""
+    h = pd.read_pickle(DATA + "met.pkl")
+    h = h[(h.index.year >= YEARS[0]) & (h.index.year <= YEARS[-1])].copy()
+    for name in ("ghi", "dhi"):
+        gaps = h[name].isna()
+        near = h[name].groupby(h.index.hour).transform(lambda x: x.rolling(11, center=True, min_periods=1).mean())
+        h[name] = h[name].fillna(near)
+        assert h[name].notna().all(), name
+        h.attrs[name] = gaps.groupby(h.index.year).sum().to_dict()
+    return h
+
+
 def need(index):
     parts = []
     for y in YEARS:
@@ -44,8 +57,8 @@ def solar(h, tilt, direction):
     """MWh per MWp in each hour."""
     mid = h.index.tz_localize("UTC") + pd.Timedelta("30min")
     pos = pvlib.location.Location(51.75, 11.03, "UTC", 200).get_solarposition(mid)
-    ghi = h.ghi.clip(lower=0).fillna(0).values
-    dhi = np.minimum(h.dhi.clip(lower=0).fillna(0).values, ghi)
+    ghi = h.ghi.clip(lower=0).values
+    dhi = np.minimum(h.dhi.clip(lower=0).values, ghi)
     sin = np.sin(np.radians(np.clip(pos.apparent_elevation.values, 2, 90)))
     extra = pvlib.irradiance.get_extra_radiation(h.index).values
     dni = np.where(pos.apparent_elevation.values > 1.5, np.minimum((ghi - dhi) / sin, 0.85 * extra), 0)
@@ -85,8 +98,7 @@ def run(load, gen, storage):
 
 
 def main(out):
-    h = pd.read_pickle(DATA + "met.pkl")
-    h = h[(h.index.year >= 2010) & (h.index.year <= 2021)]
+    h = weather()
     load = need(h.index)
     roof = sum(w * solar(h, t, a) for w, t, a in ((0.5, 30, 180), (0.25, 25, 90), (0.25, 25, 270)))
     park = solar(h, 20, 180)

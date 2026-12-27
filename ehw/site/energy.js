@@ -9,6 +9,7 @@ import { FOCUS } from './focus.js';
 import { folding, folded, side, small } from './phone.js';
 import SQUARES from './energy/squares.js';
 import N from './energy/numbers.js';
+import * as sim from './energy-sim.js';
 
 Object.assign(SRC, {
   iksk: ['Stadt Thale: climate concept 2025, short version (PDF)', 'https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/iKSK_Thale_2025_-_Kurzversion.pdf'],
@@ -21,7 +22,7 @@ Object.assign(SRC, {
 });
 
 const T = {
-  h: ['Solar and wind', 'Sonne und Wind'], tabs: [['Roofs', 'Need and supply', 'Panels so far'], ['Dächer', 'Bedarf und Angebot', 'Bisherige Anlagen']],
+  h: ['Solar and wind', 'Sonne und Wind'], tabs: [['Roofs', 'Mix', 'Simulation', 'So far'], ['Dächer', 'Mischung', 'Simulation', 'Bisher']],
   roofBig: ['about 94 GWh a year', 'rund 94 GWh im Jahr'],
   roofP: ['could come from the well-suited roofs of Thale. The town uses about 78 GWh of electricity, without the Wendefurth pumped-storage plant. But most solar power comes in summer.', 'könnten von den gut geeigneten Dächern Thales kommen. Die Stadt verbraucht rund 78 GWh Strom, ohne das Pumpspeicherwerk Wendefurth. Der meiste Solarstrom fällt aber im Sommer an.'],
   roofNote: ['Estimated from roof shape, direction, slope and shade. 17% is taken off for chimneys, windows and dormers, from a sample of 300 spots in the aerial images.', 'Geschätzt aus Form, Richtung, Neigung und Schatten der Dächer. Für Schornsteine, Fenster und Gauben sind 17 % abgezogen, nach einer Stichprobe von 300 Stellen in den Luftbildern.'],
@@ -50,7 +51,7 @@ const paint = std(0xffffff, { vertexColors: true, polygonOffset: true, polygonOf
 const live = new Map(); let ring = null, picked = null, failed = false, clock = 0;
 
 function houses(a, x0, z0) {
-  const P = [], C = [], list = [], owner = [], c = new THREE.Color(), tri = (p, q, r) => { P.push(...p, ...q, ...r); for (let k = 0; k < 3; k++) C.push(c.r, c.g, c.b); owner.push(list.length); };
+  const P = [], C = [], list = [], owner = [], solar = [], panes = [], c = new THREE.Color(), tri = (p, q, r) => { P.push(...p, ...q, ...r); for (let k = 0; k < 3; k++) C.push(c.r, c.g, c.b); owner.push(list.length); };
   for (let i = 0; i < a.length;) {
     const x = x0 + a[i] / 10, z = z0 + a[i + 1] / 10, count = a[i + 2], y = ground(x, z), edges = new Map(), F = []; i += 3; let kwp = 0, kwh = 0;
     for (let f = 0; f < count; f++) {
@@ -60,19 +61,19 @@ function houses(a, x0, z0) {
     }
     for (const p of F) {
       c.set(RAMP[rank(p.per)]); const flat = p.map(v => new THREE.Vector2(v[0] - x, v[2] - z)), turn = THREE.ShapeUtils.area(flat) > 0;
-      for (const t of THREE.ShapeUtils.triangulateShape(flat, [])) { const [u, v, w] = t.map(k => p[k].slice(0, 3)); (v[2] - u[2]) * (w[0] - u[0]) - (v[0] - u[0]) * (w[2] - u[2]) > 0 ? tri(u, v, w) : tri(u, w, v); }
-      c.setHex(WALL); p.forEach((u, k) => { if (edges.get(p.side[k]) > 1) return; let v = p[(k + 1) % p.length]; if (turn) [u, v] = [v, u]; const A = [u[0], y - 4, u[2]], B = [v[0], y - 4, v[2]]; tri(A, B, v.slice(0, 3)); tri(A, v.slice(0, 3), u.slice(0, 3)); }); // walls under the outer edges
+      for (const t of THREE.ShapeUtils.triangulateShape(flat, [])) { const [u, v, w] = t.map(k => p[k].slice(0, 3)); if ((v[2] - u[2]) * (w[0] - u[0]) - (v[0] - u[0]) * (w[2] - u[2]) > 0) tri(u, v, w); else tri(u, w, v); if (rank(p.per) < 3) solar.push([list.length + x0 * 7 + z0 * 13, P.slice(-9)]); }
+      c.setHex(WALL); p.forEach((u, k) => { if (edges.get(p.side[k]) > 1) return; let v = p[(k + 1) % p.length]; if (turn) [u, v] = [v, u]; const long = Math.hypot(v[0] - u[0], v[2] - u[2]); for (let q = 2; q < long - 1 && Math.min(u[1], v[1]) > y + 2.4; q += 4.5) { const f = q / long, X = u[0] + (v[0] - u[0]) * f, Z = u[2] + (v[2] - u[2]) * f, nx = (v[2] - u[2]) / long, nz = -(v[0] - u[0]) / long; panes.push([X - nx * .3, y + 1.7, Z - nz * .3]); } const A = [u[0], y - 4, u[2]], B = [v[0], y - 4, v[2]]; tri(A, B, v.slice(0, 3)); tri(A, v.slice(0, 3), u.slice(0, 3)); }); // walls under the outer edges
     }
     list.push({ kwp, kwh, rims: F.filter(p => rank(p.per) < 3).length ? F.filter(p => rank(p.per) < 3) : F });
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals();
-  const o = new THREE.Mesh(g, paint); o.castShadow = o.receiveShadow = true; o.list = list; o.owner = owner; return o;
+  const o = new THREE.Mesh(g, paint); o.castShadow = o.receiveShadow = true; o.list = list; o.owner = owner; o.solar = solar; o.panes = panes; return o;
 }
 async function load(k) {
   const t = { used: clock }; live.set(k, t);
   try {
     const [i, j] = k.split('_').map(Number), a = new Int16Array(await bytes((await import(`./energy/${k}.js`)).default)); if (live.get(k) !== t) return;
-    t.mesh = houses(a, i * SQ, j * SQ); group.add(t.mesh); swap(); ren.shadowMap.needsUpdate = W.dirty = true; note();
+    t.mesh = houses(a, i * SQ, j * SQ); group.add(t.mesh); sim.dress(t.mesh); swap(); ren.shadowMap.needsUpdate = W.dirty = true; note();
   } catch (e) { console.error(e); failed = t.failed = true; note(); }
 }
 // For the start page, which shows the roofs of the centre at its stop there
@@ -84,12 +85,12 @@ function near() { // loads the squares around the point looked at and drops the 
     const [i, j] = k.split('_').map(Number), d = Math.hypot(Math.max(i * SQ - x, 0, x - (i + 1) * SQ), Math.max(j * SQ - z, 0, z - (j + 1) * SQ)), t = live.get(k);
     if (d < REACH && !far || CENTRE.includes(k)) { if (t) t.used = clock; else load(k); }
   }
-  if (live.size > KEEP) { const [k, t] = [...live].filter(([k, t]) => t.used < clock && !CENTRE.includes(k)).sort((a, b) => a[1].used - b[1].used)[0] || []; if (k) { t.mesh?.geometry.dispose(); t.mesh?.removeFromParent(); live.delete(k); } }
+  if (live.size > KEEP) { const [k, t] = [...live].filter(([k, t]) => t.used < clock && !CENTRE.includes(k)).sort((a, b) => a[1].used - b[1].used)[0] || []; if (k) { if (t.mesh) sim.undress(t.mesh); t.mesh?.geometry.dispose(); t.mesh?.removeFromParent(); live.delete(k); } }
 }
 const ray = new THREE.Raycaster();
 function tap(cx, cy) {
   const s = ren.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((cx - s.left) / s.width * 2 - 1, 1 - (cy - s.top) / s.height * 2), cam);
-  const hit = ray.intersectObjects(group.children.filter(o => o.isMesh))[0]; choose(hit ? hit.object.list[hit.object.owner[hit.faceIndex]] : null);
+  const hit = ray.intersectObjects(group.children.filter(o => o.isMesh), false)[0]; choose(hit ? hit.object.list[hit.object.owner[hit.faceIndex]] : null);
 }
 function choose(b) {
   picked = b; ring?.geometry.dispose(); ring?.removeFromParent(); ring = null;
@@ -98,13 +99,14 @@ function choose(b) {
 }
 
 // ---- panel
-let box, tab = 0; const now = { roof: 0, park: 0, wind: 0, battery: 0 }, TABS = ['energy', 'energy-mix', 'energy-panels'];
+let box, tab = 0; const now = { roof: 0, park: 0, wind: 0, battery: 0 }, TABS = ['energy', 'energy-mix', 'energy-live', 'energy-panels'], LIVE = 2;
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'energy.css'; const styled = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css); await styled;
 function make() {
   box = document.createElement('section'); box.id = 'energy'; box.tabIndex = -1; stage.append(box);
   box.addEventListener('click', e => {
     const d = e.target.closest('button')?.dataset; if (!d) return;
-    if (d.tab) { tab = +d.tab; try { history.replaceState(null, '', '#' + TABS[tab]); } catch {} draw(); box.querySelector('.eb').scrollTop = 0; box.querySelector(`[data-tab="${tab}"]`).focus(); }
+    if (d.sim) sim.press(d.sim, draw);
+    else if (d.tab) { tab = +d.tab; try { history.replaceState(null, '', '#' + TABS[tab]); } catch {} draw(); box.querySelector('.eb').scrollTop = 0; box.querySelector(`[data-tab="${tab}"]`).focus(); }
     else if (d.set) { now[d.set] = +d.i; draw(); box.querySelector(`[data-set="${d.set}"][data-i="${d.i}"]`).focus(); }
   });
   const tip = e => { const m = e.target.closest?.('[data-tip]'), t = box.querySelector('.tip'); if (!t) return; t.hidden = !m; if (m) { t.innerHTML = m.dataset.tip; const b = m.getBoundingClientRect(), p = t.parentElement.getBoundingClientRect(); t.style.left = Math.max(0, Math.min(p.width - t.offsetWidth, b.left + b.width / 2 - p.left - t.offsetWidth / 2)) + 'px'; } };
@@ -119,13 +121,13 @@ function roofTab() {
   return figure(L('roofBig'), L('roofP')) + house + `<h3>${L('key')}</h3><ul class="keys">${L('keys').map((k, i) => `<li><i style="background:${RAMP[i]}"></i>${k}</li>`).join('')}</ul><p class="meta">${L('roofNote')}</p><p class="meta load" role="status"></p>`;
 }
 const setting = () => { const c = N.choice, i = ((now.roof * c.park.length + now.park) * c.wind.length + now.wind) * c.battery.length + now.battery, gwh = { roof: c.roof[now.roof], park: c.park[now.park], wind: c.wind[now.wind] }; return { share: N.share[i], gwh, sum: gwh.roof + gwh.park + gwh.wind }; };
+const set = k => `<div class="set" role="group" aria-label="${T.sets[k][W.lang]}"><b>${T.sets[k][W.lang]}</b><span>${T.opts[k][W.lang].map((o, i) => `<button data-set="${k}" data-i="${i}" aria-pressed="${now[k] === i}">${o}</button>`).join('')}</span></div>`;
 function mixTab() {
   const s = setting(), keys = Object.keys(MIX), months = N.needMonth.map((need, m) => ({ need, v: keys.map(k => s.gwh[k] * N.month[k][m]) })), top = Math.max(...months.map(m => Math.max(m.need, m.v.reduce((a, b) => a + b)))), step = [2, 5, 10, 20].find(q => top / q <= 4.2) || 20, max = Math.ceil(top / step) * step;
   const Y = v => 146 - v / max * 130, w = 24.4, X = m => 27 + m * w, name = m => new Date(2001, m, 1).toLocaleString(W.lang ? 'de' : 'en', { month: 'short' });
   let g = ''; for (let v = 0; v <= max; v += step) g += `<path class="grid" d="M24 ${Y(v)}H320"/><text x="19" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
   months.forEach((o, m) => { let y = 146; const parts = o.v.map((v, i) => { const h = v / max * 130; if (h < .6) return ''; y -= h; return `<rect x="${X(m) + 3}" y="${y + (i ? .5 : 0)}" width="${w - 7}" height="${Math.max(.4, h - 1)}" rx="1.5" fill="${MIX[keys[i]]}"/>`; }).join('');
     const tip = `<b>${name(m)}</b><br>${L('need')} ${num(o.need, 1)}<br>${keys.map((k, i) => `${T.names[k][W.lang]} ${num(o.v[i], 1)}`).join('<br>')}`; g += `${parts}<path class="need" d="M${X(m)} ${Y(o.need)}h${w}"/><text x="${X(m) + w / 2 - .5}" y="160" text-anchor="middle">${name(m)[0]}</text><rect class="hit" x="${X(m)}" y="10" width="${w}" height="152" data-tip="${tip.replace(/"/g, '&quot;')}"/>`; });
-  const set = k => `<div class="set" role="group" aria-label="${T.sets[k][W.lang]}"><b>${T.sets[k][W.lang]}</b><span>${T.opts[k][W.lang].map((o, i) => `<button data-set="${k}" data-i="${i}" aria-pressed="${now[k] === i}">${o}</button>`).join('')}</span></div>`;
   return `<p class="big" role="status">${pct(s.share)}</p><p>${L('now')}. ${L('paper').replace('%s', pct(s.sum / N.need * 100))}</p>${Object.keys(now).map(set).join('')}<h3>${L('chart')}</h3>
     <div class="legend">${keys.map(k => `<span><i style="background:${MIX[k]}"></i>${T.names[k][W.lang]}</span>`).join('')}<span><i class="line"></i>${L('need')}</span></div>
     <div class="plot"><div class="tip" hidden></div><svg viewBox="0 0 322 164" role="img" aria-label="${L('chart')}">${g}</svg></div>
@@ -139,8 +141,9 @@ function oldTab() {
 }
 function draw() {
   const y = box.querySelector('.eb')?.scrollTop || 0, wide = box.querySelector('details')?.open;
-  box.innerHTML = `<h2>${L('h')}</h2><div class="et" role="group" aria-label="${L('h')}">${L('tabs').map((t, i) => `<button data-tab="${i}" aria-pressed="${tab === i}">${t}</button>`).join('')}</div><div class="eb">${[roofTab, mixTab, oldTab][tab]()}</div>`;
+  box.innerHTML = `<h2>${L('h')}</h2><div class="et" role="group" aria-label="${L('h')}">${L('tabs').map((t, i) => `<button data-tab="${i}" aria-pressed="${tab === i}">${t}</button>`).join('')}</div><div class="eb">${[roofTab, mixTab, () => sim.html(Object.keys(now).map(set).join('')), oldTab][tab]()}</div>`;
   if (!box.dataset.fold) { box.dataset.fold = 1; folding(['energy'], size); } box.querySelector('.eb').scrollTop = y; if (wide && box.querySelector('details')) box.querySelector('details').open = true; note();
+  if (tab !== LIVE) sim.close(); else if (group.visible && !sim.ready(now)) sim.open(box, group, { ...now }, draw); else sim.mount();
 }
 const note = () => { const p = box?.querySelector('.load'); if (p) p.textContent = failed ? L('fail') : ready() ? '' : L('wait'); };
 
@@ -149,7 +152,7 @@ const view = {
     if (!box) make(); tab = Math.max(0, TABS.indexOf(h)); root.classList.add('energy'); outside(); group.visible = true; near(); today(!ready()); land.year(2026, true, true); light(450, -300, 1500); W.dirty = true;
     land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); draw(); size(); goto(430, ground(430, -330) + 4, -330, [-.35, .75, .8], small() ? 620 : 760, ms);
   },
-  hide() { root.classList.remove('energy'); today(false); group.visible = false; choose(null); land.tags.children.forEach(s => { s.visible = true; }); },
+  hide() { root.classList.remove('energy'); today(false); group.visible = false; sim.close(); picked = null; ring?.removeFromParent(); ring = null; land.tags.children.forEach(s => { s.visible = true; }); },
   text: draw, frame() { follow(0); near(); },
   size(w, h) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
   about() {

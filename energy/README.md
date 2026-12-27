@@ -63,13 +63,14 @@ On the page: the focus point "Solar and wind" (`ehw/site/energy.js`).
 |---|---|---|---|---|---|
 | Solar of early 2025 | 38 GWh | 49 % | 35 % | 47 % | 48 % |
 | All sensible roofs, solar parks of 2025 | 120 GWh | 154 % | 48 % | 75 % | 81 % |
-| The same with wind as in the heat plan | 163 GWh | 209 % | 66 % | 90 % | 96 % |
+| The same with wind as in the heat plan | 163 GWh | 209 % | 66 % | 91 % | 96 % |
 | Roofs, open land and wind as in the climate concept | 292 GWh | 375 % | 68 % | 95 % | 99 % |
 | Wind as in the heat plan, solar of 2025 | 82 GWh | 105 % | 58 % | 78 % | 86 % |
 
-Shares of the 77.9 GWh of electricity, calculated for every hour of 2010 to 2021. The course of the need over the day is assumed, see `tools/balance.py`.
+Shares of the 77.9 GWh of electricity, calculated for every hour of 2010 to 2021. The station has no sun measurements for 0.7 % of the hours; they get the mean of the same hour on the five days before and after. The course of the need over the day is assumed, see `tools/balance.py`.
 Heat pumps and electric cars are not included and would raise the need, mostly in winter. The wind hours come from a 10 m mast in Quedlinburg and are raised to hub height only roughly.
-Limits of the power grid are not considered. The Wendefurth plant could store 531 MWh (Vattenfall), but it does not belong to the town.
+Limits of the power grid are not considered.
+The simulation on the page (`ehw/site/energy-sim.js`) plays the measured year 2015, written by `tools/page.py hours`: of the years with less than a day of gaps it comes closest to the average. The Wendefurth plant could store 531 MWh (Vattenfall), but it does not belong to the town.
 
 ## Existing solar panels in the aerial images
 
