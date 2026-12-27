@@ -13,6 +13,7 @@ import * as sim from './energy-sim.js';
 import * as find from './energy-find.js';
 import * as left from './energy-left.js';
 import * as open from './energy-land.js';
+import * as wind from './energy-wind.js';
 
 Object.assign(SRC, {
   iksk: ['Stadt Thale: climate concept 2025, short version (PDF)', 'https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/iKSK_Thale_2025_-_Kurzversion.pdf'],
@@ -20,6 +21,8 @@ Object.assign(SRC, {
   mastr: ['Bundesnetzagentur: Marktstammdatenregister, 9 February 2025, via open-MaStR (dl-de/by-2-0)', 'https://zenodo.org/records/14843222'],
   lod2: ['Buildings and aerial images: © GeoBasis-DE / LVermGeo ST, changed (dl-de/by-2-0)', 'https://www.lvermgeo.sachsen-anhalt.de/'],
   dwd: ['Deutscher Wetterdienst: hourly sun, wind and temperature, changed (CC BY 4.0)', 'https://opendata.dwd.de/'],
+  quwind: ['Deutscher Wetterdienst: wind maps QuWind100 and 1981 to 2000, evaluated (CC BY 4.0)', 'https://opendata.dwd.de/climate_environment/CDC/grids_germany/multi_annual/wind_parameters/'],
+  qlb: ['Quedlinburg: draft development plan no. 74, March 2026, for the type of turbine (PDF)', 'https://quedlinburg.de/PDF/Entwurf_der_Begr%C3%BCndung.PDF?ObjSvrID=3771&ObjID=3543&ObjLa=1&Ext=PDF'],
   lau: ['Landesamt für Umweltschutz Sachsen-Anhalt: protected areas, used for the calculation only', 'https://lau.sachsen-anhalt.de/'],
   cover: ['Land cover: © ESA WorldCover 2021, contains modified Copernicus Sentinel data (CC BY 4.0)', 'https://esa-worldcover.org/'],
   bdappv: ['BDAPPV: labelled images of solar roofs, used to train the search (CC BY 4.0)', 'https://zenodo.org/records/7358126'],
@@ -27,7 +30,7 @@ Object.assign(SRC, {
 });
 
 const T = {
-  h: ['Solar and wind', 'Sonne und Wind'], tabs: [['Roofs', 'Mix', 'Simulation', 'So far'], ['Dächer', 'Mischung', 'Simulation', 'Bisher']],
+  h: ['Solar and wind', 'Sonne und Wind'], tabs: [['Roofs', 'Wind', 'Mix', 'Simulation', 'So far'], ['Dächer', 'Wind', 'Mischung', 'Simulation', 'Bisher']],
   roofBig: ['about 94 GWh a year', 'rund 94 GWh im Jahr'],
   roofP: ['could come from the well-suited roofs of Thale. The town uses about 78 GWh of electricity, without the Wendefurth pumped-storage plant. But most solar power comes in summer.', 'könnten von den gut geeigneten Dächern Thales kommen. Die Stadt verbraucht rund 78 GWh Strom, ohne das Pumpspeicherwerk Wendefurth. Der meiste Solarstrom fällt aber im Sommer an.'],
   roofNote: ['Estimated from roof shape, direction, slope and shade. 17% is taken off for chimneys, windows and dormers, from a sample of 300 spots in the aerial images.', 'Geschätzt aus Form, Richtung, Neigung und Schatten der Dächer. Für Schornsteine, Fenster und Gauben sind 17 % abgezogen, nach einer Stichprobe von 300 Stellen in den Luftbildern.'],
@@ -95,6 +98,7 @@ function near() { // loads the squares around the point looked at and drops the 
 }
 const ray = new THREE.Raycaster();
 function tap(cx, cy) {
+  if (tab === WIND) return wind.tap(cx, cy, ren.domElement, draw);
   const s = ren.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((cx - s.left) / s.width * 2 - 1, 1 - (cy - s.top) / s.height * 2), cam);
   const hit = ray.intersectObjects(group.children.filter(o => o.isMesh), false)[0]; choose(hit ? hit.object.list[hit.object.owner[hit.faceIndex]] : null);
 }
@@ -110,14 +114,14 @@ function choose(b) {
 }
 
 // ---- panel
-let box, tab = 0; const now = { roof: 0, park: 0, wind: 0, battery: 0 }, TABS = ['energy', 'energy-mix', 'energy-live', 'energy-panels'], LIVE = 2;
+let box, tab = 0; const now = { roof: 0, park: 0, wind: 0, battery: 0 }, TABS = ['energy', 'energy-wind', 'energy-mix', 'energy-live', 'energy-panels'], WIND = 1, LIVE = 3;
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'energy.css'; const styled = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css); await styled;
 function make() {
   box = document.createElement('section'); box.id = 'energy'; box.tabIndex = -1; stage.append(box);
   box.addEventListener('click', e => {
     const d = e.target.closest('button')?.dataset; if (!d) return;
-    if (d.sim) sim.press(d.sim, draw);
-    else if (d.tab) { tab = +d.tab; try { history.replaceState(null, '', '#' + TABS[tab]); } catch {} draw(); box.querySelector('.eb').scrollTop = 0; box.querySelector(`[data-tab="${tab}"]`).focus(); }
+    if (d.sim) sim.press(d.sim, draw); else if (d.wrule || d.wfly) { wind.press(d, draw); box.querySelector(`[data-${d.wrule ? 'wrule' : 'wfly'}="${d.wrule || d.wfly}"]`)?.focus(); }
+    else if (d.tab) { const was = tab; tab = +d.tab; if (tab === WIND && was !== WIND) { if (picked) choose(null); wind.fly(small() ? 0 : -1); } else if (was === WIND && tab !== WIND) centre(); try { history.replaceState(null, '', '#' + TABS[tab]); } catch {} draw(); box.querySelector('.eb').scrollTop = 0; box.querySelector(`[data-tab="${tab}"]`).focus(); }
     else if (d.set) { now[d.set] = +d.i; draw(); box.querySelector(`[data-set="${d.set}"][data-i="${d.i}"]`).focus(); }
   });
   const tip = e => { const m = e.target.closest?.('[data-tip]'), t = box.querySelector('.tip'); if (!t) return; t.hidden = !m; if (m) { t.innerHTML = m.dataset.tip; const b = m.getBoundingClientRect(), p = t.parentElement.getBoundingClientRect(); t.style.left = Math.max(0, Math.min(p.width - t.offsetWidth, b.left + b.width / 2 - p.left - t.offsetWidth / 2)) + 'px'; } };
@@ -152,32 +156,34 @@ function oldTab() {
 }
 function draw() {
   const y = box.querySelector('.eb')?.scrollTop || 0, wide = box.querySelector('details')?.open;
-  box.innerHTML = `<h2>${L('h')}</h2><div class="et" role="group" aria-label="${L('h')}">${L('tabs').map((t, i) => `<button data-tab="${i}" aria-pressed="${tab === i}">${t}</button>`).join('')}</div><div class="eb">${[roofTab, mixTab, () => sim.html(Object.keys(now).map(set).join('')), oldTab][tab]()}</div>`;
+  box.innerHTML = `<h2>${L('h')}</h2><div class="et" role="group" aria-label="${L('h')}">${L('tabs').map((t, i) => `<button data-tab="${i}" aria-pressed="${tab === i}">${t}</button>`).join('')}</div><div class="eb">${[roofTab, wind.html, mixTab, () => sim.html(Object.keys(now).map(set).join('')), oldTab][tab]()}</div>`;
   if (!box.dataset.fold) { box.dataset.fold = 1; folding(['energy'], size); } box.querySelector('.eb').scrollTop = y; if (wide && box.querySelector('details')) box.querySelector('details').open = true; note();
-  if (!tab) find.wire(box, seek);
+  if (!tab) find.wire(box, seek); if (tab === WIND && group.visible) { wind.open(scene); wind.wire(box); } else wind.close();
   if (tab !== LIVE) sim.close(); else if (group.visible && !sim.ready(now)) sim.open(box, group, { ...now }, draw); else sim.mount();
 }
 const note = () => { const p = box?.querySelector('.load'); if (p) p.textContent = failed ? L('fail') : ready() ? '' : L('wait'); };
 
+const centre = ms => goto(430, ground(430, -330) + 4, -330, [-.35, .75, .8], small() ? 620 : 760, ms);
 const view = {
+  get live() { return tab === WIND && wind.turning(); },
   show(h, ms) {
     if (!box) make(); tab = Math.max(0, TABS.indexOf(h)); root.classList.add('energy'); outside(); group.visible = true; near(); today(!ready()); land.year(2026, true, true); light(450, -300, 1500); W.dirty = true;
-    land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); draw(); size(); goto(430, ground(430, -330) + 4, -330, [-.35, .75, .8], small() ? 620 : 760, ms);
+    land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); draw(); size(); if (tab === WIND) wind.fly(small() ? 0 : -1); else centre(ms);
   },
-  hide() { root.classList.remove('energy'); today(false); group.visible = false; sim.close(); picked = sought = null; ring?.removeFromParent(); ring = null; land.tags.children.forEach(s => { s.visible = true; }); },
-  text: draw, frame() { follow(0); near(); },
+  hide() { root.classList.remove('energy'); today(false); group.visible = false; sim.close(); wind.close(); picked = sought = null; ring?.removeFromParent(); ring = null; land.tags.children.forEach(s => { s.visible = true; }); },
+  text: draw, frame(t, dt) { follow(0); near(); wind.step(dt); },
   size(w, h) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
   about() {
     const P = W.lang ? [
       'Der Strombedarf stammt aus den Berichten der Stadt für 2022: rund 191,7 GWh. Wir ziehen 113,8 GWh für das Pumpspeicherwerk Wendefurth ab, so bleiben 77,9 GWh. Der Abzug ist unsere Rechnung und nicht von der Stadt bestätigt.',
       'Dächer: Die Landesvermessung misst Dachformen aus der Luft. Wir legen Module in echter Größe auf jede Fläche und rechnen Schatten und Sonne für jede Stunde von 2010 bis 2021. Gut geeignet heißt hier: mindestens 750 kWh je kWp im Jahr. Bäume sind nur in der Kernstadt berücksichtigt.',
-      'Freiflächen (148,5 GWh) und Wind (6 Anlagen, 43,2 GWh) sind Annahmen aus der Wärmeplanung der Stadt. Ob sie so gebaut werden dürfen, ist offen. Wie viel Fläche nicht von vornherein ausfällt, haben wir selbst berechnet: ohne Wald und Siedlung für Solar, mit Abstand zu Gebäuden, Straßen und Wasser. Grenzen des Stromnetzes sind nicht berücksichtigt.',
+      'Freiflächen (148,5 GWh) und Wind (6 Anlagen, 43,2 GWh) sind Annahmen aus der Wärmeplanung der Stadt. Ob sie so gebaut werden dürfen, ist offen. Wie viel Fläche nicht von vornherein ausfällt, haben wir selbst berechnet: ohne Wald und Siedlung für Solar, mit Abstand zu Gebäuden, Straßen und Wasser. Die Standorte im Reiter Wind stammen aus einer eigenen Suche. Zwei Windkarten des Wetterdienstes liegen dafür weit auseinander, deshalb steht dort eine Spanne. Grenzen des Stromnetzes sind nicht berücksichtigt.',
       'Bisherige Anlagen: Von 80 zufällig gewählten Dächern mit Modulen waren 67 unter den Funden. 24 unklare Funde sind weggelassen. Für die freie Fläche ziehen wir die gefundene Modulfläche ab, mit heutigen Modulen gerechnet. Straßen mit weniger als 15 Adressen oder weniger als drei Anlagen bekommen keine eigene Zahl.'] : [
       'The need for electricity comes from the town’s reports for 2022: about 191.7 GWh. We take off 113.8 GWh for the Wendefurth pumped-storage plant, which leaves 77.9 GWh. This step is our own calculation and not confirmed by the town.',
       'Roofs: the state survey measures roof shapes from the air. We lay panels of real size on every face and calculate shade and sun for every hour of 2010 to 2021. Well suited means at least 750 kWh a year for each kWp here. Trees are included in the town centre only.',
-      'Open land (148.5 GWh) and wind (6 turbines, 43.2 GWh) are assumptions from the town’s heat plan. Whether they may be built is open. How much land is not ruled out from the start is our own calculation: without forest and settlements for solar, and with distances to buildings, roads and water. Limits of the power grid are not included.',
+      'Open land (148.5 GWh) and wind (6 turbines, 43.2 GWh) are assumptions from the town’s heat plan. Whether they may be built is open. How much land is not ruled out from the start is our own calculation: without forest and settlements for solar, and with distances to buildings, roads and water. The places in the tab Wind come from a search of our own. Two wind maps of the weather service lie far apart there, so a range is given. Limits of the power grid are not included.',
       'Panels so far: of 80 randomly chosen roofs with panels, 67 were among the finds. 24 unclear finds are left out. For the free area we take off the panel area found, counted as modern modules. Streets with fewer than 15 addresses or fewer than three systems get no figure of their own.'];
-    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'lod2', 'dwd', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
+    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'lod2', 'dwd', 'quwind', 'qlb', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
   }
 };
 export default view;

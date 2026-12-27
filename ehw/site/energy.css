@@ -44,3 +44,5 @@
 /* Open land (energy-land.js) */
 .land{list-style:none;margin:8px 0 10px;padding:0}.land li{margin:0 0 10px}.land b{display:block;font-size:14px;font-weight:600}.land small{font-size:14px;color:var(--soft)}.land .bar{display:flex;gap:2px;margin:3px 0 1px}#energy .land .bar i{height:14px;min-width:3px}
 #energy i.free{background:var(--ink)}#energy i.more{background:var(--brand)}
+/* Places for wind turbines (energy-wind.js) */
+.wcount{display:block;margin:8px 0}.wcount b{font-weight:600;font-size:14px}#energy button:disabled{opacity:.45}
