@@ -20,7 +20,7 @@ Licence for all: dl-de/by-2-0, © GeoBasis-DE / LVermGeo ST. The survey's server
 
 | Data | For Thale | Cannot show |
 |---|---|---|
-| LoD2, 3D buildings with roof shapes | 21 tiles of 2 km, nearly all buildings; 4,254 in the tile of the town centre, 326405734 | Dormers, windows, chimneys, colours |
+| LoD2, 3D buildings with roof shapes | 24 tiles of 2 km (326365734 is not offered), nearly all buildings; 4,254 in the tile of the town centre, 326405734 | Dormers, windows, chimneys, colours |
 | DGM1, ground, 1 m | 2019, updated 2024 | |
 | DOM1 and bDOM20, surface with roofs and trees, 1 m and 20 cm | August 2024 | Made from images, so weak in shade and under trees |
 | DOP20, aerial photos, 20 cm | 2014, 2016, 2018, 2024, 2026 | 2020 to 2023 exist only in the survey's viewer |
