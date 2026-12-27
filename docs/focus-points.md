@@ -6,6 +6,7 @@ The page opens on Thale today. Each subject is a focus point that is opened from
 |---|---|
 | `main.js` | Start, addresses, language, Sources window |
 | `world.js` | The shared renderer, camera, light, sky, landscape and drawing loop |
+| `trees.js` | All trees: real shapes near the camera, flat pictures further away. `forest([[x, z, height, kind, crown width], …], ground)` also takes single measured trees |
 | `focus.js` | The list of focus points |
 | `thale.js` | The general view, and the panel for places in the landscape |
 | `buildings.js` | The buildings, shared by the general view and the ironworks |
@@ -25,6 +26,6 @@ Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in E
 
 ## Colours
 
-Use the names in `colors.css` for everything on the page: `--brand` for buttons and labels, `--accent` for what is selected, `--card`, `--ink`, `--soft` and `--line` for panels. They are green and white, based on the town's website. Add no other interface colours. Map and chart colours that carry meaning, such as water depth, are free, but check them in light and dark mode.
+Use the names in `colors.css` for everything on the page: `--brand` for buttons and labels, `--accent` for what is selected, `--card`, `--ink`, `--soft` and `--line` for panels. The town's bright green comes first, white second. White text on `--brand` needs `text-shadow: var(--edge)`, bold type and at least 16 px; smaller text goes dark on white. `--accent` is white, so give it an outline in `--brand`. Add no other interface colours. Map and chart colours that carry meaning, such as water depth, are free, but check them in light and dark mode.
 
 Only list a focus point once it has real content.
