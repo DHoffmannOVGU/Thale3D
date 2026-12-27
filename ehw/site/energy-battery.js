@@ -34,7 +34,7 @@ let part = 0, flown = false; // part 1: where the park could stand (energy-sites
 export const sites = () => part === 1, moved = () => { const f = flown; flown = false; return f; }, fly = ms => { flown = true; places.fly(ms); }, close = places.close, step = places.step;
 export function open(scene) { if (part) places.open(scene); else places.close(); }
 export function press(d, draw, box) {
-  if (d.site) return places.press(d.site, draw, box);
+  if (d.site || d.sstep) return places.press(d, draw, box);
   if (d.bpart) { if (part === +d.bpart) return; part = +d.bpart; draw(); box.querySelector('.eb').scrollTop = 0; if (part) fly(); box.querySelector(`[data-bpart="${part}"]`).focus({ preventScroll: true }); return; }
   now[d.bat] = +d.i; draw(); box.querySelector(`[data-bat="${d.bat}"][data-i="${d.i}"]`).focus({ preventScroll: true });
 }

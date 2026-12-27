@@ -6,7 +6,8 @@ Grid of 10 m, files in ENERGY_DATA as for land.py (ov/, wide/ with infrastructur
   dem/cop*.tif     Copernicus DEM GLO-30, https://registry.opendata.aws/copernicus-dem/, heights with trees and houses
 Fields are cut along roads, tracks and water in OpenStreetMap; pieces less than 70 m apart form one site.
 A study for a first look, not a planning proposal: owners, soil quality and free grid capacity are not known.
-The results are figures and squares of 100 m, no outlines of protected areas.
+The results are figures and squares of 100 m, no outlines of protected areas. squares_north_to_south: 0 outside, 1 to 6 the rule
+by which most of a square falls away, 7 left.
 """
 import glob
 import json
@@ -81,18 +82,33 @@ def sees(g, eyes, above, spots):
     return np.array(out)
 
 
+def half(m):
+    """Squares of 100 m of which at least half is left."""
+    k = SQUARE // CELL
+    return m[: m.shape[0] // k * k, : m.shape[1] // k * k].reshape(m.shape[0] // k, k, -1, k).mean((1, 3)) >= 0.5
+
+
 def main():
     g = grid()
     x0, y1 = g["corner"]
-    ok = np.isin(g["cover"], (30, 40, 60)) & g["town"] & ~g["settled"] & ~g["roads"] & ~g["solar"] & ~g["strict"] & (g["buildings"] >= 30) & (g["water"] > 20)
-    ok &= (g["homes"] >= MARGIN) & (g["slope"] <= 15) & ~((g["slope"] > 5) & g["north"])
-    motorway = ok & (g["motorway"] <= 215)
-    ok = binary_opening(ok & ~g["landscape"], np.hypot(*np.mgrid[-2:3, -2:3]) <= 2)  # nothing narrower than 50 m
+    rules = {
+        "open_land": np.isin(g["cover"], (30, 40, 60)) & ~g["settled"],
+        "roads_water_slopes": ~g["roads"] & ~g["solar"] & (g["water"] > 20) & (g["slope"] <= 15) & ~((g["slope"] > 5) & g["north"]),
+        "nature_reserves": ~g["strict"],
+        "landscape_protection": ~g["landscape"],
+        "away_from_homes": (g["homes"] >= MARGIN) & (g["buildings"] >= 30),
+    }
+    motorway = np.logical_and.reduce([g["town"], g["motorway"] <= 215, *(v for k, v in rules.items() if k != "landscape_protection")])
+    left, ok = {"town": g["town"]}, g["town"]
+    for name, rule in rules.items():
+        left[name] = ok = ok & rule
+    ok = binary_opening(ok, np.hypot(*np.mgrid[-2:3, -2:3]) <= 2)  # nothing narrower than 50 m
     part, _ = label(ok)
     area = np.bincount(part.ravel()) * CELL**2 / 1e4
     area[0] = 0
     ok = area[part] >= SMALL
     site, n = label(binary_dilation(ok, np.ones((7, 7))))
+    left["large_areas"] = np.isin(site, [i for i in range(1, n + 1) if ((site == i) & ok).sum() * CELL**2 / 1e4 >= SITE]) & ok
     turn, lines, out = Transformer.from_crs(25832, 4326, always_xy=True).transform, shapely.union_all(g["lines"]), []
     for i in range(1, n + 1):
         m = (site == i) & ok
@@ -104,8 +120,7 @@ def main():
         near = np.array([np.hypot(*(few - h).T).min() for h in g["homes_at"]])
         views = sees(g, g["homes_at"][near < 2000], EYE, few)
         name, km = min(((s, shapely.distance(points, p).min() / 1000) for s, p in g["substations"]), key=lambda s: s[1])
-        k = SQUARE // CELL
-        big = m[: m.shape[0] // k * k, : m.shape[1] // k * k].reshape(m.shape[0] // k, k, -1, k).mean((1, 3)) >= 0.5
+        big = half(m)
         lon, lat = turn(*at.mean(0))
         out.append({
             "lon": round(lon, 4), "lat": round(lat, 4), "ha": round(m.sum() * CELL**2 / 1e4), "ha_300_m_from_homes": round((m & (g["homes"] >= 300)).sum() * CELL**2 / 1e4),
@@ -119,8 +134,12 @@ def main():
         print({k: v for k, v in out[-1].items() if k != "squares_utm32"})
     protected = {"within_200_m_of_motorway_ha": round(motorway.sum() * CELL**2 / 1e4), "of_it_in_landscape_protection_percent": round(100 * float(g["landscape"][motorway].mean()))}
     print(protected)
+    ha = {k: round(m.sum() * CELL**2 / 1e4) for k, m in left.items()}
+    squares = sum(half(m).astype(int) for m in left.values())
+    print(ha)
     with open(os.path.join(HERE, "..", "data", "sites.json"), "w") as f:
-        json.dump({"square_m": SQUARE, "sites": sorted(out, key=lambda s: s["homes_that_see_half"]), "motorway": protected}, f, indent=1, ensure_ascii=False)
+        json.dump({"square_m": SQUARE, "sites": sorted(out, key=lambda s: s["homes_that_see_half"]), "motorway": protected,
+                   "land_left_ha": ha, "corner_utm32": [int(v) for v in g["corner"]], "squares_north_to_south": ["".join(map(str, r)) for r in squares]}, f, indent=1, ensure_ascii=False)
 
 
 if __name__ == "__main__":

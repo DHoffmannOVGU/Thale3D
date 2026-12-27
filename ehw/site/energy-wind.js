@@ -103,20 +103,25 @@ const fill = s => s.replace(/%([a-z])/g, (_, k) => ({ s: winter('roof'), w: wint
 let now = 0, chosen = -1, group = null, mills = [], ring = null;
 const shown = () => now === LAST ? D.places : [];
 
-// ---- the land that is left: squares of 100 m laid over the hills, coloured by step
-let sheet = null, squares = null;
-async function lay() {
-  if (sheet) return; sheet = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, toneMapped: false, fog: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })); sheet.renderOrder = 3; sheet.frustumCulled = false;
-  const { w, h, corners: [a, b, c, d], squares: s } = D.grid, all = new Uint8Array(await bytes(s)), P = [], I = [], known = new Map(); squares = [];
-  const at = (i, j) => { const k = j * (w + 1) + i; if (!known.has(k)) { const u = i / w, v = j / h, q = n => (a[n] * (1 - u) + b[n] * u) * (1 - v) + (c[n] * (1 - u) + d[n] * u) * v, x = q(0), z = q(1); known.set(k, [x, ground(x, z) + 14, z]); } return known.get(k); };
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = all[j * w + i]; if (!v) continue; const n = squares.length * 4; P.push(...at(i, j), ...at(i + 1, j), ...at(i + 1, j + 1), ...at(i, j + 1)); I.push(n, n + 2, n + 1, n, n + 3, n + 2); squares.push(v); }
-  sheet.geometry.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); sheet.geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(squares.length * 16), 4)); sheet.geometry.setIndex(I); tint();
+// ---- the land that is left: squares of 100 m laid over the hills, coloured by step; energy-sites.js uses them too
+export function layer({ w, h, corners: [a, b, c, d], squares: s }) {
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, toneMapped: false, fog: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })), squares = []; mesh.renderOrder = 3; mesh.frustumCulled = false;
+  const ready = bytes(s).then(raw => {
+    const all = new Uint8Array(raw), P = [], I = [], known = new Map();
+    const at = (i, j) => { const k = j * (w + 1) + i; if (!known.has(k)) { const u = i / w, v = j / h, q = n => (a[n] * (1 - u) + b[n] * u) * (1 - v) + (c[n] * (1 - u) + d[n] * u) * v, x = q(0), z = q(1); known.set(k, [x, ground(x, z) + 14, z]); } return known.get(k); };
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = all[j * w + i]; if (!v) continue; const n = squares.length * 4; P.push(...at(i, j), ...at(i + 1, j), ...at(i + 1, j + 1), ...at(i, j + 1)); I.push(n, n + 2, n + 1, n, n + 3, n + 2); squares.push(v); }
+    mesh.geometry.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); mesh.geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(squares.length * 16), 4)); mesh.geometry.setIndex(I);
+  });
+  function tint(step, rules, last) { // squares left are green, those that fall away in this step light, earlier ones dark
+    if (!squares.length) return; const C = mesh.geometry.attributes.color, css = getComputedStyle(document.documentElement), color = k => new THREE.Color(css.getPropertyValue(k).trim()), left = color('--thale-green'), gone = color('--card'), out = color('--thale-forest'), rule = Math.min(step, rules);
+    squares.forEach((v, i) => { const [c, a] = v > rule ? [left, step === last ? .7 : .9] : v === rule && step <= rules ? [gone, .72] : [out, .42]; for (let k = 0; k < 4; k++) C.setXYZW(i * 4 + k, c.r, c.g, c.b, a); });
+    C.needsUpdate = true; W.dirty = true;
+  }
+  return { mesh, ready, tint };
 }
-function tint() {
-  if (!squares) return; const C = sheet.geometry.attributes.color, css = getComputedStyle(document.documentElement), color = k => new THREE.Color(css.getPropertyValue(k).trim()), left = color('--thale-green'), gone = color('--card'), out = color('--thale-forest'), rule = Math.min(now, RULES);
-  squares.forEach((v, i) => { const [c, a] = v > rule ? [left, now === LAST ? .7 : .9] : v === rule && now <= RULES ? [gone, .72] : [out, .42]; for (let k = 0; k < 4; k++) C.setXYZW(i * 4 + k, c.r, c.g, c.b, a); });
-  C.needsUpdate = true; W.dirty = true;
-}
+let sheet = null, laid = false;
+async function lay() { sheet ??= layer(D.grid); await sheet.ready; laid = true; }
+const tint = () => sheet?.tint(now, RULES, LAST);
 
 // ---- the wind areas of the regional plan around Thale, in squares of 60 m on the hills
 let plan = null;
@@ -146,7 +151,7 @@ export function pin(n) {
 }
 function sizes() { const h = innerHeight - 60, k = 34 / h * 2 * Math.tan(cam.fov * Math.PI / 360); for (const m of mills) m.pin.scale.set(k * .76, k, 1); }
 function build() {
-  if (!group) return; group.clear(); if (squares) group.add(sheet); if (now === CATCH) group.add(areas()); mills = []; const m = model();
+  if (!group) return; group.clear(); if (laid) group.add(sheet.mesh); if (now === CATCH) group.add(areas()); mills = []; const m = model();
   shown().forEach(([x, z], i) => {
     const g = new THREE.Group(), rotor = new THREE.Group(); g.position.set(x, ground(x, z) - 2, z); g.rotation.y = FACE;
     for (const q of [m.tower, m.house]) g.add(new THREE.Mesh(q, m.white)); rotor.position.set(0, HUB + 1, -7.5); rotor.add(new THREE.Mesh(m.hub, m.white));
@@ -164,7 +169,7 @@ function mark() {
 let reach = 0;
 export function open(scene) {
   if (group) return; reach = ctl.maxDistance; ctl.maxDistance = 60000; group = new THREE.Group(); scene.add(group); scene.fog = null; build(); // no haze, since the whole municipality is seen from far above
-  lay().then(() => { tint(); if (group) { group.add(sheet); W.dirty = true; } }, e => console.error(e)); W.dirty = true;
+  lay().then(() => { tint(); if (group) { group.add(sheet.mesh); W.dirty = true; } }, e => console.error(e)); W.dirty = true;
 }
 export function close() { if (!group) return; ctl.maxDistance = reach; group.parent.fog = W.fog; group.removeFromParent(); group = null; mills = []; ring = null; chosen = -1; W.dirty = true; }
 export const turning = () => !!group && !still && mills.length > 0;
