@@ -1,0 +1,2 @@
+// Written by energy/tools/falls.py: weirs that the register shows no plant for. fall in m, MWh a year as a rough guide, percent of the need
+export default {"village": {"at": [-46, -239], "fall_m": 3.1, "mwh": 400.0, "need_percent": 0.5}, "town": {"at": [684, -344], "fall_m": 2.0, "mwh": 250.0, "need_percent": 0.3}, "camp": {"at": [1722, -109], "fall_m": 1.8, "mwh": 220.0, "need_percent": 0.3}, "reserve": {"at": [2643, 298], "fall_m": 2.3, "mwh": 300.0, "need_percent": 0.4}};
