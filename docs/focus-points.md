@@ -14,6 +14,8 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `animals.js`, `animals.css` | The animals as a subject: list, texts, sources, camera that follows an animal |
 | `animals-wild.js` | Where each animal lives in the landscape and how it moves; built only when the camera comes near |
 | `animals-kinds.js`, `animals-shape.js` | The animals themselves: `KINDS` holds body, bones, coat and movement of each kind; `animals-shape.js` turns rounded limbs into one smooth skin with fur or feathers |
+| `plants.js`, `plants.css` | The trees, flowers and grasses as a subject: list, texts, months in bloom, sources |
+| `plants-wild.js`, `plants-kinds.js` | Where each plant stands and what it grows on, built only when its page is open; the shapes, `TREES` with leaves of their own and `FLOWERS` made of blades, stalks and balls |
 | `legends.js`, `legends.css` | The legends as a subject: list, texts, sources, and the player for the films |
 | `tales.js` | Which legend belongs to which place; both sides link to each other |
 | `legends-scenes.js` | One film for each legend at its real place: figures, light and camera, all worked out from the time in the film |
@@ -29,6 +31,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `villages.js` | The villages as places on the map |
 | `sights.js`, `sights-heights.js`, `sights-park.js`, `eisalm.js` | The best-known buildings one by one, fetched after the first picture. `sights-kit.js` draws walls, roofs and windows on the surveyed planes in `sights-data.js` (baked by `ehw/tools/survey-buildings/bake.py`) |
 | `sights-plan.js` | Where these buildings stand: `taken(x, z)` for plain houses, `clear(x, z)` for trees, `levelled(x, z, h)` for the land under the theatre |
+| `zoo.js`, `zoo-data.js`, `zoo-land.js` | The Tierpark Hexentanzplatz: enclosures, aviaries, huts and paths; measured trees and the finer ground of the bear forest, baked by `ehw/tools/zoo-bake/bake.py`. Its animals are the entries `zoo…` and `bears` in `animals-wild.js` |
 | `sights-places.js` | These buildings as places on the map |
 | `focus.js` | The list of focus points: subjects, places and tours |
 | `groups.js`, `groups.css` | The use cases: what belongs to each, its page, its teaser on the start page |
@@ -131,6 +134,14 @@ Most visitors use a phone. All phone styles are in `phone.css`, and `phone.js` t
 3. Add its texts and sources to `animals.js`. Its address is `#animals-<id>`. The key figure on the teaser in `groups.js` is the length of the list there, so raise it too.
 
 Only add animals with a source for this area. Never show real nests, dens or roosts of rare animals: place them roughly, and say so in the text.
+
+## Add a plant
+
+1. For a flower, build its shape in `FLOWERS` in `plants-kinds.js`, in metres and true to size; the function gets 0, 1 or 2 for three variants. For a tree, add its crown and leaf to `TREES`.
+2. Give it a place in `PLACES` in `plants-wild.js`: the ground it grows on (`rock`, `leaves`, `grass`, `dry`), how many, and the camera. `glade()` in `trees.js` hides other trees in the way.
+3. Add its texts, months in bloom and sources to `PLANTS` in `plants.js`. Its address is `#plants-<id>`.
+
+Only add plants with a source for this area. Mark rare or protected ones with `shy: true` and place them roughly.
 
 ## Add a legend
 
