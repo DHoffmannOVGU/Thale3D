@@ -13,6 +13,7 @@ The largest focus point is the former ironworks and enamel works, the Eisen- und
 | `ehw/tools/photo-matching/` | Works out where the photographers stood, to place vanished halls |
 | `companies/` | Builds the company map: fetches open place data, joins it and applies the hand review |
 | `docs/focus-points.md` | How the general view works and how to add a focus point |
+| `sources/` | Catalogue of open data on Thale, with fetch script and small results |
 | `docs/data.md` | Where large data lives |
 | `scripts/check.mjs` | Checks before a merge |
 

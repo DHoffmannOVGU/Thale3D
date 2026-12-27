@@ -19,6 +19,9 @@ The project's own code, texts and 3D models: © 2026 Thale 3D contributors, [CC 
 | Boundaries of the municipality and its villages, used to sort the companies | `companies/build.py` | © OpenStreetMap contributors, via Overture Maps | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 | Single facts on companies (is it there, employees, founding year) | `companies/review.txt` | Town of Thale (lists of practices, care homes and housing companies, development plan 2040), Die Deutsche Wirtschaft, Implisense, harz.news, exhibitor list of Schweissen & Schneiden 2025 | Facts only, no text taken over |
 | Colour values of the page | `ehw/site/colors.css` | Website of the town of Thale, stadt.bodetal.de, read on 27 December 2026 | Colours only; the town's coat of arms, logo and typeface are not used |
+| Sun, rain and radar values for Thale, clipped and summed up | `sources/results/` | Deutscher Wetterdienst, Climate Data Center | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Yearly air values of four stations | `sources/results/air.json` | Umweltbundesamt mit Daten der Messnetze der Länder und des Bundes | Credit asked for, no licence named |
+| Emissions and waste reports within 10 km, summed up by year | `sources/results/emissions-register.json` | Umweltbundesamt, PRTR 2007 to 2024, thru.de | No licence named on the pages read |
 | three.js r160 with OrbitControls and BufferGeometryUtils | `ehw/site/vendor/` | © three.js authors | MIT, see `three-LICENSE.txt` |
 
 The photo files carry their credit inside the image file as well. Keep it there.
