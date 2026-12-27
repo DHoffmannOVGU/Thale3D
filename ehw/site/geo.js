@@ -26,6 +26,8 @@ export const fromBode = (x, z) => { let best = 1e9; for (let i = 1; i < BODE.len
 const mean = (P, k) => P.reduce((s, p) => s + p[k], 0) / P.length;
 export const WESTSIDE = HOUSES.filter(P => west(mean(P, 0), mean(P, 1)) && mean(P, 1) > -440);
 HOUSES.splice(0, HOUSES.length, ...HOUSES.filter(P => !WESTSIDE.includes(P)));
+// the valley station of the cable car is modelled in lifts.js
+WESTSIDE.splice(0, WESTSIDE.length, ...WESTSIDE.filter(P => Math.hypot(mean(P, 0) + 346, mean(P, 1) - 332) > 5));
 // the community centre beside St. Petri is missing on the 1930 photo
 export const CENTRE = HOUSES.filter(P => Math.hypot(mean(P, 0) - 50, mean(P, 1) - 304.5) < 5);
 HOUSES.splice(0, HOUSES.length, ...HOUSES.filter(P => !CENTRE.includes(P)));

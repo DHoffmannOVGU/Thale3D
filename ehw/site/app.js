@@ -1,14 +1,17 @@
 import * as THREE from './vendor/three.js';
 import { SRC, ERAS, B, STEPS, UI, PHOTOS } from './data.js';
 import { HOUSES, NEW, RIVER, RAILS, PARKING, PARK, WESTSIDE, CENTRE, west } from './geo.js';
-import { ground, lift } from './terrain.js';
+import { ground } from './terrain.js';
 import { $, root, still, stage, cam, ren, ctl, land, light, W, goto, arrive, follow, outside, size, frame, scene as space } from './world.js';
-import { park, landmarks, trees } from './park.js';
-import { house, detailed, corner1930 } from './houses.js';
-import { dress, skinned, pipes } from './works.js';
+import { small, side, folded } from './phone.js';
+import { trees } from './park.js';
+import { forest } from './trees.js';
+import { corner1930 } from './houses.js';
+import { pipes } from './works.js';
+import { building, marks as landmarks, SHEDS, shed } from './buildings.js';
 import { life as makeLife } from './life.js';
-import { early as makeEarly, hammerworks, enamelworks } from './early.js';
-import { M, F7, hall, mural, loco, track, ribbon, rng, town, area } from './build.js';
+import { early as makeEarly } from './early.js';
+import { M, F7, loco, track, ribbon, rng, town, area } from './build.js';
 import * as machines from './machines.js';
 import { setup } from './prod-kit.js';
 import { VIEWS } from './prod-views.js';
@@ -40,14 +43,14 @@ const within = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i
 HOUSES.splice(0, HOUSES.length, ...HOUSES.filter(P => { const x = P.reduce((s, p) => s + p[0], 0) / P.length, z = P.reduce((s, p) => s + p[1], 0) / P.length; return Math.hypot(x - 485, z + 580) > 45; })); // modelled as the powder metallurgy hall
 const mid = HOUSES.map(P => [P.reduce((s, p) => s + p[0], 0) / P.length, P.reduce((s, p) => s + p[1], 0) / P.length]);
 const PLACES = B.filter(b => !b.park).map(b => [b.p[0], b.p[1], Math.max(b.wdh[0], b.wdh[1]) * .62]);
-const grove = (() => { const rn = rng(1930), l = []; for (let x = -75; x < 260; x += 10) for (let z = 88; z < 400; z += 10) { const X = x + rn() * 7, Z = z + rn() * 7, road = Math.abs(Z - (100 - (X + 40) * .06)) < 7; if (road || west(X, Z) || within(RIVER, X, Z) || within(RIVER, X - 9, Z) || Math.hypot((X + 2) / 50, (Z - 215) / 78) < 1 || Math.hypot(X - 41, Z - 298) < 30 || PLACES.some(p => Math.hypot(p[0] - X, p[1] - Z) < p[2]) || mid.some(p => Math.hypot(p[0] - X, p[1] - Z) < 14)) continue; l.push([X, Z, 9 + rn() * 5]); } return lift(trees(l)); })(); scene.add(grove);
+const grove = (() => { const rn = rng(1930), l = []; for (let x = -75; x < 260; x += 10) for (let z = 88; z < 400; z += 10) { const X = x + rn() * 7, Z = z + rn() * 7, road = Math.abs(Z - (100 - (X + 40) * .06)) < 7; if (road || west(X, Z) || within(RIVER, X, Z) || within(RIVER, X - 9, Z) || Math.hypot((X + 2) / 50, (Z - 215) / 78) < 1 || Math.hypot(X - 41, Z - 298) < 30 || PLACES.some(p => Math.hypot(p[0] - X, p[1] - Z) < p[2]) || mid.some(p => Math.hypot(p[0] - X, p[1] - Z) < 14)) continue; l.push([X, Z, 9 + rn() * 5]); } return trees(l); })(); scene.add(grove);
 let wild; // trees outside the works; those inside the park give way to the mapped ones
-{ const rn = rng(77), n = 1700, tr = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), gm(0x5f7842, { flatShading: true }), n), m = new THREE.Matrix4(), c = new THREE.Color(); let i = 0, guard = 0; const late = [];
+{ const rn = rng(77), n = 1700, keep = [], late = []; let i = 0, guard = 0;
   while (i < n && guard++ < 40000) {
     const w = rn() < .45, x = w ? -480 + rn() * 420 : -480 + rn() * 1700, z = w ? -500 + rn() * 1000 : -900 + rn() * 1500;
     if (west(x, z) || within(YARD, x, z) || within(RIVER, x, z) || within(RIVER, x + 7, z) || within(RIVER, x - 7, z) || Math.abs(z - 38) < 40 && x > 0 || B.some(b => !b.f && Math.hypot(b.p[0] - x, b.p[1] - z) < Math.max(b.wdh[0], b.wdh[1]) * .62) || mid.some(p => Math.abs(p[0] - x) < 13 && Math.abs(p[1] - z) < 13)) continue;
-    const s = 3 + rn() * 4; m.makeScale(s, s * 1.25, s); m.setPosition(x, ground(x, z) + s * .9, z); tr.setMatrixAt(i, m); if (within(PARK.lawn, x, z)) late.push([i, m.clone()]); tr.setColorAt(i, c.setHSL(.22 + rn() * .06, .3, .3 + rn() * .12)); i++;
-  } tr.userData.late = late; tr.count = i; tr.castShadow = true; scene.add(tr); wild = tr; }
+    const v = rn(); (within(PARK.lawn, x, z) ? late : keep).push([x, z, 7 + rn() * 9, v < .4 ? 'oak' : v < .7 ? 'beech' : v < .93 ? 'birch' : 'spruce']); i++;
+  } wild = new THREE.Group(); wild.add(forest(keep, ground), forest(late, ground)); scene.add(wild); }
 // the wooded slope west of the Bode, in every year; the houses there belong to today only
 const recent = town([...WESTSIDE, ...CENTRE], gm(0xe8dfcc), gm(0x9b5a45), ground); scene.add(recent);
 // today's houses, split into shares that appear one after another
@@ -62,20 +65,16 @@ const rails = [...main.map(l => [1862, 2026, track(l)]), [1908, 1992, track([[-1
 rails.forEach(r => scene.add(r[2]));
 
 // halls
-const halls = {}, pick = [], footing = gm(0xa79c88);
-function seat(g, w, d, parts = [[w - .4, d - .4, 0, 0]]) { const c = Math.cos(g.rotation.y), s = Math.sin(g.rotation.y), H = [[0,0],[1,1],[1,-1],[-1,1],[-1,-1]].map(([a, b]) => ground(g.position.x + a * w / 2 * c + b * d / 2 * s, g.position.z - a * w / 2 * s + b * d / 2 * c)), lo = Math.min(...H), hi = Math.max(...H); if (hi < .05) return; const y = lo + (hi - lo) * .6, h = y - lo + 1; g.position.y = y; parts.forEach(([a, b, x, z]) => { const f = new THREE.Mesh(new THREE.BoxGeometry(a, h, b), footing); f.position.set(x, .06 - h / 2, z); f.castShadow = f.receiveShadow = true; g.add(f); }); }
-B.forEach(b => { const g = b.park ? park(b) : b.id === 'forge' ? hammerworks(b) : b.id === 'enamel0' ? enamelworks(b) : detailed(b.id) ? house(b) : skinned(b.id) ? dress(hall(b), b.id) : hall(b); halls[b.id] = g; if (!b.park && !b.f) seat(g, b.wdh[0], b.wdh[1]); g.traverse(o => { if (o.isMesh) { o.userData.id = b.id; pick.push(o); } }); scene.add(g, g.userData.stacks); });
+const halls = {}, pick = [];
+B.forEach(b => { const g = halls[b.id] = building(b); g.traverse(o => { if (o.isMesh) { o.userData.id = b.id; pick.push(o); } }); scene.add(g, g.userData.stacks); });
 land.solid.push(halls.zehn, halls.church, halls.chapel, halls.bodetal); land.leafy.push(halls.park.userData.trees);
-const { church: marks, tower: waterTower } = landmarks(); scene.add(marks, waterTower); seat(marks.children[0], 26, 32, [[27, 10.4, 0, 0], [11, 32.4, .6, .8]]); seat(waterTower.children[0], 11, 11);
+const { church: marks, tower: waterTower } = landmarks(); scene.add(marks, waterTower);
 const corner = corner1930(); scene.add(corner);
-// the sheet mill's dark cross hall at its east end, and the white west gables with RST's name of about 1994
-const front = new THREE.Group(); { const cut = halls.sheet.userData.cut, dark = gm(0x3c4246), white = gm(0xf0efea), s = new THREE.Shape([[-22, 0], [-22, 11], [-11, 16.4], [0, 11], [11, 16.4], [22, 11], [22, 0]].map(p => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(s, { depth: .5, bevelEnabled: false }); g.rotateY(-Math.PI / 2); const f = new THREE.Mesh(g, white); f.position.x = -61; const x = new THREE.Mesh(new THREE.BoxGeometry(36, 14.5, 45), gm(0x5f4a3f)), t = new THREE.Mesh(new THREE.BoxGeometry(37, .8, 46), dark); x.position.set(43.6, 7.25, 0); t.position.set(43.6, 14.8, 0); for (const o of [x, t, f]) o.castShadow = o.receiveShadow = true;
-  const c = document.createElement('canvas'); c.width = 256; c.height = 96; const q = c.getContext('2d'); q.fillStyle = '#f0efea'; q.fillRect(0, 0, 256, 96); q.fillStyle = '#2747a5'; q.font = 'bold 84px sans-serif'; q.textAlign = 'center'; q.fillText('RST', 128, 78); const sign = new THREE.Mesh(new THREE.PlaneGeometry(8, 3), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), roughness: 1 })); sign.material.map.colorSpace = THREE.SRGBColorSpace; sign.rotation.y = -Math.PI / 2; sign.position.set(-61.6, 9.5, -10.5); const gate = new THREE.Mesh(new THREE.BoxGeometry(.6, 5, 5.5), dark); gate.position.set(-61.4, 2.5, -2.5); front.add(f, sign, gate); cut.add(x, t, front); }
-const wall = mural(); wall.rotation.y = Math.PI / 2; wall.scale.set(.8, .8, 1); wall.position.set(11.1, 4.2, 0); halls.engine.userData.shell.add(wall);
+const front = halls.sheet.userData.front, wall = halls.engine.userData.wall;
 const kuh = loco(); kuh.position.set(9.5, 0, 9); halls.museum.add(kuh);
 // filler sheds between the documented halls
-const SKIN = { '-38': 'patch', 104: 'darkbox', 258: 'smart', '-164': 'river', '-9': 'steelS', '-83': 'cream', 212: 'cube', 524: 'block' }, bridge = pipes(); scene.add(bridge);
-const sheds = [[-38,-42,68,80,9,3,'b',1950,1991],[-164,-88,92,18,7,-116,'a',1970,2026],[104,-222,28,30,9,-100,'b',1912,2006],[-6,14,60,16,13,-126,'b',1950,1991],[258,-380,80,50,10,-96,'a',1970,2026],[132,-292,40,18,7,-20,'c',1912,1992],[60,-300,30,14,7,-50,'c',1912,1992],[84,-262,26,16,6,-20,'c',1912,1992],[272,-160,26,18,7,-100,'c',1912,1992],[210,-128,22,16,6,-100,'c',1912,1969],[300,-300,44,16,7,-10,'c',1912,1992],[250,-300,30,18,7,0,'c',1950,1992],[-100,-104,22,12,7,-102,'c',1912,1949],[-9,-55,70,36,16,-104,'b',1901,1949],[-83,-101,27,16,11.6,-105,'b',1950,1991],[212,-137,20,18,13,-100,'b',1970,2006],[524,-204,78,14,10,-115,'b',1970,2006]].map(s => { const g = hall({ id: 'shed', p: [s[0], s[1]], wdh: s.slice(2, 5), rot: s[5], roof: s[1] < -370 ? 'saw' : s[2] === 68 ? 'gable3' : s[2] === 60 ? 'slate' : 'mon', wall: s[1] < -370 ? 'concrete' : s[2] === 60 ? 'plaster' : 'brick', cert: s[6], floors: s[2] === 60 && s[1] > 0 ? 4 : 1 }); if (SKIN[s[0]]) dress(g, SKIN[s[0]]); g.userData.y = s.slice(7); scene.add(g); return g; });
+const bridge = pipes(); scene.add(bridge);
+const sheds = SHEDS.map(s => { const g = shed(s); scene.add(g); return g; });
 // roads, vehicles, stock and people; the early works
 const life = makeLife([...B.filter(b => !b.park).map(b => [halls[b.id], b.y]), ...sheds.map(g => [g, g.userData.y])]), dawn = makeEarly(); scene.add(life.root, dawn.root);
 
@@ -105,7 +104,7 @@ function apply() {
   land.year(year(), !inside, labelsOn && !shot); const y = year(), cutIds = inside === 'mill' ? ['engine', 'bloom'] : inside ? [inside] : [];
   B.forEach(b => { const g = halls[b.id], u = g.userData, on = cutIds.includes(b.id); g.visible = shown(b) && (!inside || on); u.cut.visible = !on; if (u.inner) u.inner.visible = on; u.stacks.children.forEach(c => { const s = c.userData.s; c.visible = !inside && y >= s[3] && y <= s[4]; }); if (b.id === 'engine') u.back.visible = !on; });
   sheds.forEach(g => { g.visible = y >= g.userData.y[0] && y <= g.userData.y[1] && !inside; });
-  kuh.visible = y >= 1993; wall.visible = y >= 2005; ditch.visible = y < 1890; lot.visible = y === 2026 && !inside; north.visible = y >= 1950; recent.visible = y === 2026 && !inside; marks.visible = y >= 1930 && !inside; waterTower.visible = y >= 1985 && !inside; life.show(y, !inside); dawn.show(y, !inside); halls.forge.userData.furnace.visible = y < 1711; bridge.visible = y >= 1963 && y < 1992 && !inside; corner.visible = y >= 1930 && y < 1950 && !inside; grove.visible = y >= 1880 && y < 2026 && !inside; front.visible = y >= 1991; wild.userData.late.forEach(([i, m]) => wild.setMatrixAt(i, y === 2026 ? new THREE.Matrix4().makeScale(0, 0, 0) : m)); wild.instanceMatrix.needsUpdate = true; site.visible = y > 1850; site.material = y > 1994 ? meadow : yard;
+  kuh.visible = y >= 1993; wall.visible = y >= 2005; ditch.visible = y < 1890; lot.visible = y === 2026 && !inside; north.visible = y >= 1950; recent.visible = y === 2026 && !inside; marks.visible = y >= 1930 && !inside; waterTower.visible = y >= 1985 && !inside; life.show(y, !inside); dawn.show(y, !inside); halls.forge.userData.furnace.visible = y < 1711; bridge.visible = y >= 1963 && y < 1992 && !inside; corner.visible = y >= 1930 && y < 1950 && !inside; grove.visible = y >= 1880 && y < 2026 && !inside; front.visible = y >= 1991; wild.children[1].visible = y < 2026; site.visible = y > 1850; site.material = y > 1994 ? meadow : yard;
   homes.forEach((g, i) => { g.visible = i <= era; }); fresh.visible = y > 2000 && !inside; rails.forEach(r => r[2].visible = y >= r[0] && y <= r[1] && !inside);
   if (inside) interior(inside); for (const k in inner) inner[k].g.visible = inside === k; mood();
   smoke.visible = !inside && !certain; smoke.children.forEach(s => { const { b, c } = s.userData; s.visible = alive(b) && y >= c[3] && y <= Math.min(1991, c[4]); });
@@ -114,11 +113,11 @@ function apply() {
 }
 // matched on 1985 or 1994 as well: the chimneys at the patched halls, of the arc furnaces, the central boiler house and the powder hall
 function only30([x, z]) { return ![[-37, -76], [69, -224], [195, -359], [328, -629]].some(p => p[0] === x && p[1] === z); }
-const overview = ms => { era > 3 ? light(190, -270, 620) : light(150, -150, 470); era < 1 ? goto(-92, 2, -66, [.85, .42, .62], 104, ms) : era < 2 ? goto(-62, 0, -44, [.5, .5, 1], 190, ms) : era < 4 ? goto(150, 0, -150, [-.55, .5, .9], 760, ms) : era < 6 ? goto(170, 0, -220, [-.5, .56, .9], 880, ms) : innerWidth > 760 ? goto(150, 0, -75, [-.5, .8, .9], 1080, ms) : goto(130, 0, -85, [-.5, 1, .9], 880, ms); };
+const overview = ms => { era > 3 ? light(190, -270, 620) : light(150, -150, 470); era < 1 ? goto(-92, 2, -66, [.85, .42, .62], 104, ms) : era < 2 ? goto(-62, 0, -44, [.5, .5, 1], 190, ms) : era < 4 ? goto(150, 0, -150, [-.55, .5, .9], 760, ms) : era < 6 ? goto(170, 0, -220, [-.5, .56, .9], 880, ms) : side() ? goto(150, 0, -75, [-.5, .8, .9], 1080, ms) : goto(130, 0, -85, [-.5, 1, .9], 880, ms); };
 // Photo view: the camera takes the fitted position, turn, tilt and focal length, and the photo lies exactly over the frame.
 const img = $('pic');
 function aim() {
-  const [x, y, z, yaw, pit, rol, f] = shot.c, w = stage.clientWidth, h = stage.clientHeight, free = h - $('panel').offsetHeight - 24, k = Math.min(w / shot.w, free / shot.h), pw = shot.w * k, ph = shot.h * k, l = (w - pw) / 2, t = Math.max(0, (free - ph) / 2);
+  const [x, y, z, yaw, pit, rol, f] = shot.c, w = stage.clientWidth, h = stage.clientHeight, q = $('panel'), left = small() && side() ? q.offsetLeft + q.offsetWidth + 8 : 0, free = left ? h : h - q.offsetHeight - 24, k = Math.min((w - left) / shot.w, free / shot.h), pw = shot.w * k, ph = shot.h * k, l = left + (w - left - pw) / 2, t = Math.max(0, (free - ph) / 2);
   const d = new THREE.Vector3(Math.cos(yaw) * Math.cos(pit), Math.sin(pit), Math.sin(yaw) * Math.cos(pit)), r = new THREE.Vector3().crossVectors(d, new THREE.Vector3(0, 1, 0)).normalize(), u = new THREE.Vector3().crossVectors(r, d), c = Math.cos(rol), s = Math.sin(rol);
   const R = r.clone().multiplyScalar(c).addScaledVector(u, s), U = u.clone().multiplyScalar(c).addScaledVector(r, -s);
   cam.position.set(x, y, z); cam.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(R, U, d.negate()));
@@ -151,13 +150,13 @@ function ui() {
   const p = $('panel'); let h;
   if (shot) h = `<div class="row">${PHOTOS.map(q => `<button class="alt" data-y="${q.y}" aria-pressed="${q === shot}">${q.y}</button>`).join('')}<span class="gap"></span><button class="alt" id="mFade" aria-pressed="${!wipe}">${T('fade')}</button><button class="alt" id="mWipe" aria-pressed="${wipe}">${T('wipe')}</button></div><label class="mix"><span>${T('model')}</span><input id="mix" type="range" min="0" max="100" value="${mix}" aria-label="${T('model')} / ${T('pic')}"><span>${T('pic')}</span></label><p>${shot.t[lang]}</p><p class="src"><a href="${SRC[shot.s][1]}" target="_blank" rel="noopener">${T('credit')}</a></p>`;
   else if (stop >= 0) h = stopHTML(stop, lang, year(), B.find(b => b.id === TOUR[stop].b)?.cert === 'c', links);
-  else if (step >= 0) { const s = STEPS[step]; h = `<p class="meta">${T('step')} ${step + 1} ${T('of')} ${STEPS.length} · ${T('year')}</p><h2>${s.n[lang]}</h2><p class="big">${s.k[lang]}</p><div class="row" style="position:static;padding:0;margin:0 0 12px${innerWidth > 760 ? '' : ';flex-wrap:nowrap;overflow-x:auto'}" role="group" aria-label="${lang ? 'Standort' : 'Viewpoint'}">${VIEWS[s.id].map((v, i) => `<button class="alt" style="flex:none" id="spot${i}" data-v="${i}" aria-pressed="${i === view}">${v[0][lang]}</button>`).join('')}</div><p>${s.t[lang]}</p>${links(s.s)}<div class="row"><button id="prev" ${step ? '' : 'disabled'}>${T('prev')}</button><button id="next">${step < STEPS.length - 1 ? T('next') : T('back')}</button></div>`; }
+  else if (step >= 0) { const s = STEPS[step]; h = `<p class="meta">${T('step')} ${step + 1} ${T('of')} ${STEPS.length} · ${T('year')}</p><h2>${s.n[lang]}</h2><p class="big">${s.k[lang]}</p><div class="row" style="position:static;padding:0;margin:0 0 12px${small() ? ';flex-wrap:nowrap;overflow-x:auto' : ''}" role="group" aria-label="${lang ? 'Standort' : 'Viewpoint'}">${VIEWS[s.id].map((v, i) => `<button class="alt" style="flex:none" id="spot${i}" data-v="${i}" aria-pressed="${i === view}">${v[0][lang]}</button>`).join('')}</div><p>${s.t[lang]}</p>${links(s.s)}<div class="row"><button id="prev" ${step ? '' : 'disabled'}>${T('prev')}</button><button id="next">${step < STEPS.length - 1 ? T('next') : T('back')}</button></div>`; }
   else if (sel) { const b = B.find(b => b.id === sel), can = b.inside && year() === 1985 || b.inside === 'mill' && b.id === 'engine' && year() >= 1912; h = `<p class="meta">${span(b)}</p><h2>${nm(b)}</h2>${today(b) ? `<p>${b.now.t[lang]}</p>${b.now.same ? '' : `<p class="lead">${T('before')}: ${b.n[lang]}</p>`}` : ''}<p>${b.t[lang]}</p><p class="cert"><i class="k${b.cert}"></i>${T(b.cert)}</p>${links(today(b) ? [...new Set([...b.now.s, ...b.s])] : b.s)}<div class="row">${can ? `<button id="look">${T('inside')}</button>` : ''}<button id="shut">${T('close')}</button></div>`; }
   else { const e = ERAS[era]; h = `<h2 class="big">${e.fig[lang]}</h2><p class="lead">${e.figl[lang]}</p><p>${e.t[lang]}</p>${links(e.s)}<div class="row"><button id="tStart">${TT.start[lang]}</button>${PHOTOS.some(p => p.era === era) ? `<button id="photo">${T('photo')}</button>` : ''}</div><p class="meta hint">${T('hint')}</p>`; }
   p.innerHTML = h; p.scrollTop = 0;
   $('labels').hidden = false; // widths can only be measured while shown
   $('labels').innerHTML = B.filter(b => shown(b) && (stop < 0 || b.id === TOUR[stop].b)).map(b => `<button class="tag" data-id="${b.id}" ${b.id === sel ? 'aria-pressed="true"' : ''}>${nm(b).split(',')[0]}</button>`).join('');
-  tags = [...$('labels').children].map(el => ({ el, b: B.find(b => b.id === el.dataset.id), w: 0 })); tags.forEach(t => t.w = t.el.offsetWidth); size();
+  tags = [...$('labels').children].map(el => ({ el, b: B.find(b => b.id === el.dataset.id), w: 0 })); tags.forEach(t => { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; }); size();
 }
 let tags = [];
 const hash = h => { try { history.replaceState(null, '', '#' + h); } catch {} };
@@ -190,16 +189,18 @@ ren.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clien
 ren.domElement.addEventListener('pointerup', e => { if (!scene.visible || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || inside || shot || stop >= 0) return; const r = ren.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam); const h = ray.intersectObjects(pick.filter(o => halls[o.userData.id].visible), false)[0]; if (h) select(h.object.userData.id); });
 
 function theme(night) { M.glass.emissiveIntensity = night ? 1.3 : 0; smokeMat.forEach(m => m.color.set(night ? 0x5d6480 : 0x8c8782)); mood(); }
-function fit(w, h) { if (shot) { aim(); return; } const p = $('panel').getBoundingClientRect(), s = stage.getBoundingClientRect(); cam.clearViewOffset(); if (innerWidth > 760) cam.setViewOffset(w, h, -(p.right - s.left) / 2, step < 0 && stop < 0 ? 20 : -30, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2 - 30, w, h); }
+function fit(w, h) { if (shot) { aim(); return; } const p = $('panel').getBoundingClientRect(), s = stage.getBoundingClientRect(); cam.clearViewOffset(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, step < 0 && stop < 0 ? 20 : -30, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2 - 30, w, h); }
 
 /* ---------- loop ---------- */
 const v = new THREE.Vector3();
 function place() {
+  // on phones labels keep a distance, and only a few show until the visitor zooms in
+  const gap = small() ? 9 : 0, most = small() && stop < 0 && cam.position.distanceTo(ctl.target) > 700 ? 5 : 99; let count = 0;
   const w = stage.clientWidth, h = stage.clientHeight, sr = stage.getBoundingClientRect(), used = ['panel', 'eras', 'tools', 'key'].map(k => $(k).getBoundingClientRect()).filter(q => q.width).map(q => [q.left - sr.left, q.top - sr.top, q.right - sr.left, q.bottom - sr.top]), hide = !labelsOn || inside; $('labels').hidden = !!hide; if (!hide) {
     tags.forEach(t => { v.copy(halls[t.b.id].position); v.y += t.b.wdh[2] + 9 + (t.b.lift || 0); t.d = v.distanceTo(cam.position) - (t.b.id === sel ? 1e4 : 0) - (year() === 2026 && t.b.pri ? 5e3 : 0) - t.b.wdh[0]; v.project(cam); t.x = (v.x + 1) / 2 * w; t.y = (1 - v.y) / 2 * h; t.ok = v.z < 1; });
     [...tags].sort((a, b) => a.d - b.d).forEach(t => { let ok = false, r, up = 0, dx = 0;
-      for (const [sx, sy] of year() === 2026 && t.b.pri ? [[0,0],[0,30],[0,60],[.4,0],[-.4,0],[.4,30],[-.4,30],[.4,60],[-.4,60],[0,90],[.4,90],[-.4,90],[0,-44],[-.4,-44],[0,-74]] : [[0,0]]) { up = sy; dx = sx * t.w; r = [t.x + dx - t.w / 2 - 3, t.y - 32 - up, t.x + dx + t.w / 2 + 3, t.y - up]; ok = t.ok && r[0] > 0 && r[2] < w && r[1] > 0 && r[3] < h && (stop >= 0 && innerWidth > 760 || t.y < used[innerWidth > 760 ? 1 : 0][1]) && !used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1]); if (ok) break; }
-      t.el.style.visibility = ok ? '' : 'hidden'; if (ok) { used.push(r); t.el.style.setProperty('--stem', Math.max(0, up + 8) + 'px'); t.el.style.zIndex = Math.max(1, Math.round(t.y - up)); t.el.style.setProperty('--sx', `calc(50% - ${Math.round(dx)}px)`); t.el.style.transform = `translate(${Math.round(t.x + dx - t.w / 2)}px,${Math.round(t.y - 30 - up)}px)`; } }); }
+      for (const [sx, sy] of year() === 2026 && t.b.pri ? [[0,0],[0,30],[0,60],[.4,0],[-.4,0],[.4,30],[-.4,30],[.4,60],[-.4,60],[0,90],[.4,90],[-.4,90],[0,-44],[-.4,-44],[0,-74]] : [[0,0]]) { up = sy; dx = sx * t.w; r = [t.x + dx - t.w / 2 - 3, t.y - t.h - 4 - up, t.x + dx + t.w / 2 + 3, t.y - up]; ok = t.ok && count < most && r[0] > 0 && r[2] < w && r[1] > 0 && r[3] < h && (stop >= 0 && side() || t.y < used[side() ? 1 : 0][1]) && !used.some(u => r[0] < u[2] + gap && r[2] > u[0] - gap && r[1] < u[3] + gap && r[3] > u[1] - gap); if (ok) break; }
+      t.el.style.visibility = ok ? '' : 'hidden'; if (ok) { count++; used.push(r); t.el.style.setProperty('--stem', Math.max(0, up + 8) + 'px'); t.el.style.zIndex = Math.max(1, Math.round(t.y - up)); t.el.style.setProperty('--sx', `calc(50% - ${Math.round(dx)}px)`); t.el.style.transform = `translate(${Math.round(t.x + dx - t.w / 2)}px,${Math.round(t.y - t.h - 2 - up)}px)`; } }); }
 }
 function animate(clock) {
   if (!shot) follow(inside ? .25 : 0); if (inside) { inner[inside].update(clock); ren.shadowMap.needsUpdate = true; }

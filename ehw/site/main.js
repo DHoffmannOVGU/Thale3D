@@ -1,5 +1,6 @@
 // Start of the page: opens the general view of Thale (thale.js) or, by address, one of the focus points listed in focus.js.
-import { $, W, root, store, run, frame, theme } from './world.js';
+import { $, W, root, store, run, frame, theme, size } from './world.js';
+import { folding } from './phone.js';
 import { FOCUS } from './focus.js';
 import thale, { onGo } from './thale.js';
 
@@ -25,5 +26,6 @@ const dlg = $('about'); $('tAbout').onclick = () => { $('aboutBody').innerHTML =
 addEventListener('hashchange', () => open(location.hash.slice(1), 1000));
 addEventListener('keydown', e => { if (e.key === 'Escape' && W.view === thale && !dlg.open && location.hash.length > 1) go(''); });
 
+folding(['home', 'panel'], size);
 theme(); await open(location.hash.slice(1), 0); frame(0);
 window.thale = { W, open, go, frame }; if (!new URLSearchParams(location.search).has('manual')) run();
