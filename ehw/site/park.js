@@ -1,5 +1,5 @@
-// Friedenspark beside the station. Outline, paths, trees, benches and the places of the sculptures come from OpenStreetMap.
-// The height of the water tower is measured (tools/heights). The shapes of the sculptures and the tower are simplified, and the smaller fill-in trees are illustrative.
+// Friedenspark beside the station. Outline, paths, benches and the places of the sculptures come from OpenStreetMap.
+// The trees and the height of the water tower are measured (tools/heights); every year shows the trees of 2024. The shapes of the sculptures and the tower are simplified.
 import * as THREE from './vendor/three.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { petri } from './houses.js';
@@ -7,6 +7,8 @@ import { M, box, cyl, rng } from './build.js';
 import { PARK } from './geo.js';
 import { forest } from './trees.js';
 import { ground, sheet, bands } from './terrain.js';
+import { PARK_TREES } from './tree-heights.js';
+import { measured } from './town-trees.js';
 
 const mat = (color, o) => new THREE.MeshStandardMaterial({ color, roughness: .95, ...o });
 const lawn = mat(0x86a257), gravel = mat(0xd9cba9), kerb = mat(0xa89f8a), asphalt = mat(0x96989a), oak = mat(0x8d6238), stone = mat(0xa9a59b), rubble = mat(0xa58f74);
@@ -63,8 +65,7 @@ export function park(b) {
   // open-air stage in the "Kaffeeloch": gravel floor, retaining wall, rising rows of seats
   at.add(sheet(PARK.stage, gravel, .4)); { const up = ground(133, 224); const a = [120.5, 228.4], c = [144.1, 234.1], L = Math.hypot(c[0] - a[0], c[1] - a[1]), ry = -Math.atan2(c[1] - a[1], c[0] - a[0]); const w = box(L, 1.6, .6, stone, (a[0] + c[0]) / 2, up + .8, (a[1] + c[1]) / 2); w.rotation.y = ry; at.add(w); for (let i = 0; i < 4; i++) { const s = box(L - 5 - i * 3, .45 + i * .4, 1, i % 2 ? stone : rubble, 136 + i * .8 + .5, up + (.45 + i * .4) / 2, 217 - i * 2.4); s.rotation.y = ry; at.add(s); } }
   const things = [[86.4, 176.4], [21.4, 189.4], [36.3, 198.7], [65.7, 175.7]], busy = (x, z) => nearest(x, z)[0] < 4 || things.some(t => Math.hypot(t[0] - x, t[1] - z) < 9) || inside(PARK.stage, x, z) || Math.hypot(x - 39, z - 292) < 24 || Math.hypot(x - 128, z - 293) < 11 || Math.hypot(x - 50, z - 304) < 13 || Math.hypot(x - 45, z - 193) < 11;
-  const rn = rng(1945), list = PARK.trees.map(([x, z]) => [x, z, 13 + rn() * 7]); let guard = 0; while (list.length < PARK.trees.length + 55 && guard++ < 6000) { const x = -60 + rn() * 230, z = 125 + rn() * 215; if (inside(PARK.lawn, x, z) && !busy(x, z) && [[4, 0], [-4, 0], [0, 4], [0, -4]].every(k => inside(PARK.lawn, x + k[0], z + k[1])) && list.every(t => Math.hypot(t[0] - x, t[1] - z) > 8)) list.push([x, z, 7 + rn() * 6]); }
-  const leaves = trees(list); at.add(leaves); b.lift = ground(...b.p);
+  const leaves = forest(measured(PARK_TREES), ground); at.add(leaves); b.lift = ground(...b.p);
   PARK.benches.forEach(([x, z]) => add(bench(0, 0, 0), x, z, Math.PI / 2 - nearest(x, z)[1], 1.25));
   add(sleipnir(), 86.4, 176.4, .35, 1.5); add(norns(), 21.4, 189.4, 0, 1.4); add(serpents(), b.bench[0], b.bench[1], Math.PI / 2 - nearest(...b.bench)[1], 1.5);
   { const s = new THREE.Group(); s.add(box(4, .4, 3, stone, 0, .2, 0), box(1.7, 3.2, .7, stone, 0, 2, 0)); add(s, 36.3, 201, 0); }

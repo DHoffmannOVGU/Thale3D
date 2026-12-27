@@ -5,7 +5,7 @@ import * as THREE from './vendor/three.js';
 import { SRC } from './data.js';
 import { ground } from './terrain.js';
 import { glade } from './trees.js';
-import { $, stage, scene, cam, ctl, land, light, W, follow, outside, ren, root, size, still } from './world.js';
+import { $, stage, scene, cam, ctl, edge, land, light, W, follow, outside, ren, root, size, still } from './world.js';
 import { today } from './thale.js';
 import { folding, folded, side } from './phone.js';
 import { PLACES, build, drop, wind } from './plants-wild.js';
@@ -112,7 +112,7 @@ function plant() {
 }
 function visit(ms) {
   const me = ++turn; wait(true);
-  requestAnimationFrame(() => setTimeout(() => { if (me !== turn) return; const e = plant(), y = here.spot.y; ctl.minDistance = here.d * .4; travel(here.spot.clone().add(e), here.spot.clone(), ms); wait(false);
+  requestAnimationFrame(() => setTimeout(() => { if (me !== turn) return; const e = plant(), y = here.spot.y; edge.set({ near: here.d * .5, tilt: 82, low: .1 }); travel(here.spot.clone().add(e), here.spot.clone(), ms); wait(false);
     const settle = () => { if (me !== turn) return; const [x, z] = PLACES[cur.id].at; if (Math.abs(ground(x, z) - here.y) > .001) { const was = here.spot.y; plant(); const up = here.spot.y - was, f = W.fly; if (f) { f.b.y += up; f.d.y += up; } else { cam.position.y += up; ctl.target.y += up; } } setTimeout(settle, 400); }; setTimeout(settle, 300); }, 0));
 }
 

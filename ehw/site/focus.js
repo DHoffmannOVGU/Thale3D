@@ -10,6 +10,7 @@ import { SRC } from './data.js';
 import { toWorld } from './terrain.js';
 import { VILLAGES } from './villages.js';
 import { BUILDINGS } from './sights-places.js';
+import { MINI } from './mini-places.js';
 
 Object.assign(SRC, {
   stadt: ['Stadt Thale: website, source of the colours', 'https://stadt.bodetal.de/'],
@@ -68,7 +69,7 @@ export const FOCUS = [
     t: ['Hard sandstone, about 80 million years old, tilted upright when the Harz rose. The softer rock around it wore away and left ribs up to 20 m high. Quarrying was banned in 1833, and in 1852 the district administrator protected the rocks. The part near Weddersleben has been a nature reserve since 1935. In September 2026 a public vote made the Teufelsmauer Germany’s Natural Wonder of the Year, with 9,666 of more than 31,700 votes.',
         'Harter Sandstein, rund 80 Millionen Jahre alt, steil gestellt, als sich der Harz hob. Das weichere Gestein ringsum wurde abgetragen, übrig blieben Rippen bis 20 m Höhe. 1833 wurde der Abbau verboten, 1852 stellte der Landrat die Felsen unter Schutz. Der Abschnitt bei Weddersleben ist seit 1935 Naturschutzgebiet. Im September 2026 wurde die Teufelsmauer per Abstimmung Deutschlands Naturwunder des Jahres, mit 9.666 von über 31.700 Stimmen.'], s: ['wunder', 'wmauer', 'digeo', 'lvgeo'],
     real: ['Position, outline and height of the rocks, the ground, paths and single trees come from survey data, seen from above. Ledges, joints and overhangs in the rock faces are made up after photos, and so are the colours of the stone and the kinds of trees.', 'Lage, Umriss und Höhe der Felsen, Gelände, Wege und einzelne Bäume stammen aus Vermessungsdaten, von oben gesehen. Bänke, Klüfte und Überhänge in den Felswänden sind nach Fotos frei gestaltet, ebenso die Farben des Gesteins und die Baumarten.'] },
-  ...BUILDINGS, ...VILLAGES
+  ...BUILDINGS, ...VILLAGES, ...MINI
 ];
 
 // The map with all places (#map), the first stop of the start page. slide: see groups.js

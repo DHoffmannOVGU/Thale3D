@@ -1,0 +1,25 @@
+// The small invented scenes (mini-scenes.js) as places on the map, in the form of the entries in focus.js. mini: true lists them on a page
+// of their own, #mini. at: middle, ring: size, reach: from this distance on the scene is there, high: height of its middle above the ground.
+const REAL = ['Invented, for fun, like a scene on a model railway. Only the place is real.', 'Ausgedacht, zum Spaß, wie eine Szene auf einer Modelleisenbahn. Nur der Ort ist echt.'];
+const scene = (id, at, ring, reach, up, view, n, sub, k, t, more) => ({ id, mini: true, at, ring, reach, up, view, n, sub, k, t, s: [], real: REAL, ...more });
+export const PLACES = [
+  scene('mini-wedding', [-1160, 638], 34, 620, 12, [[.8, .55, .35], 30], ['Wedding on the Roßtrappe', 'Hochzeit auf der Roßtrappe'], ['With a white horse', 'Mit weißem Pferd'], ['“I do!”', '„Ja!“'],
+    ['High above the gorge two people say yes. Wait a moment for the kiss: then the balloons fly. A white horse has turned up as well, nobody knows from where.', 'Hoch über dem Bodetal sagen zwei Ja. Einen Moment Geduld bis zum Kuss, dann fliegen die Ballons. Ein weißes Pferd ist auch erschienen, niemand weiß, woher.']),
+  scene('mini-show', [-333, 996], 48, 560, 24, [[-.62, .78, .3], 58], ['Showtime at the Bergtheater', 'Vorstellung im Bergtheater'], ['Three shows in turn', 'Drei Stücke im Wechsel'], ['Three shows', 'Drei Stücke'],
+    ['Witches dance around the fire, a band turns it up, and an opera ends in a rain of petals. Each show lasts a good minute, then the audience is on its feet and the next one begins.', 'Hexen tanzen ums Feuer, eine Band dreht auf, und eine Oper endet im Blütenregen. Jedes Stück dauert gut eine Minute, dann steht das Publikum, und das nächste beginnt.'], { real: ['The programme is invented and is not that of the theatre. The place and the rows of seats are real.', 'Das Programm ist ausgedacht und nicht das des Theaters. Der Ort und die Sitzreihen sind echt.'] }),
+  scene('mini-fair', [1285, -356], 48, 850, 26, [[.35, .5, .8], 88], ['Fair on the Bleicheplatz', 'Jahrmarkt auf dem Bleicheplatz'], ['Big wheel and carousel', 'Riesenrad und Karussell'], ['All aboard', 'Einsteigen, bitte'],
+    ['Big wheel, carousel and swing ride turn all day long, and the queue at the sweet stall never gets shorter.', 'Riesenrad, Karussell und Kettenflieger drehen sich den ganzen Tag, und die Schlange am Süßigkeitenstand wird nie kürzer.']),
+  scene('mini-match', [2178, -115], 66, 750, 16, [[-.5, .62, -.6], 105], ['Match at the Sportpark', 'Spiel im Sportpark'], ['Eleven against eleven', 'Elf gegen elf'], ['Green v white', 'Grün gegen Weiß'],
+    ['Green plays white, and the ball never rests. Nobody has kept count of the score.', 'Grün spielt gegen Weiß, und der Ball ruht nie. Den Spielstand hat niemand mitgezählt.']),
+  scene('mini-cat', [816, -160], 26, 520, 14, [[-.25, .5, .85], 46], ['Cat in the tree', 'Katze im Baum'], ['The fire brigade is there', 'Die Feuerwehr ist da'], ['Rescue under way', 'Rettung läuft'],
+    ['A ginger cat sits at the top of the tree in front of the town hall and does not think of coming down. Half the town is watching.', 'Eine rote Katze sitzt oben im Baum vor dem Rathaus und denkt nicht daran herunterzukommen. Die halbe Stadt schaut zu.']),
+  scene('mini-ducks', [604, -346], 75, 560, 10, [[-.3, .8, .6], 88], ['Duck race on the Bode', 'Entenrennen auf der Bode'], ['At the Friedensbrücke', 'An der Friedensbrücke'], ['140 at the start', '140 am Start'],
+    ['140 yellow rubber ducks race down the river and under the Friedensbrücke. They are drawn far too big, so that you can cheer for one of them.', '140 gelbe Gummienten schwimmen um die Wette, unter der Friedensbrücke hindurch. Sie sind viel zu groß gezeichnet, damit man eine anfeuern kann.']),
+  scene('mini-witches', [-880, 1105], 75, 900, 45, [[.72, .3, .62], 95], ['Witches in the air', 'Hexen in der Luft'], ['Above the Hexentanzplatz', 'Über dem Hexentanzplatz'], ['Flight practice', 'Flugstunde'],
+    ['Nine witches practise flying in formation above the Hexentanzplatz. The last one is still learning.', 'Neun Hexen üben über dem Hexentanzplatz den Formationsflug. Die letzte lernt es noch.'], { high: 32, lift: 28 }),
+  scene('mini-balloons', [250, 480], 420, 1900, 190, [[.3, .3, .9], 620], ['Balloons over Thale', 'Ballons über Thale'], ['And paragliders by the gorge', 'Und Gleitschirme am Bodetal'], ['Up and away', 'Leinen los'],
+    ['Four hot-air balloons drift slowly over the town, and paragliders circle beside the Hexentanzplatz.', 'Vier Heißluftballons treiben langsam über die Stadt, und neben dem Hexentanzplatz kreisen Gleitschirme.'], { high: 240, lift: 190 }),
+  // not on the list: visitors have to find it
+  scene('mini-secret', [2880, -600], 34, 700, 26, [[.6, .3, .75], 60], ['Well, well', 'Na so was'], ['You found it', 'Gefunden'], ['You found it!', 'Gefunden!'], ['We cannot explain this one either.', 'Das können wir uns auch nicht erklären.'], { high: 14, secret: true })
+];
+export const MINI = PLACES.filter(p => !p.secret);

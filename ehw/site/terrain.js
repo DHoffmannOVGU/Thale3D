@@ -5,6 +5,7 @@
 import * as THREE from './vendor/three.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { LEVELS, MORE, ROADS, RAILS2, WATERS, ROCKS } from './terrain-data.js';
+import { wood } from './tree-heights.js';
 import { west, WESTSIDE, RIVER } from './geo.js';
 import { bytes } from './unpack.js';
 import { plain } from './paved.js';
@@ -115,17 +116,17 @@ function woods(small) {
   const before = { hexe: new THREE.Group(), ross: new THREE.Group() }; // trees that had to go when a lift was built
   const lists = [0, 1, 2, 3, 4, 5].map(() => [[], []]); // each: near the works (casts shadows), further out
   const bode = []; for (let i = 0; i < RIVER.length; i++) { const a = RIVER[i], b = RIVER[(i + 1) % RIVER.length], n = Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / 8); for (let k = 0; k < n; k++) bode.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } const wet = new Set(bode.flatMap(p => [-1, 0, 1].flatMap(i => [-1, 0, 1].map(j => Math.round(p[0] / 8 + i) + ',' + Math.round(p[1] / 8 + j)))));
-  // rows: spacing, from, to (metres from the works), mean tree height. The outer rows stand wider apart, with broader crowns.
+  // rows: spacing, from, to (metres from the works), mean tree height where none is measured (tree-heights.js). The outer rows stand wider apart, with broader crowns.
   // the steps that fill the groups; they take a while, so the start page runs them after the first picture (see world.js)
-  const rows = [[11, 0, 1250, 21], [15, 1250, 2100, 23], [23, 2100, 3190, 26]].map(([d, r0, r1, h0], ring) => () => { if (small) d *= 1.3; for (let gx = -r1; gx < r1; gx += d) for (let gz = -r1; gz < r1; gz += d) { const x = gx + rn() * d * .8, z = gz + rn() * d * .8, m = Math.max(Math.abs(x), Math.abs(z)), s = .78 + rn() * .45; if (m < r0 || m > r1) continue;
+  const rows = [[11, 0, 1250, 19], [15, 1250, 2100, 19], [23, 2100, 3190, 19]].map(([d, r0, r1, h0], ring) => () => { if (small) d *= 1.3; for (let gx = -r1; gx < r1; gx += d) for (let gz = -r1; gz < r1; gz += d) { const x = gx + rn() * d * .8, z = gz + rn() * d * .8, m = Math.max(Math.abs(x), Math.abs(z)), s = .78 + rn() * .45; if (m < r0 || m > r1) continue;
     const c = cover(x, z), w = west(x, z), y = ground(x, z); if (Math.abs(flatland(x, z)) < .01 && !w || wet.has(Math.round(x / 8) + ',' + Math.round(z / 8)) || inWall(x, z) || inside(RIVER, x, z) || Math.abs((x + 164) * -.438 + (z + 88) * .899) < 52 && Math.abs((x + 164) * .899 + (z + 88) * .438) < 17) continue;
     if (inside(TENDED, x, z) || clear(x, z)) continue; const water = onRiver(x, z); if (water && water.d < 5) continue; const steep = ring < 2 ? Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8 : 0; if (steep > .95 && rn() < .75) continue;
     const h = w && homes.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]), lost = c <= 2 && cleared(x, z), list = c === 1 && !h ? OPEN(x, z) ? 2 : 0 : w && x > -700 && (c === 4 || h) ? 1 : -1;
     if (lost && c === 2 && !h && !onStreet(x, z)) lists[5][ring ? 1 : 0].push([x, z, h0 * s * 1.12, 'spruce', d * .62 * (ring < 2 ? s : 1)]); // open on the land cover map of 2021 already
     if (list < 0) continue;
-    const high = Math.max(0, y - 80), any = rn() < .08 + high / 480 ? 'spruce' : steep > .7 && rn() < .4 || rn() < .06 ? 'birch' : rn() < .62 - high / 700 ? 'oak' : 'beech', k = lost && list === 0 ? 'spruce' : any, tall = h0 * s * (steep > .5 ? .72 : 1) * (k === 'spruce' ? 1.12 : k === 'birch' ? .85 : 1);
+    const high = Math.max(0, y - 80), any = rn() < .08 + high / 480 ? 'spruce' : steep > .7 && rn() < .4 || rn() < .06 ? 'birch' : rn() < .62 - high / 700 ? 'oak' : 'beech', k = lost && list === 0 ? 'spruce' : any, high0 = lost ? 0 : wood(x, z), tall = (high0 ? high0 * .92 * s : h0 * s * (steep > .5 ? .72 : 1)) * (k === 'spruce' ? 1.12 : k === 'birch' ? .85 : 1);
     if (onStreet(x, z)) continue; const lift = list === 0 && underLift(x, z, y + tall); if (list === 1 && underLift(x, z, y + tall)) continue;
-    lists[lift ? lift === 'hexe' ? 3 : 4 : lost && list === 0 ? 5 : list][ring ? 1 : 0].push([x, z, tall, k, d * (k === 'spruce' ? .62 : k === 'birch' ? .72 : 1.05) * (ring < 2 ? s : 1)]); } });
+    lists[lift ? lift === 'hexe' ? 3 : 4 : lost && list === 0 ? 5 : list][ring ? 1 : 0].push([x, z, tall, k, Math.max(k === 'spruce' ? 0 : tall * .46, d * (k === 'spruce' ? .62 : k === 'birch' ? .72 : 1.05) * (ring < 2 ? s : 1))]); } });
   const plant = lists.flatMap((l, i) => l.map((t, far) => () => { if (t.length) [all, young, later, before.hexe, before.ross, gone][i].add(far ? forest(t, ground, { shadow: false }) : settle(forest(t, ground))); }));
   all.add(young, later, before.hexe, before.ross, gone, stand); return { all, young, later, gone, before, rest: [...rows, ...plant] };
 }
@@ -137,9 +138,9 @@ function outskirts() {
     l.forEach((h, i) => set(wall, i, h, -3, h[5] + 3, 0, h[6] ? 0xd3cec2 : W[Math.floor(rn() * 5)])); pit.forEach((h, i) => set(roof, i, h, h[5], h[7], .8, R[Math.floor(rn() * 5)])); const u = new THREE.Group(); u.add(wall, roof); u.userData = { y: +y, part }; g.add(u); }
   return g;
 }
-// Small outcrops mapped in OpenStreetMap; their heights are assumed. The Teufelsmauer itself is in wall.js.
+// Small outcrops mapped in OpenStreetMap. Those near the works stand 8 to 16 m above the smoothed ground, measured in the laser scan (tools/heights); the other heights are assumed. The Teufelsmauer itself is in wall.js.
 function ribs() {
-  const geos = ROCKS.filter(r => !inWall(r[0], r[1])).map((r, k) => { const P = []; for (let i = 0; i < r.length; i += 2) P.push(new THREE.Vector2(r[i], -r[i + 1])); const A = Math.abs(THREE.ShapeUtils.area(P)), big = A > 900, top = big ? 17 : 6, g = new THREE.ExtrudeGeometry(new THREE.Shape(P), { depth: 1, steps: 2, bevelEnabled: false }); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); p.setY(i, ground(x, z) + (y < .01 ? -6 : y * top * (.45 + .9 * noise(x / 9 + k, z / 9)))); } g.deleteAttribute('uv'); g.computeVertexNormals(); return g; });
+  const geos = ROCKS.filter(r => !inWall(r[0], r[1])).map((r, k) => { const P = []; for (let i = 0; i < r.length; i += 2) P.push(new THREE.Vector2(r[i], -r[i + 1])); const A = Math.abs(THREE.ShapeUtils.area(P)), big = A > 900, near = Math.max(Math.abs(r[0]), Math.abs(r[1])) < 3190, top = near ? r[0] < -730 && r[1] > 700 ? 17 : 9 : big ? 17 : 6, g = new THREE.ExtrudeGeometry(new THREE.Shape(P), { depth: 1, steps: 2, bevelEnabled: false }); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); p.setY(i, ground(x, z) + (y < .01 ? -6 : y * top * (.45 + .9 * noise(x / 9 + k, z / 9)))); } g.deleteAttribute('uv'); g.computeVertexNormals(); return g; });
   const o = new THREE.Mesh(mergeGeometries(geos), std(0xa79c86, { flatShading: true })); o.castShadow = true; return o;
 }
 const PLACES = [['Brocken 1141 m', 10.6156, 51.7991, 90], ['Hexentanzplatz 454 m', 11.0252, 51.7328, 55], ['Roßtrappe 403 m', 11.0187, 51.7352, 45], ['Teufelsmauer', 11.0835, 51.7577, 50], ['Viktorshöhe', 11.0689, 51.6836, 60], ['Quedlinburg', 11.147, 51.789, 60], ['Blankenburg', 10.955, 51.79, 60], ['Halberstadt', 11.05, 51.895, 80]];
@@ -191,7 +192,7 @@ export function landscape(small) {
     solid: [], // further groups to cut open in photo views
     leafy: [], // those of them that are trees
     // Keeps the camera above the land
-    keep(cam) { if (dug) dig(null); const y = ground(cam.position.x, cam.position.z) + 4; if (cam.position.y < y) cam.position.y = y; },
+    keep(cam, low = 4) { if (dug) dig(null); const y = ground(cam.position.x, cam.position.z) + low; if (cam.position.y < y) cam.position.y = y; },
     // Photo views: a fitted camera can lie inside the hillside. Then the slope in front of it is lowered to a ramp, and the trees and houses on it are hidden.
     open(cam) { const p = cam.position, y = p.y - ground(p.x, p.z); if (dug) dig(null); if (y < 1) dig(cam); else if (y < 16) thin(cam); } };
   // A camera just above the ground: only the trees that would block the lens are hidden

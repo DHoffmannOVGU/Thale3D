@@ -9,8 +9,10 @@ import { areas } from './areas.js';
 import { sights } from './sights-plan.js';
 import { streets } from './streets.js';
 import { yard } from './yard.js';
+import { townTrees } from './town-trees.js';
 import { gardens } from './gardens.js';
 import { small } from './phone.js';
+import { limits } from './limits.js';
 
 export const $ = id => document.getElementById(id), root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
@@ -18,7 +20,8 @@ export const store = { get: k => { try { return localStorage.getItem(k); } catch
 export const stage = $('stage'), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 1, 90000);
 export const ren = new THREE.WebGLRenderer({ antialias: true }); ren.setPixelRatio(Math.min(devicePixelRatio, 2)); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false; ren.localClippingEnabled = true; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.12; stage.prepend(ren.domElement);
 ren.domElement.setAttribute('aria-hidden', 'true');
-export const ctl = new OrbitControls(cam, ren.domElement); ctl.enableDamping = !still; ctl.dampingFactor = .08; ctl.maxPolarAngle = 1.5; ctl.minDistance = 8; ctl.maxDistance = 17000; ctl.zoomToCursor = true;
+export const ctl = new OrbitControls(cam, ren.domElement); ctl.enableDamping = !still; ctl.dampingFactor = .08; ctl.maxDistance = 17000; ctl.zoomToCursor = true;
+export const edge = limits(ctl); // how close, flat and low people can move the camera
 const hemi = new THREE.HemisphereLight(0xffffff, 0x8a8468, 1.5), sun = new THREE.DirectionalLight(0xfff0d8, 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .5; scene.add(hemi, sun, sun.target);
 export function light(x, z, r, dx = .55, dz = .75, y = 0) { sun.position.set(x + r * dx, y + r * .95, z + r * dz); sun.target.position.set(x, y, z); const c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = r * 3; c.updateProjectionMatrix(); ren.shadowMap.needsUpdate = true; }
 plant(ren); ren.domElement.addEventListener('webglcontextrestored', () => { plant(ren); W.dirty = true; }); // pictures for the far trees
@@ -27,6 +30,7 @@ export const moving = motion(land); scene.add(moving.g); land.solid.push(moving.
 export const wide = areas(land, ren); scene.add(wide.g); const famous = new THREE.Group(), known = sights(famous, () => { ren.shadowMap.needsUpdate = W.dirty = true; }); scene.add(famous); land.solid.push(famous); // the best-known buildings
 export const paving = streets(wide); scene.add(paving.g); land.solid.push(paving.g); // carriageways, footways and lamps near the camera
 yard(land, () => { ren.shadowMap.needsUpdate = W.dirty = true; }).catch(e => console.error(e)); // the works yard of today
+townTrees(land);
 export const plots = gardens(wide); scene.add(plots.g); land.solid.push(plots.g); // garden walls, hedges and fences near the camera
 const far = (y, open) => { wide.year(y, open); paving.year(y, open); plots.year(y, open); known.year(y, open); }; land.also = far; // wide: the villages of the town
 
@@ -39,11 +43,11 @@ export const later = f => { todo.push(f); }, busy = () => todo.length > 0, finis
 export function fill() { if (filling || !todo.length) return; filling = true; setTimeout(() => { filling = false; for (const end = performance.now() + 30; todo.length && performance.now() < end;) todo.shift()(); ren.shadowMap.needsUpdate = W.dirty = true; fill(); }, 20); }
 export function goto(tx, ty, tz, dir, dist, ms = 1400) { const t = new THREE.Vector3(tx, ty, tz), k = cam.aspect < 1 ? Math.min(1.75, 1.15 / cam.aspect) : 1, p = t.clone().add(new THREE.Vector3(...dir).normalize().multiplyScalar(dist * k)); if (still || !ms) { cam.position.copy(p); ctl.target.copy(t); W.fly = null; W.dirty = true; } else W.fly = { a: cam.position.clone(), b: p, c: ctl.target.clone(), d: t, s: performance.now(), ms }; }
 export const arrive = () => { const f = W.fly; if (f) { cam.position.copy(f.b); ctl.target.copy(f.d); W.fly = null; W.dirty = true; } }; // ends a flight at once
-export const outside = () => { ctl.minDistance = 8; cam.layers.set(0); scene.background = W.sky; scene.fog = W.fog; };
+export const outside = () => { edge.set(); cam.layers.set(0); scene.background = W.sky; scene.fog = W.fog; };
 
 export function theme() {
   const t = root.dataset.theme, night = t === 'dark' || !t && matchMedia('(prefers-color-scheme: dark)').matches, haze = night ? 0x1c2c4c : 0xcfe0e6; W.night = night; W.sky = new THREE.Color(haze); W.fog = new THREE.FogExp2(haze, 4.2e-5);
-  land.sky(haze, night ? 0x0b142b : 0x86b7d6); hemi.intensity = night ? .75 : 1.5; hemi.color.set(night ? 0x8fa8dd : 0xffffff); sun.intensity = night ? 1.1 : 3; sun.color.set(night ? 0xa9c0ff : 0xfff0d8); outside(); paving.night(night); W.view?.theme?.(night); W.dirty = true;
+  land.sky(haze, night ? 0x0b142b : 0x86b7d6); hemi.intensity = night ? .75 : 1.5; hemi.color.set(night ? 0x8fa8dd : 0xffffff); sun.intensity = night ? 1.1 : 3; sun.color.set(night ? 0xa9c0ff : 0xfff0d8); outside(); paving.night(night); moving.small.night(night); W.view?.theme?.(night); W.dirty = true;
 }
 new MutationObserver(theme).observe(root, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
 
@@ -57,7 +61,7 @@ export function frame(dt) {
   const d = cam.getWorldDirection(dir), head = Math.atan2(d.x, -d.z); $('needle').style.transform = `rotate(${(Math.PI / 6 - head)}rad)`; // true north lies 30° clockwise of -z
 }
 // Keeps the camera above the land and the near plane in proportion to the distance; near is fixed inside halls.
-export function follow(near) { ctl.update(); if (!near) land.keep(cam); const n = near || Math.max(1, Math.min(40, cam.position.distanceTo(ctl.target) * .02)); if (Math.abs(cam.near / n - 1) > .1) { cam.near = n; cam.updateProjectionMatrix(); } }
+export function follow(near) { ctl.update(); if (!near) { land.keep(cam, edge.low); edge.note(); } const n = near || Math.max(1, Math.min(40, cam.position.distanceTo(ctl.target) * .02)); if (Math.abs(cam.near / n - 1) > .1) { cam.near = n; cam.updateProjectionMatrix(); } }
 ctl.addEventListener('change', () => { W.dirty = true; });
 ren.domElement.addEventListener('pointerdown', () => { W.fly = null; }); ren.domElement.addEventListener('wheel', () => { W.fly = null; }, { passive: true });
 // A view with moving parts sets live. Every other one is drawn only when something changes or when a lift, the train or the river moves
