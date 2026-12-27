@@ -17,19 +17,28 @@ def main():
     T_=STRtree([h[0] for h in H]); print('survey buildings near Thale',len(H)); used=set()
     def under(P): # survey buildings that mostly stand inside an outline, and the share of it they cover
         l=[int(k) for k in T_.query(P) if H[k][0].intersection(P).area>.45*H[k][0].area]; return l,sum(H[k][0].intersection(P).area for k in l)/max(P.area,1)
-    def part_of(P): # the survey building that this outline is only a part of
-        l=[(H[k][0].intersection(P).area/P.area,int(k)) for k in T_.query(P)]; return [max(l)[1]] if l and max(l)[0]>.6 else []
+    def part_of(P): # the survey buildings that this outline is only a part of: the map often splits what the survey draws as one, or the other way round
+        l=[(H[k][0].intersection(P).area/P.area,int(k)) for k in T_.query(P)]; return [k for a,k in l if a>.2] if sum(a for a,_ in l)>.6 else []
+    def cut(P,l): # their roof faces, cut to the outline
+        out=[]
+        for q in (q for k in l for q in H[k][2]):
+            (a,b,c),*_=np.linalg.lstsq(np.column_stack([q[:,:2]-q[0,:2],np.ones(len(q))]),q[:,2],rcond=None)
+            for g in parts(Polygon(q[:,:2]).buffer(0).intersection(P)):
+                if g.geom_type!='Polygon' or g.area<.5: continue
+                r=np.array(g.exterior.coords)[:-1]; out.append(simple(np.column_stack([r,(r-q[0,:2])@[a,b]+c])))
+        return out
     def size(l): # eaves, height of the roof above them
         F=[q for k in l for q in H[k][2]]; w=[area(q)+.1 for q in F]; top=np.average([q[:,2].max() for q in F],weights=w); low=np.average([q[:,2].min() for q in F],weights=w)
         return (low,top-low) if np.average([slope(q) for q in F],weights=w)>9 else (np.average([q[:,2].mean() for q in F],weights=w),0)
     # houses drawn from outlines (build.js town())
-    rec=[]; n=0; outl=[Polygon(p).buffer(0) for p in J['p']]
+    rec=[]; n=split=0; outl=[Polygon(p).buffer(0) for p in J['p']]
     for p,P in zip(J['p'],outl):
-        l,cov=under(P); 
-        if cov<.5: continue
-        n+=1; used|=set(l); cx,cz=np.mean([q[0] for q in p]),np.mean([q[1] for q in p]); F=[q for k in l for q in H[k][2]]; rec+=[*p[0],*p[1],len(F)]
+        l,cov=under(P); F=[q for k in l for q in H[k][2]]
+        if cov<.5: l=part_of(P); F=cut(P,l); split+=len(F)>0
+        if not F: continue
+        n+=1; used|=set(l); cx,cz=np.mean([q[0] for q in p]),np.mean([q[1] for q in p]); rec+=[*p[0],*p[1],len(F)]
         for q in F: rec+=[len(q)]+[round(v*10) for r in q for v in (r[0]-cx,r[1]-cz,r[2])]
-    print('outlines',len(outl),'with survey roofs',n)
+    print('outlines',len(outl),'with survey roofs',n,'of them cut from a larger building',split)
     # simple houses (terrain.js outskirts()): same order as MORE; -1: not in the survey
     M_=np.frombuffer(zlib.decompress(base64.b64decode(J['more'])),'<i2').reshape(-1,5); hs=[]; m=0; near={}
     for x,z,w_,d_,t in M_:

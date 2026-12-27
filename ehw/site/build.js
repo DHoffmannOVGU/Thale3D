@@ -137,13 +137,13 @@ export function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 
 // drawn in towards the middle, and large ones a flat roof. Roof and wall colours vary; windows are regular.
 // Surveyed roof faces of a house, by the first two corners of its outline: points in metres from the middle of the outline and the ground
 const faces = new Map(); { const a = new Int16Array(await bytes(ROOFS)); for (let i = 0; i < a.length;) { const key = a.slice(i, i + 4).join(), F = []; let n = a[i + 4]; i += 5; while (n--) { const p = []; let m = a[i++]; while (m--) { p.push([a[i] / 10, a[i + 2] / 10, a[i + 1] / 10]); i += 3; } F.push(p); } faces.set(key, F); } }
-// Draws such a house: roof faces, and a wall under every edge that no second face shares
+// Draws such a house: roof faces, and a wall under every edge that no second face shares or runs along
 function surveyed(F, cx, cz, flat, tri, wall, wc, w, roof, rc, r, win) {
-  const id = (p, q) => { const a = p.join(), b = q.join(); return a < b ? a + ';' + b : b + ';' + a; }, edges = new Map(), at = (p, y = p[1]) => [cx + p[0], y, cz + p[2]]; F.forEach(p => p.forEach((q, i) => { const k = id(q, p[(i + 1) % p.length]); edges.set(k, (edges.get(k) || 0) + 1); }));
-  for (let p of F) {
-    let A = 0; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; A += a[0] * b[2] - b[0] * a[2]; }); if (A < 0) p = [...p].reverse(); const ys = p.map(q => q[1]), low = Math.min(...ys), level = Math.max(...ys) - low < .5;
+  const id = (p, q) => { const a = p.join(), b = q.join(); return a < b ? a + ';' + b : b + ';' + a; }, edges = new Map(), at = (p, y = p[1]) => [cx + p[0], y, cz + p[2]], joined = (p, a, b) => [.1, .5, .9].every(t => { const m = a.map((v, i) => v + (b[i] - v) * t); return F.some(q => q !== p && q.some((c, i) => { const d = q[(i + 1) % q.length].map((v, j) => v - c[j]), u = Math.max(0, Math.min(1, m.reduce((s, v, j) => s + (v - c[j]) * d[j], 0) / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2 || 1))); return Math.hypot(...m.map((v, j) => v - c[j] - d[j] * u)) < .3; })); }); F.forEach(p => p.forEach((q, i) => { const k = id(q, p[(i + 1) % p.length]); edges.set(k, (edges.get(k) || 0) + 1); }));
+  for (const face of F) {
+    let A = 0, p = face; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; A += a[0] * b[2] - b[0] * a[2]; }); if (A < 0) p = [...p].reverse(); const ys = p.map(q => q[1]), low = Math.min(...ys), level = Math.max(...ys) - low < .5;
     for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(p.map(q => new THREE.Vector2(q[0], q[2])), [])) { const n = (p[j][0] - p[i][0]) * (p[k][2] - p[i][2]) - (p[j][2] - p[i][2]) * (p[k][0] - p[i][0]); tri(roof, rc, level ? flat : r, at(p[i]), at(p[n > 0 ? k : j]), at(p[n > 0 ? j : k])); }
-    p.forEach((a, i) => { const b = p[(i + 1) % p.length]; if (edges.get(id(a, b)) > 1) return; tri(wall, wc, w, at(a, 0), at(a), at(b, 0)); tri(wall, wc, w, at(b, 0), at(a), at(b));
+    p.forEach((a, i) => { const b = p[(i + 1) % p.length]; if (edges.get(id(a, b)) > 1 || joined(face, a, b)) return; tri(wall, wc, w, at(a, 0), at(a), at(b, 0)); tri(wall, wc, w, at(b, 0), at(a), at(b));
       const L = Math.hypot(b[0] - a[0], b[2] - a[2]), h = Math.min(a[1], b[1]); if (L < 4 || h < 2.4 || !win) return; const dx = (b[0] - a[0]) / L, dz = (b[2] - a[2]) / L, m = Math.floor(L / 3.2), fl = Math.max(1, Math.round(h / 3)); for (let f = 0; f < fl; f++) for (let j = 0; j < m; j++) { const s = L * (j + .5) / m, y = h / fl * (f + .32), t = h / fl * .46, u = e => [cx + a[0] + dx * (s + e) + dz * .06, cz + a[2] + dz * (s + e) - dx * .06], [x0, z0] = u(-.5), [x1, z1] = u(.5); win.push(x0, y, z0, x0, y + t, z0, x1, y, z1, x1, y, z1, x0, y + t, z0, x1, y + t, z1); } });
   }
 }
