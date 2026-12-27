@@ -1,14 +1,16 @@
 import * as THREE from './vendor/three.js';
 import { SRC, ERAS, B, STEPS, UI, PHOTOS } from './data.js';
 import { HOUSES, NEW, RIVER, RAILS, PARKING, PARK, WESTSIDE, CENTRE, west } from './geo.js';
-import { ground, lift } from './terrain.js';
+import { ground } from './terrain.js';
 import { $, root, still, stage, cam, ren, ctl, land, light, W, goto, arrive, follow, outside, size, frame, scene as space } from './world.js';
-import { park, landmarks, trees } from './park.js';
-import { house, detailed, corner1930 } from './houses.js';
-import { dress, skinned, pipes } from './works.js';
+import { trees } from './park.js';
+import { forest } from './trees.js';
+import { corner1930 } from './houses.js';
+import { pipes } from './works.js';
+import { building, marks as landmarks, SHEDS, shed } from './buildings.js';
 import { life as makeLife } from './life.js';
-import { early as makeEarly, hammerworks, enamelworks } from './early.js';
-import { M, F7, hall, mural, loco, track, ribbon, rng, town, area } from './build.js';
+import { early as makeEarly } from './early.js';
+import { M, F7, loco, track, ribbon, rng, town, area } from './build.js';
 import * as machines from './machines.js';
 import { setup } from './prod-kit.js';
 import { VIEWS } from './prod-views.js';
@@ -40,14 +42,14 @@ const within = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i
 HOUSES.splice(0, HOUSES.length, ...HOUSES.filter(P => { const x = P.reduce((s, p) => s + p[0], 0) / P.length, z = P.reduce((s, p) => s + p[1], 0) / P.length; return Math.hypot(x - 485, z + 580) > 45; })); // modelled as the powder metallurgy hall
 const mid = HOUSES.map(P => [P.reduce((s, p) => s + p[0], 0) / P.length, P.reduce((s, p) => s + p[1], 0) / P.length]);
 const PLACES = B.filter(b => !b.park).map(b => [b.p[0], b.p[1], Math.max(b.wdh[0], b.wdh[1]) * .62]);
-const grove = (() => { const rn = rng(1930), l = []; for (let x = -75; x < 260; x += 10) for (let z = 88; z < 400; z += 10) { const X = x + rn() * 7, Z = z + rn() * 7, road = Math.abs(Z - (100 - (X + 40) * .06)) < 7; if (road || west(X, Z) || within(RIVER, X, Z) || within(RIVER, X - 9, Z) || Math.hypot((X + 2) / 50, (Z - 215) / 78) < 1 || Math.hypot(X - 41, Z - 298) < 30 || PLACES.some(p => Math.hypot(p[0] - X, p[1] - Z) < p[2]) || mid.some(p => Math.hypot(p[0] - X, p[1] - Z) < 14)) continue; l.push([X, Z, 9 + rn() * 5]); } return lift(trees(l)); })(); scene.add(grove);
+const grove = (() => { const rn = rng(1930), l = []; for (let x = -75; x < 260; x += 10) for (let z = 88; z < 400; z += 10) { const X = x + rn() * 7, Z = z + rn() * 7, road = Math.abs(Z - (100 - (X + 40) * .06)) < 7; if (road || west(X, Z) || within(RIVER, X, Z) || within(RIVER, X - 9, Z) || Math.hypot((X + 2) / 50, (Z - 215) / 78) < 1 || Math.hypot(X - 41, Z - 298) < 30 || PLACES.some(p => Math.hypot(p[0] - X, p[1] - Z) < p[2]) || mid.some(p => Math.hypot(p[0] - X, p[1] - Z) < 14)) continue; l.push([X, Z, 9 + rn() * 5]); } return trees(l); })(); scene.add(grove);
 let wild; // trees outside the works; those inside the park give way to the mapped ones
-{ const rn = rng(77), n = 1700, tr = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), gm(0x5f7842, { flatShading: true }), n), m = new THREE.Matrix4(), c = new THREE.Color(); let i = 0, guard = 0; const late = [];
+{ const rn = rng(77), n = 1700, keep = [], late = []; let i = 0, guard = 0;
   while (i < n && guard++ < 40000) {
     const w = rn() < .45, x = w ? -480 + rn() * 420 : -480 + rn() * 1700, z = w ? -500 + rn() * 1000 : -900 + rn() * 1500;
     if (west(x, z) || within(YARD, x, z) || within(RIVER, x, z) || within(RIVER, x + 7, z) || within(RIVER, x - 7, z) || Math.abs(z - 38) < 40 && x > 0 || B.some(b => !b.f && Math.hypot(b.p[0] - x, b.p[1] - z) < Math.max(b.wdh[0], b.wdh[1]) * .62) || mid.some(p => Math.abs(p[0] - x) < 13 && Math.abs(p[1] - z) < 13)) continue;
-    const s = 3 + rn() * 4; m.makeScale(s, s * 1.25, s); m.setPosition(x, ground(x, z) + s * .9, z); tr.setMatrixAt(i, m); if (within(PARK.lawn, x, z)) late.push([i, m.clone()]); tr.setColorAt(i, c.setHSL(.22 + rn() * .06, .3, .3 + rn() * .12)); i++;
-  } tr.userData.late = late; tr.count = i; tr.castShadow = true; scene.add(tr); wild = tr; }
+    const v = rn(); (within(PARK.lawn, x, z) ? late : keep).push([x, z, 7 + rn() * 9, v < .4 ? 'oak' : v < .7 ? 'beech' : v < .93 ? 'birch' : 'spruce']); i++;
+  } wild = new THREE.Group(); wild.add(forest(keep, ground), forest(late, ground)); scene.add(wild); }
 // the wooded slope west of the Bode, in every year; the houses there belong to today only
 const recent = town([...WESTSIDE, ...CENTRE], gm(0xe8dfcc), gm(0x9b5a45), ground); scene.add(recent);
 // today's houses, split into shares that appear one after another
@@ -62,20 +64,16 @@ const rails = [...main.map(l => [1862, 2026, track(l)]), [1908, 1992, track([[-1
 rails.forEach(r => scene.add(r[2]));
 
 // halls
-const halls = {}, pick = [], footing = gm(0xa79c88);
-function seat(g, w, d, parts = [[w - .4, d - .4, 0, 0]]) { const c = Math.cos(g.rotation.y), s = Math.sin(g.rotation.y), H = [[0,0],[1,1],[1,-1],[-1,1],[-1,-1]].map(([a, b]) => ground(g.position.x + a * w / 2 * c + b * d / 2 * s, g.position.z - a * w / 2 * s + b * d / 2 * c)), lo = Math.min(...H), hi = Math.max(...H); if (hi < .05) return; const y = lo + (hi - lo) * .6, h = y - lo + 1; g.position.y = y; parts.forEach(([a, b, x, z]) => { const f = new THREE.Mesh(new THREE.BoxGeometry(a, h, b), footing); f.position.set(x, .06 - h / 2, z); f.castShadow = f.receiveShadow = true; g.add(f); }); }
-B.forEach(b => { const g = b.park ? park(b) : b.id === 'forge' ? hammerworks(b) : b.id === 'enamel0' ? enamelworks(b) : detailed(b.id) ? house(b) : skinned(b.id) ? dress(hall(b), b.id) : hall(b); halls[b.id] = g; if (!b.park && !b.f) seat(g, b.wdh[0], b.wdh[1]); g.traverse(o => { if (o.isMesh) { o.userData.id = b.id; pick.push(o); } }); scene.add(g, g.userData.stacks); });
+const halls = {}, pick = [];
+B.forEach(b => { const g = halls[b.id] = building(b); g.traverse(o => { if (o.isMesh) { o.userData.id = b.id; pick.push(o); } }); scene.add(g, g.userData.stacks); });
 land.solid.push(halls.zehn, halls.church, halls.chapel, halls.bodetal); land.leafy.push(halls.park.userData.trees);
-const { church: marks, tower: waterTower } = landmarks(); scene.add(marks, waterTower); seat(marks.children[0], 26, 32, [[27, 10.4, 0, 0], [11, 32.4, .6, .8]]); seat(waterTower.children[0], 11, 11);
+const { church: marks, tower: waterTower } = landmarks(); scene.add(marks, waterTower);
 const corner = corner1930(); scene.add(corner);
-// the sheet mill's dark cross hall at its east end, and the white west gables with RST's name of about 1994
-const front = new THREE.Group(); { const cut = halls.sheet.userData.cut, dark = gm(0x3c4246), white = gm(0xf0efea), s = new THREE.Shape([[-22, 0], [-22, 11], [-11, 16.4], [0, 11], [11, 16.4], [22, 11], [22, 0]].map(p => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(s, { depth: .5, bevelEnabled: false }); g.rotateY(-Math.PI / 2); const f = new THREE.Mesh(g, white); f.position.x = -61; const x = new THREE.Mesh(new THREE.BoxGeometry(36, 14.5, 45), gm(0x5f4a3f)), t = new THREE.Mesh(new THREE.BoxGeometry(37, .8, 46), dark); x.position.set(43.6, 7.25, 0); t.position.set(43.6, 14.8, 0); for (const o of [x, t, f]) o.castShadow = o.receiveShadow = true;
-  const c = document.createElement('canvas'); c.width = 256; c.height = 96; const q = c.getContext('2d'); q.fillStyle = '#f0efea'; q.fillRect(0, 0, 256, 96); q.fillStyle = '#2747a5'; q.font = 'bold 84px sans-serif'; q.textAlign = 'center'; q.fillText('RST', 128, 78); const sign = new THREE.Mesh(new THREE.PlaneGeometry(8, 3), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), roughness: 1 })); sign.material.map.colorSpace = THREE.SRGBColorSpace; sign.rotation.y = -Math.PI / 2; sign.position.set(-61.6, 9.5, -10.5); const gate = new THREE.Mesh(new THREE.BoxGeometry(.6, 5, 5.5), dark); gate.position.set(-61.4, 2.5, -2.5); front.add(f, sign, gate); cut.add(x, t, front); }
-const wall = mural(); wall.rotation.y = Math.PI / 2; wall.scale.set(.8, .8, 1); wall.position.set(11.1, 4.2, 0); halls.engine.userData.shell.add(wall);
+const front = halls.sheet.userData.front, wall = halls.engine.userData.wall;
 const kuh = loco(); kuh.position.set(9.5, 0, 9); halls.museum.add(kuh);
 // filler sheds between the documented halls
-const SKIN = { '-38': 'patch', 104: 'darkbox', 258: 'smart', '-164': 'river', '-9': 'steelS', '-83': 'cream', 212: 'cube', 524: 'block' }, bridge = pipes(); scene.add(bridge);
-const sheds = [[-38,-42,68,80,9,3,'b',1950,1991],[-164,-88,92,18,7,-116,'a',1970,2026],[104,-222,28,30,9,-100,'b',1912,2006],[-6,14,60,16,13,-126,'b',1950,1991],[258,-380,80,50,10,-96,'a',1970,2026],[132,-292,40,18,7,-20,'c',1912,1992],[60,-300,30,14,7,-50,'c',1912,1992],[84,-262,26,16,6,-20,'c',1912,1992],[272,-160,26,18,7,-100,'c',1912,1992],[210,-128,22,16,6,-100,'c',1912,1969],[300,-300,44,16,7,-10,'c',1912,1992],[250,-300,30,18,7,0,'c',1950,1992],[-100,-104,22,12,7,-102,'c',1912,1949],[-9,-55,70,36,16,-104,'b',1901,1949],[-83,-101,27,16,11.6,-105,'b',1950,1991],[212,-137,20,18,13,-100,'b',1970,2006],[524,-204,78,14,10,-115,'b',1970,2006]].map(s => { const g = hall({ id: 'shed', p: [s[0], s[1]], wdh: s.slice(2, 5), rot: s[5], roof: s[1] < -370 ? 'saw' : s[2] === 68 ? 'gable3' : s[2] === 60 ? 'slate' : 'mon', wall: s[1] < -370 ? 'concrete' : s[2] === 60 ? 'plaster' : 'brick', cert: s[6], floors: s[2] === 60 && s[1] > 0 ? 4 : 1 }); if (SKIN[s[0]]) dress(g, SKIN[s[0]]); g.userData.y = s.slice(7); scene.add(g); return g; });
+const bridge = pipes(); scene.add(bridge);
+const sheds = SHEDS.map(s => { const g = shed(s); scene.add(g); return g; });
 // roads, vehicles, stock and people; the early works
 const life = makeLife([...B.filter(b => !b.park).map(b => [halls[b.id], b.y]), ...sheds.map(g => [g, g.userData.y])]), dawn = makeEarly(); scene.add(life.root, dawn.root);
 
@@ -105,7 +103,7 @@ function apply() {
   land.year(year(), !inside, labelsOn && !shot); const y = year(), cutIds = inside === 'mill' ? ['engine', 'bloom'] : inside ? [inside] : [];
   B.forEach(b => { const g = halls[b.id], u = g.userData, on = cutIds.includes(b.id); g.visible = shown(b) && (!inside || on); u.cut.visible = !on; if (u.inner) u.inner.visible = on; u.stacks.children.forEach(c => { const s = c.userData.s; c.visible = !inside && y >= s[3] && y <= s[4]; }); if (b.id === 'engine') u.back.visible = !on; });
   sheds.forEach(g => { g.visible = y >= g.userData.y[0] && y <= g.userData.y[1] && !inside; });
-  kuh.visible = y >= 1993; wall.visible = y >= 2005; ditch.visible = y < 1890; lot.visible = y === 2026 && !inside; north.visible = y >= 1950; recent.visible = y === 2026 && !inside; marks.visible = y >= 1930 && !inside; waterTower.visible = y >= 1985 && !inside; life.show(y, !inside); dawn.show(y, !inside); halls.forge.userData.furnace.visible = y < 1711; bridge.visible = y >= 1963 && y < 1992 && !inside; corner.visible = y >= 1930 && y < 1950 && !inside; grove.visible = y >= 1880 && y < 2026 && !inside; front.visible = y >= 1991; wild.userData.late.forEach(([i, m]) => wild.setMatrixAt(i, y === 2026 ? new THREE.Matrix4().makeScale(0, 0, 0) : m)); wild.instanceMatrix.needsUpdate = true; site.visible = y > 1850; site.material = y > 1994 ? meadow : yard;
+  kuh.visible = y >= 1993; wall.visible = y >= 2005; ditch.visible = y < 1890; lot.visible = y === 2026 && !inside; north.visible = y >= 1950; recent.visible = y === 2026 && !inside; marks.visible = y >= 1930 && !inside; waterTower.visible = y >= 1985 && !inside; life.show(y, !inside); dawn.show(y, !inside); halls.forge.userData.furnace.visible = y < 1711; bridge.visible = y >= 1963 && y < 1992 && !inside; corner.visible = y >= 1930 && y < 1950 && !inside; grove.visible = y >= 1880 && y < 2026 && !inside; front.visible = y >= 1991; wild.children[1].visible = y < 2026; site.visible = y > 1850; site.material = y > 1994 ? meadow : yard;
   homes.forEach((g, i) => { g.visible = i <= era; }); fresh.visible = y > 2000 && !inside; rails.forEach(r => r[2].visible = y >= r[0] && y <= r[1] && !inside);
   if (inside) interior(inside); for (const k in inner) inner[k].g.visible = inside === k; mood();
   smoke.visible = !inside && !certain; smoke.children.forEach(s => { const { b, c } = s.userData; s.visible = alive(b) && y >= c[3] && y <= Math.min(1991, c[4]); });
