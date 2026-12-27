@@ -1,0 +1,15 @@
+__pycache__/
+node_modules/
+.DS_Store
+# Working data and exports stay out of Git, see docs/data.md
+/data/
+*.glb
+*.laz
+*.las
+*.tif
+*.tiff
+*.npz
+*.pmtiles
+*.gpkg
+*.geojson
+*.parquet

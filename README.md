@@ -1,0 +1,31 @@
+# Thale 3D
+
+3D models and maps about the history and landscape of Thale in the Harz.
+
+The first piece is the former ironworks and enamel works, the Eisen- und Hüttenwerke Thale (EHW): seven dates from 1686 to today, production steps with moving machines, a guided tour, historical works photos over the model, and the real landscape around it. The page is in English and German.
+
+| Folder | Content |
+|---|---|
+| `ehw/site/` | The page itself. Plain JavaScript modules, no build step; three.js is in `vendor/` |
+| `ehw/tools/terrain-bake/` | Turns laser-scan heights, land cover and map data into `terrain-data.js` |
+| `ehw/tools/photo-matching/` | Works out where the photographers stood, to place vanished halls |
+| `docs/data.md` | Where large data lives |
+| `scripts/check.mjs` | Checks before a merge |
+
+New subjects, such as the Harz forest, get their own folder next to `ehw/`.
+
+## Run it
+
+```
+python3 -m http.server 8000 -d ehw/site
+```
+
+Then open http://localhost:8000. Opening `index.html` as a file does not work, because browsers only load modules from a server.
+
+## What is certain and what is not
+
+This is a reconstruction, not a survey. The page has a "Show certainty" button for the buildings, and its Sources panel says what is documented, estimated or assumed.
+
+## Credits and licences
+
+See [CREDITS.md](CREDITS.md). The works photos may only be used non-commercially. No licence has been chosen yet for the project's own code, texts and models.
