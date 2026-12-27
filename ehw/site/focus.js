@@ -8,6 +8,7 @@
 // Only list what has real content. Every sentence needs a source in s.
 import { SRC } from './data.js';
 import { toWorld } from './terrain.js';
+import { HOOF } from './crag-data.js';
 import { VILLAGES } from './villages.js';
 import { BUILDINGS } from './sights-places.js';
 import { MINI } from './mini-places.js';
@@ -16,6 +17,7 @@ Object.assign(SRC, {
   stadt: ['Stadt Thale: website, source of the colours', 'https://stadt.bodetal.de/'],
   whexe: ['Wikipedia: Hexentanzplatz (Harz)', 'https://en.wikipedia.org/wiki/Hexentanzplatz_(Harz)'],
   wross: ['Wikipedia: Roßtrappe', 'https://en.wikipedia.org/wiki/Ro%C3%9Ftrappe'],
+  khuf: ['Komoot: Roßtrappe, size of the hoofprint', 'https://www.komoot.com/highlight/83076'],
   wbode: ['Wikipedia: Bode Gorge', 'https://en.wikipedia.org/wiki/Bode_Gorge'],
   natura: ['Regionalverband Harz: Natura-Tipp 4, Bodetal (PDF)', 'https://harzregion.de/files/rvh/content/download/natur_erleben/natura-tipp/NATURA_Tipp_4_Bodetal_und_Laubwaelder_des_Harzrandes_bei_Thale.pdf'],
   wmauer: ['Wikipedia: Teufelsmauer', 'https://en.wikipedia.org/wiki/Teufelsmauer'],
@@ -65,11 +67,16 @@ export const FOCUS = [
     load: () => import('./legends.js'), routes: /^legends(-[a-z]+)?$/, title: ['Legends of Thale', 'Sagen aus Thale'] },
   { id: 'myths', at: [86.4, 176.4], up: 20, n: ['Path of myths', 'Mythenweg'], sub: ['Wotan, Sleipnir and the others', 'Wotan, Sleipnir und die anderen'],
     load: () => import('./myths.js'), routes: /^myths(-[a-z]+)?$/, title: ['The path of myths in Thale', 'Der Mythenweg in Thale'] },
-  { id: 'rosstrappe', tag: 'Roßtrappe', at: toWorld(11.0187, 51.7352), up: 40, view: [[.86, .42, .1], 850], n: ['Roßtrappe', 'Roßtrappe'], sub: ['Granite crag, 403 m', 'Granitfelsen, 403 m'], k: ['403 m', '403 m'],
-    tour: ['rosstrappe-1', ['See its history', 'Geschichte ansehen']],
-    t: ['A granite crag opposite the Hexentanzplatz. In the legend a king’s daughter flees from the giant Bodo. Her horse leaps across the gorge and leaves a hoofprint in the rock, while Bodo falls into the depths. A chair lift with 50 double chairs goes up from Thale in a good seven minutes.',
-        'Ein Granitfelsen gegenüber dem Hexentanzplatz. In der Sage flieht eine Königstochter vor dem Riesen Bodo. Ihr Pferd springt über die Schlucht und hinterlässt einen Hufabdruck im Fels, Bodo stürzt in die Tiefe. Von Thale fährt ein Sessellift mit 50 Doppelsesseln in gut sieben Minuten hinauf.'], s: ['wross', 'sessel', 'lod2', 'osm'],
-    real: ['Heights are measured, and the chair lift follows its mapped line at its real speed. The hotel at the top has its surveyed outline and roof; windows and colours follow photos by eye.', 'Die Höhen sind gemessen, der Sessellift folgt seiner kartierten Linie mit echter Geschwindigkeit. Das Berghotel hat seinen vermessenen Umriss und sein vermessenes Dach, Fenster und Farben sind nach Fotos geschätzt.'] },
+  { id: 'rosstrappe', tag: 'Roßtrappe', at: [-1165, 675], up: 60, view: [[.68, .2, .74], 330], tall: [[.68, .24, .74], 290], lift: -45, wide: 260, n: ['Roßtrappe', 'Roßtrappe'], sub: ['Granite crag, 403 m', 'Granitfelsen, 403 m'], k: ['403 m', '403 m'],
+    tour: [['hoofprint', ['See the hoofprint', 'Hufabdruck ansehen']], ['rosstrappe-1', ['See its history', 'Geschichte ansehen']]],
+    t: ['A granite crag that drops steeply into the Bode gorge, opposite the Hexentanzplatz. In the legend a king’s daughter flees from the giant Bodo. Her horse leaps across the gorge and leaves a hoofprint in the rock, while Bodo falls into the depths. A chair lift with 50 double chairs goes up from Thale in a good seven minutes.',
+        'Ein Granitfelsen, der steil ins Bodetal abfällt, gegenüber dem Hexentanzplatz. In der Sage flieht eine Königstochter vor dem Riesen Bodo. Ihr Pferd springt über die Schlucht und hinterlässt einen Hufabdruck im Fels, Bodo stürzt in die Tiefe. Von Thale fährt ein Sessellift mit 50 Doppelsesseln in gut sieben Minuten hinauf.'], s: ['wross', 'sessel', 'lvgeo', 'lod2', 'osm'],
+    real: ['Shape and height of the crag, trees and railings come from survey data, seen from above. Joints and overhangs in the cliffs are made up after photos, and so are the colours of the stone and the kinds of trees. The chair lift follows its mapped line at its real speed. The hotel has its surveyed outline and roof; windows and colours follow photos by eye.', 'Form und Höhe des Felsens, Bäume und Geländer stammen aus Vermessungsdaten, von oben gesehen. Klüfte und Überhänge in den Wänden sind nach Fotos frei gestaltet, ebenso die Farben des Gesteins und die Baumarten. Der Sessellift folgt seiner kartierten Linie mit echter Geschwindigkeit. Das Berghotel hat seinen vermessenen Umriss und sein vermessenes Dach, Fenster und Farben sind nach Fotos geschätzt.'] },
+  { id: 'hoofprint', at: [HOOF[0], HOOF[2]], up: 3, view: [[.72, .62, -.42], 2.5], tall: [[.72, .8, -.42], 2], wide: 14, n: ['Hoofprint', 'Hufabdruck'], sub: ['On the Roßtrappe', 'Auf der Roßtrappe'], k: ['70 cm long', '70 cm lang'],
+    tour: ['rosstrappe', ['See the whole crag', 'Den ganzen Felsen ansehen']],
+    t: ['The hollow that gave the Roßtrappe its name: about 70 cm long, 55 cm wide and 13 cm deep. In the legend the hoof of Brunhilde’s horse struck it into the granite. It may be the weathered remains of an old Germanic altar basin, but that is not proven. Rain water gathers in it, and visitors leave coins.',
+        'Die Mulde, die der Roßtrappe ihren Namen gab: rund 70 cm lang, 55 cm breit und 13 cm tief. In der Sage hat der Huf von Brunhildes Pferd sie in den Granit geschlagen. Vielleicht ist sie der verwitterte Rest eines germanischen Opferbeckens, bewiesen ist das nicht. Regenwasser sammelt sich darin, und Besucher lassen Münzen zurück.'], s: ['wross', 'khuf', 'osm'],
+    real: ['The size follows a hiking guide, the shape follows photos by eye. The place is taken from OpenStreetMap and good to a few metres; which way the print points is assumed. The rock around it is measured from above, its fine relief is made up.', 'Die Größe folgt einem Wanderführer, die Form ist nach Fotos geschätzt. Die Lage stammt aus OpenStreetMap und stimmt auf wenige Meter; wohin der Abdruck zeigt, ist angenommen. Der Fels ringsum ist von oben vermessen, sein feines Relief ist frei gestaltet.'] },
   { id: 'teufelsmauer', tag: 'Teufelsmauer', at: [3965, 694], up: 36, view: [[.74, .2, -.66], 225], n: ['Teufelsmauer', 'Teufelsmauer'], sub: ['Natural Wonder 2026', 'Naturwunder 2026'], k: ['Germany’s Natural Wonder 2026', 'Deutschlands Naturwunder 2026'],
     t: ['Hard sandstone, about 80 million years old, tilted upright when the Harz rose. The softer rock around it wore away and left ribs up to 20 m high. Quarrying was banned in 1833, and in 1852 the district administrator protected the rocks. The part near Weddersleben has been a nature reserve since 1935. In September 2026 a public vote made the Teufelsmauer Germany’s Natural Wonder of the Year, with 9,666 of more than 31,700 votes.',
         'Harter Sandstein, rund 80 Millionen Jahre alt, steil gestellt, als sich der Harz hob. Das weichere Gestein ringsum wurde abgetragen, übrig blieben Rippen bis 20 m Höhe. 1833 wurde der Abbau verboten, 1852 stellte der Landrat die Felsen unter Schutz. Der Abschnitt bei Weddersleben ist seit 1935 Naturschutzgebiet. Im September 2026 wurde die Teufelsmauer per Abstimmung Deutschlands Naturwunder des Jahres, mit 9.666 von über 31.700 Stimmen.'], s: ['wunder', 'wmauer', 'digeo', 'lvgeo'],

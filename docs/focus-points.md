@@ -10,6 +10,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `ground.js` | The painted ground of the land: rock, scree, forest floor, grass, fields, blended in the shader by slope and land cover. `painted(material, far)` gives it to any land mesh |
 | `river.js`, `bed.js`, `bode-data.js` | The Bode: `bed.js` holds the finer ground along it, `river.js` draws bed, flowing water, boulders and bridges. `riverAt(s)` gives the point s metres down the river; `waterMaterial()` serves other running water too |
 | `rock.js` | Granite for boulders and rock faces: `rocky(material, moss)` |
+| `crag.js`, `crag-data.js`, `crag-detail.js` | The Roßtrappe: cliffs, the slab with the hoofprint, railings; the fine rock loads near the camera. Baked by `ehw/tools/rosstrappe/bake.py` |
 | `bode.js`, `bode.css` | The Bode gorge as a subject: places along the river, height profile, flight |
 | `animals.js`, `animals.css` | The animals as a subject: list, texts, sources, camera that follows an animal |
 | `animals-wild.js` | Where each animal lives in the landscape and how it moves; built only when the camera comes near |
