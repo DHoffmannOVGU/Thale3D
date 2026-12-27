@@ -5,12 +5,14 @@ import { SRC } from './data.js';
 import { ground, SEA } from './terrain.js';
 import { relief } from './relief.js';
 import { FOCUS } from './focus.js';
-import { TRAILS, NET, STATE } from './trails-data.js';
+import { TRAILS as MARKED, NET, STATE } from './trails-data.js';
+import { OWN } from './trails-own.js';
 import { course, ribbon } from './trails-line.js';
 import { $, stage, scene, cam, ctl, land, wide, light, W, follow, outside, ren, root, size, still } from './world.js';
 import { today } from './thale.js';
 import { folding, folded, side, small } from './phone.js';
 
+const TRAILS = [...OWN, ...MARKED]; // OWN: walks without a marked route of their own
 Object.assign(SRC, {
   bodetal: ['Bodetal Tourismus: notice of the winter closure', 'https://www.bodetal.de/'],
   hmeld: ['harz-wanderkarten.de: current closures in the Harz', 'https://www.harz-wanderkarten.de/harz-meldungen.php'],
@@ -28,6 +30,7 @@ Object.assign(SRC, {
 // t = text, tag = its name on the map while no trail is chosen, closed = part of it is shut in winter, go = [another trail, label of the button]
 const DETOUR = ['32c', ['Winter diversion', 'Winterumleitung']];
 const STORY = {
+  bodetor: { tag: 1, src: ['osm'], place: ['bodetor', ['See the Bodetor', 'Bodetor ansehen']], t: ['From the lifts’ valley station along the quiet road by the Bode to the youth hostel and the Kleiner Waldkater. Behind it the Brunhildenweg climbs the slope in hairpin bends, and a short path branches off to the lookout between the two rock towers. The way back is the same. The path is narrow and steep in places.', 'Von der Talstation der Seilbahnen auf der ruhigen Straße an der Bode zur Jugendherberge und zum Kleinen Waldkater. Dahinter steigt der Brunhildenweg in Kehren den Hang hinauf, und ein kurzer Pfad zweigt zum Aussichtsplatz zwischen den beiden Felstürmen ab. Zurück geht es auf demselben Weg. Der Pfad ist schmal und stellenweise steil.'] },
   bodetal: { tag: 1, closed: 1, go: DETOUR, src: ['hhexe', 'bodetal', 'osm'], t: ['Through the gorge itself, along the Bode between the crags of the Hexentanzplatz and the Roßtrappe. It is the last stretch of the Harzer-Hexen-Stieg, walked upstream.', 'Durch die Schlucht selbst, an der Bode entlang zwischen den Felsen von Hexentanzplatz und Roßtrappe. Es ist das letzte Stück des Harzer-Hexen-Stiegs, flussaufwärts gegangen.'] },
   hexenstieg: { tag: 1, closed: 1, go: DETOUR, src: ['hhexe', 'hwinter'], t: ['The best-known long trail of the Harz runs about 97 km from Osterode to Thale. Its last part follows the Bode past Altenbrak and Treseburg and through the gorge. A branch runs further south, by way of Hasselfelde.', 'Der bekannteste Weitwanderweg des Harzes führt rund 97 km von Osterode bis Thale. Sein letztes Stück folgt der Bode über Altenbrak und Treseburg durch die Schlucht. Ein Zweig verläuft weiter südlich über Hasselfelde.'] },
   het: { closed: 1, go: DETOUR, src: ['osm'], t: ['It comes from Hörschel in Thuringia by way of the Eichsfeld and Schierke, and ends in Thale. Near Thale it shares its path with the Hexen-Stieg.', 'Er kommt aus Hörschel in Thüringen über das Eichsfeld und Schierke und endet in Thale. Bei Thale teilt er sich den Weg mit dem Hexen-Stieg.'] },
@@ -112,7 +115,7 @@ function draw() {
     box.innerHTML = `<h2>${name(t)}</h2><p class="big">${dec(t.len / 1000)} km <small>${t.cut ? L('here') + ', ' : ''}${L('about')} ${time({ len: t.len, up, down })}</small></p><p class="facts"><span>↑ ${up} m ${L('up')}</span><span>↓ ${down} m ${L('down')}</span>${t.loop ? `<span>${L('loop')}</span>` : ''}${t.p.length > 1 ? `<span>${L('branch')}</span>` : ''}</p>${profile(t)}`
       + (st?.closed ? `<p class="shut${winter() ? ' now' : ''}"><b>${L(winter() ? 'shut' : 'open')}</b> ${L(winter() ? 'shutT' : 'openT')} <a href="${SRC.bodetal[1]}" target="_blank" rel="noopener">bodetal.de</a></p>` : '') + (st ? `<p>${st.t[l]}</p>` : '')
       + (t.sign ? `<p class="mark">${blaze(t)}<span>${L('sign')}: ${saying(t)}${t.ref ? `, ${t.ref}` : ''}</span></p>` : '') + (places.length ? `<h3>${L('way')}</h3><ul class="places">${places.map(p => `<li><span>km ${dec(p[1] / 1000)}</span>${p[0]}</li>`).join('')}</ul>` : '') + (t.cut ? `<p class="meta">${L('cut')}</p>` : '')
-      + `<p class="src"><a href="https://www.openstreetmap.org/relation/${t.osm}" target="_blank" rel="noopener">${L('osm')}</a>${links([...new Set([...(st?.src || []), 'hmeld'])].filter(k => k !== 'osm'))}</p><div class="row">${still ? '' : `<button data-walk>${L(walk ? 'stop' : 'fly')}</button>`}${st?.go ? `<button class="alt" data-trail="${st.go[0]}">${st.go[1][l]}</button>` : ''}<button class="alt" data-turn>${L('turn')}</button><button class="alt" data-trail="">${L('all')}</button></div>`;
+      + `<p class="src">${t.osm ? `<a href="https://www.openstreetmap.org/relation/${t.osm}" target="_blank" rel="noopener">${L('osm')}</a>` : ''}${links([...new Set([...(st?.src || []), 'hmeld'])].filter(k => k !== 'osm' || !t.osm))}</p><div class="row">${still ? '' : `<button data-walk>${L(walk ? 'stop' : 'fly')}</button>`}${st?.place ? `<button class="alt" data-place="${st.place[0]}">${st.place[1][l]}</button>` : ''}${st?.go ? `<button class="alt" data-trail="${st.go[0]}">${st.go[1][l]}</button>` : ''}<button class="alt" data-turn>${L('turn')}</button><button class="alt" data-trail="">${L('all')}</button></div>`;
   }
   box.scrollTop = walk ? y : t ? 0 : scroll;
   const names = t ? t.at.map(a => ({ n: a[0], p: at(t, a[1]) })) : list.filter(t => STORY[t.id]?.tag).map(t => ({ n: t.n[l], p: at(t, end(t) * (t.id === 'hexenstieg' ? .78 : .45)), id: t.id }));
@@ -123,7 +126,7 @@ function make() {
   build(); box = document.createElement('section'); box.id = 'trails'; box.tabIndex = -1; pins = document.createElement('div'); pins.id = 'trailPins'; pic = document.createElement('div'); pic.id = 'walker'; pic.hidden = true; pic.setAttribute('aria-hidden', 'true');
   pic.innerHTML = '<svg viewBox="0 0 40 40"><circle class="disc" cx="20" cy="20" r="18"/><g class="man" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="leg" d="M20 23V31"/><path class="leg two" d="M20 23V31"/><path d="M20 14V23M20 16L25 20"/><path class="stick" d="M26 18L28 31"/><path class="pack" d="M16.5 15v5.5"/><circle class="head" cx="21" cy="9.6" r="2.6"/></g></svg>';
   stage.append(pins, pic, box); folding(['trails'], size);
-  const tap = e => { const b = e.target.closest('button'); if (!b || b.classList.contains('folder')) return; const d = b.dataset; if ('walk' in d) walk ? halt() : start(); else if ('turn' in d) { walk = null; back = !back; here = 0; draw(); } else if ('trail' in d) to(d.trail); };
+  const tap = e => { const b = e.target.closest('button'); if (!b || b.classList.contains('folder')) return; const d = b.dataset; if ('walk' in d) walk ? halt() : start(); else if ('turn' in d) { walk = null; back = !back; here = 0; draw(); } else if ('trail' in d) to(d.trail); else if ('place' in d) location.hash = d.place; };
   box.addEventListener('change', e => { const id = e.target.id; if (id === 'trails-which') area = e.target.value; else if (id === 'trails-long') span = e.target.value; else return; scroll = 0; draw(); paint(); overview(1400); $(id).focus({ preventScroll: true }); });
   box.addEventListener('click', tap); pins.addEventListener('click', tap);
   const c = ren.domElement; let down = null; c.addEventListener('pointerdown', e => { if (W.view !== view) return; if (walk) halt(); down = [e.clientX, e.clientY, e.isPrimary]; }); c.addEventListener('wheel', () => { if (W.view === view && walk) halt(); }, { passive: true });

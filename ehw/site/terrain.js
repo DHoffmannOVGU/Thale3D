@@ -18,6 +18,7 @@ import { fine, onRiver, line, patches } from './bed.js';
 import { taken, clear, levelled, pit, inZoo } from './sights-plan.js';
 import { TREES as ZOO_TREES } from './zoo-data.js';
 import { BEARS } from './zoo-land.js';
+import { LAND as TOR } from './bodetor-data.js';
 import { cleared } from './clearings.js';
 import { relief, today, settle, show, FROM } from './relief.js';
 
@@ -32,14 +33,14 @@ export const grid = async l => { // unpacks a square of heights and land cover
   for (let j = 0; j < n; j++) { let v = row += d[j * n]; H[j * n] = v / per; for (let i = 1; i < n; i++) { v += d[j * n + i]; H[j * n + i] = v / per; } }
   const half = (n - 1) * l.s / 2; return { ...l, H, K: new Uint8Array(await bytes(l.c)), x0: l.cx - half, z0: l.cz - half, x1: l.cx + half, z1: l.cz + half };
 };
-const L = await Promise.all([...LEVELS, BEARS].map(grid)), AREAS = []; for (const l of L) if (l.s < 20) for (let i = 0; i < l.H.length; i++) l.H[i] = levelled(l.x0 + i % l.n * l.s, l.z0 + Math.floor(i / l.n) * l.s, l.H[i]); // AREAS: finer squares further out, loaded when needed (areas.js)
+const L = await Promise.all([...LEVELS, BEARS, TOR].map(grid)), AREAS = []; for (const l of L) if (l.s < 20) for (let i = 0; i < l.H.length; i++) l.H[i] = levelled(l.x0 + i % l.n * l.s, l.z0 + Math.floor(i / l.n) * l.s, l.H[i]); // AREAS: finer squares further out, loaded when needed (areas.js)
 const MINE = await grid(WALL); // the square of the Teufelsmauer (wall.js), finer than all others there
 const HOMES = new Int16Array(await bytes(MORE)), TALL = new Int16Array(await bytes(HEIGHTS)); // TALL: surveyed eaves and roof height of each house in decimetres, -1 if unknown, 0 if the house is gone
 const levelAt = (x, z, all = true) => { if (all && inWall(x, z)) return MINE; for (let k = L.length + AREAS.length - 1; k >= 0; k--) { const l = k > 1 + AREAS.length ? L[k - AREAS.length] : k > 1 ? AREAS[k - 2] : L[k]; if (x >= l.x0 && x <= l.x1 && z >= l.z0 && z <= l.z1) return l; } return null; };
 const sample = (l, x, z) => { const n = l.n, u = (x - l.x0) / l.s, v = (z - l.z0) / l.s, i = Math.min(n - 2, Math.floor(u)), j = Math.min(n - 2, Math.floor(v)), a = u - i, b = v - j, H = l.H, p = j * n + i;
   return a + b <= 1 ? H[p] + a * (H[p + 1] - H[p]) + b * (H[p + n] - H[p]) : H[p + n + 1] + (1 - a) * (H[p + n] - H[p + n + 1]) + (1 - b) * (H[p + 1] - H[p + n + 1]); };
-{ // the bear forest (every metre) runs into the coarser land around it over its last six metres
-  const l = L[L.length - 1], n = l.n, around = L.find(o => o.s === 8); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const e = Math.min(i, j, n - 1 - i, n - 1 - j) / 6; if (e < 1) l.H[j * n + i] = l.H[j * n + i] * e + sample(around, l.x0 + i, l.z0 + j) * (1 - e); } }
+for (const l of L.slice(-2)) { // the bear forest and the Bodetor (every metre) run into the coarser land around them over their last six metres
+  const n = l.n, around = L.find(o => o.s === 8); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const e = Math.min(i, j, n - 1 - i, n - 1 - j) / 6; if (e < 1) l.H[j * n + i] = l.H[j * n + i] * e + sample(around, l.x0 + i, l.z0 + j) * (1 - e); } }
 for (const p of patches) { const l = L.find(o => o.name === p.level); for (let j = 0; j < p.nz; j++) for (let i = 0; i < p.nx; i++) { const x = l.x0 + p.a * l.s + i * p.step, z = l.z0 + p.b * l.s + j * p.step; if (x < -146 || x > -106 || z < 160 || z > 200) continue; const h = sample(l, x, z), y = h + p.D[j * p.nx + i]; p.D[j * p.nx + i] = pit(x, z, y) - h; } } // the pit of the power plant
 const join = () => fit(MINE, (x, z) => sample(levelAt(x, z, false), x, z)); join();
 // Height of the land at a point, on the drawn surface, with the finer bed and banks of the Bode (bed.js). flatland(): with the level works
@@ -146,7 +147,7 @@ function outskirts() {
 }
 // Small outcrops mapped in OpenStreetMap. Those near the works stand 8 to 16 m above the smoothed ground, measured in the laser scan (tools/heights); the other heights are assumed. The Teufelsmauer itself is in wall.js.
 function ribs() {
-  const geos = ROCKS.filter(r => !inWall(r[0], r[1])).map((r, k) => { const P = []; for (let i = 0; i < r.length; i += 2) P.push(new THREE.Vector2(r[i], -r[i + 1])); const A = Math.abs(THREE.ShapeUtils.area(P)), big = A > 900, near = Math.max(Math.abs(r[0]), Math.abs(r[1])) < 3190, top = near ? r[0] < -730 && r[1] > 700 ? 17 : 9 : big ? 17 : 6, g = new THREE.ExtrudeGeometry(new THREE.Shape(P), { depth: 1, steps: 2, bevelEnabled: false }); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); p.setY(i, ground(x, z) + (y < .01 ? -6 : y * top * (.45 + .9 * noise(x / 9 + k, z / 9)))); } g.deleteAttribute('uv'); g.computeVertexNormals(); return g; });
+  const geos = ROCKS.filter(r => !inWall(r[0], r[1]) && levelAt(r[0], r[1]).name !== 'tor' /* bodetor.js */).map((r, k) => { const P = []; for (let i = 0; i < r.length; i += 2) P.push(new THREE.Vector2(r[i], -r[i + 1])); const A = Math.abs(THREE.ShapeUtils.area(P)), big = A > 900, near = Math.max(Math.abs(r[0]), Math.abs(r[1])) < 3190, top = near ? r[0] < -730 && r[1] > 700 ? 17 : 9 : big ? 17 : 6, g = new THREE.ExtrudeGeometry(new THREE.Shape(P), { depth: 1, steps: 2, bevelEnabled: false }); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); p.setY(i, ground(x, z) + (y < .01 ? -6 : y * top * (.45 + .9 * noise(x / 9 + k, z / 9)))); } g.deleteAttribute('uv'); g.computeVertexNormals(); return g; });
   const o = new THREE.Mesh(mergeGeometries(geos), std(0xa79c86, { flatShading: true })); o.castShadow = true; return o;
 }
 const PLACES = [['Brocken 1141 m', 10.6156, 51.7991, 90], ['Hexentanzplatz 454 m', 11.0252, 51.7328, 55], ['Roßtrappe 403 m', 11.0187, 51.7352, 45], ['Teufelsmauer', 11.0835, 51.7577, 50], ['Viktorshöhe', 11.0689, 51.6836, 60], ['Quedlinburg', 11.147, 51.789, 60], ['Blankenburg', 10.955, 51.79, 60], ['Halberstadt', 11.05, 51.895, 80]];
