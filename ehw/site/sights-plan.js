@@ -20,7 +20,8 @@ const SITES = [
   [[-792, 1298], [-843, 1333], [-862, 1304], [-811, 1269]], // car park deck on the Hexentanzplatz
   [[-958, 304], [-952, 298], [-942, 298], [-936, 304], [-936, 314], [-942, 320], [-952, 320], [-958, 314]], // Winzenburg tower, with room so that it can be seen
   [[-617, 594], [-625, 623], [-656, 640], [-701, 660], [-722, 652], [-724, 634], [-706, 629], [-664, 611], [-650, 603], [-622, 591]], // youth hostel with its yard
-  [[-742, 685], [-722, 673], [-711, 693], [-733, 707], [-744, 700]] // Kleiner Waldkater
+  [[-742, 685], [-722, 673], [-711, 693], [-733, 707], [-744, 700]], // Kleiner Waldkater
+  [[-129.5, 166], [-108, 173], [-107, 185], [-112, 198], [-121, 196], [-136, 182]] // water power plant by the Therme with its basin (hydro.js)
 ], PARK = [[-314, 312], [-262, 316], [-240, 324], [-240, 352], [-257, 368], [-262, 382], [-296, 382], [-306, 406], [-344, 404], [-346, 386], [-333, 370], [-326, 358], [-312, 330]];
 // Tierpark Hexentanzplatz (zoo.js): its trees are measured one by one (terrain.js), its huts and aviaries modelled. The big hall at its eastern corner stays a plain house
 export const inZoo = (x, z) => x > -1575 && x < -1075 && z > 1180 && z < 1570 && hold(ZOO, x, z);
@@ -45,6 +46,10 @@ export const clear = (x, z) => hold(BRIDGE, x, z) || hold(LOOKOUT, x, z) || onPa
 const STAGE = [[-345, 960], [-326, 960], [-304, 986], [-303, 1016], [-334, 1013], [-338, 1000], [-339, 984]];
 const SIDE_STAND = [[-353, 962], [-364, 975.5], [-341, 980], [-337.5, 976.5]];
 export const levelled = (x, z, h) => { const w = near(x, z); if (w && w.i > 4) { const a = sides[w.i * 2] / 100 + 200, b = sides[w.i * 2 + 1] / 100 + 200; return Math.min(h, a + (b - a) * (w.d + SIDE) / 2 / SIDE); } if (x < -372 || x > -300 || z < 955 || z > 1025) return h; if (hold(STAGE, x, z)) return 226.5; const r = Math.hypot(x + 309, z - 998), a = (Math.atan2(z - 998, x + 309) / Math.PI * 180 + 360) % 360; if (hold(SIDE_STAND, x, z)) h = Math.min(h, 243 - (x + 350) * .4977 - (z - 972) * .4266); return r > 24 && r < 60 && a > 150 && a < 217 ? Math.min(h, r < 50 ? 231 + (r - 28) * .52 : 242.6 + (r - 50) * .55) : h; };
+
+// The water power plant by the Therme (hydro.js) stands in a pit: open towards the river, with the basin of its water behind it. terrain.js digs it into the finer ground along the Bode
+export const pit = (x, z, h) => { if (x < -146 || x > -106 || z < 160 || z > 200) return h; const c = .9219, s = .3875, a = (x + 126) * c + (z - 176.4) * s, b = (z - 176.4) * c - (x + 126) * s; return Math.min(h, Math.abs(b) < 7.6 && a > -9 && a < 7 ? a < 3.4 ? -1.9 : 2.2 : hold(POND, x, z) ? 2.2 : h); };
+const POND = grow([[-118.1, 176], [-113, 179.1], [-111.5, 183.3], [-114.3, 195.5], [-117.9, 194.6], [-119.1, 188], [-122.5, 183.6]], 1.1);
 
 // Fetches the models after the first picture and shows each from its first year on, and earlier stages until their last year.
 // Those are fetched only when one of their years is shown: first year, last year, file

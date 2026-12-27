@@ -14,8 +14,8 @@ import { painted, MARK } from './ground.js';
 import { forest, stand, stir } from './trees.js';
 import { underLift, LIFT_FROM } from './lifts.js';
 import { WALL, HOLES, RIVER as BODE, inWall, fit, wall } from './wall.js';
-import { fine, onRiver, line } from './bed.js';
-import { taken, clear, levelled, inZoo } from './sights-plan.js';
+import { fine, onRiver, line, patches } from './bed.js';
+import { taken, clear, levelled, pit, inZoo } from './sights-plan.js';
 import { TREES as ZOO_TREES } from './zoo-data.js';
 import { BEARS } from './zoo-land.js';
 import { LAND as TOR } from './bodetor-data.js';
@@ -41,6 +41,7 @@ const sample = (l, x, z) => { const n = l.n, u = (x - l.x0) / l.s, v = (z - l.z0
   return a + b <= 1 ? H[p] + a * (H[p + 1] - H[p]) + b * (H[p + n] - H[p]) : H[p + n + 1] + (1 - a) * (H[p + n] - H[p + n + 1]) + (1 - b) * (H[p + 1] - H[p + n + 1]); };
 for (const l of L.slice(-2)) { // the bear forest and the Bodetor (every metre) run into the coarser land around them over their last six metres
   const n = l.n, around = L.find(o => o.s === 8); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const e = Math.min(i, j, n - 1 - i, n - 1 - j) / 6; if (e < 1) l.H[j * n + i] = l.H[j * n + i] * e + sample(around, l.x0 + i, l.z0 + j) * (1 - e); } }
+for (const p of patches) { const l = L.find(o => o.name === p.level); for (let j = 0; j < p.nz; j++) for (let i = 0; i < p.nx; i++) { const x = l.x0 + p.a * l.s + i * p.step, z = l.z0 + p.b * l.s + j * p.step; if (x < -146 || x > -106 || z < 160 || z > 200) continue; const h = sample(l, x, z), y = h + p.D[j * p.nx + i]; p.D[j * p.nx + i] = pit(x, z, y) - h; } } // the pit of the power plant
 const join = () => fit(MINE, (x, z) => sample(levelAt(x, z, false), x, z)); join();
 // Height of the land at a point, on the drawn surface, with the finer bed and banks of the Bode (bed.js). flatland(): with the level works
 // yard of the past, exactly 0 there, at the station and on the railway up to x = 600 m. ground(): as shown now, see relief.js.

@@ -1,7 +1,7 @@
 # Energy for Thale
 
 What Thale needs, what it already produces and what solar roofs, open-land solar and wind could add.
-On the page: the focus point "Solar and wind" (`ehw/site/energy.js`).
+On the page: the focus point "Sun, wind and water" (`ehw/site/energy.js`).
 
 ## Figures so far
 
@@ -28,9 +28,29 @@ On the page: the focus point "Solar and wind" (`ehw/site/energy.js`).
 ### Open questions for the town
 
 - Does the hydropower figure of 88,756 MWh include electricity that the pumped-storage plant fed back?
-  We ask because the register lists 6.4 MW of other hydropower in Thale, which could give at most about 56,000 MWh a year. We may be missing plants or a different way of counting.
+  We ask because the other plants in Thale fed in 14,860 MWh in 2024 and 5,680 MWh in 2025 (see "Water power"), far less than that figure.
 - Is the difference between the two industry figures all electricity used by the plant?
 - How would the 53 % look with the pumped-storage plant left out on both sides?
+
+### Water power
+
+Fed in by year, from the accounts of the grid operator 50Hertz under the Renewable Energy Sources Act (`tools/hydro.py`, results in `data/hydro.json`):
+
+| Plant | Power | 2024 | 2025 |
+|---|---|---|---|
+| Rappbode dam, large turbine | 4,500 kW | 6,121 MWh | 2,316 MWh |
+| Rappbode dam, drinking water | 921 kW | 5,131 MWh | 1,425 MWh, listed for January to March only |
+| Wendefurth dam | 733 kW | 2,943 MWh | 1,557 MWh |
+| Show plant by the Therme ("Hammergraben") | 99 kW | 59 MWh | not listed |
+| Two small private plants, sum only | 132 kW | 607 MWh | 386 MWh |
+| **All** | **6,385 kW** | **14,861 MWh** | **5,683 MWh** |
+
+- Power, place and first year come from the register of February 2025. Since June 2026 the drinking water plant has a second turbine; 9,600 instead of 6,000 MWh a year are expected ([dpa](https://www.news.de/wirtschaft/859705684/rappbodetalsperre-liefert-mehr-klimafreundlichen-strom-news-aus-sachsen-anhalt-harz-wendefurth-zu-energie-und-erneuerbare-energie-dpa-st/1/)).
+- Electricity that an owner uses on site can be missing. For the show plant an average of 60 kW is [reported](https://www.harzlife.de/harzrand/schauwasserkraftwerk-thale.html), about 530 MWh a year, nine times what was fed in in 2024. Why is open: own use by the lifts, or a standstill. Ask the operator.
+- Fall at the show plant: 4.1 m, from the state survey's laser scan: water at 174.15 m above the weir and 170.0 m below the plant. With the reported 4 m³/s that is 160 kW in the water, which fits a plant of 99 to 130 kW.
+- Only two years are published at the moment, one with much water and one with little, so there is no long-term mean.
+- The pumped-storage plant Wendefurth (80 MW) is a store and not counted.
+- Not in `balance.py` yet: mix and simulation run without water power.
 
 ### Potentials
 
