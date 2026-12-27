@@ -10,7 +10,7 @@ import start, { onGo as onStart } from './start.js';
 const TX = { subj: ['Subjects', 'Themen'], home: ['Overview', 'Übersicht'], about: ['Sources', 'Quellen'], close: ['Close', 'Schließen'], wait: ['Loading …', 'Wird geladen …'], fail: ['This part could not be loaded. Check the connection and try again.', 'Dieser Teil ließ sich nicht laden. Bitte Verbindung prüfen und noch einmal versuchen.'] };
 const tick = () => new Promise(r => { let done = false; const f = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(() => requestAnimationFrame(f)); setTimeout(f, 200); });
 const wait = t => { $('wait').hidden = !t; $('wait').textContent = t || ''; };
-let turn = 0; const LOADED = [...TOURS, ...FOCUS];
+let turn = 0, named = null; const LOADED = [...TOURS, ...FOCUS];
 
 async function open(h, ms) {
   const one = GROUPS.find(g => g.id === h && target(g) !== h); if (one) { h = target(one); try { history.replaceState(null, '', '#' + h); } catch {} } // a use case with one entry
@@ -18,7 +18,7 @@ async function open(h, ms) {
   if (view !== start || f) finish();
   if (f) { if (!f.mod) { wait(TX.wait[W.lang]); await tick(); try { f.mod = (await f.load()).default; } catch (e) { console.error(e); if (me === turn) { wait(''); if (!W.view) await open('', 0); $('note').textContent = TX.fail[W.lang]; $('note').hidden = false; } return; } if (me !== turn) return; } view = f.mod; }
   if (W.view && W.view !== view) W.view.hide?.();
-  const changed = W.view !== view; W.view = view; W.fly = null; enter(f || group || spot); root.classList.toggle('home', view === thale); root.classList.toggle('start', view === start); root.dataset.view = f ? f.id : place ? h : 'start'; head(); $('title').textContent = f ? f.title : 'Thale in 3D'; $('note').hidden = true;
+  const changed = W.view !== view; W.view = view; W.fly = null; enter(f || group || spot); root.classList.toggle('home', view === thale); root.classList.toggle('start', view === start); root.dataset.view = f ? f.id : place ? h : 'start'; head(); named = f; $('note').hidden = true;
   if (changed) view.theme?.(W.night); view.show(h, ms); text(false); wait('');
 }
 // The use cases in the header (groups.js)
@@ -27,7 +27,7 @@ function head() {
   box.innerHTML = GROUPS.map(g => `<button data-go="${target(g)}" data-group="${g.id}" ${g === here.g ? 'aria-current="page"' : ''}>${g.n[W.lang]}</button>`).join(''); label(here.g?.n[W.lang], W.lang);
 }
 function text(all = true) {
-  const l = W.lang; root.lang = l ? 'de' : 'en'; $('lang').textContent = l ? 'English' : 'Deutsch'; $('tHome').title = TX.home[l]; $('tHome').setAttribute('aria-label', 'Thale, ' + TX.home[l]); $('tAbout').textContent = TX.about[l]; $('aboutX').textContent = TX.close[l]; if (all) { head(); W.view.text?.(); }
+  const l = W.lang; root.lang = l ? 'de' : 'en'; $('title').textContent = named ? [named.title].flat()[l] || named.title : 'Thale in 3D'; $('lang').textContent = l ? 'English' : 'Deutsch'; $('tHome').title = TX.home[l]; $('tHome').setAttribute('aria-label', 'Thale, ' + TX.home[l]); $('tAbout').textContent = TX.about[l]; $('aboutX').textContent = TX.close[l]; if (all) { head(); W.view.text?.(); }
 }
 const go = h => { $('note').hidden = true; try { history.pushState(null, '', '#' + h); } catch {} open(h, 1600); };
 // a view that covers two subjects reports when its address moves from one to the other

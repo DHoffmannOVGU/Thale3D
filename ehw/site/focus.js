@@ -27,6 +27,8 @@ Object.assign(SRC, {
 export const FOCUS = [
   { id: 'ehw', at: [90, -140], up: 60, n: ['Ironworks', 'Eisenhüttenwerk'], sub: ['1686 to today', '1686 bis heute'],
     load: () => import('./app.js'), routes: /^(ehw|harz|y\d{4}|step-\d|tour-\d+|photo-\d{4})$/, title: 'Eisenhüttenwerk Thale' },
+  { id: 'rain', at: toWorld(11.0337, 51.7425), up: 55, n: ['Rain and flood', 'Regen und Flut'], sub: ['Where water would run', 'Wohin das Wasser liefe'],
+    load: () => import('./rain/view.js'), routes: /^(rain|flood-1925)$/, title: ['Rain and flood in Thale', 'Regen und Flut in Thale'] },
   { id: 'forest', at: toWorld(11.0118, 51.7262), up: 45, n: ['Forest change', 'Waldwandel'], sub: ['Tree by tree', 'Baum für Baum'],
     load: () => import('./forest.js'), routes: /^forest(-\d{4}|-growth)?$/, title: 'Thale in 3D' },
   { id: 'bodetal', at: toWorld(11.0212, 51.7347), up: 40, view: [[.72, .52, -.5], 1250], n: ['Bode gorge', 'Bodetal'], sub: ['Granite ravine', 'Schlucht im Granit'], k: ['about 280 m deep', 'rund 280 m tief'],
@@ -72,4 +74,5 @@ export const MAP = { id: 'map', at: [-420, 420], n: ['Thale and the Harz', 'Thal
 // go = its first stop, for the lists in groups.js
 export const TOURS = [{ id: 'seilbahn', go: 'seilbahn-1', at: [-518, 862], up: 26, n: ['Cable car and chair lift', 'Seilbahn und Sessellift'], sub: ['Since 1970', 'Seit 1970'], load: () => import('./app.js'), routes: /^seilbahn-\d+$/, title: 'Seilbahn Thale' },
   { id: 'bergtheater', go: 'bergtheater-1', at: [-343, 994], up: 24, n: ['Bergtheater', 'Bergtheater'], sub: ['Since 1903', 'Seit 1903'], load: () => import('./app.js'), routes: /^bergtheater-\d+$/, title: 'Bergtheater Thale' },
+  { id: 'rain', go: 'flood-1925', at: toWorld(11.0170, 51.7332), up: 30, n: ['The flood of 1925', 'Das Hochwasser von 1925'], sub: ['Bode, 30 December 1925', 'Bode, 30. Dezember 1925'], load: () => import('./rain/view.js'), routes: /^flood-1925$/, title: ['The flood of 1925', 'Das Hochwasser von 1925'] },
   { id: 'wendhusen', go: 'wendhusen-1', at: [1836, -303], up: 28, n: ['Wendhusen Abbey', 'Kloster Wendhusen'], sub: ['Since about 825', 'Seit etwa 825'], load: () => import('./app.js'), routes: /^wendhusen-\d+$/, title: 'Kloster Wendhusen' }];

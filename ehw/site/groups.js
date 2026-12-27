@@ -9,7 +9,7 @@ import { VILLAGES } from './villages.js';
 // years = the works grow through these years (years.js), yl = what the card says meanwhile, at, view, tall = camera, wide = metres around it that get shadows
 const DEF = [
   { id: 'history', n: ['History', 'Geschichte'], p: ['Choose a chapter, from the oldest to the youngest.', 'Wählen Sie ein Kapitel, vom ältesten zum jüngsten.'], at: [420, 330], view: [[-.62, .5, .72], 2500], tall: [[-.62, .6, .72], 2700],
-    list: [['sachsenwall', ['age unsure', 'Alter offen']], ['wendhusen-1', ['c. 825', 'um 825']], ['ehw', ['1686', '1686']], ['railway', ['1862', '1862']], ['bergtheater-1', ['1903', '1903']], ['seilbahn-1', ['1970', '1970']]], top: ['ehw', 'railway'],
+    list: [['sachsenwall', ['age unsure', 'Alter offen']], ['wendhusen-1', ['c. 825', 'um 825']], ['ehw', ['1686', '1686']], ['railway', ['1862', '1862']], ['bergtheater-1', ['1903', '1903']], ['flood-1925', ['1925', '1925']], ['seilbahn-1', ['1970', '1970']]], top: ['ehw', 'railway'],
     slide: { at: [90, -140], k: ['1686', '1686'], kl: ['the ironworks begins', 'beginnt das Eisenhüttenwerk'], years: [1880, 1912, 1985, 2026], yl: ['the halls of this year in today’s town', 'die Hallen dieses Jahres in der heutigen Stadt'], view: [[-.5, .42, .9], 960] } },
   { id: 'businesses', n: ['Businesses', 'Unternehmen'], list: ['companies'], top: ['companies'],
     slide: { at: [900, -160], g: 'firms', k: ['450', '450'], kl: ['businesses and industrial firms', 'Betriebe und Industriefirmen'], view: [[-.42, .8, .72], 2100], wide: 1500 } },
