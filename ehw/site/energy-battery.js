@@ -3,7 +3,7 @@
 import { W } from './world.js';
 import D from './energy/battery.js';
 
-const SUN = '#d97b00', STORE = '#5b4b9a', BUY = '#b4bab0', HA = .75; // the first two stay apart for colour-blind eyes; MWp a hectare, as in the town's heat plan
+const SUN = '#d97b00', STORE = '#1583c4', BUY = '#b4bab0', HA = .75; // the first two stay apart for colour-blind eyes; MWp a hectare, as in the town's heat plan
 const T = {
   p: ['of the electricity Thale uses would then come from local sun, at the moment it is needed. With the solar systems of early 2025 it is about %t.', 'des Stroms, den Thale verbraucht, kämen dann aus eigener Sonne, und zwar in dem Moment, in dem er gebraucht wird. Mit den Solaranlagen von Anfang 2025 sind es rund %t.'],
   intro: ['Wind power is unlikely here. Could a solar park owned by the town with a large battery take its place? Try the sizes.', 'Windkraft ist hier unwahrscheinlich. Könnte ein Solarpark der Stadt mit großem Speicher an ihre Stelle treten? Probieren Sie die Größen aus.'],
