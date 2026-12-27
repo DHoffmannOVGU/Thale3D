@@ -239,7 +239,24 @@ Eight searches with different starts all found 7 places; with forest they found 
 **Ruled out:** 1,000 m around homes, also those of neighbouring towns; 500 m around any address; 300 m around other buildings; nature reserves and Natura 2000 with 86 m for the rotor; 200 m along the motorway and power lines from 110 kV; 150 m along main roads and railways; 50 m around water; slopes over 10 degrees; the density centre of the red kite with 500 m around it. Felled and dead forest counts as forest, and so do glades.
 Saxony-Anhalt has allowed wind turbines in forests again since July 2024. Landscape protection areas are open to them for now (section 26 BNatSchG).
 
-**Not checked:** nests of protected birds, bats, low-flying military aircraft, noise and shadow, monuments, soil, access roads, free capacity of the power grid and the owners.
+**Not checked:** nests of protected birds, bats, low-flying military aircraft, noise and shadow, monuments, soil, free capacity of the power grid and the owners.
+
+**How likely?** Realistically Thale will hardly get wind power. That is our assessment (27 December 2026), not a decision by the town: the draft regional plan has no wind area here, all 7 places lie in landscape protection areas, and with 1,200 m to homes only 3 remain. The page says so in the wind steps, and beside the wind choice in the tabs Mix and Simulation, whose 3 and 6 turbines are the town's assumption.
+
+**Transport, a first check.** Hard, but not a reason by itself to rule the places out.
+
+- Blades of the 172 m class are about 85 m long. A maker's guide for a 163 m rotor ([Nordex](https://uvp.niedersachsen.de/documents-ige-ng/igc_ni/B7FA3AC2-D5CA-4F08-9604-61517A914E08/05_1_Transport_Zuwegung_N163-6.x.pdf)) gives 79.7 m blades, vehicles of about 90 m, at least 4.5 m of road width and slopes up to 12 % on asphalt and 10 % on gravel, more with extra tractors.
+- Blades of 85.85 m went to Bad Berleburg in 2026 on vehicles that raise them at an angle, over slopes of 12 to 16 % and through villages and hairpin bends ([trade report by the maker of the vehicles](https://www.windindustrie-in-deutschland.de/news/schwertransport-im-sauerland-85-meter-rotorblaetter-auf-anspruchsvoller-strecke-nach-bad-berleburg)). Such a transport can also fail: near Badenweiler a blade fell in an S-bend in August 2026 ([report](https://www.cleanthinking.de/rotorblatt-transport-windkraft/)).
+- Roads to Allrode, from OpenStreetMap lines and the state's ground heights, steepest 200 m and bends tighter than 60 m: `tools/roads.py`.
+
+| Road | Length | Steepest | Tight bends | Tightest radius |
+|---|---|---|---|---|
+| Güntersberge to Allrode | 4.8 km | 6.2 % | 2 | 17 m, a junction |
+| Friedrichsbrunn to Allrode | 6.1 km | 6.8 % | 2 | 29 m |
+| Stiege to Allrode | 8.4 km | 6.5 % | 9 | 24 m |
+| Thale to Friedrichsbrunn | 10.9 km | 10.0 % | 11 | 14 m |
+
+The lines are simplified, so the radii are rough. Not checked: bridges and their loads, clear width in the villages, trees along the road, the way to Güntersberge or Friedrichsbrunn, and the last stretch over field and forest tracks.
 
 ## Tools
 
@@ -249,6 +266,7 @@ Saxony-Anhalt has allowed wind turbines in forests again since July 2024. Landsc
 - `tools/land.py` finds open land that is not ruled out for solar parks or wind. Result: `data/land.json`.
 - `tools/turbines.py` searches for places for wind turbines (needs numba). Result: `data/turbines.json`; `tools/turbines.py best` writes the steps and the best places, ten at most, to `data/wind_steps.json`, and `tools/page.py wind` the page's copy of both.
 - `tools/kites.py` fits the traced density centre of the red kite to coordinates, for `turbines.py`.
+- `tools/roads.py` measures bends and slopes of the main roads to Allrode.
 - `tools/left.py` takes the found panels off the well-suited roofs. Results: `data/left.json` and `ehw/site/energy/left.js`, sums by street and district only.
 - `tools/sample.py` draws the random modules for the check of chimneys and windows.
 - `tools/page.py` writes the data of the page to `ehw/site/energy/`.
