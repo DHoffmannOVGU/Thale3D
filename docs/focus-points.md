@@ -8,6 +8,7 @@ The page opens on a rotation of the main subjects, which are also in the header.
 | `world.js` | The shared renderer, camera, light, sky, landscape and drawing loop |
 | `trees.js` | All trees: real shapes near the camera, flat pictures further away. `forest([[x, z, height, kind, crown width], …], ground)` also takes single measured trees |
 | `focus.js` | The list of focus points |
+| `thale.js` | The general view, and the panel for places in the landscape |
 | `start.js`, `start.css` | The start page with the rotating slides, and the subjects in the header |
 | `thale.js` | The map with all places, and the panel for places in the landscape |
 | `buildings.js` | The buildings, shared by the map and the ironworks |
@@ -24,7 +25,7 @@ An entry with `slide` appears in the header and in the rotation. Use it for the 
 | Field in `slide` | Meaning |
 |---|---|
 | `h` | Headline, if it differs from the name `n` |
-| `k`, `kl` | Key figure and what it counts, for example `6,500` and `people worked here in the 1980s`. It needs a source, as everywhere |
+| `k`, `kl` | Key figure and what it counts, for example `6,500` and `people worked here in the 1980s`. It needs a source, as everywhere. For the companies the number is counted from their data |
 | `t` | One sentence |
 | `g` | Key graphic: the name of a function in `GRAPHICS` in `start.js` that returns an SVG. Draw it from the data of the model |
 | `view`, `tall`, `wide` | Camera behind the slide, the same for upright phones, and the metres around it that get shadows |

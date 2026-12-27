@@ -3,7 +3,7 @@
 // Behind each slide is either the live model, slowly turning, or a row of pictures (slide.years) that show one view over time.
 import * as THREE from './vendor/three.js';
 import { $, W, cam, ctl, land, light, goto, follow, outside, still, stage } from './world.js';
-import { ground, toWorld, SEA } from './terrain.js';
+import { ground, toWorld, toLonLat, SEA } from './terrain.js';
 import { hexe } from './lifts.js';
 import { SUBJECTS } from './focus.js';
 import { side } from './phone.js';
@@ -28,6 +28,8 @@ const GRAPHICS = {
     const rope = path(c.pts.filter((_, i) => i % 4 === 0 || i === c.pts.length - 1).map(q => [X((q.x - c.p[0].x) * c.dir.x + (q.z - c.p[0].z) * c.dir.z), Y(q.y)]));
     return svg(132, ['Side view of the cable car', 'Seitenansicht der Seilbahn'][W.lang], `<path class="land" d="${path(g)}L320 132L0 132Z"/>${c.p.slice(1, -1).map(q => `<path class="post" d="M${X(q.d).toFixed(1)} ${Y(q.foot).toFixed(1)}V${Y(q.y).toFixed(1)}"/>`).join('')}<path class="rope" d="${rope}"/>${[0, 1, 2, 3, 4].map(i => still ? '' : `<rect class="cab" x="-4" y="1" width="8" height="8" rx="2.5"><animateMotion dur="30s" begin="${-i * 6}s" repeatCount="indefinite" path="${rope}"/></rect>`).join('')}<text x="12" y="${Y(at(0)) - 16}">Thale</text><text x="${X(c.run) - 24}" y="${Y(c.p.at(-1).y) - 6}" text-anchor="end">Hexentanzplatz</text>`);
   },
+  // the entries of the company map in the town as dots, seen from above, north up, without those that may be closed; the data loads after the page
+  firms: () => svg(118, ['The entries in the town as dots', 'Die Einträge in der Stadt als Punkte'][W.lang], '<g class="dots"></g>'),
   years: s => `<ol class="years">${s.years.map(y => `<li data-y="${y}">${y}</li>`).join('')}</ol>`
 };
 
@@ -40,7 +42,13 @@ const picture = () => !!SUBJECTS[cur].slide.years;
 function draw() {
   const l = W.lang; track().innerHTML = SUBJECTS.map((f, i) => { const s = f.slide; return `<section class="slide" data-i="${i}" aria-roledescription="slide" aria-label="${i + 1} / ${SUBJECTS.length}"><div class="card"><h2>${(s.h || f.n)[l]}</h2><p class="big"><span data-n>${s.k[l]}</span> <small>${s.kl[l]}</small></p>${s.g ? GRAPHICS[s.g](s) : s.list ? `<p class="chips">${s.list().map(n => `<span>${n[l]}</span>`).join('')}</p>` : ''}<p class="say">${s.t[l]}</p><button class="enter" data-go="${f.id}">${L('open')}<span aria-hidden="true"> ›</span></button></div></section>`; }).join('');
   $('dots').innerHTML = SUBJECTS.map((f, i) => `<button data-i="${i}" aria-label="${f.n[l]}"><i></i></button>`).join(''); $('sPrev').setAttribute('aria-label', L('prev')); $('sNext').setAttribute('aria-label', L('next')); $('start').setAttribute('aria-label', L('all')); $('sOwn').textContent = L('own');
-  if (!$('film').children.length) film(); mark(); knob(); measure();
+  if (!$('film').children.length) film(); mark(); knob(); measure(); setTimeout(() => dots().catch(() => {}), 600);
+}
+async function dots() {
+  const { ROWS } = await import('./companies-data.js'), box = track().querySelector('.dots'), f = SUBJECTS.find(f => f.slide.g === 'firms'); if (!box) return;
+  const [lon0, lat0] = toLonLat(1150, -150), K = 320 / 5200, p = ROWS.filter(r => r[3] < 4), n = String(p.length); // 5.2 km across, the middle of the town
+  box.innerHTML = p.map(r => { const [lon, lat] = toLonLat(r[4], r[5]), x = 160 + (lon - lon0) * 68900 * K, y = 59 - (lat - lat0) * 111300 * K; return x > 2 && x < 318 && y > 2 && y < 116 ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.3"/>` : ''; }).join('');
+  if (f.slide.k[0] !== n) { f.slide.k = [n, n]; box.closest('.card').querySelector('[data-n]').textContent = n; }
 }
 // The pictures load one after the other, the first one at once
 function film() { const y = SUBJECTS.flatMap(f => f.slide.years || []); const next = i => { if (i >= y.length) return; const m = new Image(); m.alt = ''; m.dataset.y = y[i]; m.onload = () => { $('film').append(m); if (year < 0 || m.dataset.y === String(year)) show(+m.dataset.y); next(i + 1); }; m.onerror = () => next(i + 1); m.src = `start/works-${y[i]}.webp`; }; next(0); }

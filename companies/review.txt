@@ -1,0 +1,277 @@
+# Hand review of the merged list, December 2026. Read by build.py. Ids are the first six characters of the Overture place id.
+# drop <reason> ids   person = only a private person's name, no business name; not = not a company; gone = replaced or outside the town
+# same <id> ids       the ids are the same business as the first one
+# set <id> key=value; key=value    c category, n name, st status, a street and number, y founding year, e employees (year), w website, r reference for the check, pos longitude,latitude
+# keys of st: 1 checked, 4 may be closed.   cat <key> ids   sets the category for several
+
+drop person 963124 bfd9ee f28fbe cbcabd 1d40c5 099c8a ec56e3 f9a0f0 329ceb c1f4e3 23fff4 3af408 b5cee0 c6fa7e ed7f3c da2b3d 0e28ac 061895 9a4882 cba55f 6fe7b3 01cc93 8ce569 f80bb4 19eae3 651283 08356c 98b520 9e896f 740b9f 6ce6da ebc288 d4c915 c2225d 451a52 eeeeab c89181 51c749 af695f 222abf 25bf3c 76c2e2 4f0ac8 da6f62 f54818 009b9c 862583 ef2360 16681e 4dc7de d5bb23 039603 772c43 23336a a5f670 de6cf7 be06e0 f67879 b09d3f f283a7 e9cf2a 61e217 489ade 414afa 2508c8 595ec2 d1044e 0970e8 5b4125 42c5f8
+drop person f80134 49ae75 48fe8a 85f734 f69f64 f1cd65 6fb083 ea29be f1e2b7 c3ae7b 77f9c8 dba8e9 74e57a 50256a 1bb4c6 b3ddb7 b1f477 7a568f a0315d dff641 46c2a5 2b4df1 01fcfb fd638c e02042 457d12 d9fc67 6bc359 7eb128 81d9f6 a6d437 c993f5 a8b40f 3dc1e0
+drop person d8b679 e75bd2 ed614e 179e64 180e89 97c10f 8c9332 744cf9 cc50ef 9f71c9 f26b09 5d4ca9 6697a1 2ff950 a696a9 496bc5 7ad1b6 44b6db 4792f7 74fcc7 fd5cb6 aa7b68 0a0684 77a4f8 cd02b6 d5dc21 851066 f53866 c183ff 0828a0 91a950 97bcbe e9bc68 9921ab dce807 7a4c08 f999a4 4a6e84 1581ed 8fa100 de32d8 2de616 de34cf 09c45c
+drop not babca7 e8efd6 0434e3 cb0be1 de4bbf b5e687 39f468 d5df90 52a6ee 64b3c0 a4ec92 236139 71a803 a7db4b 083c0f 9a1f99 19e9b9 78a658 11fd73 e58e26 125618 b0922a d2bd2c caacbb 316b1b 7f88f7 c91ca1 192365 c28152 1e1cfc 6c7331 0b5679 fcf465 f776f8 03755a c63a47 1639f2 95a524 4b667c b4aab2 c8303f 6fd2f3 e0e92b 497e59 c8af03 76c477 22fc8f 5cc79b 94315d b26d8d 435373 9fbfaf c2d71c c4e59d 35d7b3 38a70c 82a3a4 abb02d 05a27f 6e6dbf 2ddfb2 ab41d6 74dc90 a83c54 4f493f f427c6 02a1a5 b2858c 7b6aec cea651 099003 e297be 5f5c0e 87568a e5c46b db90d3 9a5f1d 4c3197 63bfd7 57fbef af4ecb a4be2d baad31 0c2cf4 5eb770 046bd9 15bb16 c2a7bc 6323f9 7b5d32 f45c4f 6020f9 f29837 4fa5cf 7ed744 2a8aa0 50c8e2 01fbc3
+
+# Duplicates and changes of name
+same 177240 8afbf2
+same 9f5d1f 230157
+same 1fb86c 80e41b
+same 2f9c41 1484ed
+same 1891a5 b25e03
+same 98c0d7 d7ff36
+same 02a0f6 afccd3
+same 75909f 7df8c5
+same b9c7ee f3d80c
+same 0c6b91 a39c3c
+same 7889de cfdc3d
+same c4d728 1ee7c5 1d90b7
+same be05ef b84798
+same 23dc03 9bf5a9
+same c03c24 8472c1
+same fe2936 c08721 1f970f 103096 6f3907
+same bc37eb f66812 24246a 0b5679 fcf465
+same df016c 08b38f
+same 0f5723 082712
+same daa3f7 568122
+same 8576bf 7cd573
+same 200eeb 6e2931
+same 7b7844 604e22 80d584
+same 8c8efa c5b386 05955a
+same 0aa6ab d8cecb
+same 73c298 a30e86 b14077 f77d72 294e5a e7d987 50b095 ef2a35
+same d89a6b 01fbc3
+same 31bf50 76c6e2
+same 8b3803 3e0fc2
+same 259127 a13a9e
+same b1464b 7003f4
+same b6a2f1 30d2b3
+same 97561e fb0719
+same 9f8c2a ea44f8
+same 58f16f d73ec2
+same 45ea28 dfb839
+same f385df acd98b
+same 79a8c9 a85ed9
+same 6fbf1c c79667
+same 071f6f 8da873 23ef6b
+same 32043a 914fd9
+same 252f9b d7e894
+same 3d3e6c fa62ed
+same 3170af 3d7ca4
+same bfbefb 4c9014
+same efdfae 2dd910
+same bf9275 e6995c
+same 9add4d 1e9e8a
+same fc9b1b 8b4f29
+same cbdb20 50a4f3
+same 46e843 a772bf
+same 197243 70f1b6
+same 66ad51 860dec f850e4
+same 7531f6 ed7d39
+same c6dc41 ac9589
+same 054f18 ab5df5 b22759
+same 471282 6e0a18
+same 3702ad e8be0f
+same b4fef6 e847b6
+same 1db660 dda851
+same 43c8ce fbc0e5
+same 37c202 892bc0
+same 2b07b7 d93f25
+same f0e21a b57b96 8232be
+same 7e6909 fb66dc
+same 433864 103b05
+same 336e08 0d75ef 60a1f8
+same aa466a e21d99 e82081 04e5aa
+same bb452d 0baf06
+same eb157d 2e4dab
+drop not 7f3e35 7c6dfa 5ecc84
+
+# Categories that the source gets wrong
+cat fun 02245c 69f3d1 b77b92 c014da f16d99 06b95c 616d4c fe2936 567ced 76bb82 0f5723 f00040 511935 252f9b bf7014 86759e ac51ba 9072e8 666206 4a6ecf 054f18 93b30d 364533 c36fe3 7ae769 caf991 6c133d 64b927 4362ac 1b8dfd c05a3e 75dbb4 e3ab31 8755d3 981c4c 125c99 2b98d4 ddc59e d2487f dc452a 0a53f4 3fb460 70e8a0 72ff1a 1de283 f866b7 9d48f5
+cat make 5890ca f7fecc 6ba0e8 a7acad 617b35 af9e7f bdde55 782920 81b10f 4b7d1b f663e5 fb7a86 2f9e82 a19014 d89a6b 62d956 aa1611 ed4652 bfa360 464101 3b5d5d 85078e
+cat farm 938561 990e07 9da296 7889de 9aa245 6de5c8 739a93 bae141 cfdc3d 0c90ca eb942f a40606 fcd450 71e429 57fbef 8424e0 e23991 f10124 691546 bb452d
+cat craft 65b0f0 85078e e55629 35b475 882392 977870 db3dc7 275fdc c08fd6 b767f8 ac0d9f 5e684c 55955c cf803a d161ff bfbefb 8754f3 a898e3 4f0a11 566e84 3350ae 552962 45ea28 c055af 1c4a45 9eb3c2
+cat shop a0f7f0 5487a8 79142d
+cat auto a158fa 15b936 088226
+cat health da4425 414f7f a8e330 a99907 f15289 356bf3 57907c 4d60cb ba83f5 9270de 097568 431f8d 4054ee eb157d 73c298 d89a6b 7531f6 5d5319
+cat svc e55629 bfc783 5dbbef 8e7c97 dc6bda 166da2 3ac15b ff74ab
+cat stay ef894f 912d9e cbf30f 85c035 da33f4 802922 a352d5 fe2a0f 6eaf91 f6a174 b7d98d eb80c8 f8aa2c
+cat let a96d5b fd3954 0581f8 fd4836 6349e6 5a62d6 5edd17
+cat food 23afba f0e21a 6b0d83 9b10ba
+
+# Names: spelling as the business writes it, or without what does not belong to it
+set 6b0d83 n=Fleischerei Kreft; c=shop
+set 75dbb4 n=Tierpark Hexentanzplatz; r=town
+set fd4836 n=Apartments & Ferienhaus Senftner
+set 4202d9 n=Tischlerei Dennis Möhring; c=craft
+set a96d5b n=Villa an der Bode; c=let
+set b57b96 n=Hotelpark Bodetal
+set f0e21a n=Hotelpark Bodetal, Gasthaus Zum Wasserriesen; c=stay
+set c6dc41 n=Zahnarztpraxis Denis Rusch; st=1; r=town
+set b4f7b9 n=DRK-Seniorenpflegezentrum Bergblick; c=health; st=1; r=town
+set 73c298 n=Evangelische Stiftung Neinstedt; c=health; e=1200 (2040 plan); st=1; r=isek
+set 5c8e23 n=AKZENT Berghotel Roßtrappe
+set c4d728 n=Gaststätte Zum Fischer, Bootsverleih
+set 0c8da0 n=Elektro Franke GmbH; c=craft
+set 23a8b1 n=Neubauer Immobilien; c=svc
+set fe2936 n=Seilbahnen Thale Erlebniswelt; c=fun; st=1; r=isek
+set bc37eb n=Bodetal Tourismus GmbH; c=fun; st=1; r=town
+set 4951c6 n=Möbel Müller Thale
+set a7acad n=Mertik Maxitrol GmbH & Co. KG; e=174 (2022); st=1; r=ddw
+set 4b7d1b n=THALETEC GmbH; e=196 (2023); y=2007; st=1; r=impl
+set 96785e n=Schunk Sintermetalltechnik GmbH; e=400 (2025); st=1; r=harznews
+set e43ea6 n=MFT Maschinenfabrik Thale GmbH; st=1; r=ddw
+set 55abc5 n=Werkstätten für Denkmalpflege GmbH; a=Am Langenberg 3; st=1; r=ddw
+set 259127 n=Ermlich & Gehrke GmbH; st=1; r=ddw
+set 464101 n=Stadtwerke Thale GmbH; st=1; r=ddw; c=svc
+set aa1611 n=Injection Alloys Germany GmbH; st=1; r=ddw
+set 84172f n=Corodur Verschleiß-Schutz GmbH; st=1; r=fair
+set 6cb4db n=RST Recycling & Sanierung Thale GmbH; c=craft; st=1; r=david
+set 1de283 st=1; r=david
+set fb7a86 n=BS Blech-Service Thale GmbH; st=3
+set 5890ca n=PMC Pulvermetallurgisches Kompetenz-Centrum Thale; st=1; r=isek
+set 90831a st=1; r=town
+set 197243 n=Senioren-Wohnpark Thale; st=1; r=town
+set 46e843 n=Bürgerzentrum und Pflegecenter Thale; c=health; st=1; r=town
+set 66ad51 n=ASB Harzkreis, Betreutes Wohnen und Beratung; st=1; r=town; a=Lindenbergsweg 36
+set 7531f6 n=Sozialzentrum Bode e.V.; st=1; r=town
+set 8e9561 n=Claudius-Haus, Diakonie-Pflegeheim; st=1; r=town
+set 3c7026 n=DRK-Seniorenpflegezentrum Stecklenberg; st=1; r=town
+set a28b67 n=Humanas Wohnpark Friedrichsbrunn; st=1; r=town
+set ced375 st=1; r=town
+set 8c8efa n=Günstiger Wohnen in Thale GmbH; st=1; r=town
+set 00fcad n=Wohnungsgenossenschaft Thale eG; st=1; r=town
+set 0aa6ab n=Wohnungsgenossenschaft „Solidarität“ Thale eG; c=svc; st=1; r=town
+set 053d2b st=1; r=town
+set eb157d n=Lebenshilfe Harzkreis-Quedlinburg, Dorfladen Eddi; st=1; r=isek
+set 85c035 st=1; r=isek
+set 46985c n=Arztpraxis Dr. Dumitru; st=1; r=town
+set 963a1e n=Arztpraxis Dr. Dunkel; st=1; r=town
+set 958c10 n=Arztpraxis Dr. Oldenburg; st=1; r=town
+set 940e0e n=Arztpraxis Dr. Schalk-Glaab; st=1; r=town
+set c9a521 n=Arztpraxis Unger; st=1; r=town
+set 45ecaa n=MVZ Knust Neinstedt GmbH; st=1; r=town
+set 1ea3ab n=Augenarztpraxis Dr. Brandt; st=1; r=town
+set 3bacd2 n=Internistische Praxis Dr. Hildebrandt; st=1; r=town
+set 71fe79 n=Kinderarztpraxis, MVZ Proklin; st=1; r=town
+set bcb983 n=Zahnarztpraxis Dr. Krause; st=1; r=town
+set 2fcd38 n=Zahnarztpraxis Kuschel; st=1; r=town
+set 2c12da n=Zahnarztpraxis Meseg; st=1; r=town
+set 8615a9 n=Zahnarztpraxis Schmidt; st=1; r=town
+set c40510 n=Zahnarztpraxis Seifert; st=1; r=town
+set 6a8b15 n=Zahnarztpraxis Sorowka; st=1; r=town
+set 278a81 n=Zahnarztpraxis Dr. Khurana; st=1; r=town
+set 723fa5 n=Zahnarztpraxis Dr. Schröder; st=1; r=town
+set 07c163 n=Kleintierpraxis Giersch & Hüglin; st=1; r=town
+set d1000d n=Tierarztpraxis Kühne; st=1; r=town
+set d2739e st=1; r=town
+set a1f686 n=Hubertus-Apotheke; st=1; r=town
+set e7bd81 n=Walpurgis-Apotheke; st=1; r=town
+set d52371 st=1; r=town
+set 7186c5 n=Löwen-Apotheke; st=4
+cat shop d2739e a1f686 e7bd81 d52371 7186c5
+cat health b4f7b9 a28b67
+set f10124 n=Harz Holz GmbH
+set 81d0e8 n=Qvestcon Finanzmakler
+set b6a192 n=Fewo26 im Sagenharz
+set 336e08 n=HEM Tankstelle
+set aa466a n=Greenline Tankstelle und Waschbox; c=auto
+set 34ae8b n=Notariat Dagmar Herzog; c=svc
+set d17b2d n=Betreuungsbüro Lege & Seiler
+set 071f6f n=Oll is Toll, Antik & Requisitenverleih
+set 32043a n=Petras Gardinenstudio; c=shop
+set 1fb86c n=Pension Sternschnuppe; c=stay
+set 28b5c0 n=Fahrradhaus Wagner
+set 45ea28 n=Thaler Bauelementehandel
+set 97561e n=Malermeister Pielemeier GmbH & Co. KG
+set 5dbbef n=Computer-Service Thale
+set efdfae n=Versicherungsagentur Ringler & Fichtner
+set 9f5d1f c=svc
+set e297be st=4
+set 6928ef st=1; r=chain
+
+# Businesses that the open place data lacks: name | category | address | reference
+add MVZ Dr. Lütke, Frauenarztpraxis | health | Schleifenbachstraße 2 | town
+add Arztpraxis Dr. Fichtner | health | Musestieg 28 | town
+add Arztpraxis Dr. Tarta & Hancu | health | Steigerweg 11 | town
+add Chirurgische Praxis Dr. Kohlhase | health | Goetheweg 3 | town
+add Praxis für Psychiatrie Schwarz | health | Musestieg 28 | town
+add Arztpraxis Heller & Fischer | health | Straße des Friedens 366 | town
+add Linamar Valvetrain GmbH | make | Quedlinburger Landstraße 1, Warnstedt | impl2
+
+# Second look at the finished list
+drop person 39afb4 ad562e afcb63 5e48e7
+drop not a10a94 42b0b9 cff53b
+same adefa2 7492f4
+same ac3b02 c3d0b2
+same 229d8d eddd91
+same 1bf713 3892a2
+same cd9026 be6ff9
+same 28167b 538f8f
+same a158fa 15b936
+same 1d1877 1ee7c5
+same bc37eb 29bd12
+same 200eeb 0bce78
+same b27f38 275fdc
+same 28c3cf 30d42e
+same e3ab31 8755d3
+same 567ced 70e8a0
+same f663e5 9d5820
+same 6cb9fd bd4af6
+set 3df1a2 n=Berghotel Roßtrappe; c=stay
+set c15122 n=Zur Unterklippe, Ferienhäuser und Pension; c=stay
+set 1d1877 n=Bootsverleih Wendefurth; c=fun
+set 858e43 n=Tischlerei Holger Block
+set 9e5615 n=Dachdeckermeister Thomas Gerbothe
+set ed4652 n=Getreidemühle Axel Schroder
+set 9ff93b n=EAE Bunzel
+set 2c8e4d n=Malerfachbetrieb Christian Horn
+set 6f39ac n=Blumenhaus Horst Wieser
+set 567ced n=Robin Hood, das Musical
+cat stay 054f18 72ff1a
+cat svc 2816a3 511935
+cat fun c82b3c
+cat farm 532474 081b82
+cat shop ff74ab af5f2a
+cat health 3a28f0
+cat craft b27f38
+set 76bb82 st=1; r=isek
+set 75dbb4 st=1; r=isek
+set 364533 st=1; r=isek
+set b77b92 st=1; r=isek
+set c014da st=4
+set 4362ac st=1; r=museum
+# The hall by the station tracks (local knowledge). The data has RST at Theodor-Fontane-Ring 12.
+set 6cb4db a=An der Hütte; pos=11.02930,51.74618
+set 1de283 pos=11.02945,51.74600
+
+# OpenStreetMap: osm <its id> <id of our entry, or skip>. skip = holiday let named after a family
+osm 415308229 c4235c
+osm 943273548 a54eb5
+osm 1724344428 bfdacc
+osm 2210317579 97561e
+osm 7784595465 433864
+osm 9447983271 eb157d
+osm 9879347458 87a77c
+osm 11530228824 92c3e6
+osm 1284304984 skip
+osm 4022406554 skip
+osm 12240825298 skip
+osm 12240825299 skip
+set 943273942 n=DRK-Seniorenpflegezentrum Bergblick; st=1; r=town
+set 12238754704 n=RST Recycling & Sanierung Thale GmbH, office; c=craft
+osm 28586949 75dbb4
+osm 51890960 a1cf05
+osm 180685870 ac3b02
+osm 231279312 f0e21a
+osm 231282250 af3616
+osm 231743961 3702ad
+osm 231748967 7c486a
+osm 234911472 62e975
+osm 237769223 6b1314
+osm 237771544 739a93
+osm 238581066 7186c5
+osm 238797382 9b1654
+osm 238907932 c82131
+osm 252992580 c15122
+osm 1188480622 912d9e
+osm 237677291 c405e1
+osm 234029813 06b95c
+osm 234397516 skip
+set 180119411 n=Dorfgemeinschaftshaus mit Heimatstube
