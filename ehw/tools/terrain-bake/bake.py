@@ -36,7 +36,7 @@ LV=[('far',0,0,321,320),('mid',0,0,321,80),('near',0,0,321,20),('gorge',-1000,64
 ov=lambda n:json.load(open(D+'ov/'+n+'.geojson'))['features']
 line=lambda g:LineString(np.column_stack(xz(*np.array(g.coords)[:,:2].T)))
 def poly(g): g=max(g.geoms,key=lambda q:q.area) if g.geom_type=='MultiPolygon' else g; return Polygon(np.column_stack(xz(*np.array(g.exterior.coords)[:,:2].T)))
-# zone that stays level: works yard, park, station, Zehnpfund, St. Petri, water tower, powder hall, railway
+# zone that stays level (FLAT): works yard, station, railway. The powder hall north of the Bode stands on its real ground, 10 m lower.
 src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../site/geo.js')).read(); import re
 def arr(n): m=re.search(r'export const '+n+r' = (\[.*?\]);\n',src,re.S); return json.loads(m.group(1))
 RAILS=[[p for p in l if p[0]<1700] for l in arr('RAILS')]
@@ -44,7 +44,7 @@ YARD=[[-158,58],[-150,-60],[-112,-150],[-60,-235],[15,-330],[110,-440],[230,-470
 flat=[Point(-125,-20).buffer(50),Point(-60,110).buffer(45),Polygon(YARD).buffer(30),box(150,20,260,215),Polygon([[-125,80],[-95,150],[-70,260],[-20,330],[90,335],[150,320],[180,200],[180,60]]).buffer(15),box(355,-700,620,-455)]+[LineString(l).buffer(14) for l in RAILS if len(l)>1]
 from shapely.ops import unary_union
 CLEAR=unary_union(flat) # no filled-in houses here
-FLAT=unary_union([Polygon(YARD).buffer(6),Point(-125,-20).buffer(50),box(60,20,290,85),box(355,-700,620,-455)]+[LineString(l).buffer(8) for l in RAILS if len(l)>1])
+FLAT=unary_union([Polygon(YARD).buffer(6),Point(-125,-20).buffer(50),box(60,20,290,85)]+[LineString(l).buffer(8) for l in RAILS if len(l)>1])
 # river
 W=ov('water'); bode=linemerge([line(shape(f['geometry'])) for f in W if f['properties']['names']=='Bode' and f['geometry']['type']=='LineString'])
 bode=max(bode.geoms,key=lambda g:g.length) if bode.geom_type!='LineString' else bode
