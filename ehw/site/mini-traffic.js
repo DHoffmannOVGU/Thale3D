@@ -14,7 +14,7 @@ const PAINT = [0xe9e9e6, 0xe9e9e6, 0x2b3036, 0x2b3036, 0x8f979c, 0x8f979c, 0xc4c
 const KINDS = [['hatch', 4.1, 34, PAINT], ['estate', 4.6, 26, PAINT], ['van', 5.4, 9, [0xf1f1ee, 0xf1f1ee, 0xe0b52c, 0x2f6b4d]], ['camper', 6.2, 5, [0x3f7fa8, 0xc9742e, 0x7c8a4a], .85], ['bus', 11.8, 5, [0x2f8f4e, 0xd8402f, 0xf0c22f], .85, true], ['lorry', 8.4, 6, [0x2f5f9e, 0xb3382f, 0x3f7f52], .85, true], ['moto', 1.9, 6, [0xb3382f, 0x22262b, 0x2f5f9e], 1.15], ['tractor', 3.8, 4, [0x3f8a3a, 0xb3382f, 0x2f5f9e], .6], ['police', 4.6, 2, [0xf1f1ee], 1.1], ['fire', 8.6, 2, [0xffffff], 1.2, true], ['wedding', 4.8, 1, [0xffffff], .7]];
 
 /* ---------- the network ---------- */
-const nodes = [], lanes = [], walks = []; let parked = null;
+const nodes = [], lanes = [], walks = []; let parked = null; // parked: places of cars, without those under the shelter in front of the Therme
 const measure = P => { const L = [0]; for (let i = 1; i < P.length; i++) L[i] = L[i - 1] + hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return L; };
 function at(w, s, o) { const { P, L } = w; s = max(0, min(w.len, s)); let i = 1, j = P.length - 1; while (i < j) { const m = (i + j) >> 1; L[m] < s ? i = m + 1 : j = m; } const k = (s - L[i - 1]) / (L[i] - L[i - 1] || 1); o[0] = P[i - 1][0] + (P[i][0] - P[i - 1][0]) * k; o[1] = P[i - 1][1] + (P[i][1] - P[i - 1][1]) * k; return o; }
 function cut(P, a, b) { const w = { P, L: measure(P) }; w.len = w.L.at(-1); const o = [at(w, a, [])]; P.forEach((p, i) => { if (w.L[i] > a + .3 && w.L[i] < w.len - b - .3) o.push(p); }); o.push(at(w, w.len - b, [])); return o; }
@@ -24,7 +24,7 @@ function spans(P) { const w = { P, L: measure(P) }, o = []; w.len = w.L.at(-1); 
 function height(x, z, S) { if (S) for (const [a, b, deck] of S) { const u = b[0] - a[0], v = b[1] - a[1], t = ((x - a[0]) * u + (z - a[1]) * v) / (u * u + v * v || 1), off = abs((x - a[0]) * v - (z - a[1]) * u) / (hypot(u, v) || 1); if (t >= 0 && t <= 1 && off < 9) return max(deck, ground(...a) + (ground(...b) - ground(...a)) * t); } return ground(x, z); }
 
 async function network() {
-  const d = (await import('./mini-roads.js')).default, [n, e, p] = await Promise.all([d.n, d.e, d.p].map(async s => new Int16Array(await bytes(s)))); parked = p;
+  const d = (await import('./mini-roads.js')).default, [n, e, p] = await Promise.all([d.n, d.e, d.p].map(async s => new Int16Array(await bytes(s)))); parked = p.filter((_, i) => { const k = i - i % 3, x = p[k] / 2, z = p[k + 1] / 2; return x < -84 || x > -69 || z < 204 || z > 218; });
   for (let i = 0; i < n.length; i += 4) nodes.push({ x: n[i] * 10 + n[i + 1] / 10, z: n[i + 2] * 10 + n[i + 3] / 10, ways: 0, out: [], hold: new Map() });
   const edges = []; for (let i = 0; i < e.length;) { const c = e[i] & 7, one = e[i] >> 3, a = nodes[e[i + 1]], b = nodes[e[i + 2]], P = [[a.x, a.z]]; let m = e[i + 3], x = a.x, z = a.z; for (i += 4; m--; i += 2) { x += e[i] / 10; z += e[i + 1] / 10; P.push([x, z]); } a.ways++; b.ways++; edges.push({ c, one, a, b, P }); }
   for (const { c, one, a, b, P } of edges) {
