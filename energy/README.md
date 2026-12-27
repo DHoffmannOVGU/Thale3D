@@ -41,9 +41,10 @@ State: data collection. Nothing of this is on the page yet.
 - **Open-land solar.** Town: 148,500 MWh on areas the town chose, at 750 kWp per hectare (p. 62 f.).
 - **Solar park Westerhausen.** Own check: absent in the satellite image of 8 September 2023, present on 28 August 2024. The register gives 25 July 2024 as its start.
 
-## Planned: placing six wind turbines ourselves
+## Planned: finding places for wind turbines ourselves
 
-Once the data is there, an optimisation looks for the best places for six turbines and compares them with the town's assumption of 43,200 MWh.
+Once the data is there, we search for the places in Thale where wind turbines would make sense.
+How many there are is a result of the search, not set beforehand. We then compare it with the town's assumption of 6 turbines and 43,200 MWh.
 The result will be a study, not a planning proposal.
 
 | Input | State |
