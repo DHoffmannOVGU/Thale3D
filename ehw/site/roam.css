@@ -1,0 +1,7 @@
+/* Free movement on the start page (roam.js) */
+#sFree{position:absolute;right:80px;top:16px;height:48px;padding:0 18px;border-radius:26px;background:var(--card);color:var(--ink);text-shadow:none;font-weight:600;pointer-events:auto}
+#sHint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:6px 14px;border-radius:10px;background:var(--card);text-align:center;opacity:0;visibility:hidden}
+.roam #sHint{animation:hint 7s forwards}@keyframes hint{0%,85%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+.roam #start :is(#track,#bar2,#spots,#sOwn){display:none!important}.roam #sFree{right:16px}
+@media (max-width:1000px),(max-height:500px){#sFree,.roam #sFree{right:8px;top:8px}}
+@media (max-width:760px),(max-height:500px) and (orientation:landscape){#sFree{height:40px;min-height:40px;padding:0 14px;font:700 17px/1 "Barlow Condensed",sans-serif}}

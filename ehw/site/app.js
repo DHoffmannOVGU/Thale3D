@@ -4,8 +4,9 @@ import { HOUSES, NEW, RIVER, RAILS, PARK, WESTSIDE, CENTRE, west } from './geo.j
 import { ground, onStreet } from './terrain.js';
 import { FROM, relief, settle, show } from './relief.js';
 import { inYard } from './yard.js';
-import { $, root, still, stage, cam, ren, ctl, land, light, moving, W, goto, arrive, follow, outside, size, frame, scene as space } from './world.js';
+import { $, root, still, stage, cam, ren, ctl, land, light, moving, W, edge, goto, arrive, follow, outside, size, frame, scene as space } from './world.js';
 import { small, side, folded } from './phone.js';
+import { HALL } from './limits.js';
 import { trees } from './park.js';
 import { forest } from './trees.js';
 import { corner1930 } from './houses.js';
@@ -94,7 +95,7 @@ function interior(k) {
 const roomSky = new THREE.HemisphereLight(0xdfe8f2, 0x6a5a4c, 1.35), roomSun = new THREE.DirectionalLight(0xfff1dc, 1.9); roomSun.castShadow = true; roomSun.shadow.mapSize.set(2048, 2048); roomSun.shadow.bias = -.0004; roomSun.shadow.normalBias = .03;
 for (const o of [roomSky, roomSun, roomSun.target]) { o.layers.set(1); scene.add(o); }
 const roomFog = new THREE.Fog(0x24282c, 60, 260), roomBack = new THREE.Color(0x1b1e21);
-function mood() { if (!inside) return outside(); ctl.minDistance = 1.2; cam.layers.set(1); space.background = roomBack; space.fog = roomFog; }
+function mood() { if (!inside) return outside(); edge.set(HALL); cam.layers.set(1); space.background = roomBack; space.fog = roomFog; }
 
 // smoke, drifting towards the hills as in Fontane's "Cécile"
 const puffTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();

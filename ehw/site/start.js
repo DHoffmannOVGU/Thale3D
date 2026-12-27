@@ -11,6 +11,7 @@ import { side } from './phone.js';
 import { OVERLAYS } from './overlays.js';
 import { growth } from './years.js';
 import thale, { today } from './thale.js';
+import { roam, roaming, onRoam, words } from './roam.js';
 
 const T = { open: ['Explore', 'Entdecken'], prev: ['Previous subject', 'Voriges Thema'], next: ['Next subject', 'Nächstes Thema'], stop: ['Pause the journey', 'Reise anhalten'], run: ['Continue the journey', 'Reise fortsetzen'], all: ['Subjects', 'Themen'], own: ['An independent project, not a page of the town of Thale.', 'Ein unabhängiges Projekt, keine Seite der Stadt Thale.'] };
 const L = k => T[k][W.lang], STAY = 11000, ROUNDS = 3; // milliseconds per stop with the flight; after three rounds without a touch it rests on the open map, which saves the battery
@@ -25,7 +26,7 @@ const track = () => $('track'), travelling = () => play && !held && shown && !do
 let spots = [], taken = [];
 function draw() {
   const l = W.lang; track().innerHTML = STOPS.map((f, i) => { const s = f.slide; return `<section class="slide" data-i="${i}" aria-label="${f.n[l]}"><div class="card"><h2>${f.n[l]}</h2><p class="big"><span data-n>${s.k[l]}</span> <small>${s.kl[l]}</small></p><button class="enter" data-go="${address(f)}" aria-label="${L('open')}: ${f.n[l]}"><span class="word">${L('open')}</span><span aria-hidden="true"> ›</span></button></div></section>`; }).join('');
-  $('dots').innerHTML = STOPS.map((f, i) => `<button data-i="${i}" aria-label="${f.n[l]}"><i></i></button>`).join(''); $('sPrev').setAttribute('aria-label', L('prev')); $('sNext').setAttribute('aria-label', L('next')); $('start').setAttribute('aria-label', L('all')); $('sOwn').textContent = L('own');
+  $('dots').innerHTML = STOPS.map((f, i) => `<button data-i="${i}" aria-label="${f.n[l]}"><i></i></button>`).join(''); $('sPrev').setAttribute('aria-label', L('prev')); $('sNext').setAttribute('aria-label', L('next')); $('start').setAttribute('aria-label', L('all')); $('sOwn').textContent = L('own'); words();
   const names = [...TOP, ...FOCUS.filter(f => f.village).map(f => ({ f, g: STOPS.find(g => g.id === 'towns') }))];
   $('spots').innerHTML = names.map(({ f }) => `<button class="tag${f.village ? '' : ' main'}" data-go="${f.id}">${f.n[l]}</button>`).join(''); spots = [...$('spots').children].map((el, i) => ({ el, ...names[i], up: 0 }));
   mark(); knob(); measure(); figure(); W.dirty = true;
@@ -35,7 +36,7 @@ function mark() { const on = (e, y) => { if (y) e.setAttribute('aria-current', '
 // One height for all cards, so that nothing jumps while sliding. taken: what the names have to keep clear of
 function measure() {
   const c = [...track().querySelectorAll('.card')].filter(e => e.offsetWidth); if (!c.length) return; c.forEach(e => { e.style.minHeight = ''; }); const h = Math.max(...c.map(e => e.offsetHeight)); c.forEach(e => { e.style.minHeight = h + 'px'; }); if (!row()) track().scrollLeft = cur * track().clientWidth;
-  const s = $('stage').getBoundingClientRect(); taken = [row() ? track() : c[cur], $('bar2')].map(e => { const r = e.getBoundingClientRect(); return [r.left - s.left, r.top - s.top, r.right - s.left, r.bottom - s.top]; }); spots.forEach(t => { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; });
+  const s = $('stage').getBoundingClientRect(); taken = [row() ? track() : c[cur], $('bar2'), $('sFree')].map(e => { const r = e.getBoundingClientRect(); return [r.left - s.left, r.top - s.top, r.right - s.left, r.bottom - s.top]; }); spots.forEach(t => { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; });
 }
 function count() { // the key figure counts up
   const s = STOPS[cur].slide, e = track().children[cur].querySelector('[data-n]'), m = /^([\d.,]+)(.*)$/.exec(s.years ? '' : s.k[W.lang]); if (!m || still) return; const n = +m[1].replace(/[.,]/g, ''), t0 = performance.now(), f = now => { if (!e.isConnected) return; const t = Math.max(0, Math.min(1, (now - t0) / 1100)); e.textContent = t < 1 ? Math.round(n * (1 - (1 - t) ** 3)).toLocaleString(W.lang ? 'de-DE' : 'en-GB') + m[2] : s.k[W.lang]; if (t < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
@@ -65,7 +66,7 @@ function camera(dt) {
 const shows = {}; let halls = null, grows = false, base = null, shade = 0;
 function world(dt) {
   const s = STOPS[cur].slide; grows = false;
-  shows.sun?.step(); for (const k in shows) { const o = shows[k], to = s.g === k && flight > .55 ? 1 : 0; if (o.k !== to) { grows = true; o.k = still ? to : to ? Math.min(1, o.k + dt / 1.8) : Math.max(0, o.k - dt / .6); o.g.visible = o.k > 0; o.grow(o.k); } }
+  shows.sun?.step(); for (const k in shows) { const o = shows[k], to = s.g === k && flight > .55 && !roaming() ? 1 : 0; if (o.k !== to) { grows = true; o.k = still ? to : to ? Math.min(1, o.k + dt / 1.8) : Math.max(0, o.k - dt / .6); o.g.visible = o.k > 0; o.grow(o.k); } }
   if (base) base.visible = !(shows.sun?.k > 0 && shows.sun.covers()); // the measured roofs take the place of the simple houses
   if (halls?.step(dt)) { grows = true; if ((shade += dt) > .25) { shade = 0; ren.shadowMap.needsUpdate = true; } } else if (shade) { shade = 0; ren.shadowMap.needsUpdate = true; }
 }
@@ -94,6 +95,7 @@ function to(i) { turn(i); sliding = !still; lock = performance.now() + 900; trac
   t.addEventListener('click', e => { if (slid) { slid = false; return; } if (e.target.closest('.card')) go(address(STOPS[+e.target.closest('.slide').dataset.i])); });
   // whoever moves the map keeps it
   ctl.addEventListener('start', () => { if (!shown || free) return; free = true; opening = false; flight = 1; lean = 0; play = false; knob(); });
+  onRoam(on => { if (!shown) return; free = true; opening = false; flight = 1; lean = 0; play = held = false; knob(); land.tags.visible = !on; setYear(2026); if (!on) draw(); size(); });
   wide.addEventListener('change', () => { if (shown) { draw(); size(); } });
   $('spots').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.go); };
   $('dots').onclick = e => { const b = e.target.closest('button'); if (b) { turns = 0; to(+b.dataset.i); } }; $('sPrev').onclick = () => { turns = 0; to(cur - 1); }; $('sNext').onclick = () => { turns = 0; to(cur + 1); };
@@ -101,14 +103,14 @@ function to(i) { turn(i); sliding = !still; lock = performance.now() + 900; trac
   // it waits while someone reads with the mouse on a card or moves through it with the keyboard
   s.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') held = !!e.target.closest('.card'); }); s.addEventListener('pointerleave', () => { held = false; });
   s.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) held = true; }); s.addEventListener('focusout', () => { held = false; });
-  addEventListener('keydown', e => { if (!shown || $('about').open) return; if (e.key === 'ArrowRight') to(cur + 1); if (e.key === 'ArrowLeft') to(cur - 1); });
+  addEventListener('keydown', e => { if (!shown || roaming() || $('about').open) return; if (e.key === 'ArrowRight') to(cur + 1); if (e.key === 'ArrowLeft') to(cur - 1); });
 }
 // The clock runs only while the start page is open
 function clock() {
   const at = performance.now(), dt = Math.min(1000, at - before); before = at; const t = track(), i = Math.round(t.scrollLeft / t.clientWidth); if (!row() && !busySliding() && !held && i !== cur && STOPS[i]) turn(i); // a swipe that fell into a change of stop
   if (busy()) return; if (opening && !free) turn(cur); // the world is complete: the first flight begins
   const s = STOPS[cur].slide; if (!halls) halls = growth(base, STOPS.flatMap(f => f.slide.years || [])); else if (!halls.ready() && (flight === 1 || s.years)) for (const end = performance.now() + 25; performance.now() < end && !halls.ready();) halls.build();
-  if (s.g === 'firms' || s.g === 'visit' || cur === 0) firms(); if (s.years && halls.ready() && year === 2026 && !since) setYear(first(s), still); if (!travelling() || s.years && !halls.ready()) return; since += dt; $('start').style.setProperty('--done', Math.min(1, since / STAY));
+  if (s.g === 'firms' || s.g === 'visit' || cur === 0) firms(); if (s.years && halls.ready() && year === 2026 && !since && !roaming()) setYear(first(s), still); if (!travelling() || s.years && !halls.ready()) return; since += dt; $('start').style.setProperty('--done', Math.min(1, since / STAY));
   if (s.years && halls.ready()) setYear(s.years[Math.min(s.years.length - 1, Math.floor(since / STAY * s.years.length))]);
   if (since >= STAY) { if (cur === N - 1 && ++turns >= ROUNDS) { play = false; turns = 0; knob(); } to(cur + 1); }
 }
@@ -126,12 +128,13 @@ export default {
     const first = !base; shown = true; cur = 0; year = 2026; free = false; base = today(true, first && !ms ? later : undefined); if (first && !ms) land.quick().forEach(later); outside(); land.year(2026, true, true); land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); ctl.enabled = true; draw();
     turn(0, ms ? undefined : 0); if (first && !ms && !still) { opening = true; now.az -= .55; now.d *= 1.5; now.el += .12; } camera(0); fill(); clearInterval(tick); before = performance.now(); tick = setInterval(clock, 100);
   },
-  hide() { shown = false; if (sharp) { ren.setPixelRatio(sharp); sharp = 0; } clearInterval(tick); setYear(2026, true); for (const k in shows) { shows[k].k = 0; shows[k].g.visible = false; } land.tags.children.forEach(s => { s.visible = true; }); today(false); },
+  hide() { shown = false; roam(false); if (sharp) { ren.setPixelRatio(sharp); sharp = 0; } clearInterval(tick); setYear(2026, true); for (const k in shows) { shows[k].k = 0; shows[k].g.visible = false; } land.tags.children.forEach(s => { s.visible = true; }); today(false); },
   frame(_, dt) { ease(); camera(dt); world(dt); },
   text: draw, about: () => thale.about(),
-  size(w, h) { measure(); const [c] = taken; if (!c) return; if (side() && !row()) cam.setViewOffset(w, h, -(c[0] >= 0 ? c[2] : 0) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (h - c[1]) / 2, w, h); },
+  size(w, h) { if (roaming()) { cam.setViewOffset(w, h, 0, 0, w, h); return; } measure(); const [c] = taken; if (!c) return; if (side() && !row()) cam.setViewOffset(w, h, -(c[0] >= 0 ? c[2] : 0) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (h - c[1]) / 2, w, h); },
   // The names: the open subject first, then the nearest. A name keeps its height while there is room, so that nothing jumps during the flight
   place() {
+    if (roaming()) return;
     const w = ren.domElement.clientWidth, h = ren.domElement.clientHeight, used = [...taken], open = STOPS[cur], p = cam.position, far = open.id === 'towns'; // that teaser shows the villages and no other names
     for (const t of spots) {
       const [x, z] = t.f.at; v.set(x, ground(x, z) + t.f.up, z); t.d = v.distanceTo(p); t.ok = (!t.f.village && !far || far && t.g === open) && t.d < (far ? 30000 : 9000) && t.d > 60; for (let i = 1; i < 14 && t.ok; i++) { const k = i / 14; if (ground(p.x + (v.x - p.x) * k, p.z + (v.z - p.z) * k) > p.y + (v.y - p.y) * k) t.ok = false; }
