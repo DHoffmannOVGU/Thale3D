@@ -34,8 +34,23 @@ State: data collection. Nothing of this is on the page yet.
 
 ### Potentials
 
-- **Roof solar.** Town: the heat plan (p. 61 f.) takes 50 % of the ground area of every building over 50 m², 0.22 kWp/m² and 1,000 kWh/kWp, a method from the KEA-BW guide: 153,600 MWh, of which 60 % are called feasible by 2045.
-  The climate concept (p. 7) says 100,700 MWh. Own calculation: the same rule on OpenStreetMap outlines (via Overture Maps) gives about 166,000 MWh. A calculation with slope, direction and shade is planned here.
+- **Roof solar, town.** The heat plan (p. 61 f.) takes 50 % of the ground area of every building over 50 m², 0.22 kWp/m² and 1,000 kWh/kWp, a method from the KEA-BW guide: 153,600 MWh, of which 60 % (92,160 MWh) are called feasible by 2045.
+  The climate concept (p. 7) says 100,700 MWh. The same rule on the state survey's building outlines gives us 159,500 MWh.
+- **Roof solar, own calculation** from real roof shapes, direction, slope and shade, with modules laid out one by one:
+
+  | Roof faces that yield at least | Power | Electricity in an average year |
+  |---|---|---|
+  | any | 201 MWp | 155,000 MWh |
+  | 650 kWh/kWp | 157 MWp | 132,000 MWh |
+  | 750 kWh/kWp | 130 MWp | 113,000 MWh |
+  | 850 kWh/kWp | 74 MWp | 68,000 MWh |
+
+  An unshaded roof facing south at 35° yields 1,013 kWh/kWp. We take 750 as the limit for a sensible roof, which is a choice.
+  Chimneys, windows, load limits and monuments are not taken off yet. If they cost a fifth (assumed), 113,000 becomes about 90,000 MWh, close to the town's figure.
+  To reach it, nearly every sensible roof would need panels.
+  In the centre, shade is measured with trees and lowers the yield by a further 3.4 % compared with buildings and hills alone. Elsewhere tree shade is missing.
+  Check of the roof shapes: in the centre 11.5 % of the roof area differs by more than 1.5 m from the surface model of August 2024 (trees above roofs, rebuilt or simplified houses).
+- **Summer and winter.** The sensible roofs would give 16,400 MWh in July and 1,800 MWh in December. Thale's need without the pumped-storage plant is about 6,500 MWh in an average month.
 - **Wind.** Town: the heat plan (p. 67) assumes 6 turbines of 4 MW with 1,800 full-load hours, between Westerhausen and Warnstedt and between Allrode and Friedrichsbrunn: 43,200 MWh.
   It says that regional planning is still to be considered (p. 80). The second draft of the regional wind plan was on public display from 23 March to 26 May 2026.
 - **Open-land solar.** Town: 148,500 MWh on areas the town chose, at 750 kWp per hectare (p. 62 f.).
@@ -49,7 +64,7 @@ The result will be a study, not a planning proposal.
 
 | Input | State |
 |---|---|
-| Wind at hub height, by hour and direction | open |
+| Wind at hub height, by hour and direction | open; hourly wind at 10 m from Quedlinburg is there |
 | Terrain | available (Mapterhorn, see `ehw/tools/terrain-bake/`) |
 | Homes and distances to them | outlines available (OpenStreetMap), use of many buildings unknown |
 | Forest | available coarsely (ESA WorldCover), finer from the forest work |
@@ -60,6 +75,7 @@ The result will be a study, not a planning proposal.
 ## Tools
 
 - `tools/register.py` counts systems by year. Result: `data/register.json`. It writes sums only, because small systems belong to private homes.
+- `tools/weather.py`, `lod2.py`, `roofs.py`, `summary.py` calculate the roof potential, in this order. Result: `results/roofs.json`. Input files go to the folder named in `ENERGY_DATA`. Results for single houses stay out of the repository.
 - `tools/satellite.py` shows one spot year by year in Sentinel-2 images.
 
 ## Reports
