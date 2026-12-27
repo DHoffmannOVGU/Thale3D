@@ -1,0 +1,262 @@
+{
+ "source": "Umweltbundesamt, PRTR 2007-2024 (thru.de)",
+ "unit": "kg a year for releases, tonnes a year for waste",
+ "sites": [
+  {
+   "name": "Börde Broiler GmbH - Quedlinburg",
+   "km_from_works": 9.7,
+   "to": "Luft",
+   "what": "Ammoniak (NH3)",
+   "by_year": {
+    "2017": 11400.0,
+    "2018": 11400.0,
+    "2019": 11400.0,
+    "2020": 11400.0,
+    "2021": 11400.0,
+    "2022": 11400.0,
+    "2023": 11400.0,
+    "2024": 10300.0
+   }
+  },
+  {
+   "name": "Geflügelhof Möckern, Quedlinburg",
+   "km_from_works": 9.7,
+   "to": "Luft",
+   "what": "Ammoniak (NH3)",
+   "by_year": {
+    "2007": 11400.0,
+    "2008": 11400.0,
+    "2009": 11400.0,
+    "2010": 11400.0
+   }
+  },
+  {
+   "name": "Geflügelhof Möckern, Quedlinburg Mast",
+   "km_from_works": 9.7,
+   "to": "Luft",
+   "what": "Ammoniak (NH3)",
+   "by_year": {
+    "2011": 11400.0,
+    "2013": 11400.0
+   }
+  },
+  {
+   "name": "Harzer Werke Motorentechnik GmbH",
+   "km_from_works": 8.6,
+   "to": "Luft",
+   "what": "Nickel und Verbindungen (als Ni)",
+   "by_year": {
+    "2014": 53.6
+   }
+  },
+  {
+   "name": "Harzer Werke Motorentechnik GmbH",
+   "km_from_works": 8.6,
+   "to": "waste",
+   "what": "waste, hazardous",
+   "by_year": {
+    "2013": 10.3,
+    "2014": 6.91,
+    "2015": 7.7,
+    "2016": 14.2,
+    "2017": 16.62,
+    "2018": 16.62,
+    "2019": 17.86,
+    "2020": 9.62,
+    "2021": 7.94,
+    "2022": 10.68
+   }
+  },
+  {
+   "name": "Harzer Werke Motorentechnik GmbH Blankenburg",
+   "km_from_works": 8.6,
+   "to": "Luft",
+   "what": "Nickel und Verbindungen (als Ni)",
+   "by_year": {
+    "2010": 62.1
+   }
+  },
+  {
+   "name": "Harzer Werke Motorentechnik GmbH Blankenburg",
+   "km_from_works": 8.6,
+   "to": "waste",
+   "what": "waste, hazardous",
+   "by_year": {
+    "2010": 9.0,
+    "2011": 186.34
+   }
+  },
+  {
+   "name": "Hähnchenmastanlage Möckern",
+   "km_from_works": 9.7,
+   "to": "Luft",
+   "what": "Ammoniak (NH3)",
+   "by_year": {
+    "2014": 10100.0
+   }
+  },
+  {
+   "name": "Hähnchenmastanlage Quedlinburg",
+   "km_from_works": 9.7,
+   "to": "Luft",
+   "what": "Ammoniak (NH3)",
+   "by_year": {
+    "2012": 11400.0,
+    "2016": 12900.0
+   }
+  },
+  {
+   "name": "MWG Eloxal GmbH",
+   "km_from_works": 9.6,
+   "to": "waste",
+   "what": "waste, hazardous",
+   "by_year": {
+    "2010": 73.4,
+    "2011": 72.6,
+    "2012": 98.7,
+    "2013": 113.0
+   }
+  },
+  {
+   "name": "RST Recycling Sanierung Thale GmbH",
+   "km_from_works": 0.1,
+   "to": "waste",
+   "what": "waste, hazardous",
+   "by_year": {
+    "2008": 275.0,
+    "2009": 285.0,
+    "2010": 1910.0,
+    "2011": 2400.0,
+    "2012": 2730.0,
+    "2013": 1120.0,
+    "2014": 713.0,
+    "2015": 6840.0,
+    "2016": 6000.0,
+    "2017": 2200.0,
+    "2018": 2200.0,
+    "2019": 3220.0,
+    "2020": 2690.0
+   }
+  },
+  {
+   "name": "RST Recycling Sanierung Thale GmbH",
+   "km_from_works": 0.1,
+   "to": "waste",
+   "what": "waste, not hazardous",
+   "by_year": {
+    "2008": 104000.0,
+    "2009": 120000.0,
+    "2010": 213000.0,
+    "2011": 97000.0,
+    "2013": 48500.0,
+    "2014": 62100.0,
+    "2015": 60100.0,
+    "2016": 66900.0,
+    "2017": 25500.0,
+    "2018": 25500.0,
+    "2019": 14700.0,
+    "2020": 14300.0
+   }
+  },
+  {
+   "name": "RST Recycling Sanierung Thale GmbH",
+   "km_from_works": 2.3,
+   "to": "waste",
+   "what": "waste, hazardous",
+   "by_year": {
+    "2014": 887.0,
+    "2015": 17300.0,
+    "2016": 11000.0,
+    "2017": 617.0
+   }
+  },
+  {
+   "name": "RST Recycling Sanierung Thale GmbH",
+   "km_from_works": 2.3,
+   "to": "waste",
+   "what": "waste, not hazardous",
+   "by_year": {
+    "2014": 497000.0,
+    "2015": 526000.0,
+    "2016": 586000.0,
+    "2017": 491000.0
+   }
+  },
+  {
+   "name": "RST Recycling Sanierung Thale GmbH RECB",
+   "km_from_works": 2.3,
+   "to": "waste",
+   "what": "waste, hazardous",
+   "by_year": {
+    "2012": 1320.0,
+    "2013": 1900.0
+   }
+  },
+  {
+   "name": "RST Recycling Sanierung Thale GmbH RECB",
+   "km_from_works": 2.3,
+   "to": "waste",
+   "what": "waste, not hazardous",
+   "by_year": {
+    "2010": 229000.0,
+    "2011": 213700.0,
+    "2012": 365000.0,
+    "2013": 290000.0
+   }
+  },
+  {
+   "name": "RST Recycling und Sanierung Thale GmbH",
+   "km_from_works": 0.1,
+   "to": "waste",
+   "what": "waste, hazardous",
+   "by_year": {
+    "2021": 2800.0,
+    "2022": 924.0,
+    "2023": 2647.37,
+    "2024": 5924.62
+   }
+  },
+  {
+   "name": "RST Recycling und Sanierung Thale GmbH",
+   "km_from_works": 0.1,
+   "to": "waste",
+   "what": "waste, not hazardous",
+   "by_year": {
+    "2021": 8930.0,
+    "2022": 14800.0,
+    "2023": 4825.05,
+    "2024": 3219.22
+   }
+  },
+  {
+   "name": "RST Recycling und Sanierung Thale GmbH, Bauschuttrecyclinganlage",
+   "km_from_works": 2.3,
+   "to": "waste",
+   "what": "waste, hazardous",
+   "by_year": {
+    "2018": 617.0,
+    "2019": 2520.0,
+    "2020": 21576.0,
+    "2021": 19900.0,
+    "2022": 15020.0,
+    "2023": 11013.26,
+    "2024": 13130.62
+   }
+  },
+  {
+   "name": "RST Recycling und Sanierung Thale GmbH, Bauschuttrecyclinganlage",
+   "km_from_works": 2.3,
+   "to": "waste",
+   "what": "waste, not hazardous",
+   "by_year": {
+    "2018": 491000.0,
+    "2019": 368000.0,
+    "2020": 491670.0,
+    "2021": 380200.0,
+    "2022": 513100.0,
+    "2023": 484255.57,
+    "2024": 227659.67
+   }
+  }
+ ]
+}
