@@ -8,6 +8,7 @@ The squares of 3.2 km are the same as in ehw/site/areas/. The page fetches them 
 Roof yields are estimates from the shape of the roof. Which house already has panels is not written, nor any owner; sums by street and district come from left.py.
 python page.py land         ehw/site/energy/land.js: open land that is not ruled out for solar parks and wind, sums only
 python page.py wind         ehw/site/energy/wind-steps.js: land left after each rule, and the places for wind turbines
+python page.py battery      ehw/site/energy/battery.js: a battery with a solar park of the town, coverage and money by size
 python page.py hours        ehw/site/energy/year.js: one measured year, hour by hour, for the simulation
 """
 import base64
@@ -151,6 +152,25 @@ def land():
           "export default " + json.dumps(out) + ";\n")
 
 
+def battery():
+    """Battery and a solar park of the town: coverage and money for every size, from energy/data/battery.json."""
+    with open(os.path.join(HERE, "..", "data", "battery.json")) as f:
+        d = json.load(f)
+    t, m = d["town"], d["market"]
+    parks, stores = (0, 20, 40, 80, 120), (0, 50, 100, 200, 400)
+    key = lambda a, b: f"{a} MWp, {b} MWh"
+    row = lambda c: [c[k] for k in ("covered", "summer_night", "winter")]
+    out = {
+        "parks": parks, "stores": stores, "need": t["need_by_month"], "gap": t["winter_gap_gwh_40_100"], "periods": list(m["price"]),
+        "sizes": [[{"share": row(t["grid"][key(a, b)]), "direct": t["grid"][key(a, b)]["direct_by_month"], "store": t["grid"][key(a, b)]["battery_by_month"],
+                    "income": [v[1] for v in m["both"][key(a, b)].values()], "cost": [round(sum(m["cost_meur_a_year"][key(a, b)][r]), 2) for r in ("low", "middle", "high")]}
+                   for b in stores] for a in parks],
+        "wind": row(t["other"]["6 turbines, no new park, 100 MWh"]),
+    }
+    write("battery.js", "// Written by energy/tools/page.py from energy/data/battery.json. share: percent of the need covered in the year, in summer nights and from November\n"
+          "// to February; direct, store: GWh by month from the sun at once and out of the battery; income, cost: million EUR a year\nexport default " + json.dumps(out) + ";\n")
+
+
 def official(frame):
     """Wind areas of the regional plan (draft) near Thale, in the frame of the page. ENERGY_DATA/plan/Windgebiete_2Entwurf.geojson"""
     import shapely
@@ -246,4 +266,4 @@ def hours():
 
 
 if __name__ == "__main__":
-    {"roofs": roofs, "addresses": addresses, "numbers": numbers, "land": land, "wind": wind, "hours": hours}[sys.argv[1]]()
+    {"roofs": roofs, "addresses": addresses, "numbers": numbers, "land": land, "wind": wind, "hours": hours, "battery": battery}[sys.argv[1]]()

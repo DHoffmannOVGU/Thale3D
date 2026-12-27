@@ -16,6 +16,7 @@ import * as open from './energy-land.js';
 import * as wind from './energy-wind.js';
 import * as water from './energy-water.js';
 import * as lift from './energy-lift.js';
+import * as battery from './energy-battery.js';
 
 Object.assign(SRC, {
   iksk: ['Stadt Thale: climate concept 2025, short version (PDF)', 'https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/iKSK_Thale_2025_-_Kurzversion.pdf'],
@@ -44,11 +45,16 @@ Object.assign(SRC, {
   lau: ['Landesamt für Umweltschutz Sachsen-Anhalt: protected areas, used for the calculation only', 'https://lau.sachsen-anhalt.de/'],
   cover: ['Land cover: © ESA WorldCover 2021, contains modified Copernicus Sentinel data (CC BY 4.0)', 'https://esa-worldcover.org/'],
   bdappv: ['BDAPPV: labelled images of solar roofs, used to train the search (CC BY 4.0)', 'https://zenodo.org/records/7358126'],
+  smard: ['Bundesnetzagentur | SMARD.de: hourly electricity prices, evaluated (CC BY 4.0)', 'https://www.smard.de/en/datennutzung'],
+  packs: ['Announced cost of large batteries in Germany (overview)', 'https://batteriespeicher-report.de/markt/grossspeicher-kosten'],
+  parks: ['Fraunhofer ISE: cost of electricity from solar parks and batteries, 2024 (PDF)', 'https://www.ise.fraunhofer.de/content/dam/ise/de/documents/publications/studies/DE2024_ISE_Studie_Stromgestehungskosten_Erneuerbare_Energien.pdf'],
+  tender: ['Tender for solar parks of December 2026: 4.48 cents per kWh', 'https://www.solarserver.de/2026/12/22/solar-ausschreibung-der-bundesnetzagentur-zuschlagswert-sinkt-auf-448-cent-pro-kilowattstunde'],
+  eeg27: ['New Renewable Energy Act from 2027: solar parks feed in 70% at most', 'https://www.cleanthinking.de/bundestag-beschliesst-eeg-netzpaket'],
   energy: ['How this was calculated, with all limits (GitHub)', 'https://github.com/DHoffmannOVGU/thale3d/tree/main/energy']
 });
 
 const T = {
-  h: ['Sun, wind and water', 'Sonne, Wind und Wasser'], tabs: [['Roofs', 'Wind', 'Water', 'Mix', 'Simulation', 'So far'], ['Dächer', 'Wind', 'Wasser', 'Mix', 'Simulation', 'Bisher']],
+  h: ['Sun, wind and water', 'Sonne, Wind und Wasser'], tabs: [['Roofs', 'Wind', 'Water', 'Battery', 'Mix', 'Simulation', 'So far'], ['Dächer', 'Wind', 'Wasser', 'Speicher', 'Mix', 'Simulation', 'Bisher']],
   roofBig: ['about 94 GWh a year', 'rund 94 GWh im Jahr'],
   roofP: ['could come from the well-suited roofs of Thale. The town uses about 78 GWh of electricity, without the Wendefurth pumped-storage plant. But most solar power comes in summer.', 'könnten von den gut geeigneten Dächern Thales kommen. Die Stadt verbraucht rund 78 GWh Strom, ohne das Pumpspeicherwerk Wendefurth. Der meiste Solarstrom fällt aber im Sommer an.'],
   roofNote: ['Estimated from roof shape, direction, slope and shade. 17% is taken off for chimneys, windows and dormers, from a sample of 300 spots in the aerial images.', 'Geschätzt aus Form, Richtung, Neigung und Schatten der Dächer. Für Schornsteine, Fenster und Gauben sind 17 % abgezogen, nach einer Stichprobe von 300 Stellen in den Luftbildern.'],
@@ -133,13 +139,13 @@ function choose(b) {
 }
 
 // ---- panel
-let box, tab = 0; const now = { roof: 0, park: 0, wind: 0, battery: 0 }, TABS = ['energy', 'energy-wind', 'energy-water', 'energy-mix', 'energy-live', 'energy-panels'], WIND = 1, WATER = 2, LIVE = 4;
+let box, tab = 0; const now = { roof: 0, park: 0, wind: 0, battery: 0 }, TABS = ['energy', 'energy-wind', 'energy-water', 'energy-battery', 'energy-mix', 'energy-live', 'energy-panels'], WIND = 1, WATER = 2, LIVE = 5;
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'energy.css'; const styled = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css); await styled;
 function make() {
   box = document.createElement('section'); box.id = 'energy'; box.tabIndex = -1; stage.append(box);
   box.addEventListener('click', e => {
     const d = e.target.closest('button')?.dataset; if (!d) return;
-    if (d.sim) sim.press(d.sim, draw); else if (d.wstep || d.wfly) wind.press(d, draw, box); else if (d.water) water.press(d, draw, box); else if (d.lift) lift.fly(+d.lift);
+    if (d.sim) sim.press(d.sim, draw); else if (d.wstep || d.wfly) wind.press(d, draw, box); else if (d.water) water.press(d, draw, box); else if (d.bat) battery.press(d, draw, box); else if (d.lift) lift.fly(+d.lift);
     else if (d.tab) { const was = tab; tab = +d.tab; if (tab === WIND && was !== WIND) { if (picked) choose(null); wind.fly(small() ? 0 : -1); } else if (tab === WATER && was !== WATER) { if (picked) choose(null); water.fly(); } else if (was === WIND && tab !== WIND || was === WATER && tab !== WATER) centre(); swap(); try { history.replaceState(null, '', '#' + TABS[tab]); } catch {} draw(); box.querySelector('.eb').scrollTop = 0; box.querySelector(`[data-tab="${tab}"]`).focus(); }
     else if (d.set) { now[d.set] = +d.i; draw(); box.querySelector(`[data-set="${d.set}"][data-i="${d.i}"]`).focus(); }
   });
@@ -175,7 +181,7 @@ function oldTab() {
 }
 function draw() {
   const y = box.querySelector('.eb')?.scrollTop || 0, wide = box.querySelector('details')?.open;
-  box.innerHTML = `<h2>${L('h')}</h2><div class="et" role="group" aria-label="${L('h')}">${L('tabs').map((t, i) => `<button data-tab="${i}" aria-pressed="${tab === i}">${t}</button>`).join('')}</div><div class="eb">${[roofTab, wind.html, water.html, mixTab, () => sim.html(Object.keys(now).map(set).join('')), oldTab][tab]()}</div>`;
+  box.innerHTML = `<h2>${L('h')}</h2><div class="et" role="group" aria-label="${L('h')}">${L('tabs').map((t, i) => `<button data-tab="${i}" aria-pressed="${tab === i}">${t}</button>`).join('')}</div><div class="eb">${[roofTab, wind.html, water.html, battery.html, mixTab, () => sim.html(Object.keys(now).map(set).join('')), oldTab][tab]()}</div>`;
   if (!box.dataset.fold) { box.dataset.fold = 1; folding(['energy'], size); } box.querySelector('.eb').scrollTop = y; if (wide && box.querySelector('details')) box.querySelector('details').open = true; note();
   if (!tab) find.wire(box, seek); if (tab === WIND && group.visible) wind.open(scene); else wind.close(); if (tab === WATER && group.visible) water.open(scene); else water.close();
   if (tab !== LIVE) sim.close(); else if (group.visible && !sim.ready(now)) sim.open(box, group, { ...now }, draw); else sim.mount();
@@ -204,7 +210,7 @@ const view = {
       'Open land (148.5 GWh) and wind (6 turbines, 43.2 GWh) are assumptions from the town’s heat plan. Whether they may be built is open. For wind we think it unlikely, since the draft regional plan has no wind area in Thale. How much land is not ruled out from the start is our own calculation: without forest and settlements for solar, and with distances to buildings, roads and water. The places in the tab Wind come from a search of our own. Two wind maps of the weather service lie far apart there, so a range is given. Limits of the power grid are not included.',
       'Water: the amounts come from the yearly accounts of the grid operator 50Hertz for 2024 and 2025, power and place from the register of power plants. We read the fall at the Therme from the laser scan and the aerial photo: water above the weir at 174.15 m, below the plant at 170.0 m above sea level.',
       'Panels so far: of 80 randomly chosen roofs with panels, 67 were among the finds. 24 unclear finds are left out. For the free area we take off the panel area found, counted as modern modules. Streets with fewer than 15 addresses or fewer than three systems get no figure of their own.'];
-    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'feedin', 'showplant', 'seilb', 'twoplants', 'rappb', 'wwkw', 'hammer', 'vatten', 'lod2', 'dwd', 'quwind', 'qlb', 'windbg', 'baugb', 'bnat', 'blades', 'bast', 'osm', 'kites', 'guide', 'rpg', 'radar', 'military', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
+    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'smard', 'packs', 'parks', 'tender', 'eeg27', 'feedin', 'showplant', 'seilb', 'twoplants', 'rappb', 'wwkw', 'hammer', 'vatten', 'lod2', 'dwd', 'quwind', 'qlb', 'windbg', 'baugb', 'bnat', 'blades', 'bast', 'osm', 'kites', 'guide', 'rpg', 'radar', 'military', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
   }
 };
 export default view;
