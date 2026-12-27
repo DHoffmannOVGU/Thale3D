@@ -18,6 +18,9 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `tales.js` | Which legend belongs to which place; both sides link to each other |
 | `legends-scenes.js` | One film for each legend at its real place: figures, light and camera, all worked out from the time in the film |
 | `legends-cast.js` | The figures and things in the films: `person(name)` with walk, ride, arms and head, `horse`, `stag`, `hound`, `raven`, cloth, fire, castle |
+| `myths.js`, `myths.css` | The Mythenweg as a subject: list, texts, sources (`#myths`, `#myths-<id>`) |
+| `myths-places.js` | Where each sculpture and carved bench stands, how sure that is, its camera; builds a figure only when the camera comes near |
+| `myths-figures.js` | The shapes of the figures, our own after the same myths |
 | `trails.js`, `trails.css` | The hiking trails as a subject: list, texts, height profile, walk along a trail |
 | `trails-line.js` | Lines on the land that stay equally wide on the screen: `ribbon(courses, look)`, also for other routes |
 | `trails-data.js` | Courses, heights, signs and places of the trails, baked by `ehw/tools/trail-bake` |
@@ -138,3 +141,11 @@ Only add animals with a source for this area. Never show real nests, dens or roo
 5. Add it to `TALES` in `tales.js` with its name and its places. The pages of those places then link to the legend, the legend links back, and its name stands on the map.
 
 The films only stand in the landscape while a legend is open. The page then has the class `legends`.
+
+## Add a figure to the Mythenweg
+
+1. Add its place to `PLACES` in `myths-places.js`; `sure` says whether the place is mapped, inferred or approximate.
+2. Add a function with the same id to `FIGURES` in `myths-figures.js`. It returns a group with the feet at y = 0 that looks along +x.
+3. Add its texts and sources to `FIGS_TEXT` in `myths.js`.
+
+The sculptures in town are works by living artists. German law allows pictures of them, but whether it allows 3D copies is not clear. So model your own shape after the same myth, with the same material and rough posture, and do not trace a photo or copy the details. A true copy needs the artist's consent.

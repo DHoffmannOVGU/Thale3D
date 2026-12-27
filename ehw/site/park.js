@@ -1,5 +1,5 @@
 // Friedenspark beside the station. Outline, paths, benches and the places of the sculptures come from OpenStreetMap.
-// The trees and the height of the water tower are measured (tools/heights); every year shows the trees of 2024. The shapes of the sculptures and the tower are simplified.
+// The trees and the height of the water tower are measured (tools/heights); every year shows the trees of 2024. The shape of the tower is simplified.
 import * as THREE from './vendor/three.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { petri } from './houses.js';
@@ -9,6 +9,7 @@ import { forest } from './trees.js';
 import { ground, sheet, bands } from './terrain.js';
 import { PARK_TREES } from './tree-heights.js';
 import { measured } from './town-trees.js';
+import { PLACES } from './myths-places.js';
 
 const mat = (color, o) => new THREE.MeshStandardMaterial({ color, roughness: .95, ...o });
 const lawn = mat(0x86a257), gravel = mat(0xd9cba9), kerb = mat(0xa89f8a), asphalt = mat(0x96989a), oak = mat(0x8d6238), stone = mat(0xa9a59b), rubble = mat(0xa58f74);
@@ -23,26 +24,6 @@ export function trees(list) { const rn = rng(1913); return forest(list.map(([x, 
 function bench(x, z, ry) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry;
   g.add(box(2, .1, .5, oak, 0, .5, 0), box(2, .5, .08, oak, 0, .85, -.26)); for (const s of [-.8, .8]) g.add(box(.1, .5, .45, M.dark, s, .25, 0)); return g;
-}
-// Bench carved as two serpents, at the place given by Waymarking
-function serpents() {
-  const g = new THREE.Group(); g.add(box(2.6, .22, .6, oak, 0, .55, 0));
-  for (const s of [-1, 1]) { const c = new THREE.CatmullRomCurve3([[.2, .25], [.8, .5], [1.35, .3], [1.75, .8], [1.45, 1.5], [1, 1.35]].map(p => new THREE.Vector3(p[0] * s, p[1], -.25))); const t = new THREE.Mesh(new THREE.TubeGeometry(c, 30, .16, 8), oak); t.castShadow = true; g.add(t, box(.42, .24, .3, oak, .9 * s, 1.33, -.25)); }
-  return g;
-}
-// Sleipnir, Odin's horse with eight legs
-function sleipnir() {
-  const g = new THREE.Group(), limb = (a, b, r1, r2) => { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), o = cyl(r1, d.length(), oak, 0, 0, 0, 'y', r2, 10); o.position.copy(A).addScaledVector(d, .5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); g.add(o); };
-  const body = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), oak); body.scale.set(1.35, .58, .5); body.position.y = 1.95; body.castShadow = true; g.add(body, box(3.4, .35, 1.4, stone, 0, .17, 0));
-  limb([1, 2.1, 0], [1.75, 3.15, 0], .36, .2); limb([1.65, 3.15, 0], [2.35, 2.75, 0], .23, .13); limb([1.62, 3.2, .1], [1.6, 3.5, .12], .07, .02); limb([1.62, 3.2, -.1], [1.6, 3.5, -.12], .07, .02);
-  limb([-1.25, 2.15, 0], [-1.95, 1.2, 0], .14, .05);
-  [1.05, .65, -.6, -1].forEach((x, i) => { for (const z of [-.28, .28]) { const k = (i % 2 ? -.25 : .25) + (z > 0 ? .12 : -.12); limb([x, 1.75, z], [x + k, 1.05, z], .17, .11); limb([x + k, 1.05, z], [x + k * .4, .34, z], .11, .09); } });
-  return g;
-}
-function norns() {
-  const g = new THREE.Group(); g.add(cyl(2.3, .3, stone, 0, .15, 0));
-  for (let i = 0; i < 3; i++) { const a = i * 2.094 + .5, x = Math.cos(a) * 1.05, z = Math.sin(a) * 1.05, h = 2.1 + i * .18; g.add(cyl(.46, h, oak, x, .3 + h / 2, z, 'y', .24, 12)); const s = new THREE.Mesh(new THREE.SphereGeometry(.25, 14, 10), oak); s.position.set(x, .52 + h, z); s.scale.y = 1.25; s.castShadow = true; const v = new THREE.Mesh(new THREE.ConeGeometry(.4, .75, 12, 1, true), oak); v.position.set(x, .55 + h, z); g.add(s, v); }
-  return g;
 }
 const spire = (r, h, m, y, seg) => { const o = new THREE.Mesh(new THREE.ConeGeometry(r, h, seg), m); o.position.y = y + h / 2; o.castShadow = true; return o; };
 
@@ -64,10 +45,10 @@ export function park(b) {
   const ring = r => Array.from({ length: 28 }, (_, i) => [45.5 + Math.cos(i * Math.PI / 14) * r, 193 + Math.sin(i * Math.PI / 14) * r]); at.add(sheet(ring(8.2), kerb, .39), sheet(ring(7.8), gravel, .45));
   // open-air stage in the "Kaffeeloch": gravel floor, retaining wall, rising rows of seats
   at.add(sheet(PARK.stage, gravel, .4)); { const up = ground(133, 224); const a = [120.5, 228.4], c = [144.1, 234.1], L = Math.hypot(c[0] - a[0], c[1] - a[1]), ry = -Math.atan2(c[1] - a[1], c[0] - a[0]); const w = box(L, 1.6, .6, stone, (a[0] + c[0]) / 2, up + .8, (a[1] + c[1]) / 2); w.rotation.y = ry; at.add(w); for (let i = 0; i < 4; i++) { const s = box(L - 5 - i * 3, .45 + i * .4, 1, i % 2 ? stone : rubble, 136 + i * .8 + .5, up + (.45 + i * .4) / 2, 217 - i * 2.4); s.rotation.y = ry; at.add(s); } }
-  const things = [[86.4, 176.4], [21.4, 189.4], [36.3, 198.7], [65.7, 175.7]], busy = (x, z) => nearest(x, z)[0] < 4 || things.some(t => Math.hypot(t[0] - x, t[1] - z) < 9) || inside(PARK.stage, x, z) || Math.hypot(x - 39, z - 292) < 24 || Math.hypot(x - 128, z - 293) < 11 || Math.hypot(x - 50, z - 304) < 13 || Math.hypot(x - 45, z - 193) < 11;
+  const things = [[86.4, 176.4], [21.4, 189.4], [36.3, 198.7]], busy = (x, z) => nearest(x, z)[0] < 4 || things.some(t => Math.hypot(t[0] - x, t[1] - z) < 9) || inside(PARK.stage, x, z) || Math.hypot(x - 39, z - 292) < 24 || Math.hypot(x - 128, z - 293) < 11 || Math.hypot(x - 50, z - 304) < 13 || Math.hypot(x - 45, z - 193) < 11;
   const leaves = forest(measured(PARK_TREES), ground); at.add(leaves); b.lift = ground(...b.p);
-  PARK.benches.forEach(([x, z]) => add(bench(0, 0, 0), x, z, Math.PI / 2 - nearest(x, z)[1], 1.25));
-  add(sleipnir(), 86.4, 176.4, .35, 1.5); add(norns(), 21.4, 189.4, 0, 1.4); add(serpents(), b.bench[0], b.bench[1], Math.PI / 2 - nearest(...b.bench)[1], 1.5);
+  // the carved benches and the sculptures of the Mythenweg are in myths-places.js
+  PARK.benches.filter(([x, z]) => !Object.values(PLACES).some(p => Math.hypot(p.at[0] - x, p.at[1] - z) < 1)).forEach(([x, z]) => add(bench(0, 0, 0), x, z, Math.PI / 2 - nearest(x, z)[1], 1.25));
   { const s = new THREE.Group(); s.add(box(4, .4, 3, stone, 0, .2, 0), box(1.7, 3.2, .7, stone, 0, 2, 0)); add(s, 36.3, 201, 0); }
   // bus shelters on the station side
   for (const [x, z] of [[50.9, 117.1], [33.2, 119.3], [69.5, 114.4]]) { const s = new THREE.Group(); s.add(box(7.6, .25, 2.6, M.roof, 0, 2.8, 0), box(7.4, 2, .08, M.glass, 0, 1.4, 1.1)); for (const k of [-3.5, 0, 3.5]) s.add(box(.12, 2.7, .12, M.dark, k, 1.35, 1)); add(s, x, z, .1); }

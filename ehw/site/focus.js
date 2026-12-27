@@ -60,6 +60,8 @@ export const FOCUS = [
     load: () => import('./animals.js'), routes: /^animals(-[a-z]+)?$/, title: 'Tiere um Thale' },
   { id: 'legends', at: toWorld(11.0187, 51.7352), up: 70, n: ['Legends', 'Sagen'], sub: ['Six animated stories', 'Sechs animierte Geschichten'],
     load: () => import('./legends.js'), routes: /^legends(-[a-z]+)?$/, title: ['Legends of Thale', 'Sagen aus Thale'] },
+  { id: 'myths', at: [86.4, 176.4], up: 20, n: ['Path of myths', 'Mythenweg'], sub: ['Wotan, Sleipnir and the others', 'Wotan, Sleipnir und die anderen'],
+    load: () => import('./myths.js'), routes: /^myths(-[a-z]+)?$/, title: ['The path of myths in Thale', 'Der Mythenweg in Thale'] },
   { id: 'rosstrappe', tag: 'Roßtrappe', at: toWorld(11.0187, 51.7352), up: 40, view: [[.86, .42, .1], 850], n: ['Roßtrappe', 'Roßtrappe'], sub: ['Granite crag, 403 m', 'Granitfelsen, 403 m'], k: ['403 m', '403 m'],
     tour: ['seilbahn-4', ['History of the chair lift', 'Geschichte des Sessellifts']],
     t: ['A granite crag opposite the Hexentanzplatz. In the legend a king’s daughter flees from the giant Bodo. Her horse leaps across the gorge and leaves a hoofprint in the rock, while Bodo falls into the depths. A chair lift with 50 double chairs goes up from Thale in a good seven minutes.',
