@@ -25,7 +25,7 @@ function along(P, step) { const o = []; for (let i = 1; i < P.length; i++) { con
 const LAMP = (() => { const cyl = (r, R, h, y) => new THREE.CylinderGeometry(r, R, h, 6).translate(0, y, 0); return { pole: mergeGeometries([cyl(.055, .09, 6.6, 3.3), new THREE.CylinderGeometry(.04, .045, 1.5, 5).rotateZ(Math.PI / 2 - .15).translate(.72, 6.68, 0)]), head: new THREE.BoxGeometry(.75, .12, .28).translate(1.6, 6.8, 0) }; })();
 
 // Builds one square in small steps
-function* build(d, i, j) {
+export function* build(d, i, j) {
   const g = new THREE.Group(), mx = (i + .5) * T, mz = (j + .5) * T, mid = core(mx, mz), step = mid ? 5 : 9, all = {}; for (const k of ['a', 's', 'g', 'p', 'f', 'k', 'm']) all[k] = rings(new Int16Array(d[k]), mx, mz); yield;
   // bridges: straight from end to end, clear of the water
   const over = d.b.map(([x0, z0, x1, z1, w]) => { const L = Math.hypot(x1 - x0, z1 - z0) || 1, ux = (x1 - x0) / L, uz = (z1 - z0) / L; return { x0, z0, ux, uz, L, w, a: ground(x0 - ux * 1.5, z0 - uz * 1.5), b: ground(x1 + ux * 1.5, z1 + uz * 1.5) }; });
