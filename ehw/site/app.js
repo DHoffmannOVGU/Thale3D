@@ -69,7 +69,7 @@ const homes = bucket.map(l => { const g = town(l, mw, mr, ground); scene.add(g);
 
 // railways
 const main = RAILS.map((l, i) => [l.filter(p => p[0] < 1700), STILL.includes(i) ? 2026 : 2010]).filter(l => l[0].length > 1);
-const rails = [...main.map(([l, y]) => [1862, y, track(l)]), [1908, 1992, track([[-112,-60],[-92,-130],[-66,-198],[3,-279],[69,-395],[188,-540],[310,-675],[378,-785]])], [1874, 1992, track([[120,14],[20,22],[-28,8]])]];
+const rails = [...main.map(([l, y]) => [1862, y, track(l, ground)]), [1908, 1992, track([[-112,-60],[-92,-130],[-66,-198],[3,-279],[69,-395],[188,-540],[310,-675],[378,-785]])], [1874, 1992, track([[120,14],[20,22],[-28,8]])]];
 rails[main.length][2].traverse(o => { // north of the Bode the siding follows the lower ground
   const a = o.isInstancedMesh ? o.instanceMatrix.array : o.geometry?.attributes.position.array, n = o.isInstancedMesh ? 16 : 3, k = n > 3 ? 12 : 0; if (a) for (let i = k; i < a.length; i += n) if (a[i] > 188) a[i + 1] += ground(a[i], a[i + 2]); });
 rails.forEach(r => scene.add(r[2]));

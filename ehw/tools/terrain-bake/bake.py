@@ -44,7 +44,7 @@ YARD=[[-158,58],[-150,-60],[-112,-150],[-60,-235],[15,-330],[110,-440],[230,-470
 flat=[Point(-125,-20).buffer(50),Point(-60,110).buffer(45),Polygon(YARD).buffer(30),box(150,20,260,215),Polygon([[-125,80],[-95,150],[-70,260],[-20,330],[90,335],[150,320],[180,200],[180,60]]).buffer(15),box(355,-700,620,-455)]+[LineString(l).buffer(14) for l in RAILS if len(l)>1]
 from shapely.ops import unary_union
 CLEAR=unary_union(flat) # no filled-in houses here
-FLAT=unary_union([Polygon(YARD).buffer(6),Point(-125,-20).buffer(50),box(60,20,290,85)]+[LineString(l).buffer(8) for l in RAILS if len(l)>1])
+FLAT=unary_union([Polygon(YARD).buffer(6),Point(-125,-20).buffer(50),box(60,20,290,85)]+[LineString(l).buffer(8) for l in ([p for p in l if p[0]<600] for l in RAILS) if len(l)>1]) # the line falls towards Quedlinburg from there on
 # river
 W=ov('water'); bode=linemerge([line(shape(f['geometry'])) for f in W if f['properties']['names']=='Bode' and f['geometry']['type']=='LineString'])
 bode=max(bode.geoms,key=lambda g:g.length) if bode.geom_type!='LineString' else bode

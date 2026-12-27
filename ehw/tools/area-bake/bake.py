@@ -22,7 +22,7 @@ def laser(x,z):
     return map_coordinates(A,[(Y-ty)*ts-.5,(X-tx)*ts-.5],order=1,mode='nearest')-Y0
 w=np.load(D+'wc_area.npz'); WC,wb=w['a'],w['b']
 def world(x,z): lo,la=ll(x,z); return map_coordinates(WC,[(wb[3]-la)/(wb[3]-wb[1])*WC.shape[0]-.5,(lo-wb[0])/(wb[2]-wb[0])*WC.shape[1]-.5],order=0,mode='nearest')
-mid=np.load(OLD+'H.npz')['mid']; bil=lambda X,Z:map_coordinates(mid,[Z/80+160,X/80+160],order=1,mode='nearest')
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../terrain-bake')); from land import Land; LAND=Land(sys.argv[1],np.load(OLD+'H.npz')['mid'])
 ov=lambda n:json.load(open(D+'ov/'+n+'.geojson'))['features']
 line=lambda c:LineString(np.column_stack(xz(*np.array(c)[:,:2].T)))
 ring=lambda c:np.column_stack(xz(*np.array(c)[:,:2].T))
@@ -111,12 +111,7 @@ def main():
         clip=lambda l,tol,least:[q.simplify(tol) for q in parts(l.intersection(B)) if q.geom_type=='LineString' and q.length>least]
         main_=[[w]+flat(q.coords) for w,l in roads if w>=6 and not near for q in clip(l,5,40)]
         if not near:
-            v=np.arange(N)*STEP; X,Z=np.meshgrid(x0+v,z0+v); h=sum(laser(X+a,Z+b) for a in(-7.5,-2.5,2.5,7.5) for b in(-7.5,-2.5,2.5,7.5))/16
-            P=[q for l in bode for q in parts(l.intersection(B.buffer(60)))] # river bed: lowest height across the stream
-            pts=np.array([l.interpolate(s).coords[0] for l in P for s in np.arange(0,l.length,10)]) if P else np.zeros((0,2))
-            if len(pts):
-                t=np.linspace(0,2*np.pi,12,endpoint=False); low=np.min([laser(pts[:,0]+R*np.cos(a),pts[:,1]+R*np.sin(a)) for R in(0,4,8) for a in t],0); d,n=cKDTree(pts).query(np.column_stack([X.ravel(),Z.ravel()])); d=d.reshape(X.shape); u=np.clip((d-14)/22,0,1); u=u*u*(3-2*u); q=low[n.reshape(X.shape)]; h=np.where(d<36,np.minimum(h,q*(1-u)+h*u),h)
-            e=np.clip((np.maximum(abs(X),abs(Z))-3200)/160,0,1); h=h*e+bil(X,Z)*(1-e) # joins the inner square, whose edge follows the coarse level
+            v=np.arange(N)*STEP; X,Z=np.meshgrid(x0+v,z0+v); h=LAND.heights(X,Z)
             q=np.round(h*5).astype(np.int32); pd=q.copy(); pd[:,1:]-=q[:,:-1]; pd[1:,0]-=q[:-1,0]
             c=(np.arange(M)+.5)*T/M; X,Z=np.meshgrid(x0+c,z0+c); cl=world(X,Z); code=np.zeros(cl.shape,np.uint8)
             for a,b in {10:1,20:2,30:2,40:3,50:4,60:5,70:5,80:6,90:2,95:1,100:2}.items(): code[cl==a]=b
