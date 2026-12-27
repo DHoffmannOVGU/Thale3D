@@ -75,6 +75,8 @@ async function load(k) {
     t.mesh = houses(a, i * SQ, j * SQ); group.add(t.mesh); swap(); ren.shadowMap.needsUpdate = W.dirty = true; note();
   } catch (e) { console.error(e); failed = t.failed = true; note(); }
 }
+// For the start page, which shows the roofs of the centre at its stop there
+export const roofs = { g: group, load() { for (const k of CENTRE) if (!live.has(k)) load(k); }, ready: () => ready() };
 const ready = () => CENTRE.every(k => live.get(k)?.mesh), swap = () => { if (W.view === view) today(!ready()); }; // the simple houses of the town stand in until the measured ones are there
 function near() { // loads the squares around the point looked at and drops the ones not used for longest
   clock++; const { x, z } = ctl.target, far = cam.position.distanceTo(ctl.target) > 9000;
