@@ -115,6 +115,8 @@ The miniature life (cars, people, the wedding, the shows) belongs to today's tow
 2. Add a function with the same id to `SCENES` in `mini-more.js` (the first eight and the UFO are in `mini-scenes.js`). It gets an empty group and returns `{ seat, move }`: `seat()` puts things on the ground and runs again if the ground changes, `move(t)` moves them, `t` in seconds.
 3. Say what is real and what is invented (`real`). Do not stage a real person, a real company or a real event.
 
+`mini-lights.js` hangs a light above every scene that is not secret, by itself. `mini-rescue.js` is the fire brigade's round: a list of chapters (`STORY`), each a drive or a rescue; `rides: true` lets the camera go along, `glade` opens the trees in the way. Every story should end well and give hope.
+
 A scene is built only when the camera comes near. Draw many figures with `crowd()`, which needs one draw call per kind.
 
 ## Add a place on the Bode

@@ -8,12 +8,13 @@ import { settle } from './relief.js';
 import { town, track } from './build.js';
 import { replaced, STILL } from './station.js';
 import { building, marks, SHEDS, shed } from './buildings.js';
-import { $, scene, cam, land, light, W, goto, follow, outside, ren, size } from './world.js';
+import { $, scene, cam, land, light, W, goto, follow, outside, ren, size, ctl, moving } from './world.js';
 import { TALES, talesAt, taleLinks, talePins } from './tales.js';
 import { FOCUS } from './focus.js';
 import { GROUPS, here, address } from './groups.js';
 import { small, side, folded } from './phone.js';
 import { life } from './mini.js';
+import { glade } from './trees.js';
 
 const T = {
   h: ['Thale in the Harz', 'Thale im Harz'], p: ['Choose a place to look closer.', 'Wählen Sie einen Ort zum Näherkommen.'],
@@ -60,15 +61,22 @@ function draw() {
 $('home').addEventListener('click', e => { if (e.target.closest('[data-life]')) { life.on = !life.on; draw(); W.dirty = true; $('home').querySelector('[data-life]').focus(); } });
 for (const id of ['home', 'pins']) $(id).onclick = e => { const b = e.target.closest('[data-go]'); if (b) { go(b.dataset.go); if (id === 'home') $('home').focus(); } };
 
-const v = new THREE.Vector3();
+const v = new THREE.Vector3(), held = new THREE.Vector3(); let ride = null, line = null;
+let cleared = false; const clearing = l => { if (l || cleared) glade(l || []); cleared = !!l; }; // trees that would stand between the camera and a scene
+// A scene that travels takes the camera along, until somebody moves the map by hand; its line changes with the story
+function along(dt) {
+  const a = moving.small.scenes.find(s => s.p.id === open.id)?.act; if (!a?.eye) return; if (ride === null) { a.begin(); ride = true; line = null; held.copy(ctl.target); return; }
+  const s = a.say(); if (s !== line) { line = s; $('home').querySelector('.big').textContent = s[W.lang]; }
+  if (W.fly) { held.copy(ctl.target); return; } if (held.distanceTo(ctl.target) > 4) ride = false; if (!ride) return; v.copy(a.eye()).sub(ctl.target).multiplyScalar(1 - Math.exp(-2.2 * dt)); ctl.target.add(v); cam.position.add(v); held.copy(ctl.target);
+}
 export default {
   show(h, ms) {
-    const before = open; open = places.find(f => f.id === h || f.past?.id === h) || null; const same = ms && open?.past && open === before; was = open?.past?.id === h ? open.past : null;
+    const before = open; ride = null; clearing(places.find(f => f.id === h)?.glade); open = places.find(f => f.id === h || f.past?.id === h) || null; const same = ms && open?.past && open === before; was = open?.past?.id === h ? open.past : null;
     if (open?.mini) life.on = true; if (!base) build(); base.visible = !was; outside(); land.year(was ? was.y : 2026, true, true); land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); });
     draw(); if (same) { W.dirty = true; } /* then and now from the same spot */ else if (open) { const [x, z] = open.at; light(x, z, 900); goto(x, ground(x, z) + (open.lift || 0), z, ...(!side() && open.tall || open.view), ms); } else if (here.g) { const [x, z] = here.g.at; light(x, z, 1500); goto(x, ground(x, z), z, ...(side() ? here.g.view : here.g.tall), ms); } else { light(-250, 150, 1500); goto(...(side() ? [-420, 60, 420, [.62, .42, -.72], 3600] : [-520, 60, 620, [.62, .5, -.72], 3300]), ms); }
   },
-  hide() { base.visible = false; if (was) land.year(2026, true, true); open = was = null; land.tags.children.forEach(s => { s.visible = true; }); },
-  text: draw, frame: () => follow(0),
+  hide() { clearing(); base.visible = false; if (was) land.year(2026, true, true); open = was = null; land.tags.children.forEach(s => { s.visible = true; }); },
+  text: draw, frame(_, dt) { if (open?.rides && !was) along(dt); follow(0); },
   about: () => `<h2>${L('aboutH')}</h2><p>${L('about')}</p><p>${L('colours')}</p><p>${UI.aboutP[W.lang].at(-1)}</p><ul>${[...new Set(['osm', 'stadt', ...places.flatMap(f => f.s)])].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`,
   size(w, h) { const p = $('home').getBoundingClientRect(), s = $('stage').getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
   place() { // labels: nearest first, moved up where two would overlap
