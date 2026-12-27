@@ -16,7 +16,7 @@ Cut-outs of the ironworks in 1953 and 1945 are in [`aerial/`](aerial/README.md).
 
 ## Town and heights today (state survey)
 
-Licence for all: dl-de/by-2-0, © GeoBasis-DE / LVermGeo ST. The survey's servers refuse connections from cloud computers, so its files must be fetched from an ordinary computer. `survey/fetch.py` does that; `survey/cut_historic.py` and `survey/split_lod2.py` prepare the old photos and the 3D buildings.
+Licence for all: dl-de/by-2-0, © GeoBasis-DE / LVermGeo ST. The survey's servers refuse connections from cloud computers, so its files must be fetched from an ordinary computer. `survey/fetch.py` does that, and `survey/photos.py` fetches the aerial photos of many tiles while keeping only small copies; `survey/cut_historic.py` and `survey/split_lod2.py` prepare the old photos and the 3D buildings.
 
 | Data | For Thale | Cannot show |
 |---|---|---|

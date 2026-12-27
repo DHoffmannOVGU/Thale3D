@@ -91,6 +91,11 @@ def one(folder, tile, name, done):
     print(os.path.basename(target), os.path.getsize(target), note, flush=True)
 
 
+def tile(folder, label, names, done):
+    for name in names:   # one after another: the server mixes flights of a tile that are asked for at the same time
+        one(folder, label, name, done)
+
+
 def main(folder, *wanted):
     os.makedirs(folder, exist_ok=True)
     done = {}
@@ -101,7 +106,7 @@ def main(folder, *wanted):
     for page in {fetch.HEIGHT[n] for n in names}:
         fetch.features(page)
     with ThreadPoolExecutor(3) as pool:   # few at a time, to be polite to the server
-        for job in [pool.submit(one, folder, t, n, done) for t in wanted for n in [*names, 'newest']]:
+        for job in [pool.submit(tile, folder, t, [*names, 'newest'], done) for t in wanted]:
             job.result()
 
 

@@ -112,8 +112,11 @@ def main(what, folder, *rest):
                 get(NEWEST % t, path)
                 print(os.path.basename(path), os.path.getsize(path), flush=True)
         jobs = tiles(folder, rest, HEIGHT)
+    groups = {}   # by tile: the server mixes the files of one tile that are asked for at the same time
+    for job in jobs:
+        groups.setdefault(os.path.basename(job[2]).split('_')[0] if what == 'height' else job[2], []).append(job)
     with ThreadPoolExecutor(3) as pool:   # few at a time, to be polite to the server
-        for done in [pool.submit(fetch, *j) for j in jobs]:
+        for done in [pool.submit(lambda group: [fetch(*j) for j in group], g) for g in groups.values()]:
             done.result()
 
 
