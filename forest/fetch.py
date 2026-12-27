@@ -6,7 +6,7 @@ Only the standard library is needed. Finished files are kept, so a second run co
 Source: (c) GeoBasis-DE / LVermGeo ST, https://www.govdata.de/dl-de/by-2-0
 The survey's servers reset connections from Claude's cloud containers (27 Dec 2026), so run this on an ordinary computer.
 """
-import json, os, re, sys, time, urllib.request, zipfile
+import json, os, re, ssl, sys, time, urllib.request, zipfile
 
 PORTAL = 'https://www.lvermgeo.sachsen-anhalt.de/de/'
 ATOM = 'https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/sec-download/LVermGeo/DOP20/%s.tif'
@@ -18,12 +18,17 @@ PRODUCTS = {
     'bdom20': ('gdp-bdom20.html', '4,1974,501'),        # surface from aerial images, 0.2 m
     'dop20': ('gdp-dop20-auswahl.html', '4,1962,501'),  # aerial image, colour and infrared
 }
+HISTORY = ('gdp-dop20-auswahl-historie.html', '4,1963,501')
+for period in ('2018-2019', '2016-2017', '2014-2015'):
+    PRODUCTS['dop20_' + period] = HISTORY
+# Python from python.org on a Mac comes without root certificates; the system's list is used then
+CERTS = ssl.create_default_context(cafile='/etc/ssl/cert.pem' if sys.platform == 'darwin' else None)
 
 
 def get(url, path=None):
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(url, timeout=120) as r:
+            with urllib.request.urlopen(url, timeout=120, context=CERTS) as r:
                 if path is None:
                     return r.read().decode('utf-8', 'replace')
                 want = int(r.headers.get('Content-Length') or 0)
@@ -46,7 +51,8 @@ def tile_ids(page):
     out = {}
     for props in re.findall(r'"properties"\s*:\s*(\{[^{}]*\})', page):
         p = json.loads(props)
-        out[str(p['label'])] = str(p['id'])
+        if p.get('label') and p.get('id'):
+            out[str(p['label'])] = str(p['id'])
     return out
 
 
@@ -67,9 +73,10 @@ def main(folder, tiles):
         if not todo:
             continue
         ids = tile_ids(get(PORTAL + page))
+        cycle = '&dataCycles=' + name[6:] if name.startswith('dop20_') else ''
         for t in todo:
             print(name, t, flush=True)
-            url = get(f'{PORTAL}mod/{module}/ajax/1/prepare/?items={ids[t]}&format=zip').strip()
+            url = get(f'{PORTAL}mod/{module}/ajax/1/prepare/?items={ids[t]}&format=zip{cycle}').strip()
             if not url.startswith(PORTAL):
                 raise SystemExit(f'unexpected answer for {name} {t}: {url[:200]}')
             path = get(url, f'{folder}/{t}_{name}.zip')
