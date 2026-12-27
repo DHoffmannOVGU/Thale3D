@@ -3,7 +3,9 @@
 import subprocess
 from bake import *
 from surface import Surface,fit
-GONE=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'gone.json'))) # houses of the map that the aerial photo of 2026 no longer shows, or that never were houses (pools, yards)
+# Seen by eye on the aerial photos of May 2026. gone: buildings of the map that no longer stand, or never were any (pools, yards, a pylon);
+# new: built after the surface model of August 2024, so their height stays assumed
+SEEN=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'photo-check.json')))
 SITE=OUT+'../'
 def main():
     J=json.loads(subprocess.run(['node','--input-type=module','-e',"const g=await import(process.argv[1]+'geo.js'),t=await import(process.argv[1]+'terrain-data.js');console.log(JSON.stringify({p:[...g.HOUSES,...g.NEW,...g.WESTSIDE,...g.CENTRE],river:g.RIVER,more:t.MORE}))",'file://'+os.path.abspath(SITE)+'/'],capture_output=True,text=True,check=True).stdout)
@@ -36,7 +38,9 @@ def main():
     def note(k): tally[k]=tally.get(k,0)+1
     def measured(P,l): # a house without a match: its roof from the surface model where no survey building l stands, and those roofs cut to it. None: no data; []: gone
         c=P.centroid
-        if any(math.hypot(c.x-x,c.y-z)<3 for x,z in GONE): note('gone'); return []
+        at=lambda k:any(math.hypot(c.x-x,c.y-z)<3 for x,z in SEEN[k])
+        if at('gone'): note('gone'); return []
+        if at('new'): note('new'); return None
         F=cut(P,l) if l else []; rest=P.difference(unary_union([H[k][0].buffer(.4) for k in l])).buffer(-.7).buffer(.7) if l else P; done=0
         for g in parts(rest):
             if g.area<max(9,.12*P.area): continue
@@ -46,7 +50,7 @@ def main():
             if hi<1.3: continue
             if err>1.2 or hi>5 and g.area<30 or lo<.8: note('unclear'); return F or None # mostly tree crowns
             F+=[simple(k) for k in f]; done+=1
-        note('surface' if done else 'survey, in part' if F else 'gone'); return F
+        note('surface' if done else 'survey, in part' if F else 'gone'); done or F or print('no height above ground',round(c.x),round(c.y)); return F
     over=lambda P:[int(k) for k in T_.query(P) if H[k][0].intersection(P).area>max(4,.08*P.area)]
     # houses drawn from outlines (build.js town())
     rec=[]; own=[]; n=split=0; outl=[Polygon(p).buffer(0) for p in J['p']]
