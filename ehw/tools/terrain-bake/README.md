@@ -8,4 +8,5 @@
 To extend into the Harz, add a square to `LV` in bake.py with a finer step, aligned to the grid lines of the level around it
 (for example 20 m steps around Treseburg inside the 80 m level), and its land cover cut in fetch.py. terrain.js cuts the hole
 and picks the finest level by itself. The baked squares must be nested or separate, and the levels up to 20 m steps must stay near the works.
-bake.py keeps the works, park, station and railway exactly at height 0 (`flat`).
+bake.py keeps the works yard, station and railway exactly at height 0 (`FLAT`). The park, St. Petri and Zehnpfund stand on their real slope (5 m level `park`); `CLEAR` marks where no houses are filled in.
+At the end it prints model and laser heights at a few check points.

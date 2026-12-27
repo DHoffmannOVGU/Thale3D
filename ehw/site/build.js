@@ -11,7 +11,7 @@ export const M = {
   green: std(0x2d6350), red: std(0xb3261e), blue: std(0x173f8a, { roughness: .3 }), white: std(0xf6f5f0, { roughness: .3 }), yellow: std(0xe9b21a), wood: std(0x9a7448), sand: std(0x6d6a66),
   hot: new THREE.MeshStandardMaterial({ color: 0xff7a2a, emissive: 0xff4a08, emissiveIntensity: 1.5 }),
   arc: new THREE.MeshBasicMaterial({ color: 0xdff2ff }),
-  certA: std(0x1c56b8), certB: std(0xf0b429), certC: std(0xd9d9d4)
+  certA: std(0x1c56b8), certB: std(0xf0b429), certC: std(0xd9d9d4), certD: std(0xe07a2f)
 };
 for (const k of ['brick','brick2','plaster','timber','concrete','roof','tile']) M[k].side = THREE.DoubleSide;
 
