@@ -110,10 +110,10 @@ function apply() {
   if (inside) interior(inside); for (const k in inner) inner[k].g.visible = inside === k; mood();
   smoke.visible = !inside && !certain; smoke.children.forEach(s => { const { b, c } = s.userData; s.visible = alive(b) && y >= c[3] && y <= Math.min(1991, c[4]); });
   const paint = (g, c) => g.traverse(o => { if (!o.isMesh || o.userData.keep || o.material === M.glass && !o.userData.m) return; o.userData.m ||= o.material; o.material = certain ? M['cert' + c.toUpperCase()] : o.userData.m; });
-  B.forEach(b => { paint(halls[b.id], b.cert); halls[b.id].userData.stacks.children.forEach(c => paint(c, only30(c.userData.s) ? 'd' : 'b')); }); sheds.forEach(g => paint(g, g.userData.b.cert)); life.parts.forEach(g => paint(g, g.userData.c)); paint(dawn.root, 'c'); ren.shadowMap.needsUpdate = true; W.dirty = true;
+  B.forEach(b => { paint(halls[b.id], b.cert); halls[b.id].userData.stacks.children.forEach(c => paint(c, stackCert(c.userData.s))); }); sheds.forEach(g => paint(g, g.userData.b.cert)); life.parts.forEach(g => paint(g, g.userData.c)); paint(dawn.root, 'c'); ren.shadowMap.needsUpdate = true; W.dirty = true;
 }
-// matched on 1985 or 1994 as well: the chimneys at the patched halls, of the arc furnaces, the central boiler house and the powder hall
-function only30([x, z]) { return ![[-37, -76], [69, -224], [195, -359], [328, -629]].some(p => p[0] === x && p[1] === z); }
+// chimneys: only on the 1930 photo; before 1900 assumed; later than 1953, or north of the Bode, from the photos of 1985 and 1994; the others on the 1953 aerial photo
+const only30 = [[-31, -92], [165, -249], [281, -100]], stackCert = ([x, z, , from, to]) => only30.some(p => p[0] === x && p[1] === z) ? 'd' : to <= 1900 ? 'c' : from > 1953 || z < -430 ? 'b' : 'e';
 const overview = ms => { era > 3 ? light(190, -270, 620) : light(150, -150, 470); era < 1 ? goto(-92, 2, -66, [.85, .42, .62], 104, ms) : era < 2 ? goto(-62, 0, -44, [.5, .5, 1], 190, ms) : era < 4 ? goto(150, 0, -150, [-.55, .5, .9], 760, ms) : era < 6 ? goto(170, 0, -220, [-.5, .56, .9], 880, ms) : side() ? goto(150, 0, -75, [-.5, .8, .9], 1080, ms) : goto(130, 0, -85, [-.5, 1, .9], 880, ms); };
 // Photo view: the camera takes the fitted position, turn, tilt and focal length, and the photo lies exactly over the frame.
 const img = $('pic');
@@ -147,7 +147,7 @@ function ui() {
   const guided = step >= 0 || stop >= 0; $('tTour').textContent = TT.tour[lang]; $('tTour').setAttribute('aria-pressed', stop >= 0);
   root.classList.toggle('tour', guided); $('tWorks').setAttribute('aria-pressed', !guided && !shot); $('tProd').setAttribute('aria-pressed', step >= 0);
   $('eras').hidden = guided || !!shot; $('lab').hidden = guided; $('cert').hidden = guided || !!shot; $('eras').innerHTML = ERAS.map((e, i) => `<button id="era${i}" data-i="${i}" aria-pressed="${i === era}">${e.y}</button>`).join('');
-  $('key').hidden = !certain; $('key').innerHTML = ['a', 'b', 'd', 'c'].map(k => `<span><i class="k${k}"></i>${T(k)}</span>`).join('');
+  $('key').hidden = !certain; $('key').innerHTML = ['a', 'e', 'b', 'd', 'c'].map(k => `<span><i class="k${k}"></i>${T(k)}</span>`).join('');
   const p = $('panel'); let h;
   if (shot) h = `<div class="row">${PHOTOS.map(q => `<button class="alt" data-y="${q.y}" aria-pressed="${q === shot}">${q.y}</button>`).join('')}<span class="gap"></span><button class="alt" id="mFade" aria-pressed="${!wipe}">${T('fade')}</button><button class="alt" id="mWipe" aria-pressed="${wipe}">${T('wipe')}</button></div><label class="mix"><span>${T('model')}</span><input id="mix" type="range" min="0" max="100" value="${mix}" aria-label="${T('model')} / ${T('pic')}"><span>${T('pic')}</span></label><p>${shot.t[lang]}</p><p class="src"><a href="${SRC[shot.s][1]}" target="_blank" rel="noopener">${T('credit')}</a></p>`;
   else if (stop >= 0) h = stopHTML(stop, lang, year(), B.find(b => b.id === TOUR[stop].b)?.cert === 'c', links);
