@@ -6,6 +6,7 @@ python page.py numbers      ehw/site/energy/numbers.js: need against supply for 
 
 The squares of 3.2 km are the same as in ehw/site/areas/. The page fetches them only near the camera.
 Roof yields are estimates from the shape of the roof. Which house already has panels is not written, nor any owner; sums by street and district come from left.py.
+python page.py land         ehw/site/energy/land.js: open land that is not ruled out for solar parks and wind, sums only
 python page.py hours        ehw/site/energy/year.js: one measured year, hour by hour, for the simulation
 """
 import base64
@@ -137,6 +138,18 @@ def numbers():
     print(json.dumps(out))
 
 
+def land():
+    with open(os.path.join(HERE, "..", "data", "land.json")) as f:
+        r = json.load(f)
+    s, m = r["solar"], "landscape_protection"
+    out = {"town": r["town_ha"], "protected": r["any_protection_ha"], "townPlan": 148.5,
+           "solar": [s[f"also_outside_{m}"]["ha"], s["outside_natura2000_and_reserves"]["ha"]],
+           "wind": [[w["distance_to_homes_m"], w[f"also_outside_{m}_ha"], w["outside_natura2000_and_reserves_ha"]] for w in r["wind"]]}
+    write("land.js", "// Written by energy/tools/page.py from energy/data/land.json. Hectares; pairs: outside all protection, and with landscape\n"
+          "// protection areas added; wind: distance to homes in m first. townPlan: GWh a year from open land in the town's heat plan\n"
+          "export default " + json.dumps(out) + ";\n")
+
+
 def addresses():
     """Street: number, square and place of the house in it, position in metres."""
     from collections import Counter
@@ -179,4 +192,4 @@ def hours():
 
 
 if __name__ == "__main__":
-    {"roofs": roofs, "addresses": addresses, "numbers": numbers, "hours": hours}[sys.argv[1]]()
+    {"roofs": roofs, "addresses": addresses, "numbers": numbers, "land": land, "hours": hours}[sys.argv[1]]()
