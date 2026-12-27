@@ -7,8 +7,8 @@ import { lifts } from './lifts.js';
 import { train } from './train.js';
 import { river } from './river.js';
 
-export function motion() {
-  const parts = [lifts(), train(), river()], g = new THREE.Group(), frustum = new THREE.Frustum(), m = new THREE.Matrix4(); parts.forEach(p => g.add(p.g)); let time = 0;
+export function motion(land) {
+  const parts = [lifts(), train(), river(land)], g = new THREE.Group(), frustum = new THREE.Frustum(), m = new THREE.Matrix4(); parts.forEach(p => g.add(p.g)); let time = 0;
   const seen = (cam, u) => (u.balls || [u.ball]).some(b => b.center.distanceTo(cam.position) - b.radius < u.reach && frustum.intersectsSphere(b)), look = cam => { cam.updateMatrixWorld(); frustum.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); };
   return { g, cue: k => parts.forEach(p => p.cue?.(k)), year: (y, open) => parts.forEach(p => p.year(y, open)),
     // true if something that moves is in view
