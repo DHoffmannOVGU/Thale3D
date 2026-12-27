@@ -49,6 +49,8 @@ export const FOCUS = [
     load: () => import('./companies.js'), routes: /^companies(-[a-z]+)?$/, title: 'Thale in 3D' },
   { id: 'energy', at: [430, -330], up: 60, n: ['Solar and wind', 'Sonne und Wind'], sub: ['Roofs and wind', 'Dächer und Wind'],
     load: () => import('./energy.js'), routes: /^energy(-mix|-live|-panels)?$/, title: 'Thale in 3D' },
+  { id: 'animals', at: [-1500, 2500], up: 60, n: ['Animals', 'Tiere'], sub: ['From dipper to lynx', 'Von Wasseramsel bis Luchs'],
+    load: () => import('./animals.js'), routes: /^animals(-[a-z]+)?$/, title: 'Tiere um Thale' },
   { id: 'rosstrappe', tag: 'Roßtrappe', at: toWorld(11.0187, 51.7352), up: 40, view: [[.86, .42, .1], 850], n: ['Roßtrappe', 'Roßtrappe'], sub: ['Granite crag, 403 m', 'Granitfelsen, 403 m'], k: ['403 m', '403 m'],
     tour: ['seilbahn-4', ['History of the chair lift', 'Geschichte des Sessellifts']],
     t: ['A granite crag opposite the Hexentanzplatz. In the legend a king’s daughter flees from the giant Bodo. Her horse leaps across the gorge and leaves a hoofprint in the rock, while Bodo falls into the depths. A chair lift with 50 double chairs goes up from Thale in a good seven minutes.',
