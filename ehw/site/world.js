@@ -20,7 +20,7 @@ const hemi = new THREE.HemisphereLight(0xffffff, 0x8a8468, 1.5), sun = new THREE
 export function light(x, z, r, dx = .55, dz = .75) { sun.position.set(x + r * dx, r * .95, z + r * dz); sun.target.position.set(x, 0, z); const c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = r * 3; c.updateProjectionMatrix(); ren.shadowMap.needsUpdate = true; }
 plant(ren); ren.domElement.addEventListener('webglcontextrestored', () => { plant(ren); W.dirty = true; }); // pictures for the far trees
 export const land = landscape(small()); scene.add(land.g); // terrain.js: hills, river, woods, outer town
-export const moving = motion(); scene.add(moving.g); land.solid.push(moving.g); // lifts, train and the flowing river
+export const moving = motion(land); scene.add(moving.g); land.solid.push(moving.g); // lifts, train and the flowing river
 export const wide = areas(land, ren); scene.add(wide.g); const famous = new THREE.Group(), known = sights(famous, () => { ren.shadowMap.needsUpdate = W.dirty = true; }); scene.add(famous); land.solid.push(famous); // the best-known buildings
 land.also = (y, open) => { moving.year(y, open); wide.year(y, open); known.year(y, open); }; // wide: the villages of the town
 
@@ -53,7 +53,7 @@ ren.domElement.addEventListener('pointerdown', () => { W.fly = null; }); ren.dom
 // in view, then at about 30 pictures a second. That saves the battery.
 export function run() {
   let owed = 0, pace = 16; const loop = now => {
-    requestAnimationFrame(loop); const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = now; if (!W.fly && !W.view?.live) ctl.update(); if (wide.step(cam, ctl.target)) W.dirty = true;
+    requestAnimationFrame(loop); const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = now; if (!W.fly && !W.view?.live) ctl.update(); if (wide.step(cam, ctl.target)) W.dirty = true; if (land.rocks.step(cam)) { W.dirty = true; ren.shadowMap.needsUpdate = true; }
     const soon = W.dirty || W.fly || W.view?.live && !still, idle = !soon && !still && moving.near(cam); owed = soon || idle ? owed + dt : 0;
     if (idle && gap < 500) pace += (gap - pace) * .05; // a slow phone gets half as many pictures, so that it stays cool and quick to touch
     if (soon || idle && owed > (pace > 34 ? .06 : .028)) { W.dirty = false; frame(still ? 0 : owed); owed = 0; }

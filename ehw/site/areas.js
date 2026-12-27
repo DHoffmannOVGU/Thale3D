@@ -8,6 +8,7 @@ import { ground, cover, bytes, grid, picture, surface, sheet, bands, std } from 
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { forest, fell } from './trees.js';
 import { small as phone } from './phone.js';
+import { inWall, HOLES } from './wall.js';
 import { taken } from './sights-plan.js';
 
 const T = 3200, REACH = phone() ? 1500 : 2400, KEEP = phone() ? 3 : 7, SPARE = phone() ? 5 : 9; // metres to the camera; squares in memory; milliseconds of work per frame
@@ -15,7 +16,7 @@ const WALLS = [0xe9dec8, 0xdccdb0, 0xd4c8b6, 0xe6dbcf, 0xc9b592], ROOFS = [0x9e5
 const SHARE = [[1686, .05], [1862, .1], [1912, .34], [1930, .5], [1950, .7], [1985, .9], [1994, .95], [2026, 1]]; // assumed: how many of today's houses stood already
 const share = y => SHARE.reduce((s, [a, k]) => y >= a ? k : s, 0), pick = (l, n) => l[Math.abs(Math.imul(n, 2654435761 | 0) >> 8) % l.length];
 const words = async s => new Int16Array(await bytes(s)), pairs = a => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
-const blue = std(0x5b93ab, { roughness: .5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), brook = blue.clone(), road = std(0x9c9b97), street = std(0xaaa79f), track = std(0xb9ab88), rail = std(0x6f675e), brick = std(0xffffff, { vertexColors: true }), stone = std(0xa8a59b, { side: THREE.DoubleSide, flatShading: true }), sand = std(0xa79c86, { flatShading: true }), edge = std(0x7d8a58, { side: THREE.DoubleSide });
+const blue = std(0x3d676d, { roughness: .4, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), brook = blue.clone(), road = std(0x9c9b97), street = std(0xaaa79f), track = std(0xb9ab88), rail = std(0x6f675e), brick = std(0xffffff, { vertexColors: true }), stone = std(0xa8a59b, { side: THREE.DoubleSide, flatShading: true }), sand = std(0xa79c86, { flatShading: true }), edge = std(0x7d8a58, { side: THREE.DoubleSide });
 
 // Simple houses: walls without floor, a gable roof or a flat lid
 const quads = q => { const g = new THREE.BufferGeometry(), v = []; for (const p of q) for (let i = 2; i < p.length; i++) v.push(...p[0], ...p[i - 1], ...p[i]); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g; };
@@ -64,7 +65,7 @@ function outcrops(list) {
 // Woods of one square. Kinds, heights and places of single trees are assumed, as in terrain.js.
 function* woods(x0, z0) {
   const d = phone() ? 25 : 18, list = []; let r = 1 + Math.abs(x0 * 7 + z0 * 13); const rn = () => (r = r * 16807 % 2147483647) / 2147483647; rn();
-  for (let gx = 0; gx < T; gx += d) { if (gx / d % 20 === 19) yield; for (let gz = 0; gz < T; gz += d) { const x = x0 + Math.min(T - 1, gx + rn() * d * .9), z = z0 + Math.min(T - 1, gz + rn() * d * .9), s = .78 + rn() * .45; if (cover(x, z) !== 1) continue; const y = ground(x, z), steep = Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8; if (steep > .95 && rn() < .75) continue;
+  for (let gx = 0; gx < T; gx += d) { if (gx / d % 20 === 19) yield; for (let gz = 0; gz < T; gz += d) { const x = x0 + Math.min(T - 1, gx + rn() * d * .9), z = z0 + Math.min(T - 1, gz + rn() * d * .9), s = .78 + rn() * .45; if (cover(x, z) !== 1 || inWall(x, z)) continue; const y = ground(x, z), steep = Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8; if (steep > .95 && rn() < .75) continue;
     const high = Math.max(0, y - 80), k = rn() < .08 + high / 480 ? 'spruce' : steep > .7 && rn() < .4 || rn() < .06 ? 'birch' : rn() < .62 - high / 700 ? 'oak' : 'beech'; list.push([x, z, 23 * s * (steep > .5 ? .72 : 1) * (k === 'spruce' ? 1.12 : k === 'birch' ? .85 : 1), k, d * (k === 'spruce' ? .62 : k === 'birch' ? .72 : 1.05) * s]); } }
   const g = new THREE.Group(), cells = new Map(); for (const t of list) { const k = Math.floor(t[0] / 800) + ',' + Math.floor(t[1] / 800); cells.get(k)?.push(t) ?? cells.set(k, [t]); }
   for (const l of cells.values()) { yield; g.add(forest(l, ground, { size: 800, seed: l.length })); } return g;
@@ -88,15 +89,15 @@ export function areas(land, ren) {
   function* build(k, i, j, d, level, home) {
     const t = { i, j, g: new THREE.Group(), level, ready: false, used: clock }, x0 = i * T, z0 = j * T, put = o => { t.g.add(o); return o; }; let old = null;
     if (level) {
-      const m = yield* picture(level); yield; const o = put(surface(level, [])); o.frustumCulled = true; o.userData.own = true; o.material.map = m; yield;
-      t.sides = [[0, -1], [0, 1], [-1, 0], [1, 0]].map(([di, dj]) => { const v = [], idx = []; for (let q = 0; q <= 160; q++) { const x = di ? x0 + (di > 0 ? T : 0) : x0 + q * 20, z = dj ? z0 + (dj > 0 ? T : 0) : z0 + q * 20, a = di ? q * 161 + (di > 0 ? 160 : 0) : (dj > 0 ? 160 * 161 : 0) + q, n = v.length / 3; v.push(x, level.H[a], z, x, land.coarse(x, z), z); if (q) idx.push(n - 2, n, n - 1, n - 1, n, n + 1); } const s = new THREE.BufferGeometry(); s.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); s.setIndex(idx); s.computeVertexNormals(); return [put(new THREE.Mesh(s, edge)), i + di, j + dj]; });
-      yield; land.areas([...up(), level]); old = true; // from here on heights are read from the finer square; the coarse one is put back until everything stands
+      const m = yield* picture(level); yield; const o = put(surface(level, HOLES)); o.frustumCulled = true; o.userData.own = true; o.material.map = m; yield;
+      t.sides = [[0, -1], [0, 1], [-1, 0], [1, 0]].map(([di, dj]) => { const v = [], idx = []; for (let q = 0; q <= 160; q++) { const x = di ? x0 + (di > 0 ? T : 0) : x0 + q * 20, z = dj ? z0 + (dj > 0 ? T : 0) : z0 + q * 20, a = di ? q * 161 + (di > 0 ? 160 : 0) : (dj > 0 ? 160 * 161 : 0) + q, n = v.length / 3; v.push(x, level.H[a], z, x, land.coarse(x, z), z); if (q && !inWall(x, z)) idx.push(n - 2, n, n - 1, n - 1, n, n + 1); } const s = new THREE.BufferGeometry(); s.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); s.setIndex(idx); s.computeVertexNormals(); return [put(new THREE.Mesh(s, edge)), i + di, j + dj]; });
+      yield; land.areas([...up(), level], up()); old = true; // from here on heights are read from the finer square; the coarse one is still drawn until everything stands
     }
     try {
       put(yield* houses(home, x0, z0)); yield;
       if (level) {
         for (const [m, list, h] of [[road, d.r.filter(r => r[0] >= 6), .4], [street, d.r.filter(r => r[0] >= 5 && r[0] < 6), .4], [track, d.r.filter(r => r[0] < 5), .35], [rail, d.t.map(l => [4, ...l]), .5], [brook, d.l, .4]]) for (let q = 0; q < list.length; q += 40) { put(bands(list.slice(q, q + 40), m, h)); yield; }
-        for (const [, ...c] of d.w) { put(sheet(pairs(c), blue, .4)); yield; } if (d.s.length) { put(outcrops(d.s)); yield; } for (const a of d.d) put(dam(a));
+        for (const [, ...c] of d.w) { put(sheet(pairs(c), blue, .4)); yield; } const bare = d.s.filter(r => !inWall(r[0], r[1])); if (bare.length) { put(outcrops(bare)); yield; } for (const a of d.d) put(dam(a));
         t.trees = yield* woods(x0, z0); t.g.add(t.trees);
       }
     } finally { if (old) land.areas(up()); }
