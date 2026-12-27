@@ -54,15 +54,23 @@ function cabin({ len, wide, high, drop, floor }) {
   const plate = kit().box(0x6a6f72, len * .7, .05, wide * .7, 0, y(.01), 0);
   return { paint: body.done(), fix: fix.done(), glass: glass.done(), ...(floor && { floor: plate.done() }) };
 }
-// Double chair of 2005: a rounded steel frame seen from the front, seat and back inside it, foot rest; every second one with a hood
+// Double chair of 2005: a rounded steel frame, black cushions, dark red back, a bar that folds down with a foot rest in the middle.
+// Every second chair has a shell with a smoked hood
+const WINE = 0x6f1a3f;
 function chair2() {
-  const fix = kit(), hood = kit(), seat = -2.95, frame = [[-.72, .1], [-.72, -.85], [-.55, -1.12], [0, -1.18], [.55, -1.12], [.72, -.85], [.72, .1], [.55, .32], [0, .36], [-.55, .32]].map(([z, y]) => V(0, seat + .85 + y, z));
-  fix.tube(0xb4bcc0, frame, .035, 36, 5, true).tube(0xb4bcc0, [V(0, .02, 0), V(0, -.15, .2), V(0, -.8, .3), V(0, -1.35, .24), V(0, -1.72, .04), V(0, -1.76, 0)], .045, 12, 6).box(0x8d979c, .45, .12, .14, 0, 0, .03);
-  fix.box(BLACK, .48, .1, 1.24, .2, seat, 0).box(0x7c1f45, .07, .52, 1.24, -.06, seat + .33, 0).box(BLACK, .05, .4, 1.1, 0, seat + .33, 0);
-  for (const z of [-.6, .6]) fix.tube(0xb4bcc0, [V(-.02, seat + .32, z), V(.3, seat + .34, z), V(.52, seat + .26, z * .6), V(.56, seat + .24, 0)], .02, 8, 4);
-  fix.bar(0xb4bcc0, V(.55, seat + .24, 0), V(.6, seat - .42, 0), .022, .022, 4).box(BLACK, .12, .04, .8, .6, seat - .44, 0);
-  hood.add(new THREE.SphereGeometry(1, 14, 7, 0, Math.PI, 0, Math.PI * .62).rotateY(Math.PI / 2), 0xffffff, new THREE.Matrix4().makeTranslation(-.1, seat + .52, 0).scale(V(.62, .66, .7)));
-  return { fix: fix.done(), hood: hood.done() };
+  const fix = kit(), shell = kit(), hood = kit(), seat = -3, W = .78, lo = seat - .28, hi = seat + 1.42, r = .3, ring = [];
+  for (const [cz, cy, a0] of [[W - r, hi - r, 0], [-W + r, hi - r, 1], [-W + r, lo + r, 2], [W - r, lo + r, 3]]) for (let i = 0; i <= 3; i++) { const a = (a0 + i / 3) * Math.PI / 2; ring.push(V(-.02, cy + Math.sin(a) * r, cz + Math.cos(a) * r)); }
+  fix.tube(0xaeb6ba, ring, .042, 48, 6, true).tube(0xaeb6ba, [V(0, .03, 0), V(0, -.06, .16), V(0, -.3, .27), V(0, -.75, .33), V(0, -1.12, .29), V(0, -1.38, .14), V(0, hi + .05, 0)], .052, 16, 7);
+  fix.box(0x8d979c, .5, .13, .16, 0, .01, .03).box(0x8d979c, .16, .22, .2, 0, .06, .1).box(0x9aa3a8, .16, .12, .62, 0, hi + .05, 0).box(0x9aa3a8, .24, .18, .2, 0, hi + .12, 0); // grip, clamp on the frame
+  for (const z of [-.34, .34]) { fix.box(BLACK, .5, .11, .64, .2, seat, z).box(0x2a2d2f, .44, .05, .52, .2, seat + .07, z).box(WINE, .05, .5, .63, -.12, seat + .36, z).box(BLACK, .06, .42, .56, -.075, seat + .35, z); fix.bar(BLACK, V(.44, seat - .01, z - .32), V(.44, seat - .01, z + .32), .065, .065, 7); }
+  for (const s of [-1, 1]) { fix.tube(BLACK, [V(-.1, seat + .4, s * .67), V(.1, seat + .3, s * .7), V(.3, seat + .2, s * .69), V(.42, seat + .04, s * .67)], .045, 8, 5); fix.bar(0xaeb6ba, V(-.02, seat + .02, s * W), V(.1, seat, s * .6), .03, .03, 5);
+    fix.tube(0xc3cacd, [V(-.02, seat + .5, s * (W - .04)), V(.2, seat + .52, s * .7), V(.44, seat + .5, s * .55), V(.54, seat + .47, s * .3), V(.55, seat + .4, s * .06)], .022, 12, 5); }
+  fix.bar(0xc3cacd, V(.55, seat + .42, 0), V(.66, seat - .5, 0), .028, .028, 5).box(BLACK, .16, .045, .84, .67, seat - .52, 0);
+  // the shell: a rounded half box, open to the front; dark red below, smoked glass above
+  const pow = (v, e) => Math.sign(v) * Math.abs(v) ** e, at = (u, v) => V(.02 - .46 * pow(Math.cos(v), .5) * pow(Math.cos(u), .5), seat + .5 + .66 * pow(Math.sin(v), .6), .7 * pow(Math.cos(v), .5) * pow(Math.sin(u), .5)), A = 12, B = 12, U = i => -Math.PI / 2 + Math.PI * i / A, T = j => -Math.PI / 2 + Math.PI * j / B;
+  for (let j = 1; j < B; j++) for (let i = 0; i < A; i++) (j < 6 ? shell : hood).quad(j < 6 ? WINE : 0xffffff, at(U(i), T(j)), at(U(i + 1), T(j)), at(U(i + 1), T(j + 1)), at(U(i), T(j + 1)));
+  const rim = []; for (let j = 1; j < B * 2; j++) { const v = j <= B ? T(j) : T(2 * B - j), u = j <= B ? -Math.PI / 2 : Math.PI / 2; if (j !== B) rim.push(at(u, v)); } shell.tube(WINE, rim, .04, 40, 5).bar(0x2a2d2f, at(-1.2, T(6)), at(1.2, T(6)), .02, .02, 4);
+  return { fix: fix.done(), shell: shell.done(), hood: hood.done() };
 }
 // Single chair of 1980: shape assumed after chair lifts of the same maker
 function chair1() {
@@ -120,11 +128,12 @@ function pylon(k, S, q, c, i) {
     const top = q.foot + H * .66, w0 = 3.4, w1 = .75, n = 9, w = t => w0 + (w1 - w0) * t, corner = (t, j) => P((j === 0 || j === 3 ? 1 : -1) * w(t), foot + (top - foot) * t, (j < 2 ? 1 : -1) * w(t)); let t = 0; const rows = [0]; for (let r = 1; r <= n; r++) { t += (1.6 - r / n) / 9.4; rows.push(Math.min(1, t)); } rows[n] = 1;
     for (let j = 0; j < 4; j++) { k.bar(STEEL, corner(0, j), corner(1, j), .2, .14); for (let r = 0; r < n; r++) { k.bar(STEEL, corner(rows[r], j), corner(rows[r + 1], (j + 1) % 4), .06, .06, 4); k.bar(STEEL, corner(rows[r], (j + 1) % 4), corner(rows[r + 1], j), .06, .06, 4); k.bar(STEEL, corner(rows[r + 1], j), corner(rows[r + 1], (j + 1) % 4), .06, .06, 4); } }
     k.bar(STEEL, P(0, top - 1.4, 0), P(0, arm + .3, 0), .75, .5, 12);
-  } else { const r = q.kind === 'b' ? 1.7 : chairs ? .36 : clamp(H * .035, .5, .72); k.bar(q.kind === 'b' ? 0xa3a9a8 : STEEL, P(0, foot, 0), P(0, arm + (hold ? .4 : 1.1), 0), r, r * (q.kind === 'b' ? .62 : .8), 14); k.box(0xb9b7ae, r * 4, .7, r * 4, q.x, q.foot + .1, q.z, yaw);
+  } else { const r = q.kind === 'b' ? 1.7 : chairs ? .36 : clamp(H * .035, .5, .72); k.bar(q.kind === 'b' ? 0xa3a9a8 : STEEL, P(0, foot, 0), P(0, arm + (hold || chairs ? .3 : 1.1), 0), r, r * (q.kind === 'b' ? .62 : .8), 14); k.box(0xb9b7ae, r * 4, .7, r * 4, q.x, q.foot + .1, q.z, yaw);
     for (let y = q.foot + 2; y < arm - .5; y += H > 25 ? 1 : .6) k.bar(STEEL, P(-r - .22, y, -.2), P(-r - .22, y, .2), .02, .02, 3); for (const z of [-.2, .2]) k.bar(STEEL, P(-r - .22, q.foot + 1, z), P(-r - .22, arm, z), .03, .03, 4); } // ladder
   // cross arm, then on each side the row of rollers with its walkway
   const n = q.n || 6, step = chairs ? .42 : .56, half = n * step / 2;
-  if (q.kind !== 'c') { k.bar(STEEL, P(0, arm, -g + .3), P(0, arm, g - .3), chairs ? .14 : .26, chairs ? .14 : .26, 4); if (!hold) { for (const s of [-1, 1]) k.bar(STEEL, P(0, arm + 1.1, s * g * .72), P(0, arm, s * g * .72), .07, .07, 4); k.bar(STEEL, P(0, arm + 1.1, -g - .2), P(0, arm + 1.1, g + .2), .1, .1, 4); } }
+  if (q.kind !== 'c') { k.bar(STEEL, P(0, arm, -g + .3), P(0, arm, g - .3), chairs ? .14 : .26, chairs ? .14 : .26, 4); if (chairs) { const up = arm + 1.75; k.bar(STEEL, P(0, up, -g - .1), P(0, up, g + .1), .11, .11, 4); for (const s of [-1, 1]) k.bar(STEEL, P(0, arm, s * .42), P(0, up, s * (g - .35)), .1, .08, 4).bar(STEEL, P(0, arm + .02, s * (g - .3)), P(0, arm + .02, s * (g + .1)), .1, .1, 4); for (const z of [-.17, .17]) k.bar(STEEL, P(0, arm, z), P(0, up + .55, z), .025, .025, 4); for (let y = arm + .3; y < up + .5; y += .3) k.bar(STEEL, P(0, y, -.17), P(0, y, .17), .018, .018, 3); k.box(0xe9b81c, .1, .34, .3, ...P(-.42, arm - .45, 0).toArray(), yaw); }
+    else if (!hold) { for (const s of [-1, 1]) k.bar(STEEL, P(0, arm + 1.1, s * g * .72), P(0, arm, s * g * .72), .07, .07, 4); k.bar(STEEL, P(0, arm + 1.1, -g - .2), P(0, arm + 1.1, g + .2), .1, .1, 4); } }
   for (const s of [-1, 1]) {
     k.base.makeRotationFromEuler(new THREE.Euler(0, yaw, slope, 'YZX')).setPosition(P(0, q.y, s * g)); const o = s; // local: x along the rope, z outwards = o
     for (let j = 0; j < n; j++) k.wheel(RUBBER, .2, .1, -half + step * (j + .5), over * .22, 0).wheel(0x8d979c, .11, .14, -half + step * (j + .5), over * .22, 0);
@@ -152,7 +161,10 @@ function valley(k, c, past) {
 // The machinery: drive wheel on its column and the curved rail with rubber tyres that slows the cabins down
 function station(k, h, r, len, yellow) {
   k.bar(yellow ? 0x3a4145 : 0xd9dcda, V(0, -1, 0), V(0, h + .5, 0), yellow ? .32 : .8, yellow ? .32 : .8, 14); const rim = yellow ? 0xe0ab12 : 0xc7a21c, R = r - .02;
-  k.add(new THREE.TorusGeometry(R, .11, 6, 36).rotateX(Math.PI / 2), rim, new THREE.Matrix4().makeTranslation(0, h, 0)); if (yellow) k.add(new THREE.TorusGeometry(R + .16, .06, 5, 36).rotateX(Math.PI / 2), rim, new THREE.Matrix4().makeTranslation(0, h + .25, 0)); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; k.bar(rim, V(0, h, 0), V(Math.cos(a) * R, h, Math.sin(a) * R), .1, .07, 4); }
+  if (yellow) { // the big wheel of the chair lift: groove for the rope, a guard ring above, broad flat spokes with holes between
+    const ring = (rad, t, y) => k.add(new THREE.TorusGeometry(rad, t, 6, 40).rotateX(Math.PI / 2), rim, new THREE.Matrix4().makeTranslation(0, h + y, 0)); ring(R, .1, .1); ring(R - .02, .1, -.12); ring(R + .3, .055, .34); k.add(new THREE.TorusGeometry(R + .03, .045, 5, 40).rotateX(Math.PI / 2), BLACK, new THREE.Matrix4().makeTranslation(0, h, 0)); k.bar(rim, V(0, h - .22, 0), V(0, h + .24, 0), .5, .4, 14);
+    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, c = Math.cos(a), z = Math.sin(a), m = R * .56; k.box(rim, R - .4, .1, .26, c * m, h + .02, z * m, -a).box(rim, R - .4, .24, .05, c * m, h + .02, z * m, -a).bar(rim, V(c * R, h + .1, z * R), V(c * (R + .3), h + .34, z * (R + .3)), .05, .04, 4); }
+  } else { k.add(new THREE.TorusGeometry(R, .11, 6, 36).rotateX(Math.PI / 2), rim, new THREE.Matrix4().makeTranslation(0, h, 0)); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; k.bar(rim, V(0, h, 0), V(Math.cos(a) * R, h, Math.sin(a) * R), .1, .07, 4); } }
   if (!yellow) { const rail = [V(len, h + .55, -r), V(len * .5, h + .55, -r), V(0, h + .55, -r)]; for (let i = 1; i < 8; i++) { const a = -Math.PI / 2 - i / 8 * Math.PI; rail.push(V(Math.cos(a) * r, h + .55, Math.sin(a) * r)); } rail.push(V(0, h + .55, r), V(len * .5, h + .55, r), V(len, h + .55, r)); k.tube(0xc9cfd2, rail, .13, 60, 6);
     for (const s of [-1, 1]) for (let x = 1; x < len; x += .75) k.wheel(RUBBER, .3, .12, x, h + .95, s * r); for (let i = 1; i < 12; i++) { const a = -Math.PI / 2 - i / 12 * Math.PI; k.add(new THREE.CylinderGeometry(.3, .3, .12, 10).rotateX(Math.PI / 2).rotateY(-a - Math.PI / 2), RUBBER, new THREE.Matrix4().makeTranslation(Math.cos(a) * r, h + .95, Math.sin(a) * r)); }
     for (const x of [2, len - 1]) k.bar(0xc9cfd2, V(x, h + 1.3, -r), V(x, h + 1.3, r), .12); }
@@ -164,8 +176,15 @@ function summit(k, c, past) {
   k.box(wall, .4, 8, 15, -6, 4.6, 0).box(PANE, .5, 3, 9, -6, 4.4, 0); for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(34, .35, 9), BROWN, new THREE.Matrix4().makeRotationX(s * .2).setPosition(9.5, 9.4, s * 4.3)); k.box(wall, 15, 8, 15, -9, 3.4, -13).box(BROWN, 16, .4, 16, -9, 7.6, -13); for (let i = 0; i < 4; i++) k.box(PANE, 2.2, 2.6, .5, -14 + i * 3.4, 4.6, -20.4);
   station(k, h, c.gauge / 2, 15); k.base.identity();
 }
-// Chair lift: open ends with the big yellow wheel; the small buildings beside them come from the map
-function ends(k, c) { for (const [p, s] of [[c.pts[0], 1], [c.pts.at(-1), -1]]) { const y = ground(p.x, p.z); k.base.makeRotationY(Math.atan2(-c.dir.z * s, c.dir.x * s)).setPosition(p.x, y, p.z); k.box(0xa9a69c, 13, 3, 8, 1, -1.05, 0); station(k, p.y - y, c.gauge / 2, 0, true); k.base.identity(); } }
+// Chair lift: open ends with the big yellow wheel on a concrete floor and a small wooden shelter; the buildings beside them come from the map
+function ends(k, c) {
+  for (const [p, s] of [[c.pts[0], 1], [c.pts.at(-1), -1]]) {
+    const y = ground(p.x, p.z), w = c.gauge / 2 + 1.5; k.base.makeRotationY(Math.atan2(-c.dir.z * s, c.dir.x * s)).setPosition(p.x, y, p.z);
+    k.box(0xa9a69c, 12, 3, w * 2, 1.2, -1.2, 0).box(0x5f8f6c, 4.4, .05, 2, 3.4, .32, c.gauge / 2).box(0x5f8f6c, 4.4, .05, 2, 3.4, .32, -c.gauge / 2); station(k, p.y - y, c.gauge / 2, 0, true);
+    for (const x of [-4.2, -1]) for (const z of [w + .4, w + 2.6]) k.bar(0x7c1f45, V(x, -1, z), V(x, z < w + 1 ? 2.9 : 2.5, z), .09, .09, 4); k.add(new THREE.BoxGeometry(4.2, .12, 3.1), 0x8a6544, new THREE.Matrix4().makeRotationX(.18).setPosition(-2.6, 2.8, w + 1.5)); k.box(0x9a7448, 3, .9, .5, -2.6, .75, w + .7);
+    for (const z of [-w, w]) for (let x = 2; x < 6; x += 1.6) { k.bar(STEEL, V(x, .3, z), V(x, 1.35, z), .03, .03, 4); if (x < 5) for (const h of [.8, 1.33]) k.bar(STEEL, V(x, h, z), V(x + 1.6, h, z), .025, .025, 4); } k.base.identity();
+  }
+}
 
 // ---- Motion ----
 // The way of one cabin: up on one side, round the wheel, down on the other. Returns positions by time.
@@ -190,8 +209,8 @@ function build(S) {
   const rope = new THREE.LineBasicMaterial({ color: 0x2f363a, transparent: true, opacity: .75 }); for (const s of [-1, 1]) for (let n = 0; n < S.ropes; n++) g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.pts.map(p => p.clone().addScaledVector(c.side, s * S.gauge / 2).add(V(0, n * .32, 0)))), rope));
   // cabins or chairs: one set of positions, shared by the paint, the fittings and the glass
   const n = S.chairs || Math.round(way.total / S.every), shapes = S.chair ? S.chair() : S.cab.old ? cabin70() : cabin(S.cab), all = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16), some = new THREE.InstancedBufferAttribute(new Float32Array(Math.ceil(n / 2) * 16), 16); all.setUsage(THREE.DynamicDrawUsage); some.setUsage(THREE.DynamicDrawUsage);
-  const mats = { paint: paint({ roughness: .35, side: THREE.DoubleSide }), fix: paint({ roughness: .5, side: THREE.DoubleSide }), glass: glassy(0x2a3a42, .5), floor: paint({ roughness: .8 }), hood: glassy(0x6a4a58, .5) }, ball = new THREE.Sphere().setFromPoints(way.Q); ball.radius += 5;
-  for (const part in shapes) { const half = part === 'hood' || part === 'floor', o = new THREE.InstancedMesh(shapes[part], mats[part], half ? some.count : n); o.instanceMatrix = half ? some : all; o.boundingSphere = ball; o.renderOrder = part === 'glass' || part === 'hood' ? 2 : 0; if (part === 'paint') for (let i = 0; i < n; i++) o.setColorAt(i, col.set(S.colours[i % S.colours.length])); g.add(o); }
+  const mats = { paint: paint({ roughness: .35, side: THREE.DoubleSide }), fix: paint({ roughness: .5, side: THREE.DoubleSide }), glass: glassy(0x2a3a42, .5), floor: paint({ roughness: .8 }), shell: paint({ roughness: .4, side: THREE.DoubleSide }), hood: glassy(0x4a3a44, .5) }, ball = new THREE.Sphere().setFromPoints(way.Q); ball.radius += 5;
+  for (const part in shapes) { const half = ['hood', 'shell', 'floor'].includes(part), o = new THREE.InstancedMesh(shapes[part], mats[part], half ? some.count : n); o.instanceMatrix = half ? some : all; o.boundingSphere = ball; o.renderOrder = part === 'glass' || part === 'hood' ? 2 : 0; if (part === 'paint') for (let i = 0; i < n; i++) o.setColorAt(i, col.set(S.colours[i % S.colours.length])); g.add(o); }
   const p = V(), d = V(), M = new THREE.Matrix4(), a = all.array, b = some.array;
   const move = t => { for (let i = 0; i < n; i++) { way.at(t + i / n * way.total, p, d); const l = Math.hypot(d.x, d.z) || 1, x = d.x / l, z = d.z / l, sway = S.chairs ? 0 : .012 * Math.sin(t * 1.1 + i * 2.4); M.set(x, 0, -z, p.x, 0, 1, sway, p.y, z, 0, x, p.z, 0, 0, 0, 1); M.toArray(a, i * 16); if (!(i % 2)) M.toArray(b, i * 8); } all.needsUpdate = some.needsUpdate = true; };
   move(0); g.userData = { S, ball, move, n, way, reach: 2600 }; return g;
