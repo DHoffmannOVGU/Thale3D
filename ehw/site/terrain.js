@@ -88,6 +88,9 @@ const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i
 
 // Park, station and hotel grounds: their trees are placed in park.js and app.js
 const TENDED = [[-160, 40], [-160, 110], [-95, 175], [-85, 270], [-40, 360], [95, 370], [175, 345], [210, 245], [290, 245], [290, 20]];
+// Squares of 4 m that today's streets cover: no tree stands there
+const street = new Set(); export const onStreet = (x, z) => street.has(Math.round(x / 4) + ',' + Math.round(z / 4));
+for (const [w, ...p] of ROADS) if (w >= 5) for (let i = 2; i < p.length; i += 2) { const dx = p[i] - p[i - 2], dz = p[i + 1] - p[i - 1], n = Math.ceil(Math.hypot(dx, dz) / 3), e = w / 2 + 1; for (let k = 0; k <= n; k++) for (const u of [-e, 0, e]) for (const v of [-e, 0, e]) street.add(Math.round((p[i - 2] + dx * k / n + u) / 4) + ',' + Math.round((p[i - 1] + dz * k / n + v) / 4)); }
 // Woods, dense near the works and in larger clumps further out, in blocks so that hidden ones are skipped.
 // Which trees are conifers is assumed: more of them on the high ground.
 function woods(small) {
@@ -101,7 +104,7 @@ function woods(small) {
     if (inside(TENDED, x, z)) continue; const steep = ring < 2 ? Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8 : 0; if (steep > .95 && rn() < .75) continue;
     const h = w && homes.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]), list = c === 1 && !h ? OPEN(x, z) ? 2 : 0 : w && x > -700 && (c === 4 || h) ? 1 : -1; if (list < 0) continue;
     const high = Math.max(0, y - 80), k = rn() < .08 + high / 480 ? 'spruce' : steep > .7 && rn() < .4 || rn() < .06 ? 'birch' : rn() < .62 - high / 700 ? 'oak' : 'beech', tall = h0 * s * (steep > .5 ? .72 : 1) * (k === 'spruce' ? 1.12 : k === 'birch' ? .85 : 1);
-    const lift = list === 0 && underLift(x, z, y + tall); if (list === 1 && underLift(x, z, y + tall)) continue;
+    if (onStreet(x, z)) continue; const lift = list === 0 && underLift(x, z, y + tall); if (list === 1 && underLift(x, z, y + tall)) continue;
     lists[lift ? lift === 'hexe' ? 3 : 4 : list][ring ? 1 : 0].push([x, z, tall, k, d * (k === 'spruce' ? .62 : k === 'birch' ? .72 : 1.05) * (ring < 2 ? s : 1)]); } });
   lists.forEach((l, i) => l.forEach((t, far) => t.length && [all, young, later, before.hexe, before.ross][i].add(forest(t, ground, { shadow: !far }))));
   all.add(young, later, before.hexe, before.ross, stand); return { all, young, later, before };
