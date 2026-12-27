@@ -21,4 +21,8 @@ Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in E
 3. Set `live: true` only if something moves all the time. Otherwise set `W.dirty = true` when the picture has to be drawn again.
 4. Add an entry to `FOCUS` with `load: () => import('./your-module.js')`, `routes` for its addresses, and `title`. The module and its data load only when someone opens it.
 
+## Colours
+
+Use the names in `colors.css` for everything on the page: `--brand` for buttons and labels, `--accent` for what is selected, `--card`, `--ink`, `--soft` and `--line` for panels. They are the colours of the town's website. Add no other interface colours. Map and chart colours that carry meaning, such as water depth, are free, but check them in light and dark mode.
+
 Only list a focus point once it has real content.

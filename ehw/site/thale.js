@@ -11,6 +11,8 @@ import { FOCUS } from './focus.js';
 const T = {
   h: ['Thale in the Harz', 'Thale im Harz'], p: ['Choose a place to look closer.', 'Wählen Sie einen Ort zum Näherkommen.'],
   hint: ['Drag to turn, scroll or pinch to zoom.', 'Ziehen zum Drehen, Scrollen oder Spreizen zum Zoomen.'],
+  own: ['An independent project, not a page of the town of Thale.', 'Ein unabhängiges Projekt, keine Seite der Stadt Thale.'],
+  colours: ['The colours are those of the town’s website. The project is independent and does not speak for the town.', 'Die Farben sind die der städtischen Website. Das Projekt ist unabhängig und spricht nicht für die Stadt.'],
   all: ['All places', 'Alle Orte'], prev: ['Previous place', 'Voriger Ort'], next: ['Next place', 'Nächster Ort'],
   aboutH: ['About this model', 'Über dieses Modell'],
   about: ['The general view shows Thale today. Heights come from laser scans, and houses, roads, river and railway follow mapped outlines. The height, colour and roof shape of the houses are assumed, and trees stand where woods are mapped, not one by one. The ironworks opens with its own notes on what is known and what is guessed.',
@@ -32,7 +34,7 @@ const esc = s => s.replace(/&/g, '&amp;'), links = s => '<p class="src">' + s.ma
 function draw() {
   const p = $('home'), l = W.lang;
   p.innerHTML = open ? `<h2>${open.n[l]}</h2><p class="big">${open.k[l]}</p><p>${open.t[l]}</p><p class="meta">${open.real[l]}</p>${links(open.s)}<div class="row"><button data-go="">${L('all')}</button><button class="alt" data-go="${places[(places.indexOf(open) + 1) % places.length].id}">${L('next')}</button></div>`
-    : `<h2>${L('h')}</h2><p>${L('p')}</p><div id="list">${FOCUS.map(f => `<button data-go="${f.id}"><b>${f.n[l]}</b><small>${f.sub[l]}</small></button>`).join('')}</div><p class="meta hint">${L('hint')}</p>`;
+    : `<h2>${L('h')}</h2><p>${L('p')}</p><div id="list">${FOCUS.map(f => `<button data-go="${f.id}"><b>${f.n[l]}</b><small>${f.sub[l]}</small></button>`).join('')}</div><p class="meta hint drag">${L('hint')}</p><p class="meta hint own">${L('own')}</p>`;
   p.scrollTop = 0; $('pins').innerHTML = FOCUS.map(f => `<button class="tag" data-go="${f.id}" ${f === open ? 'aria-current="true"' : ''}>${f.n[l]}</button>`).join('');
   tags = [...$('pins').children].map((el, i) => ({ el, f: FOCUS[i], w: el.offsetWidth, h: el.offsetHeight })); size();
 }
@@ -46,7 +48,7 @@ export default {
   },
   hide() { base.visible = false; land.tags.children.forEach(s => { s.visible = true; }); },
   text: draw, frame: () => follow(0),
-  about: () => `<h2>${L('aboutH')}</h2><p>${L('about')}</p><p>${UI.aboutP[W.lang].at(-1)}</p><ul>${[...new Set(['osm', ...places.flatMap(f => f.s)])].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`,
+  about: () => `<h2>${L('aboutH')}</h2><p>${L('about')}</p><p>${L('colours')}</p><p>${UI.aboutP[W.lang].at(-1)}</p><ul>${[...new Set(['osm', 'stadt', ...places.flatMap(f => f.s)])].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`,
   size(w, h) { const p = $('home').getBoundingClientRect(), s = $('stage').getBoundingClientRect(); if (innerWidth > 760) cam.setViewOffset(w, h, -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
   place() { // labels: nearest first, moved up where two would overlap
     const w = ren.domElement.clientWidth, h = ren.domElement.clientHeight, s = $('stage').getBoundingClientRect(), box = id => { const q = $(id).getBoundingClientRect(); return [q.left - s.left, q.top - s.top, q.right - s.left, q.bottom - s.top]; }, used = [box('home'), box('tools')];
