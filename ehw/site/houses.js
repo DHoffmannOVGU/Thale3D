@@ -76,16 +76,6 @@ function museum(K) {
   for (const x of [5, 9]) K.dormer(C.white, C.grey, x, h + .9, 1.3, 's', 1.4, 1.4, 2.4); for (const z of [4, 9]) { K.dormer(C.white, C.grey, 3.2, h + .9, z, 'e', 1.4, 1.4, 2.4); K.dormer(C.white, C.grey, -14.8, h + .9, z, 'w', 1.4, 1.4, 2.4); } K.dormer(C.white, C.grey, -14.8, h + .9, -7, 'w', 1.4, 1.4, 2.4); K.stack(-5.7, h + 5, 6, 3).stack(6, h + 4.6, -6.2, 3).box(C.wood, 1.5, 2.5, .3, -5.75, 0, 15.3);
 }
 
-// Station: low wings either side of a taller hall with one big arched window (1930 photo)
-function hbf(K) {
-  const wing = (x0, x1, z0, z1, h, rise) => { const [w, x] = span(x0, x1), [d, z] = span(z0, z1); K.box(C.ochre, w, h, d, x, 0, z).box(C.brickDark, w + .3, .8, d + .3, x, 0, z).box(C.cream, w + .5, .4, d + .5, x, h - .3, z); K.windows(w, h, d, x, z, { floors: 1, bay: 3.3, ww: 1.4, wh: 2.6 }); K.hip(C.grey, w, d, rise, x, h, z, 1); for (const a of [x0, x1]) for (const b of [z0, z1]) K.box(C.cream, .9, h, .9, a, 0, b); };
-  wing(-34.4, -15, -3.5, 12.3, 6, 3.2); wing(-39.8, -34.4, -3.5, 5.3, 4.2, 1.6); wing(-3.6, 34.5, -10.2, 8.6, 7.4, 3.8); wing(-25.5, -15, -10.2, -3.5, 6, 1.8);
-  const x = -9.3; K.box(C.ochre, 11.4, 10, 24, x, 0, 1.8).gable(C.grey, 11.4, 24, 3.4, x, 10, 1.8, true, C.ochre, 1.2); for (const [z, s] of [[13.8, 1], [-10.2, -1]]) { K.box(C.cream, 6.2, 6.6, .3, x, .6, z).box(M.glass, 5.2, 5.4, .45, x, .9, z); const arch = new THREE.CylinderGeometry(3.1, 3.1, .3, 24, 1, false, -Math.PI / 2, Math.PI); arch.rotateX(-Math.PI / 2); K.geo(C.cream, arch, x, 7.2, z); const inner = new THREE.CylinderGeometry(2.6, 2.6, .45, 24, 1, false, -Math.PI / 2, Math.PI); inner.rotateX(-Math.PI / 2); K.geo(M.glass, inner, x, 6.3, z); for (const o of [-5.4, 5.4]) K.box(C.cream, 1, 10, .5, x + o, 0, z); for (const o of [-1.7, 0, 1.7]) K.box(C.frame, .16, 6.8, .55, x + o, .9, z); K.box(C.frame, 5.2, .16, .55, x, 4, z); }
-  for (const q of [-28, -21, 6, 15, 24]) K.stack(q, 8.2, q < 0 ? 4 : 0, 2.6);
-  // platform roof on posts
-  K.box(C.slate, 60, .3, 4, 4.5, 4.2, -12.3); for (let i = 0; i < 13; i++) K.box(C.dark, .2, 4.2, .2, -24 + i * 4.8, 0, -13.6).box(C.wood, .16, .16, 3.4, -24 + i * 4.8, 4, -12.3);
-}
-
 const pointed = (K, m, w, h, d, x, y, z, turned) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h * .68); s.quadraticCurveTo(w * .42, h * .9, 0, h); s.quadraticCurveTo(-w * .42, h * .9, -w / 2, h * .68); const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 6 }); g.translate(0, 0, -d / 2); if (turned) g.rotateY(Math.PI / 2); K.geo(m, g, x, y, z); };
 
 // Herz-Jesu church: tower to the north with a slate spire and four corner turrets, wide polygonal choir to the south
@@ -133,7 +123,7 @@ export function corner1930() {
   K.at(-82, -33, -18); K.box(C.cream, 97, 2.4, .5).box(C.grey, 97.4, .25, .9, 0, 2.4, 0); return K.done();
 }
 
-const make = { zehn, admin, museum, hbf, church, long };
+const make = { zehn, admin, museum, church, long };
 export const detailed = id => id in make;
 export function house(b) {
   const g = new THREE.Group(), K = kit(), none = () => new THREE.Group(); frame(g, b); make[b.id](K); const shell = K.done(); g.add(shell); g.userData = { b, shell, cut: none(), back: none(), stacks: none() }; return g;

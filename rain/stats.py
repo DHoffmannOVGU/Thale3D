@@ -18,7 +18,7 @@ pts=np.concatenate(pts); pts=pts[(pts[:,0]>W[0])&(pts[:,0]<W[1])&(pts[:,1]>W[2])
 land=~f['solid'][s]&(f['cls'][s]!=5)&f['mask'][s]
 # two places that show the two waves: deepest cell near the point
 def gauge(E,N,r=12): j,i=(Y1-N)//R,(E-X0)//R; k=r//R; return slice(j-k,j+k+1),slice(i-k,i+k+1)
-G={'Steinbach, upper town':gauge(640390,5734210),'Silberbach, railway':gauge(639960,5735940),'Silberbach, lower town':gauge(640900,5735780)}
+G={'Steinbach, upper town':gauge(640390,5734500),'Silberbach, railway':gauge(639960,5735940),'Silberbach, lower town':gauge(640900,5735780)}
 def official(sc):
     o=np.zeros((W[3]-W[2],W[1]-W[0]),'f4')
     for e in(630000,640000):
