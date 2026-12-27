@@ -17,7 +17,7 @@ Object.assign(SRC, {
   method: ['GitHub: method, test plots and tree list', 'https://github.com/DHoffmannOVGU/thale3d/tree/main/forest']
 });
 
-const YEARS = [2014, 2016, 2018, 2024], LOST = [0, COUNTS.gone16, COUNTS.gone16 + COUNTS.gone18, COUNTS.gone16 + COUNTS.gone18 + COUNTS.gone24], C = { lost: '#c2187a', young: '#7fb03a', bare: '#d0b483' };
+const YEARS = [2014, 2016, 2018, 2024], LOST = [0, COUNTS.gone16, COUNTS.gone16 + COUNTS.gone18, COUNTS.gone16 + COUNTS.gone18 + COUNTS.gone24], C = { lost: '#c2187a', young: '#7fb03a', bare: '#d0b483', low: '#a9cf5c', mid: '#5f9e2f', high: '#1f6b3a' };
 const T = {
   h: ['Forest change', 'Waldwandel'], when: [['March 2014', 'April 2016', 'April 2018', 'August 2024'], ['März 2014', 'April 2016', 'April 2018', 'August 2024']], year: ['Year', 'Jahr'],
   gone: ['conifers gone since 2014', 'Nadelbäume verschwunden seit 2014'], start: ['conifers here that are gone today', 'Nadelbäume hier, die heute fehlen'],
@@ -30,6 +30,11 @@ const T = {
     'Die großen Bestände stehen noch. Dies ist das letzte Bild vor dem großen Verlust.',
     'Ganze Bestände auf der Höhe sind verschwunden. Etwa 44 ha sind kahl geworden, auf 17 ha davon wuchs es wieder 1 bis 5 m hoch.']],
   mark: ['Mark lost trees', 'Verlorene Bäume markieren'], lost: ['Lost conifer', 'Verlorener Nadelbaum'], young: ['Growing back, 1 to 5 m', 'Wächst nach, 1 bis 5 m'], bare: ['Cleared, still low', 'Kahl, noch niedrig'],
+  view: ['View', 'Ansicht'], grown: ['New growth', 'Neues Grün'], losses: ['Losses', 'Verluste'], ha: ['About 33 ha', 'Etwa 33 ha'], again: ['of the 44 ha cleared were green again', 'der 44 ha Kahlfläche waren wieder grün'],
+  g: ['On 17 ha plants were already 1 to 5 m high, on almost 3 ha of that more than 2 m. Around it about 250 ha of wood still stand, at least eight tenths of it broadleaf trees or larches.',
+    'Auf 17 ha standen schon 1 bis 5 m hohe Pflanzen, auf fast 3 ha davon über 2 m hohe. Ringsum stehen noch etwa 250 ha Wald, mindestens acht Zehntel davon Laubbäume oder Lärchen.'],
+  dry: ['Not green yet', 'Noch nicht grün'], low: ['Green, up to 1 m', 'Grün, bis 1 m'], mid: ['1 to 2 m high', '1 bis 2 m hoch'], high: ['Above 2 m', 'Über 2 m'],
+  sureG: ['The images show how green and how high it is, not which plants grow. Tall grass and brambles count too.', 'Die Bilder zeigen, wie grün und wie hoch es ist, aber nicht, welche Pflanzen wachsen. Hohes Gras und Brombeeren zählen mit.'],
   sure: ['Lost conifers are reliable: 292 of 306 marked by eye were found. Standing trees are only roughly right, above all in the gorge.', 'Verlorene Nadelbäume sind verlässlich: 292 von 306 mit dem Auge markierten wurden gefunden. Stehende Bäume stimmen nur ungefähr, vor allem in der Schlucht.'],
   more: ['How this was made', 'Wie das entstand'], aboutH: ['About the forest map', 'Über die Waldkarte']
 };
@@ -38,7 +43,7 @@ const L = k => T[k][W.lang], esc = s => s.replace(/&/g, '&amp;'), num = n => (Ma
 // ---- trees and cleared ground
 const bytes = async s => new Response(new Blob([Uint8Array.from(atob(s), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
 const [trees, cells] = await Promise.all([TREES, GROUND].map(async s => new Int16Array(await bytes(s)))), put = (m, a, b) => m.map(r => r[0] + r[1] * a + r[2] * b);
-let all, lost, cleared, mapped, now = 3, mark = true, box;
+let all, lost, cleared, mapped, now = 3, mark = true, grow = true, box; // grow: the new growth is shown for 2024, else the losses
 function build() {
   all = new THREE.Group(); all.name = 'forest'; const N = trees.length / 4, hash = i => (Math.imul(i, 2654435761) >>> 0) / 4294967296, sets = {}; let i = 0;
   for (const k in COUNTS) for (sets[k] = []; sets[k].length < COUNTS[k]; i++) sets[k].push([trees[i] / 10, trees[N + i] / 10, trees[2 * N + i] / 10, trees[3 * N + i] / 10, hash(i + 1)]);
@@ -55,11 +60,13 @@ function build() {
   cleared = patches(); all.add(cleared); scene.add(all);
 }
 function disc() { const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = c.height = 32; q.fillStyle = '#fff'; q.arc(16, 16, 15, 0, 7); q.fill(); const t = new THREE.CanvasTexture(c); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; }
-function patches() { // squares of 5 m, coloured by how much of each was 1 to 5 m high in 2024
-  const n = cells.length / 3, P = new Float32Array(n * 12), K = new Float32Array(n * 12), I = [], a = new THREE.Color(C.bare), b = new THREE.Color(C.young), c = new THREE.Color();
-  for (let i = 0; i < n; i++) { const e = cells[i] * 5, h = cells[n + i] * 5; c.lerpColors(a, b, Math.min(1, cells[2 * n + i] / 70)); [[0, 0], [5, 0], [5, 5], [0, 5]].forEach(([u, v], k) => { const [x, z] = put(TO, e + u, h + v); P.set([x, ground(x, z) + .5, z], i * 12 + k * 3); K.set([c.r, c.g, c.b], i * 12 + k * 3); }); const p = i * 4; I.push(p, p + 1, p + 2, p, p + 2, p + 3); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(K, 3)); g.setIndex(I); g.computeVertexNormals();
-  const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); o.receiveShadow = true; return o;
+const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), Math.min(1, t));
+const PAINT = [(young) => mix(C.bare, C.young, young / 70), (young, green, high) => high > 40 ? new THREE.Color(C.high) : young > 50 ? new THREE.Color(C.mid) : mix(C.bare, C.low, green < 50 ? 0 : 1)]; // losses, new growth
+function patches() { // squares of 5 m, coloured by what grew on each in 2024 (shares in percent)
+  const n = cells.length / 5, P = new Float32Array(n * 12), K = PAINT.map(() => new Float32Array(n * 12)), I = [];
+  for (let i = 0; i < n; i++) { const e = cells[i] * 5, h = cells[n + i] * 5; const c = PAINT.map(f => f(cells[2 * n + i], cells[3 * n + i], cells[4 * n + i])); [[0, 0], [5, 0], [5, 5], [0, 5]].forEach(([u, v], k) => { const [x, z] = put(TO, e + u, h + v); P.set([x, ground(x, z) + .5, z], i * 12 + k * 3); K.forEach((a, j) => a.set([c[j].r, c[j].g, c[j].b], i * 12 + k * 3)); }); const p = i * 4; I.push(p, p + 1, p + 2, p, p + 2, p + 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); const paint = K.map(a => new THREE.BufferAttribute(a, 3)); g.setAttribute('color', paint[0]); g.setIndex(I); g.computeVertexNormals();
+  const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); o.receiveShadow = true; o.paint = i => g.setAttribute('color', paint[i]); return o;
 }
 // The landscape has its own trees, placed by land cover. Inside the square they give way to the measured ones.
 function clear(on) {
@@ -69,22 +76,24 @@ function clear(on) {
 
 // ---- panel
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'forest.css'; const styled = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css); await styled; // the camera is set by the size of the panel
+const address = () => { try { history.replaceState(null, '', '#forest-' + (now === 3 && grow ? 'growth' : YEARS[now])); } catch {} };
 function make() {
   box = document.createElement('section'); box.id = 'woods'; box.tabIndex = -1; box.setAttribute('aria-live', 'polite'); stage.append(box); folding(['woods'], size);
-  box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.y) { now = +b.dataset.y; try { history.replaceState(null, '', '#forest-' + YEARS[now]); } catch {} } else if ('mark' in b.dataset) mark = !mark; else { $('tAbout').click(); return; } const key = b.dataset.y ? `[data-y="${now}"]` : '[data-mark]'; draw(); box.querySelector(key)?.focus(); });
+  box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.y) { now = +b.dataset.y; address(); } else if (b.dataset.v) { grow = b.dataset.v === '1'; address(); } else if ('mark' in b.dataset) mark = !mark; else { $('tAbout').click(); return; } const key = b.dataset.y ? `[data-y="${now}"]` : b.dataset.v ? `[data-v="${b.dataset.v}"]` : '[data-mark]'; draw(); box.querySelector(key)?.focus(); });
 }
 function draw() {
-  const last = now === 3;
+  const last = now === 3, fresh = last && grow, key = (...l) => `<div class="wk">${l.map(([k, t]) => `<span><i class="${k}" style="background:${C[k]}"></i>${L(t || k)}</span>`).join('')}</div>`;
   box.innerHTML = `<h2>${L('h')}</h2><div class="wy" role="group" aria-label="${L('year')}">${YEARS.map((y, i) => `<button data-y="${i}" aria-pressed="${i === now}">${y}</button>`).join('')}</div>
-    <p class="big">${now ? num(LOST[now]) : num(LOST[3])}</p><p class="lead">${now ? L('gone') : L('start')}</p><p class="wt"><b>${L('when')[now]}.</b> ${L('t')[now]}</p>
-    ${last ? `<div class="wk">${['lost', 'young', 'bare'].map(k => `<span><i style="background:${C[k]}"></i>${L(k)}</span>`).join('')}</div><button class="alt" data-mark aria-pressed="${mark}">${L('mark')}</button>` : ''}
-    <p class="meta">${L('sure')}</p><button class="alt" data-more>${L('more')}</button>`;
-  lost.forEach(g => { g.visible = now <= g.userData.until; }); lost.dots.visible = last && mark; cleared.visible = last; box.scrollTop = 0; size(); W.dirty = true; light(-1950, 950, 1500);
+    ${last ? `<div class="wy wv" role="group" aria-label="${L('view')}">${['losses', 'grown'].map((k, i) => `<button data-v="${i}" aria-pressed="${!!i === grow}">${L(k)}</button>`).join('')}</div>` : ''}
+    <p class="big">${fresh ? L('ha') : num(LOST[now || 3])}</p><p class="lead">${fresh ? L('again') : now ? L('gone') : L('start')}</p><p class="wt"><b>${L('when')[now]}.</b> ${fresh ? L('g') : L('t')[now]}</p>
+    ${fresh ? key(['high'], ['mid'], ['low'], ['bare', 'dry']) : last ? key(['lost'], ['young'], ['bare']) + `<button class="alt" data-mark aria-pressed="${mark}">${L('mark')}</button>` : ''}
+    <p class="meta">${L(fresh ? 'sureG' : 'sure')}</p><button class="alt" data-more>${L('more')}</button>`;
+  lost.forEach(g => { g.visible = now <= g.userData.until; }); lost.dots.visible = last && mark && !grow; cleared.visible = last; cleared.paint(grow ? 1 : 0); box.scrollTop = 0; size(); W.dirty = true; light(-1950, 950, 1500);
 }
 
 export default {
   show(h, ms) {
-    if (!box) make(); if (!all) build(); const y = YEARS.indexOf(+h.split('-')[1]); if (y >= 0) now = y;
+    if (!box) make(); if (!all) build(); const y = YEARS.indexOf(+h.split('-')[1]); if (y >= 0) now = y; if (y === 3) grow = false; if (h === 'forest-growth') { now = 3; grow = true; }
     root.classList.add('woods'); outside(); today(true); land.year(2026, true, true); clear(true); all.visible = true; land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); draw();
     goto(...(side() ? [-1950, 230, 1150, [-.45, .62, .75], 2100] : [-1950, 230, 1150, [-.45, .8, .75], 1900]), ms);
   },
@@ -97,12 +106,16 @@ export default {
       'Nadelbäume sind auf den laublosen Bildern bis 2018 grün und lassen sich dort einzeln finden. „Verschwunden“ heißt, dass die grüne Krone fehlt. Einige kahle Stämme stehen noch. Lärchen zählen als Laubbäume, weil sie im Winter kahl sind.',
       'Prüfung: Auf zufälligen Flächen von 25 × 25 m wurden Bäume mit dem Auge markiert, bevor das Ergebnis zu sehen war. Das Auge war das der KI Claude, vor Ort hat niemand geprüft. Gefunden wurden 292 von 306 verlorenen Nadelbäumen (45 falsche), 35 von 47 stehenden Laubbäumen (21 falsche), 68 von 124 Bäumen in der Schlucht (37 falsche) und 67 von 175 in dichten Nadelbeständen (19 falsche). Ein Teil der Treffer ist Zufall, außer bei den verlorenen Nadelbäumen spielt er eine große Rolle.',
       'Stehende Laubbäume sind für alle Jahre so gezeigt, wie sie 2024 gefunden wurden. Verluste bei Laubbäumen und nach 2024 zeigt die Karte nicht, weil die Bilder sie nicht sicher belegen. Rund 4.000 unklare Funde sind weggelassen. Einzelne junge Bäume sind nicht erkennbar, darum sind nur Flächen gezeigt. Hohes Gras und Brombeeren zählen dort mit.',
+      'Neues Grün: Als grün gilt Boden, der im Infrarotbild vom August 2024 deutlich nach lebenden Pflanzen aussieht. Das sind rund 76 % der Kahlfläche, je nach Grenzwert 69 bis 84 %. An 48 neuen Zufallspunkten sah das Auge 21-mal Grün und 11-mal Trockenes oder Totes, 16 Punkte blieben unklar. Die Rechnung lag bei 19 der 21 grünen und 7 der 11 trockenen Punkte richtig, sie sieht also eher etwas zu viel Grün. Darum steht oben etwa 33 ha.',
+      'Baumarten: Von der Waldfläche über 5 m Höhe waren 95 % auf den Frühjahrsbildern bis 2018 meist kahl, also Laubbäume oder Lärchen. Nach dem Sommerbild von 2024 sehen 82 % nach Laubwald aus. Welche Arten auf den Kahlflächen nachwachsen, ist nicht zu erkennen, und auch nicht, was gepflanzt wurde und was von selbst kam.',
       'Die Höhe verlorener Bäume ist aus ihrer Neigung in alten Bildern berechnet, meist auf etwa 4 m genau. Ihre Kronenbreite, ob ein Laubbaum als Eiche oder Buche erscheint und dass Nadelbäume als Fichten gezeichnet sind, ist angenommen.',
       'Die Bilder zeigen den Verlust, nicht seine Ursache. Für den Harz nennt das Deutsche Zentrum für Luft- und Raumfahrt Stürme 2018 sowie Hitze, Trockenheit und danach Schädlinge 2019 bis 2022.'] : [
       'The map shows an area of 2 × 2 km around the Bode gorge, Hexentanzplatz and Roßtrappe. It compares aerial images with 20 cm pixels from 29 March 2014, 21 April 2016, 9 April 2018, 13 August 2024 and 29 May 2026, and uses a height model of the surface from 2024.',
       'Conifers are green in the leafless images up to 2018 and can be found there one by one. “Gone” means that the green crown is missing. Some bare trunks still stand. Larches count as broadleaf trees, because they are bare in winter.',
       'Check: on random plots of 25 × 25 m, trees were marked by eye before the result was seen. The eye was that of the AI Claude, and nobody has checked on site. Found were 292 of 306 lost conifers (45 false), 35 of 47 standing broadleaf trees (21 false), 68 of 124 trees in the gorge (37 false) and 67 of 175 in dense conifer stands (19 false). Some matches are chance, and for all groups but the lost conifers that share is large.',
       'Standing broadleaf trees are shown in every year as they were found in 2024. The map shows no losses of broadleaf trees and none after 2024, because the images do not prove them. About 4,000 unclear finds are left out. Single young trees cannot be told apart, so only areas are shown. Tall grass and brambles count there too.',
+      'New growth: ground counts as green when the infrared image of August 2024 clearly shows living plants. That is about 76% of the cleared ground, 69 to 84% depending on the limit. At 48 new random points the eye saw green 21 times and dry or dead matter 11 times, and 16 points stayed unclear. The calculation was right for 19 of the 21 green and 7 of the 11 dry points, so it tends to see slightly too much green. That is why the figure above is about 33 ha.',
+      'Kinds of trees: of the wood above 5 m, 95% was mostly leafless in the spring images up to 2018, which means broadleaf trees or larches. In the summer image of 2024, 82% looks like broadleaf wood. Which species grow back on the cleared ground cannot be seen, nor what was planted and what came by itself.',
       'The height of lost trees is worked out from their lean in the old images, mostly to within about 4 m. Their crown width, whether a broadleaf tree appears as an oak or a beech, and that conifers are drawn as spruces are assumed.',
       'The images show the loss, not its cause. For the Harz, the German Aerospace Center names storms in 2018, then heat and drought followed by pests from 2019 to 2022.'];
     return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['survey', 'method', 'dlrharz', 'osm'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`;

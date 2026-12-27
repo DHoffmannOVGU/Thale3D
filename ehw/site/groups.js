@@ -9,7 +9,7 @@ import { VILLAGES } from './villages.js';
 // years = the works grow through these years (years.js), yl = what the card says meanwhile, at, view, tall = camera, wide = metres around it that get shadows
 const DEF = [
   { id: 'history', n: ['History', 'Geschichte'], p: ['Choose a chapter, from the oldest to the youngest.', 'Wählen Sie ein Kapitel, vom ältesten zum jüngsten.'], at: [420, 330], view: [[-.62, .5, .72], 2500], tall: [[-.62, .6, .72], 2700],
-    list: [['wendhusen', ['c. 825', 'um 825']], ['ehw', ['1686', '1686']], ['railway', ['1862', '1862']], ['bergtheater', ['1903', '1903']], ['seilbahn-1', ['1970', '1970']]], top: ['ehw', 'railway'],
+    list: [['sachsenwall', ['age unsure', 'Alter offen']], ['wendhusen', ['c. 825', 'um 825']], ['ehw', ['1686', '1686']], ['railway', ['1862', '1862']], ['bergtheater-1', ['1903', '1903']], ['seilbahn-1', ['1970', '1970']]], top: ['ehw', 'railway'],
     slide: { at: [90, -140], k: ['1686', '1686'], kl: ['the ironworks begins', 'beginnt das Eisenhüttenwerk'], years: [1880, 1912, 1985, 2026], yl: ['the halls of this year in today’s town', 'die Hallen dieses Jahres in der heutigen Stadt'], view: [[-.5, .42, .9], 960] } },
   { id: 'businesses', n: ['Businesses', 'Unternehmen'], list: ['companies'], top: ['companies'],
     slide: { at: [900, -160], g: 'firms', k: ['595', '595'], kl: ['businesses and industrial firms', 'Betriebe und Industriefirmen'], view: [[-.42, .8, .72], 2100], wide: 1500 } },
@@ -31,7 +31,7 @@ export const GROUPS = DEF.map(g => ({ ...g, when: new Map(), list: g.list.map(e 
 export const address = f => f.go || f.id, target = g => g.list.length === 1 ? address(g.list[0]) : g.id;
 // The use case someone is in stays the same when the next place belongs to it too; otherwise it is the place's own one
 export const here = { g: null };
-export function enter(f) { const own = g => g.list.includes(f); here.g = !f ? null : GROUPS.includes(f) ? f : here.g && own(here.g) ? here.g : f.building || f.village ? GROUPS.find(g => g.id === 'towns') : GROUPS.find(own) || null; return here.g; }
+export function enter(f) { const own = g => g.list.includes(f); here.g = !f ? null : GROUPS.includes(f) ? f : here.g && own(here.g) ? here.g : GROUPS.find(own) || null; return here.g; }
 
 // The stops of the start page: the open map, then one teaser for each use case
 export const STOPS = [MAP, ...GROUPS];
