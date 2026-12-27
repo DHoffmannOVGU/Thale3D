@@ -18,8 +18,9 @@ CLASSES={'secondary':(6.5,3.2),'tertiary':(6,3),'unclassified':(5,2.6),'resident
 TOWN={'secondary','tertiary','residential','unclassified'} # can have footways, lamps
 # The works yard has its own roads in the past (life.js) and a file of its own for today (yard.js); friedensbruecke.js draws the junction and the roundabout at the bridge
 YARD=Polygon([[-158,58],[-150,-60],[-112,-150],[-60,-235],[15,-330],[110,-440],[230,-470],[400,-432],[490,-345],[480,-240],[405,-130],[400,5],[150,12],[22,56],[-50,95],[-96,90]])
+PUBLIC={'Walther-Rathenau-Straße','An der Hütte'} # across the corner of the yard between the Bode and the church, and up to the works. Both are on the state's aerial photo of 1953 too, so they are streets for all years and not works roads
 src=open(HERE+'/../../site/friedensbruecke.js').read(); pick=lambda n:json.loads(re.search(r'\b'+n+r' = (\[\[.*?\]\])[,;]',src)[1])
-PEACE=unary_union([Polygon(pick('NORTH')).buffer(0),Polygon(pick('SOUTH')).buffer(0),Polygon(pick('KERB_W')+pick('KERB_E')[::-1]).buffer(3),Point(592.3,-291.3).buffer(13.6)]); OUTSIDE=YARD.union(PEACE)
+PEACE=unary_union([Polygon(pick('NORTH')).buffer(0),Polygon(pick('SOUTH')).buffer(0),Polygon(pick('KERB_W')+pick('KERB_E')[::-1]).buffer(3),Point(592.3,-291.3).buffer(13.6)])
 
 AREA=[tuple(map(int,f[:-3].replace('town_','').split('_'))) for f in os.listdir(HERE+'/../../site/areas') if f!='far.js'] # the squares of the wider town
 W=json.load(open(D+'widths.json')); by=defaultdict(list); parks=[]; houses=[]
@@ -28,6 +29,7 @@ for e in W:
     if e['l']:
         q=np.array(e['q']).reshape(2,-1); o=np.array([e['l'],e['r']]); o[q<2]=np.nan; e['o']=o # weak finds do not count
         v=np.sum(o,0); v=v[~np.isnan(v)].tolist(); by[e['name'],e['class']]+=v; by[e['class']]+=v if e['class']!='service' else []
+YARD=YARD.difference(unary_union([LineString(e['p']).buffer(9) for e in W if e['name'] in PUBLIC])); OUTSIDE=YARD.union(PEACE)
 def usual(e):
     if e['class']=='service': return CLASSES['service'][0]
     a,b=by[e['name'],e['class']],by[e['class']]; return float(np.median(a if e['name'] and len(a)>8 else b if len(b)>50 else [CLASSES[e['class']][0]]))
@@ -36,7 +38,7 @@ for f in json.load(open(D+'building.geojson'))['features']:
     g=f['geometry']; houses+=[ring(p[0]) for p in ([g['coordinates']] if g['type']=='Polygon' else g['coordinates'] if g['type']=='MultiPolygon' else [])]
 for f in json.load(open(D+'infrastructure.geojson'))['features']:
     if f['properties']['class']=='parking' and f['geometry']['type']=='Polygon': parks.append((ring(f['geometry']['coordinates'][0]),str(f['properties'].get('surface'))))
-if len(sys.argv)>2: parks=[p for p in parks if p[0].area<3e4] # the largest one in the yard is a dry meadow on the aerial photo, used when the others are full
+if 'yard' in sys.argv[2:]: parks=[p for p in parks if p[0].area<3e4] # the largest one in the yard is a dry meadow on the aerial photo, used when the others are full
 def solid(g): g=set_precision(g if hasattr(g,'geom_type') else unary_union(g),.01); return unary_union([p for p in parts(g) if 'Polygon' in p.geom_type]) # areas only, on a grid of 1 cm, so that cutting them stays exact
 HT,LT,PT=STRtree(houses),STRtree([LineString(e['p']) for e in W]),STRtree([p for p,_ in parks])
 def band(u,v): # the strip between two lines, whole in tight bends too
@@ -104,7 +106,7 @@ def square(ij,yard=False): # in pieces of 800 m, which is much quicker than all 
     if sums[0]<300: return None
     o={**{k:pack(v) for k,v in poly.items()},'k':pack(edge),'m':pack(mid_),'l':[round(v,k) for l in lamps for v,k in zip(l,(1,1,2))],'b':sorted(bridge)}
     t='export default '+json.dumps(o,separators=(',',':'))+';\n'; open(OUT+(f'{i}_{j}' if not yard else 'yard')+'.js','w').write(t); return f'{i}_{j}',len(t),*sums,len(lamps),len(bridge)
-if __name__=='__main__' and len(sys.argv)>2: print(square((0,-1),True)) # python bake.py <data folder> yard
+if __name__=='__main__' and len(sys.argv)>2: print(square((0,-1),True) if sys.argv[2]=='yard' else [square(tuple(map(int,k.split('_')))) for k in sys.argv[2:]]) # python bake.py <data folder> yard, or some squares only: -1_0 0_0
 elif __name__=='__main__':
     os.makedirs(OUT,exist_ok=True); [os.remove(OUT+f) for f in os.listdir(OUT) if f!='yard.js']
     with Pool(4) as P: r=[x for x in P.imap(square,sorted(set(AREA)),1) if x]
