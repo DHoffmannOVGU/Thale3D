@@ -1,0 +1,160 @@
+// Focus point "Companies": businesses in Thale on the map, with filters. The entries are in companies-data.js, which
+// companies/build.py writes; how it does that and what is left out is in companies/README.md.
+import { SRC } from './data.js';
+import { ground } from './terrain.js';
+import { $, stage, cam, ctl, land, light, W, goto, follow, outside, ren, root, size } from './world.js';
+import { today } from './thale.js';
+import { FOCUS } from './focus.js';
+import { CATS, PARTS, ROWS, STATS } from './companies-data.js';
+
+Object.assign(SRC, {
+  ovt: ['Overture Maps: places, release 2026-12-16 (Meta, Microsoft and others, CDLA-Permissive-2.0; Foursquare, Apache-2.0; AllThePlaces, CC0)', 'https://docs.overturemaps.org/attribution/'],
+  fsq: ['Foursquare Open Source Places: © 2024 Foursquare Labs, Inc.', 'https://opensource.foursquare.com/os-places/'],
+  addr: ['Address points: © GeoBasis-DE / LVermGeo ST, dl-de/by-2-0, changed', 'https://www.lvermgeo.sachsen-anhalt.de/'],
+  town: ['Stadt Thale: practices and pharmacies', 'https://stadt.bodetal.de/leben-in-thale/medizinische-einrichtungen'],
+  town2: ['Stadt Thale: care for older people', 'https://stadt.bodetal.de/soziales/senioren'],
+  town3: ['Stadt Thale: housing companies', 'https://stadt.bodetal.de/leben-in-thale/wohnen-in-thale'],
+  isek: ['Stadt Thale: development plan 2040 (PDF)', 'https://stadt.bodetal.de/fileadmin/user_upload/Dokumente/Aktuelles/Integriertes_Stadtentwicklungskonzept_Thale_2040_inkl._Anlagen.pdf'],
+  ddw: ['Die Deutsche Wirtschaft: companies in Thale', 'https://die-deutsche-wirtschaft.de/standort/thale/'],
+  impl: ['Implisense: THALETEC GmbH', 'https://implisense.com/en/companies/thaletec-gmbh-thale-DEOS3QAY2X69'],
+  impl2: ['Implisense: company profiles', 'https://implisense.com/'],
+  harznews: ['harz.news, 14 May 2025, on Schunk in Thale', 'https://harz.news/'],
+  fair: ['Schweissen & Schneiden 2025: list of exhibitors', 'https://www.schweissen-schneiden.com/joining-cutting-surfacing/exhibitor-list/']
+});
+
+const CAT = { // colour, name
+  make: ['#7a5cff', 'Industry', 'Industrie'], craft: ['#e07b00', 'Building & trades', 'Bau & Handwerk'], auto: ['#5f6b7a', 'Vehicles & transport', 'Fahrzeuge & Transport'],
+  farm: ['#6b8e23', 'Farming & animals', 'Landwirtschaft & Tiere'], shop: ['#d81b72', 'Shops', 'Geschäfte'], food: ['#d32f2f', 'Food & drink', 'Essen & Trinken'],
+  stay: ['#0b72d0', 'Hotels & camping', 'Hotels & Camping'], let: ['#35a7e8', 'Holiday lets', 'Ferienwohnungen'], fun: ['#c9a400', 'Leisure & culture', 'Freizeit & Kultur'],
+  health: ['#00917c', 'Health & care', 'Gesundheit & Pflege'], svc: ['#8d5a3b', 'Services & finance', 'Dienste & Finanzen']
+};
+const LISTS = { m: 'Meta', f: 'Foursquare', b: 'BrightQuery', i: 'Microsoft', u: 'Uberall', a: 'AllThePlaces' };
+const T = {
+  h: ['Companies in Thale', 'Unternehmen in Thale'], find: ['Search by name or street', 'Name oder Straße suchen'], of: ['of', 'von'], kind: ['Industry', 'Branche'], all: ['All', 'Alle'],
+  part: ['Part of town', 'Ortsteil'], parts: ['All parts of town', 'Alle Ortsteile'], core: ['Thale (town)', 'Thale (Kernstadt)'], sure: ['How sure', 'Wie sicher'],
+  s0: ['Probably open', 'Vermutlich geöffnet'], s1: ['Checked only', 'Nur geprüfte'], s2: ['Checked or in 2+ lists', 'Geprüft oder in 2+ Listen'], s4: ['Also possibly closed', 'Auch evtl. geschlossene'],
+  none: ['Nothing matches these filters.', 'Kein Eintrag passt zu diesen Filtern.'], reset: ['Clear filters', 'Filter löschen'], more: ['Show more', 'Mehr anzeigen'], back: ['Back to the list', 'Zurück zur Liste'], here: ['at this place', 'an diesem Ort'],
+  st: [['', 'Checked with a second, reliable source', 'Listed in several data sets, not checked further', 'In one data set only, not confirmed', 'May be closed: an old entry, or marked as closed'],
+    ['', 'Mit einer zweiten, verlässlichen Quelle geprüft', 'In mehreren Datensätzen, nicht weiter geprüft', 'Nur in einem Datensatz, nicht bestätigt', 'Vielleicht geschlossen: alter oder als geschlossen markierter Eintrag']],
+  short: [['', 'checked', 'several lists', 'one list', 'may be closed'], ['', 'geprüft', 'mehrere Listen', 'eine Liste', 'evtl. geschlossen']],
+  area: ['Only the area is shown, because this may be run from a home.', 'Nur die Gegend ist gezeigt, weil es ein Betrieb in einer Wohnung sein kann.'], jobs: ['Employees', 'Beschäftigte'], since: ['Founded', 'Gegründet'], web: ['Website', 'Website'], lists: ['Data', 'Daten'],
+  chain: ['Branch list of the company', 'Filialliste des Unternehmens'], david: ['Local knowledge', 'Ortskenntnis'], aboutH: ['About the company map', 'Über die Unternehmenskarte']
+};
+const L = k => T[k][W.lang], name = c => CAT[c][1 + W.lang], partName = p => p ? PARTS[p] : L('core');
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+const FIRMS = ROWS.map(([n, c, p, st, x, z, a, area, web, src, ref, jobs, since]) => ({ n, c: CATS[c], p, st, x, z, y: ground(x, z) + 6, a, area, web: /^https?:\/\//.test(web) ? web : '', src, ref, jobs, since, q: fold(n + ' ' + a) }));
+
+// ---- filters
+const F = { cats: new Set(), part: -1, sure: 0, q: '' }; let hits = [], sel = null, group = null, max = 60;
+const sure = f => [f.st < 4, f.st === 1, f.st < 3, true][F.sure];
+const pass = (f, skip) => sure(f) && (F.part < 0 || f.p === F.part) && (skip || !F.cats.size || F.cats.has(f.c)) && (!F.q || F.q.split(/\s+/).every(w => f.q.includes(w)));
+function filter() {
+  hits = FIRMS.filter(f => pass(f)); if (sel && !hits.includes(sel)) sel = null; group = null; max = 60;
+  const n = {}; for (const f of FIRMS) if (pass(f, true)) n[f.c] = (n[f.c] || 0) + 1;
+  for (const b of box.querySelectorAll('[data-cat]')) { const c = b.dataset.cat; b.setAttribute('aria-pressed', c ? F.cats.has(c) : !F.cats.size); if (c) b.querySelector('small').textContent = n[c] || 0; }
+  list(); W.dirty = true;
+}
+function fit(fs, ms = 1200) { // brings the given companies into view, seen from the south
+  if (!fs.length) return; const xs = fs.map(f => f.x), zs = fs.map(f => f.z), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), x = (x0 + x1) / 2, z = (z0 + z1) / 2;
+  goto(x, ground(x, z), z, [-.42, 1, .72], Math.min(13000, Math.max(420, Math.hypot(x1 - x0, z1 - z0) * 1.45)), ms);
+}
+
+// ---- panel
+let box, map, g;
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'companies.css'; const styled = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css); await styled; // the camera is set by the size of the panel
+function make() {
+  map = document.createElement('canvas'); map.id = 'firmMap'; map.setAttribute('aria-hidden', 'true'); g = map.getContext('2d'); ren.domElement.after(map);
+  box = document.createElement('section'); box.id = 'firms'; box.tabIndex = -1; stage.append(box);
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if ('cat' in d) { if (!d.cat) F.cats.clear(); else F.cats.has(d.cat) ? F.cats.delete(d.cat) : F.cats.add(d.cat); filter(); }
+    else if (d.i) pick(FIRMS[d.i], true); else if ('back' in d) { sel = null; list(); W.dirty = true; box.querySelector('.fl').focus(); } else if ('more' in d) { max += 120; list(true); }
+    else if ('reset' in d) { F.cats.clear(); F.part = -1; F.sure = 0; F.q = ''; shell(); }
+  });
+  box.addEventListener('input', e => { if (e.target.type === 'search') { F.q = fold(e.target.value.trim()); filter(); } });
+  box.addEventListener('change', e => { const v = +e.target.value; if (e.target.name === 'part') { F.part = v; filter(); fit(v < 0 ? FIRMS.filter(f => !f.p) : hits.length ? hits : FIRMS.filter(f => f.p === v)); } else if (e.target.name === 'sure') { F.sure = v; filter(); } });
+  let down = null; const el = ren.domElement; // a tap, not a drag
+  el.addEventListener('pointerdown', e => { down = W.view === view && e.isPrimary ? [e.clientX, e.clientY] : null; });
+  el.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 7) tap(e.clientX, e.clientY, e.pointerType === 'mouse' ? 4 : 12); down = null; });
+  el.addEventListener('pointermove', e => { if (W.view === view && e.pointerType === 'mouse' && !e.buttons) el.style.cursor = at(e.clientX, e.clientY, 3) ? 'pointer' : ''; });
+}
+function shell() {
+  const opt = (v, t, on) => `<option value="${v}"${on ? ' selected' : ''}>${esc(t)}</option>`, order = PARTS.map((_, i) => i).filter(i => i).sort((a, b) => PARTS[a].localeCompare(PARTS[b], 'de'));
+  box.innerHTML = `<div class="fh"><h2>${L('h')}</h2><p class="fn" role="status"></p></div>
+    <input type="search" placeholder="${L('find')}" aria-label="${L('find')}" enterkeyhint="search" autocomplete="off">
+    <div class="fc" role="group" aria-label="${L('kind')}"><button data-cat="">${L('all')}</button>${CATS.map(c => `<button data-cat="${c}"><i style="background:${CAT[c][0]}"></i>${esc(name(c))} <small></small></button>`).join('')}</div>
+    <div class="fs"><select name="part" aria-label="${L('part')}">${opt(-1, L('parts'), F.part < 0)}${[0, ...order].map(i => opt(i, partName(i), F.part === i)).join('')}</select><select name="sure" aria-label="${L('sure')}">${['s0', 's2', 's1', 's4'].map(k => { const v = { s0: 0, s1: 1, s2: 2, s4: 3 }[k]; return opt(v, L(k), F.sure === v); }).join('')}</select></div>
+    <div class="fl" tabindex="-1"></div>`;
+  box.querySelector('input').value = F.q; const s = sel; filter(); if (s && hits.includes(s)) { sel = s; list(); }
+}
+const line = f => `<button data-i="${FIRMS.indexOf(f)}"><i style="background:${CAT[f.c][0]}"></i><span><b>${esc(f.n)}</b><small>${esc([f.a, partName(f.p)].filter(Boolean).join(', '))}${f.st > 2 ? ' · ' + T.short[W.lang][f.st] : ''}</small></span></button>`;
+function list(keep) {
+  const el = box.querySelector('.fl'), shown = group || hits, y = el.scrollTop; box.classList.toggle('one', !!sel); box.querySelector('.fn').textContent = `${hits.length} ${L('of')} ${FIRMS.length}`;
+  el.innerHTML = sel ? card(sel) : (group ? `<p class="meta">${group.length} ${L('here')}</p>` : '') + (shown.length ? shown.slice(0, max).map(line).join('') : `<p>${L('none')}</p><button class="go" data-reset>${L('reset')}</button>`) + (shown.length > max ? `<button class="go" data-more>${L('more')}</button>` : '') + (group ? `<button class="go" data-back>${L('back')}</button>` : '');
+  el.scrollTop = keep ? y : 0;
+}
+function card(f) {
+  const link = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(t)}</a>`, refs = f.ref === 'town' ? f.c === 'svc' ? ['town3'] : ['town'] : [f.ref], row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  const ref = f.ref === 'chain' || f.ref === 'david' ? L(f.ref) : f.ref ? refs.map(r => link(SRC[r][1], SRC[r][0])).join('') : '', data = [...f.src].map(k => LISTS[k]).join(', ');
+  return `<button class="go" data-back>‹ ${L('back')}</button><h3>${esc(f.n)}</h3><p class="kind"><i style="background:${CAT[f.c][0]}"></i>${esc(name(f.c))}</p><p>${esc([f.a, partName(f.p)].filter(Boolean).join(', '))}</p>${f.area ? `<p class="meta">${L('area')}</p>` : ''}
+    <dl>${row(L('jobs'), esc(f.jobs))}${row(L('since'), esc(f.since))}${row(L('web'), f.web && link(f.web, f.web.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]))}${row(L('sure'), T.st[W.lang][f.st])}${row(L('lists'), [data, ref].filter(Boolean).join('<br>'))}</dl>`;
+}
+function pick(f, fly) { sel = f; list(); W.dirty = true; if (fly) { const d = cam.position.clone().sub(ctl.target).normalize(); goto(f.x, f.y, f.z, [d.x, Math.max(.45, d.y), d.z], Math.min(f.p ? 1300 : 700, cam.position.distanceTo(ctl.target)), 900); } }
+
+// ---- dots on the map, drawn over the picture; dots that would touch are joined into one with a number
+let dots = []; const colour = k => getComputedStyle(root).getPropertyValue(k).trim(); let ink = {};
+const at = (cx, cy, slack) => { const s = stage.getBoundingClientRect(), x = cx - s.left, y = cy - s.top; let best = null, d = 1e9; for (const o of dots) { const q = Math.hypot(o.x - x, o.y - y) - o.r; if (q < slack && q < d) { d = q; best = o; } } return best; };
+function tap(cx, cy, slack) {
+  const o = at(cx, cy, slack); if (!o) return; if (o.f.length === 1) { pick(o.f[0]); return; }
+  const span = Math.max(...o.f.map(f => Math.hypot(f.x - o.f[0].x, f.z - o.f[0].z)));
+  if (span < 12 || cam.position.distanceTo(ctl.target) < 260) { sel = null; group = o.f; list(); } else fit(o.f, 900);
+}
+const v = cam.position.clone();
+function place() {
+  const w = ren.domElement.clientWidth, h = ren.domElement.clientHeight, r = Math.min(devicePixelRatio, 2); if (map.width !== Math.round(w * r) || map.height !== Math.round(h * r)) { map.width = Math.round(w * r); map.height = Math.round(h * r); }
+  g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); dots = []; const CELL = 30, grid = new Map();
+  const order = sel ? [sel, ...hits] : hits;
+  for (const f of order) {
+    if (f === sel && dots.length) continue; v.set(f.x, f.y, f.z).project(cam); if (v.z > 1) continue; const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h; if (x < -20 || y < -20 || x > w + 20 || y > h + 20) continue;
+    let o = null; if (f !== sel) { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); for (let a = i - 1; a <= i + 1 && !o; a++) for (let b = j - 1; b <= j + 1 && !o; b++) o = (grid.get(a + '|' + b) || []).find(p => Math.hypot(p.x - x, p.y - y) < 26); if (o) { o.f.push(f); continue; } }
+    o = { x, y, f: [f] }; dots.push(o); if (f !== sel) { const k = Math.floor(x / CELL) + '|' + Math.floor(y / CELL); grid.has(k) ? grid.get(k).push(o) : grid.set(k, [o]); }
+  }
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 2; const few = dots.length <= 28, used = [];
+  for (const o of [...dots].reverse()) {
+    const n = o.f.length, me = o.f[0] === sel, same = o.f.every(f => f.c === o.f[0].c); o.r = me ? 11 : n > 1 ? Math.min(20, 10 + Math.log2(n) * 1.7) : 7;
+    g.beginPath(); g.arc(o.x, o.y, o.r, 0, 7); g.fillStyle = n > 1 ? ink.strong : CAT[o.f[0].c][0]; g.fill(); g.strokeStyle = me ? ink.accent : n > 1 && same ? CAT[o.f[0].c][0] : '#fff'; g.lineWidth = me ? 4 : n > 1 && same ? 3.5 : 2; g.stroke();
+    if (n > 1) { g.fillStyle = ink.on; g.font = '600 13px Barlow,system-ui,sans-serif'; g.fillText(n, o.x, o.y + .5); }
+  }
+  g.font = '600 13px Barlow,system-ui,sans-serif'; g.textAlign = 'left'; // names, where there is room
+  for (const o of dots) if (o.f.length === 1 && (few || o.f[0] === sel)) { const s = o.f[0].n.length > 34 ? o.f[0].n.slice(0, 32) + '…' : o.f[0].n, tw = g.measureText(s).width + 12, x = o.x + o.r + 4, q = [x, o.y - 11, x + tw, o.y + 11]; if (o.f[0] !== sel && (used.some(u => q[0] < u[2] && q[2] > u[0] && q[1] < u[3] && q[3] > u[1]) || dots.some(p => p !== o && p.x + p.r > q[0] && p.x - p.r < q[2] && p.y + p.r > q[1] && p.y - p.r < q[3]))) continue; used.push(q); g.fillStyle = ink.card; g.beginPath(); g.roundRect(x, o.y - 11, tw, 22, 5); g.fill(); g.fillStyle = ink.ink; g.fillText(s, x + 6, o.y + .5); }
+}
+
+const inks = () => { ink = { strong: colour('--strong'), on: colour('--on-strong'), accent: colour('--accent') }; const s = getComputedStyle(box); ink.card = s.backgroundColor; ink.ink = s.color; };
+const n = k => FIRMS.filter(k).length;
+const view = {
+  show(h, ms) {
+    if (!box) make(); root.classList.add('firms'); outside(); today(true); land.year(2026, true, true); light(700, -100, 1700); W.dirty = true; land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); });
+    const c = h.split('-')[1]; if (CAT[c]) { F.cats = new Set([c]); F.part = -1; F.sure = 0; F.q = ''; } shell(); inks(); size(); fit(FIRMS.filter(f => !f.p && f.st < 4 && Math.hypot(f.x - 900, f.z) < 1500), ms);
+  },
+  hide() { root.classList.remove('firms'); today(false); land.tags.children.forEach(s => { s.visible = true; }); g.clearRect(0, 0, 1e5, 1e5); dots = []; ren.domElement.style.cursor = ''; },
+  text: () => shell(), theme: () => { if (box) inks(); }, frame: () => follow(0), place,
+  size(w, h) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); if (innerWidth > 760) cam.setViewOffset(w, h, -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
+  about() {
+    const de = W.lang, let_ = n(f => f.c === 'let'), N = FIRMS.length, k = [1, 2, 3, 4].map(i => n(f => f.st === i)), P = de ? [
+      `Die Karte zeigt ${N} Einträge im Gebiet der Stadt Thale mit allen Ortsteilen, darunter ${let_} Ferienwohnungen und Ferienhäuser. Sie ist kein amtliches Verzeichnis. Ein vollständiges, offenes Verzeichnis gibt es nicht.`,
+      `Grundlage sind ${STATS.listings.toLocaleString('de')} Einträge aus offenen Ortsdaten mehrerer Anbieter. Einträge zum selben Betrieb sind zusammengefasst, ${STATS.merged.toLocaleString('de')} blieben übrig. Weggelassen sind ${STATS.person}, die nur den Namen einer Privatperson nennen, und Orte, die keine Betriebe sind, etwa Schulen, Kirchen und Denkmäler.`,
+      `Wie sicher: ${k[0]} sind mit einer zweiten Quelle geprüft, ${k[1]} stehen in mehreren Datensätzen, ${k[2]} nur in einem. Weitere ${k[3]} sind vielleicht geschlossen und zunächst ausgeblendet.`,
+      'Wie vollständig: Von 44 Praxen, Apotheken, Pflegeeinrichtungen und Wohnungsunternehmen auf den Listen der Stadt enthielten die offenen Daten 38, also 86 %. Die sechs fehlenden sind ergänzt. Bei Handwerk und kleinen Betrieben ist die Lücke unbekannt und vermutlich größer. Zum Vergleich: Für ihr Konzept Thale 2040 schrieb die Stadt 399 Betriebe und Einrichtungen an.',
+      'Private Angaben: Es gibt keine Telefonnummern und Mailadressen. Betriebe, die in einer Wohnung liegen können, sind nur in der Straßenmitte oder im Ortsteil gezeigt. Wer einen Fehler findet oder nicht gezeigt werden möchte, kann das im Projekt auf GitHub melden.',
+      'Branchen sind aus den Daten abgeleitet und von Hand durchgesehen. Beschäftigte und Gründungsjahr stehen nur dort, wo eine Quelle sie nennt.'] : [
+      `The map shows ${N} entries in the municipality of Thale with all its villages, ${let_} of them holiday lets. It is not an official register. No complete open register exists.`,
+      `It is based on ${STATS.listings.toLocaleString('en')} listings in open place data from several providers. Listings of the same business were joined, which left ${STATS.merged.toLocaleString('en')}. Left out are ${STATS.person} that only name a private person, and places that are not businesses, such as schools, churches and monuments.`,
+      `How sure: ${k[0]} are checked with a second source, ${k[1]} are in several data sets, ${k[2]} in only one. Another ${k[3]} may be closed and are hidden at first.`,
+      'How complete: of 44 practices, pharmacies, care homes and housing companies on the town’s own lists, the open data held 38, or 86%. The six missing ones were added. For trades and small firms the gap is unknown and probably larger. For comparison, the town wrote to 399 businesses and institutions for its plan Thale 2040.',
+      'Private details: there are no telephone numbers or mail addresses. Businesses that may be run from a home are shown only in the middle of their street or part of town. To report a mistake, or to be taken off the map, use the project on GitHub.',
+      'Industries come from the data and were gone through by hand. Employees and founding year are given only where a source names them.'];
+    const used = ['ovt', 'fsq', 'addr', 'osm', 'town', 'town2', 'town3', 'isek', 'museum', 'ddw', 'impl', 'impl2', 'harznews', 'fair'], a = k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`;
+    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${used.map(a).join('')}<li><a href="https://github.com/DHoffmannOVGU/thale3d" target="_blank" rel="noopener">GitHub: thale3d</a></li></ul>`;
+  }
+};
+export default view;
