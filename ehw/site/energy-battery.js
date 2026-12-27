@@ -2,9 +2,11 @@
 // and in winter, and what it earns. Every size was calculated beforehand by energy/tools/battery.py; limits are in energy/README.md.
 import { W } from './world.js';
 import D from './energy/battery.js';
+import * as places from './energy-sites.js';
 
 const SUN = '#d97b00', STORE = '#1583c4', BUY = '#b4bab0', HA = .75; // the first two stay apart for colour-blind eyes; MWp a hectare, as in the town's heat plan
 const T = {
+  parts: [['Sun and battery', 'Sites for the park'], ['Sonne und Speicher', 'Orte für den Park']],
   p: ['of the electricity Thale uses would then come from local sun, at the moment it is needed. With the solar systems of early 2025 it is about %t.', 'des Stroms, den Thale verbraucht, kämen dann aus eigener Sonne, und zwar in dem Moment, in dem er gebraucht wird. Mit den Solaranlagen von Anfang 2025 sind es rund %t.'],
   intro: ['Wind power is unlikely here. Could a solar park owned by the town with a large battery take its place? Try the sizes.', 'Windkraft ist hier unwahrscheinlich. Könnte ein Solarpark der Stadt mit großem Speicher an ihre Stelle treten? Probieren Sie die Größen aus.'],
   park: ['New solar park', 'Neuer Solarpark'], store: ['Battery', 'Speicher'], none: ['none', 'keiner'],
@@ -23,12 +25,19 @@ const T = {
   steps: [['The need: 77.9 GWh a year, spread over the hours of the day with typical profiles.', 'The sun: measured hours of 2010 to 2021 from Harzgerode. The solar systems of early 2025 are always included.', 'For each hour: use the sun first, store what is left, empty the battery when the sun is not enough, buy the rest. A tenth of the stored power is lost.', 'The money: real exchange prices for every hour since 2023, with the measured sun of the same hours from Leipzig. The computer looks for the best plan for each month.', 'The cost: 600 € per kWp (500 to 800) and 250 € per kWh of battery (180 to 330), with running costs, 3.5% interest above inflation, 30 years for the park and 15 for the battery. The battery is counted with 85% of its size on average, because it ages.'],
     ['Der Bedarf: 77,9 GWh im Jahr, mit typischen Profilen auf die Stunden des Tages verteilt.', 'Die Sonne: gemessene Stunden von 2010 bis 2021 aus Harzgerode. Die Solaranlagen von Anfang 2025 sind immer dabei.', 'Für jede Stunde: erst die Sonne nutzen, den Rest speichern, den Speicher leeren, wenn die Sonne nicht reicht, das Übrige zukaufen. Ein Zehntel des gespeicherten Stroms geht verloren.', 'Das Geld: echte Börsenpreise für jede Stunde seit 2023, dazu die gemessene Sonne derselben Stunden aus Leipzig. Der Computer sucht für jeden Monat den besten Plan.', 'Die Kosten: 600 € je kWp (500 bis 800) und 250 € je kWh Speicher (180 bis 330), dazu Betrieb, 3,5 % Zins über der Inflation, 30 Jahre für den Park und 15 für den Speicher. Weil er altert, zählt der Speicher im Mittel mit 85 % seiner Größe.']],
   sure: ['How sure is this?', 'Wie sicher ist das?'],
-  sureP: ['Coverage is fairly solid: with 40 MWp and 100 MWh it lies between 63 and 71% in each of the twelve years, and other daily courses of the need change it by 2 points. The money is much less certain: it depends on future prices and on real offers. The plan knows the prices of the month in advance, which makes it slightly too good; income from balancing power is left out, which makes it too low. Not included: taxes, a site, a free grid connection, support under the new Renewable Energy Act, heat pumps and electric cars. The electricity would still reach homes over the public grid, with its fees.', 'Die Deckung ist recht belastbar: Mit 40 MWp und 100 MWh liegt sie in jedem der zwölf Jahre zwischen 63 und 71 %, andere Tagesverläufe des Bedarfs ändern sie um 2 Punkte. Das Geld ist viel unsicherer: Es hängt von künftigen Preisen und echten Angeboten ab. Der Plan kennt die Preise des Monats im Voraus und ist dadurch etwas zu gut; Einnahmen aus Regelenergie fehlen, dadurch ist er zu niedrig. Nicht enthalten: Steuern, ein Standort, ein freier Netzanschluss, Förderung nach dem neuen EEG, Wärmepumpen und E-Autos. Der Strom käme weiter über das öffentliche Netz in die Häuser, mit den üblichen Entgelten.']
+  sureP: ['Coverage is fairly solid: with 40 MWp and 100 MWh it lies between 63 and 71% in each of the twelve years, and other daily courses of the need change it by 2 points. The money is much less certain: it depends on future prices and on real offers. The plan knows the prices of the month in advance, which makes it slightly too good; income from balancing power is left out, which makes it too low. Not included: taxes, the price of the land, a free grid connection, support under the new Renewable Energy Act, heat pumps and electric cars. The electricity would still reach homes over the public grid, with its fees.', 'Die Deckung ist recht belastbar: Mit 40 MWp und 100 MWh liegt sie in jedem der zwölf Jahre zwischen 63 und 71 %, andere Tagesverläufe des Bedarfs ändern sie um 2 Punkte. Das Geld ist viel unsicherer: Es hängt von künftigen Preisen und echten Angeboten ab. Der Plan kennt die Preise des Monats im Voraus und ist dadurch etwas zu gut; Einnahmen aus Regelenergie fehlen, dadurch ist er zu niedrig. Nicht enthalten: Steuern, der Preis des Landes, ein freier Netzanschluss, Förderung nach dem neuen EEG, Wärmepumpen und E-Autos. Der Strom käme weiter über das öffentliche Netz in die Häuser, mit den üblichen Entgelten.']
 };
 const L = k => T[k][W.lang], num = (v, d = 0) => v.toLocaleString(W.lang ? 'de' : 'en', { minimumFractionDigits: d, maximumFractionDigits: d }), pct = v => num(v) + (W.lang ? ' %' : '%');
 const now = { park: 2, store: 2 };
 
-export function press(d, draw, box) { now[d.bat] = +d.i; draw(); box.querySelector(`[data-bat="${d.bat}"][data-i="${d.i}"]`).focus({ preventScroll: true }); }
+let part = 0, flown = false; // part 1: where the park could stand (energy-sites.js)
+export const sites = () => part === 1, moved = () => { const f = flown; flown = false; return f; }, fly = ms => { flown = true; places.fly(ms); }, close = places.close, step = places.step;
+export function open(scene) { if (part) places.open(scene); else places.close(); }
+export function press(d, draw, box) {
+  if (d.site) return places.press(d.site, draw, box);
+  if (d.bpart) { if (part === +d.bpart) return; part = +d.bpart; draw(); box.querySelector('.eb').scrollTop = 0; if (part) fly(); box.querySelector(`[data-bpart="${part}"]`).focus({ preventScroll: true }); return; }
+  now[d.bat] = +d.i; draw(); box.querySelector(`[data-bat="${d.bat}"][data-i="${d.i}"]`).focus({ preventScroll: true });
+}
 const set = (k, list, unit) => `<div class="set" role="group" aria-label="${L(k)}"><b>${L(k)}</b><span>${list.map((v, i) => `<button data-bat="${k}" data-i="${i}" aria-pressed="${now[k] === i}">${v ? `${num(v)} ${unit}` : L('none')}</button>`).join('')}</span></div>`;
 const rows = s => `<h3>${L('when')}</h3><ul class="land batt">${L('rows').map((name, i) => `<li><b>${name}</b><span class="bar"><i style="width:${s.share[i]}%"></i><u style="left:${D.wind[i]}%"></u></span><small>${pct(s.share[i])}</small></li>`).join('')}</ul><p class="meta">${L('mark')}</p>`;
 function months(s) {
@@ -45,8 +54,9 @@ function money(s) {
     <p class="meta">${L('cost').replace('%a', num(a, 1)).replace('%b', num(b, 1)).replace('%c', num(c, 1))}</p><p class="hint">${(all ? T.verdict.yes : T.verdict.mostly)[W.lang].replace('%n', good)}</p>`;
 }
 export function html() {
+  const tabs = `<div class="set wparts" role="group"><span>${L('parts').map((n, i) => `<button data-bpart="${i}" aria-pressed="${i === part}">${n}</button>`).join('')}</span></div>`; if (part) return tabs + places.html();
   const s = D.sizes[now.park][now.store], mwp = D.parks[now.park], mwh = D.stores[now.store];
-  return `<p>${L('intro')}</p>${set('park', D.parks, 'MWp')}${set('store', D.stores, 'MWh')}<p class="big" role="status">${pct(s.share[0])}</p><p>${L('p').replace('%t', pct(D.sizes[0][0].share[0]))}</p>
+  return `${tabs}<p>${L('intro')}</p>${set('park', D.parks, 'MWp')}${set('store', D.stores, 'MWh')}<p class="big" role="status">${pct(s.share[0])}</p><p>${L('p').replace('%t', pct(D.sizes[0][0].share[0]))}</p>
     ${mwp || mwh ? `<p class="meta">${mwp ? L('land').replace('%h', num(Math.round(mwp / HA))) : ''} ${mwh ? L('full').replace('%m', num(mwh / 4, mwh % 4 ? 1 : 0)) : ''}</p>` : ''}${rows(s)}${months(s)}<p>${L('winter').replace('%g', num(D.gap, 1)).replace('%n', num(Math.round(D.gap * 10)))}</p>
     ${money(s)}<p>${L('risk')}</p><h3>${L('two')}</h3><p>${L('twoP')}</p><h3>${L('how')}</h3><ol class="steps">${L('steps').map(t => `<li>${t}</li>`).join('')}</ol><h3>${L('sure')}</h3><p>${L('sureP')}</p>`;
 }

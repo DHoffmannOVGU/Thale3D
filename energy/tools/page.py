@@ -9,6 +9,7 @@ Roof yields are estimates from the shape of the roof. Which house already has pa
 python page.py land         ehw/site/energy/land.js: open land that is not ruled out for solar parks and wind, sums only
 python page.py wind         ehw/site/energy/wind-steps.js: land left after each rule, and the places for wind turbines
 python page.py battery      ehw/site/energy/battery.js: a battery with a solar park of the town, coverage and money by size
+python page.py sites        ehw/site/energy/sites.js: where that solar park could stand
 python page.py hours        ehw/site/energy/year.js: one measured year, hour by hour, for the simulation
 """
 import base64
@@ -171,6 +172,30 @@ def battery():
           "// to February; direct, store: GWh by month from the sun at once and out of the battery; income, cost: million EUR a year\nexport default " + json.dumps(out) + ";\n")
 
 
+def sites():
+    """Sites for the solar park of the town, from energy/data/sites.json, in the frame of the page."""
+    from pyproj import Transformer
+
+    with open(os.path.join(HERE, "..", "data", "sites.json")) as f:
+        d = json.load(f)
+    turn = Transformer.from_crs(25832, 4326, always_xy=True).transform
+
+    def at(x, y):
+        lon, lat = turn(x, y)
+        e, n = (lon - LON) * KX, (lat - LAT) * KY
+        return np.array([e * C + n * S, e * S - n * C])
+
+    keep = {"ha": "ha", "mwp": "mwp", "far": "ha_300_m_from_homes", "near": "homes_within_500_m", "see": "homes_that_see_half", "of": "homes_within_2_km",
+            "wall": "teufelsmauer_km", "share": "seen_from_teufelsmauer_percent", "grid": "substation_km"}
+    a, step = np.array(d["sites"][0]["squares_utm32"][0]), d["square_m"]
+    side = [[round(float(v), 1) for v in at(*(a + b)) - at(*a)] for b in ((step, 0), (0, -step))]
+    out = {"side": side, "motorway": d["motorway"]["within_200_m_of_motorway_ha"],
+           "sites": [{**{k: s[v] for k, v in keep.items()}, "squares": [round(float(v)) for q in s["squares_utm32"] for v in at(*q)]} for s in d["sites"]]}
+    write("sites.js", "// Written by energy/tools/page.py from energy/data/sites.json. far: ha at least 300 m from homes; near: homes within 500 m; see: homes, of those within 2 km,\n"
+          "// that see at least half; wall, share: km to the Teufelsmauer and percent seen from it; grid: km to the substation. motorway: ha within 200 m of it, all protected landscape.\n"
+          "// squares: north-west corners x, z of squares of 100 m, side: their two sides. Coarse on purpose, no outlines of protected areas.\nexport default " + json.dumps(out) + ";\n")
+
+
 def official(frame):
     """Wind areas of the regional plan (draft) near Thale, in the frame of the page. ENERGY_DATA/plan/Windgebiete_2Entwurf.geojson"""
     import shapely
@@ -266,4 +291,4 @@ def hours():
 
 
 if __name__ == "__main__":
-    {"roofs": roofs, "addresses": addresses, "numbers": numbers, "land": land, "wind": wind, "hours": hours, "battery": battery}[sys.argv[1]]()
+    {"roofs": roofs, "addresses": addresses, "numbers": numbers, "land": land, "wind": wind, "hours": hours, "battery": battery, "sites": sites}[sys.argv[1]]()
