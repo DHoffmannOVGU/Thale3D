@@ -3,7 +3,7 @@
 import { W } from './world.js';
 
 const T = {
-  label: ['Find a roof by address', 'Dach über die Adresse finden'], hint: ['Street and number', 'Straße und Hausnummer'], none: ['No such address found.', 'Adresse nicht gefunden.'], fail: ['The addresses could not be loaded.', 'Die Adressen ließen sich nicht laden.'], one: ['address', 'Adresse'], many: ['addresses', 'Adressen']
+  label: ['Find a roof by address', 'Dach über die Adresse finden'], hint: ['Street and number', 'Straße und Hausnummer'], none: ['No roof found for this address.', 'Zu dieser Adresse wurde kein Dach gefunden.'], fail: ['The addresses could not be loaded.', 'Die Adressen ließen sich nicht laden.'], one: ['address', 'Adresse'], many: ['addresses', 'Adressen']
 };
 const L = k => T[k][W.lang], esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 // "Bergstr. 4a" finds "Bergstraße 4 A"

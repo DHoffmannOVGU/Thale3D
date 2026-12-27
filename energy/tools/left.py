@@ -13,6 +13,7 @@ from collections import defaultdict
 
 import numpy as np
 
+from no_roofs import keep
 from page import DATA, HERE, LOST, houses, load, write
 
 KWP_M2 = 0.44 / (1.134 * 1.762)  # the module of roofs.py
@@ -38,8 +39,9 @@ def main():
         x = measured.get((x[0], x[1], x[4]), x)
         face[x[0], x[1]][0] += x[2]
         face[x[0], x[1]][1] += x[2] * x[5]
-    for (building, _), (kwp, kwh) in face.items():
-        if kwp and round(kwh / kwp) >= LEAST:
+    real = keep()
+    for (building, number), (kwp, kwh) in face.items():
+        if real(building, number) and kwp and round(kwh / kwp) >= LEAST:
             power[building] += kwp * (1 - LOST)
             energy[building] += kwh * (1 - LOST)
 

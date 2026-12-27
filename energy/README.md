@@ -82,18 +82,21 @@ Fed in by year, from the accounts of the grid operator 50Hertz under the Renewab
 
   | Roof faces that yield at least | Power | Electricity in an average year |
   |---|---|---|
-  | any | 201 MWp | 155,000 MWh |
-  | 650 kWh/kWp | 157 MWp | 132,000 MWh |
-  | 750 kWh/kWp | 130 MWp | 113,000 MWh |
-  | 850 kWh/kWp | 74 MWp | 68,000 MWh |
+  | any | 198 MWp | 153,000 MWh |
+  | 650 kWh/kWp | 154 MWp | 130,000 MWh |
+  | 750 kWh/kWp | 127 MWp | 111,000 MWh |
+  | 850 kWh/kWp | 73 MWp | 68,000 MWh |
 
   An unshaded roof facing south at 35° yields 1,013 kWh/kWp. We take 750 as the limit for a sensible roof, which is a choice.
   **Chimneys, windows and dormers** are missing in the survey's roof shapes. We drew 300 random modules of the layout on the aerial image of 2024 and looked at each one: 35 are blocked (12 %, 95 % range 8 to 16 %), 15 more are unclear.
-  We take off all 50, or 17 %. That turns 113,000 into about 94,000 MWh, close to the town's figure. The sample is from the town centre and is applied to all of Thale. Load limits and monuments are not taken off.
+  We take off all 50, or 17 %. That turns 111,000 into about 92,000 MWh, close to the town's figure. The sample is from the town centre and is applied to all of Thale. Load limits and monuments are not taken off.
+  **What is no roof** (`tools/no_roofs.py`, corrected on 27 December 2026 after a hint that bridges were coloured). The survey's 3D buildings also hold 129 structures: bridges, the Wendefurth dam, weirs, walls, silos and open stands. They are left out by their function, as are 6 greenhouses.
+  188 shapes have an outline but no height, so no roof is known; some are houses built since, whose roof is therefore missing. 27 buildings and parts of 42 more are gone in the laser scan of 2024, and 5 have no usable roof in the photo of 2026.
+  Together this takes off 1.7 GWh of 112.8. The scan covers 8 of the 21 squares. In the others we looked at the doubtful ones and the largest roofs in the photo; single demolished houses may be left there, and in the squares of Treseburg and Altenbrak, which have no photo.
   To reach it, nearly every sensible roof would need panels.
   In the centre, shade is measured with trees and lowers the yield by a further 3.4 % compared with buildings and hills alone. Elsewhere tree shade is missing.
   Check of the roof shapes: in the centre 11.5 % of the roof area differs by more than 1.5 m from the surface model of August 2024 (trees above roofs, rebuilt or simplified houses).
-- **Summer and winter.** The sensible roofs would give 16,400 MWh in July and 1,800 MWh in December. Thale's need without the pumped-storage plant is about 6,500 MWh in an average month.
+- **Summer and winter.** The sensible roofs would give 16,100 MWh in July and 1,800 MWh in December. Thale's need without the pumped-storage plant is about 6,500 MWh in an average month.
 - **Wind.** Town: the heat plan (p. 67) assumes 6 turbines of 4 MW with 1,800 full-load hours, between Westerhausen and Warnstedt and between Allrode and Friedrichsbrunn: 43,200 MWh.
   It says that regional planning is still to be considered (p. 80). The second draft of the regional wind plan was on public display from 23 March to 26 May 2026.
 - **Open-land solar.** Town: 148,500 MWh on areas the town chose, at 750 kWp per hectare (p. 62 f.).
@@ -104,8 +107,8 @@ Fed in by year, from the accounts of the grid operator 50Hertz under the Renewab
 | Supply | A year | On paper | At the moment it is needed | With 100 MWh of batteries | With 500 MWh |
 |---|---|---|---|---|---|
 | Solar of early 2025 | 38 GWh | 49 % | 35 % | 47 % | 48 % |
-| All sensible roofs, solar parks of 2025 | 120 GWh | 154 % | 48 % | 75 % | 81 % |
-| The same with wind as in the heat plan | 163 GWh | 209 % | 66 % | 91 % | 96 % |
+| All sensible roofs, solar parks of 2025 | 118 GWh | 151 % | 48 % | 75 % | 80 % |
+| The same with wind as in the heat plan | 161 GWh | 206 % | 66 % | 91 % | 96 % |
 | Roofs, open land and wind as in the climate concept | 292 GWh | 375 % | 68 % | 95 % | 99 % |
 | Wind as in the heat plan, solar of 2025 | 82 GWh | 105 % | 58 % | 78 % | 86 % |
 
@@ -152,21 +155,21 @@ Solar heating collectors cannot be told apart from above and are included. The r
 ## How much roof is still free
 
 Well-suited roof (750 kWh per kWp and more, after the 17 % for chimneys, windows and dormers) minus the panels found in 2026. The panel area is counted as today's modules, with an assumed slope of 30 degrees.
-In the 94 % of buildings covered, about 89 of 101 MWp are free, or 77 GWh a year. That is 88 %. Missed small systems make this slightly too high.
+In the 94 % of buildings covered, about 88 of 99.5 MWp are free, or 76 GWh a year. That is 88 %. Missed small systems make this slightly too high.
 
 | District | Buildings looked at | With panels | Still free |
 |---|---|---|---|
-| Thale (town) | 5,210 of 5,278 | 444 | 37.0 of 42.4 MWp |
-| Westerhausen | 1,843 of 1,844 | 163 | 13.6 of 16.9 |
-| Neinstedt | 1,281 of 1,283 | 100 | 9.1 of 10.3 |
-| Allrode | 806 of 807 | 55 | 7.0 of 7.6 |
-| Friedrichsbrunn | 999 of 1,070 | 62 | 6.8 of 7.1 |
-| Weddersleben | 825 of 825 | 83 | 6.4 of 6.8 |
-| Warnstedt | 424 of 498 | 48 | 5.4 of 6.0 |
+| Thale (town) | 5,127 of 5,189 | 444 | 36.3 of 41.6 MWp |
+| Westerhausen | 1,807 of 1,808 | 162 | 13.6 of 16.9 |
+| Neinstedt | 1,259 of 1,261 | 100 | 9.1 of 10.2 |
+| Allrode | 797 of 798 | 55 | 6.9 of 7.4 |
+| Friedrichsbrunn | 983 of 1,052 | 62 | 6.8 of 7.0 |
+| Weddersleben | 801 of 801 | 83 | 6.1 of 6.5 |
+| Warnstedt | 413 of 487 | 48 | 5.4 of 5.9 |
 | Altenbrak, Stecklenberg, Treseburg | in part or not at all | | no figure |
 
 **No house is named.** The page shows the potential of every roof by address, but existing panels only as a sum. A street gets its own figure only with at least 15 addresses, three buildings with and three without panels, and no system that makes up more than 60 % of the area.
-81 of 328 streets meet this; the others show their district. Figures of streets are rounded to 10 kWp and 5 %.
+80 of 327 streets meet this; the others show their district. Figures of streets are rounded to 10 kWp and 5 %.
 
 ## Open land for solar parks and wind
 
@@ -370,7 +373,7 @@ Fields less than about 70 m apart form one site. Four sites have 40 ha or more:
 ## Tools
 
 - `tools/register.py` counts systems by year. Result: `data/register.json`. It writes sums only, because small systems belong to private homes.
-- `tools/weather.py`, `lod2.py`, `roofs.py`, `summary.py` calculate the roof potential, in this order; `balance.py` then compares need and supply (`data/balance.json`). Result: `data/roofs.json`. Input files go to the folder named in `ENERGY_DATA`. Results for single houses stay out of the repository.
+- `tools/weather.py`, `lod2.py`, `roofs.py`, `no_roofs.py`, `summary.py` calculate the roof potential, in this order; `balance.py` then compares need and supply (`data/balance.json`). Result: `data/roofs.json`. Input files go to the folder named in `ENERGY_DATA`. Results for single houses stay out of the repository.
 - `tools/panels.py` searches for solar panels in the aerial images. Result: `data/panels.json`, sums only.
 - `tools/land.py` finds open land that is not ruled out for solar parks or wind. Result: `data/land.json`.
 - `tools/turbines.py` searches for places for wind turbines (needs numba). Result: `data/turbines.json`; `tools/turbines.py best` writes the steps and the best places, ten at most, to `data/wind_steps.json`, and `tools/page.py wind` the page's copy of both.

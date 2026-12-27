@@ -103,7 +103,7 @@ def main():
     need = thale(0, 0)[1]
     out = {"source": "Bundesnetzagentur, SMARD.de, CC BY 4.0", "store_mwh": STORE, "night_need_mwh": round(need), "nights": round(STORE / need, 1),
            "hours_mw": hours, "pumping_percent": shift, "money": money,
-           "thale_percent": {k: {"without": thale(r, 0)[0], "with": thale(r, STORE)[0]} for k, r in (("today", 12.8), ("roofs", 93.6))}}
+           "thale_percent": {k: {"without": thale(r, 0)[0], "with": thale(r, STORE)[0]} for k, r in (("today", 12.8), ("roofs", 92.2))}}
     with open(sys.argv[1], "w") as f:
         json.dump(out, f, indent=1)
     page = {"store": STORE, "nights": out["nights"], "hours": hours, "shift": {y: shift[y] for y in (2016, 2025)}, "money": {y: money[y] for y in (2019, 2024, 2025, 2026) if y in money}, "thale": out["thale_percent"]}

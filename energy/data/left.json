@@ -1,100 +1,100 @@
 {
  "all": {
-  "buildings": 12756,
-  "looked_at": 12009,
-  "with_panels_2026": 998,
-  "panel_area_m2": 62900,
-  "suited_mwp": 101.0,
-  "free_mwp": 89.1,
-  "free_gwh": 77.5
+  "buildings": 12522,
+  "looked_at": 11792,
+  "with_panels_2026": 997,
+  "panel_area_m2": 62800,
+  "suited_mwp": 99.5,
+  "free_mwp": 87.7,
+  "free_gwh": 76.3
  },
- "streets": 328,
- "streets_with_own_figure": 81,
+ "streets": 327,
+ "streets_with_own_figure": 80,
  "districts": [
   {
    "district": "Allrode",
-   "buildings": 807,
-   "looked_at": 806,
+   "buildings": 798,
+   "looked_at": 797,
    "with_panels_2026": 55,
    "panel_area_m2": 3000,
-   "suited_mwp": 7.6,
-   "free_mwp": 7.0,
-   "free_gwh": 6.1
+   "suited_mwp": 7.4,
+   "free_mwp": 6.9,
+   "free_gwh": 6.0
   },
   {
    "district": "Altenbrak",
-   "buildings": 546,
-   "looked_at": 284
+   "buildings": 532,
+   "looked_at": 274
   },
   {
    "district": "Friedrichsbrunn",
-   "buildings": 1070,
-   "looked_at": 999,
+   "buildings": 1052,
+   "looked_at": 983,
    "with_panels_2026": 62,
    "panel_area_m2": 1200,
-   "suited_mwp": 7.1,
+   "suited_mwp": 7.0,
    "free_mwp": 6.8,
    "free_gwh": 6.0
   },
   {
    "district": "Neinstedt",
-   "buildings": 1283,
-   "looked_at": 1281,
+   "buildings": 1261,
+   "looked_at": 1259,
    "with_panels_2026": 100,
    "panel_area_m2": 5400,
-   "suited_mwp": 10.3,
+   "suited_mwp": 10.2,
    "free_mwp": 9.1,
    "free_gwh": 7.9
   },
   {
    "district": "Stecklenberg",
-   "buildings": 472,
-   "looked_at": 337
+   "buildings": 465,
+   "looked_at": 331
   },
   {
    "district": "Thale",
-   "buildings": 5278,
-   "looked_at": 5210,
+   "buildings": 5189,
+   "looked_at": 5127,
    "with_panels_2026": 444,
    "panel_area_m2": 28200,
-   "suited_mwp": 42.4,
-   "free_mwp": 37.0,
-   "free_gwh": 32.0
+   "suited_mwp": 41.6,
+   "free_mwp": 36.3,
+   "free_gwh": 31.4
   },
   {
    "district": "Treseburg",
-   "buildings": 133,
+   "buildings": 129,
    "looked_at": 0
   },
   {
    "district": "Warnstedt",
-   "buildings": 498,
-   "looked_at": 424,
+   "buildings": 487,
+   "looked_at": 413,
    "with_panels_2026": 48,
    "panel_area_m2": 2600,
-   "suited_mwp": 6.0,
+   "suited_mwp": 5.9,
    "free_mwp": 5.4,
    "free_gwh": 4.7
   },
   {
    "district": "Weddersleben",
-   "buildings": 825,
-   "looked_at": 825,
+   "buildings": 801,
+   "looked_at": 801,
    "with_panels_2026": 83,
    "panel_area_m2": 2300,
-   "suited_mwp": 6.8,
-   "free_mwp": 6.4,
-   "free_gwh": 5.6
+   "suited_mwp": 6.5,
+   "free_mwp": 6.1,
+   "free_gwh": 5.3
   },
   {
    "district": "Westerhausen",
-   "buildings": 1844,
-   "looked_at": 1843,
-   "with_panels_2026": 163,
+   "buildings": 1808,
+   "looked_at": 1807,
+   "with_panels_2026": 162,
    "panel_area_m2": 18800,
    "suited_mwp": 16.9,
    "free_mwp": 13.6,
-   "free_gwh": 12.0
+   "free_gwh": 11.9
   }
  ]
 }
