@@ -19,6 +19,7 @@ The page opens on one live 3D world. The camera travels through it from one main
 | `sights-places.js` | These buildings as places on the map |
 | `focus.js` | The list of focus points |
 | `forest.js` | Forest change tree by tree; its data comes from `forest/`, see the README there |
+| `clearings.js` | `cleared(x, z)`: where conifers were lost by 2024. `terrain.js` and `areas.js` leave these places open today; earlier years keep the wood |
 | `menu.js`, `menu.css` | The header: items side by side on wide screens, a drop-down on phones and tablets. A new subject needs no change here |
 | `start.js`, `start.css` | The start page: the camera's journey, the names and cards over the world, and the subjects in the header |
 | `overlays.js` | Key graphics drawn into the landscape, such as the section across the gorge |
