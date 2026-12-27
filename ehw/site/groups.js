@@ -1,0 +1,38 @@
+// The use cases in the header. Each has a page of its own with its subjects and places: a list, and only their names on the map.
+// A use case with a single entry opens that entry at once. An id that does not exist yet is skipped, so a new subject shows up here once focus.js has it.
+import { FOCUS, TOURS, MAP } from './focus.js';
+import { VILLAGES } from './villages.js';
+
+// list = ids from focus.js, or [address of a tour, or id, when it began]; at and view = camera of the page, tall = the same for upright phones
+// top = the most important ones, whose names stand on the start page. Keep it to two or so
+// slide = the teaser on the start page: k = key figure, kl = what it counts, g = graphic in the landscape (overlays.js),
+// years = the works grow through these years (years.js), yl = what the card says meanwhile, at, view, tall = camera, wide = metres around it that get shadows
+const DEF = [
+  { id: 'history', n: ['History', 'Geschichte'], p: ['Choose a chapter, from the oldest to the youngest.', 'Wählen Sie ein Kapitel, vom ältesten zum jüngsten.'], at: [420, 330], view: [[-.62, .5, .72], 2500], tall: [[-.62, .6, .72], 2700],
+    list: [['sachsenwall', ['age unsure', 'Alter offen']], ['wendhusen', ['c. 825', 'um 825']], ['ehw', ['1686', '1686']], ['railway', ['1862', '1862']], ['bergtheater-1', ['1903', '1903']], ['seilbahn-1', ['1970', '1970']]], top: ['ehw', 'railway'],
+    slide: { at: [90, -140], k: ['1686', '1686'], kl: ['the ironworks begins', 'beginnt das Eisenhüttenwerk'], years: [1880, 1912, 1985, 2026], yl: ['the halls of this year in today’s town', 'die Hallen dieses Jahres in der heutigen Stadt'], view: [[-.5, .42, .9], 960] } },
+  { id: 'businesses', n: ['Businesses', 'Unternehmen'], list: ['companies'], top: ['companies'],
+    slide: { at: [900, -160], g: 'firms', k: ['600', '600'], kl: ['businesses and industrial firms', 'Betriebe und Industriefirmen'], view: [[-.42, .8, .72], 2100], wide: 1500 } },
+  { id: 'towns', n: ['Towns', 'Orte'], p: ['Thale, its landmarks and its villages.', 'Thale, seine Wahrzeichen und seine Dörfer.'], at: [-1500, 200], view: [[.5, .62, -.6], 11500], tall: [[.85, .8, -.42], 9700],
+    list: ['hexentanzplatz', 'rosstrappe', 'seilbahn', ...FOCUS.filter(f => f.building || f.village).map(f => f.id)], top: ['hexentanzplatz', 'seilbahn'],
+    slide: { k: [0, 1].map(() => String(VILLAGES.length)), kl: ['villages belong to the town of Thale', 'Dörfer gehören zur Stadt Thale'], view: [[.5, .62, -.6], 11500], tall: [[.85, .8, -.42], 9700], wide: 1500 } },
+  { id: 'energy', n: ['Energy', 'Energie'], list: ['energy'], top: ['energy'],
+    slide: { at: [430, -330], g: 'sun', k: ['94 GWh', '94 GWh'], kl: ['a year possible from roofs (estimate)', 'im Jahr von Dächern möglich (Schätzung)'], view: [[-.35, .7, .8], 950], wide: 1000 } },
+  { id: 'nature', n: ['Nature', 'Natur'], p: ['A deep granite gorge and Germany’s Natural Wonder of 2026 lie right outside the town.', 'Eine tiefe Granitschlucht und Deutschlands Naturwunder 2026 liegen direkt vor der Stadt.'], at: [1300, 700], view: [[.55, .45, -.75], 5200], tall: [[.92, .5, -.34], 7000], 
+    list: ['bodetal', 'teufelsmauer', 'rosstrappe', 'hexentanzplatz', 'animals', 'forest', 'rain'], top: ['bodetal', 'teufelsmauer'],
+    slide: { at: FOCUS.find(f => f.id === 'bodetal').at, g: 'gorge', k: ['280 m', '280 m'], kl: ['deep, roughly: the Bode gorge', 'tief, ungefähr: das Bodetal'], view: [[.72, .52, -.5], 1400], wide: 900 } } // what is worth seeing comes first, then losses and risks, told just as honestly
+];
+const find = id => FOCUS.find(f => f.id === id) || TOURS.find(f => f.go === id);
+const listed = new Set(DEF.flatMap(g => g.list.map(e => [e].flat()[0])));
+export const GROUPS = DEF.map(g => ({ ...g, when: new Map(), list: g.list.map(e => [e].flat()).concat(g.id === 'nature' ? FOCUS.filter(f => !listed.has(f.id)).map(f => [f.id]) : []).map(([id, when]) => [find(id), when]).filter(e => e[0]) }))
+  .map(g => { g.list = g.list.map(([f, when]) => { if (when) g.when.set(f, when); return f; }); return g; });
+
+// The address of an entry, and where the header leads
+export const address = f => f.go || f.id, target = g => g.list.length === 1 ? address(g.list[0]) : g.id;
+// The use case someone is in stays the same when the next place belongs to it too; otherwise it is the place's own one
+export const here = { g: null };
+export function enter(f) { const own = g => g.list.includes(f); here.g = !f ? null : GROUPS.includes(f) ? f : here.g && own(here.g) ? here.g : GROUPS.find(own) || null; return here.g; }
+
+// The stops of the start page: the open map, then one teaser for each use case
+export const STOPS = [MAP, ...GROUPS];
+export const TOP = GROUPS.flatMap(g => g.top.map(id => ({ f: FOCUS.find(f => f.id === id), g }))).filter(t => t.f);
