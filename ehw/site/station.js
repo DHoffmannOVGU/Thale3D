@@ -5,7 +5,9 @@
 // building on the platform side, the exact place of the turntable (23 m, at the end of the tracks) and of lamps and signals.
 import * as THREE from './vendor/three.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
-import { M, frame } from './build.js';
+import { M, frame, rng } from './build.js';
+import { forest } from './trees.js';
+import { ground } from './terrain.js';
 import { kit, paint } from './lifts.js';
 import { RAILS } from './geo.js';
 
@@ -161,6 +163,13 @@ export const replaced = P => [[197, 55], [352.3, 35.5]].some(([x, q]) => Math.hy
 // Tracks in RAILS that are still there: the rest are sidings that no longer show on the aerial photos of 2014 and 2026
 export const STILL = [0, 3, 4, 7, 12, 14];
 
+// Today's young wood on the old sidings between the station and the works, and trees along the street, as on the aerial photo of 2026; single trees are placed by chance
+function wood() {
+  const l = [], n = rng(1862), add = (count, x0, x1, z0, z1, h, free = () => true) => { for (let i = 0; i < count; i++) { const x = x0 + n() * (x1 - x0), a = [z0, z1].map(f => f(x)), z = a[0] + n() * (a[1] - a[0]), v = n(); if (free(x, z)) l.push([x, z, h + n() * h * .7, v < .5 ? 'birch' : v < .75 ? 'oak' : 'beech']); } };
+  add(55, 24, 140, x => 10 - (x - 24) * .02, x => 47 - (x - 24) * .16, 6); add(60, 150, 310, x => 14 - (x - 150) * .09, x => 28 - (x - 150) * .1, 5); add(24, 20, 128, x => 78, x => 88, 7);
+  l.push([232, 72, 13, 'oak'], [244, 71, 12, 'oak']); return forest(l, ground);
+}
+
 // The whole station as the building "hbf" of data.js. userData.year(y) shows it as in that year; parts are built when first needed.
 export function station(b) {
   const g = new THREE.Group(), shell = new THREE.Group(), none = () => new THREE.Group(), made = {}; frame(g, b); g.updateMatrix(); g.add(shell);
@@ -169,6 +178,6 @@ export function station(b) {
   const year = y => { const now = y >= 2013;
     part('hNow', now, () => house(true, 2026)); part('hOld', !now && y >= 1897, () => house(false, 1990)); part('hFirst', y < 1897, () => house(false, 1862));
     part('now', now, () => solid(platforms(true))); part('old', !now && y >= 1897, () => solid(platforms(false))); part('first', y < 1897, () => solid(platforms(false, true)));
-    part('box', y >= 1897, () => { const k = kit(), glass = []; box2(k, glass); signal(k, 341, 28.6, -.1, true); signal(k, 341, 24.2, -.1); signal(k, 341, 20.4, -.1); return solid(k, glass); }); part('table', y < 2003, () => solid(turntable())); };
+    part('box', y >= 1897, () => { const k = kit(), glass = []; box2(k, glass); signal(k, 341, 28.6, -.1, true); signal(k, 341, 24.2, -.1); signal(k, 341, 20.4, -.1); return solid(k, glass); }); part('wood', now, wood); part('table', y < 2003, () => solid(turntable())); };
   g.userData = { b, shell, cut: none(), back: none(), stacks: none(), year }; year(2026); return g;
 }

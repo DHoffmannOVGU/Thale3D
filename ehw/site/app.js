@@ -2,7 +2,7 @@ import * as THREE from './vendor/three.js';
 import { SRC, ERAS, B, STEPS, UI, PHOTOS } from './data.js';
 import { HOUSES, NEW, RIVER, RAILS, PARKING, PARK, WESTSIDE, CENTRE, west } from './geo.js';
 import { ground } from './terrain.js';
-import { $, root, still, stage, cam, ren, ctl, land, light, W, goto, arrive, follow, outside, size, frame, scene as space } from './world.js';
+import { $, root, still, stage, cam, ren, ctl, land, light, moving, W, goto, arrive, follow, outside, size, frame, scene as space } from './world.js';
 import { small, side, folded } from './phone.js';
 import { trees } from './park.js';
 import { forest } from './trees.js';
@@ -17,7 +17,9 @@ import * as machines from './machines.js';
 import { setup } from './prod-kit.js';
 import { VIEWS } from './prod-views.js';
 import { TOUR, TT, stopHTML } from './tour.js';
+import { RAILWAY } from './railway.js';
 
+let trail = TOUR; // the tour that is running: the works or the railway
 let view = 0, lang = W.lang, era = 5, sel = null, step = -1, stop = -1, inside = null, certain = false, labelsOn = true, shot = null, mix = 50, wipe = false, hadLabels = true;
 const T = k => UI[k][lang];
 
@@ -99,7 +101,7 @@ const smokeMat = Array.from({ length: 7 }, (_, i) => new THREE.SpriteMaterial({ 
 B.forEach(b => (b.st || []).forEach((c, j) => { const [x, z, h] = c; for (let i = 0; i < 7; i++) { const s = new THREE.Sprite(smokeMat[i]); s.userData = { b, c, x, y: h, z, i, o: j * .31 + x * .01 }; smoke.add(s); } }));
 
 /* ---------- state ---------- */
-const year = () => shot ? shot.y : ERAS[era].y, alive = b => year() >= b.y[0] && year() <= b.y[1];
+const year = () => shot ? shot.y : stop >= 0 && trail[stop].y || ERAS[era].y, alive = b => year() >= b.y[0] && year() <= b.y[1];
 const shown = b => alive(b);
 function apply() {
   land.year(year(), !inside, labelsOn && !shot); const y = year(), cutIds = inside === 'mill' ? ['engine', 'bloom'] : inside ? [inside] : [];
@@ -144,40 +146,40 @@ const span = b => b.yt ? b.yt[lang] : b.y[1] >= 2026 ? `${T('since')} ${b.y[0]}`
 function ui() {
   $('tWorks').textContent = T('works'); $('tProd').textContent = T('prod'); $('tPhoto').textContent = T('photos'); $('tPhoto').setAttribute('aria-pressed', !!shot); root.classList.toggle('shot', !!shot); 
   $('cert').textContent = T('cert'); $('cert').setAttribute('aria-pressed', certain); $('lab').textContent = T('labels'); far.textContent = T('harz'); far.hidden = step >= 0 || stop >= 0 || !!shot; $('lab').setAttribute('aria-pressed', labelsOn);
-  const guided = step >= 0 || stop >= 0; $('tTour').textContent = TT.tour[lang]; $('tTour').setAttribute('aria-pressed', stop >= 0);
+  const guided = step >= 0 || stop >= 0; $('tTour').textContent = TT.tour[lang]; $('tTour').setAttribute('aria-pressed', stop >= 0 && trail === TOUR);
   root.classList.toggle('tour', guided); $('tWorks').setAttribute('aria-pressed', !guided && !shot); $('tProd').setAttribute('aria-pressed', step >= 0);
   $('eras').hidden = guided || !!shot; $('lab').hidden = guided; $('cert').hidden = guided || !!shot; $('eras').innerHTML = ERAS.map((e, i) => `<button id="era${i}" data-i="${i}" aria-pressed="${i === era}">${e.y}</button>`).join('');
   $('key').hidden = !certain; $('key').innerHTML = ['a', 'e', 'b', 'd', 'c'].map(k => `<span><i class="k${k}"></i>${T(k)}</span>`).join('');
   const p = $('panel'); let h;
   if (shot) h = `<div class="row">${PHOTOS.map(q => `<button class="alt" data-y="${q.y}" aria-pressed="${q === shot}">${q.y}</button>`).join('')}<span class="gap"></span><button class="alt" id="mFade" aria-pressed="${!wipe}">${T('fade')}</button><button class="alt" id="mWipe" aria-pressed="${wipe}">${T('wipe')}</button></div><label class="mix"><span>${T('model')}</span><input id="mix" type="range" min="0" max="100" value="${mix}" aria-label="${T('model')} / ${T('pic')}"><span>${T('pic')}</span></label><p>${shot.t[lang]}</p><p class="src"><a href="${SRC[shot.s][1]}" target="_blank" rel="noopener">${T('credit')}</a></p>`;
-  else if (stop >= 0) h = stopHTML(stop, lang, year(), B.find(b => b.id === TOUR[stop].b)?.cert === 'c', links);
+  else if (stop >= 0) h = stopHTML(trail, stop, lang, year(), B.find(b => b.id === trail[stop].b)?.cert === 'c', links);
   else if (step >= 0) { const s = STEPS[step]; h = `<p class="meta">${T('step')} ${step + 1} ${T('of')} ${STEPS.length} · ${T('year')}</p><h2>${s.n[lang]}</h2><p class="big">${s.k[lang]}</p><div class="row" style="position:static;padding:0;margin:0 0 12px${small() ? ';flex-wrap:nowrap;overflow-x:auto' : ''}" role="group" aria-label="${lang ? 'Standort' : 'Viewpoint'}">${VIEWS[s.id].map((v, i) => `<button class="alt" style="flex:none" id="spot${i}" data-v="${i}" aria-pressed="${i === view}">${v[0][lang]}</button>`).join('')}</div><p>${s.t[lang]}</p>${links(s.s)}<div class="row"><button id="prev" ${step ? '' : 'disabled'}>${T('prev')}</button><button id="next">${step < STEPS.length - 1 ? T('next') : T('back')}</button></div>`; }
   else if (sel) { const b = B.find(b => b.id === sel), can = b.inside && year() === 1985 || b.inside === 'mill' && b.id === 'engine' && year() >= 1912; h = `<p class="meta">${span(b)}</p><h2>${nm(b)}</h2>${today(b) ? `<p>${b.now.t[lang]}</p>${b.now.same ? '' : `<p class="lead">${T('before')}: ${b.n[lang]}</p>`}` : ''}<p>${b.t[lang]}</p><p class="cert"><i class="k${b.cert}"></i>${T(b.cert)}</p>${links(today(b) ? [...new Set([...b.now.s, ...b.s])] : b.s)}<div class="row">${can ? `<button id="look">${T('inside')}</button>` : ''}<button id="shut">${T('close')}</button></div>`; }
   else { const e = ERAS[era]; h = `<h2 class="big">${e.fig[lang]}</h2><p class="lead">${e.figl[lang]}</p><p>${e.t[lang]}</p>${links(e.s)}<div class="row"><button id="tStart">${TT.start[lang]}</button>${PHOTOS.some(p => p.era === era) ? `<button id="photo">${T('photo')}</button>` : ''}</div><p class="meta hint">${T('hint')}</p>`; }
   p.innerHTML = h; p.scrollTop = 0;
   $('labels').hidden = false; // widths can only be measured while shown
-  $('labels').innerHTML = B.filter(b => shown(b) && (stop < 0 || b.id === TOUR[stop].b)).map(b => `<button class="tag" data-id="${b.id}" ${b.id === sel ? 'aria-pressed="true"' : ''}>${nm(b).split(',')[0]}</button>`).join('');
+  $('labels').innerHTML = B.filter(b => shown(b) && (stop < 0 || b.id === trail[stop].b)).map(b => `<button class="tag" data-id="${b.id}" ${b.id === sel ? 'aria-pressed="true"' : ''}>${(trail[stop]?.name?.[lang] || nm(b)).split(',')[0]}</button>`).join('');
   tags = [...$('labels').children].map(el => ({ el, b: B.find(b => b.id === el.dataset.id), w: 0 })); tags.forEach(t => { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; }); size();
 }
 let tags = [];
-const hash = h => { try { history.replaceState(null, '', '#' + h); } catch {} };
+const hash = h => { try { history.replaceState(null, '', '#' + h); } catch {} dispatchEvent(new Event('subject')); };
 function setEra(i, ms) { if (endShot()) ms = 0; if (stop >= 0) sel = null; era = i; step = stop = -1; inside = null; if (sel && !alive(B.find(b => b.id === sel))) sel = null; apply(); ui(); hash('y' + year()); if (ms !== undefined) overview(ms); }
 function setStep(i, ms) { if (endShot()) ms = 0; sel = null; stop = -1; if (i < 0 || i >= STEPS.length) { setEra(5, 1200); return; } era = 5; step = i; view = 0; enter(STEPS[i].id); apply(); ui(); hash('step-' + (i + 1)); if (ms === 0) arrive(); }
-// Guided tour (tour.js): a stop shows a year and either a view of the site or the inside of a hall.
+// Guided tours (tour.js, railway.js): a stop shows a year and either a view of the site or the inside of a hall.
 function setStop(i, ms = 1800) {
-  if (endShot()) ms = 0; if (i >= TOUR.length) { setEra(TOUR[TOUR.length - 1].era, 1200); return; }
-  const s = TOUR[i]; stop = i; era = s.era; step = -1; sel = s.b || null; certain = false; inside = null;
+  if (endShot()) ms = 0; if (i >= trail.length) { setEra(trail[trail.length - 1].era, 1200); return; }
+  const s = trail[i]; stop = i; era = s.era; step = -1; sel = s.b || null; certain = false; inside = null;
   if (s.step) enter(s.step, s.step === 'vessel' ? 3 : 0); else { const [x, y, z, dir, dist] = s.view; era > 3 ? light(190, -270, 620) : light(150, -150, 470); goto(x, y, z, dir, dist, ms); }
-  apply(); ui(); hash('tour-' + (i + 1)); if (!ms) arrive();
+  apply(); ui(); if (s.cue) moving.cue(s.cue); hash((trail === TOUR ? 'tour-' : 'railway-') + (i + 1)); if (!ms) arrive();
 }
 function select(id) { sel = id; ui(); if (id) { const b = B.find(b => b.id === id); const c = halls[id].position; goto(c.x, c.y + (b.lift || 0) + b.wdh[2] / 2, c.z, [-.5, .6, .9], Math.max(110, b.wdh[0] * 1.9)); } }
-function route(ms) { if (location.hash === '#harz') { setEra(6, 0); harz(ms); return; } const h = location.hash.slice(1), e = ERAS.findIndex(e => 'y' + e.y === h), s = /^step-([1-9])$/.exec(h), p = PHOTOS.find(p => 'photo-' + p.y === h), g = /^tour-(\d+)$/.exec(h); if (g && TOUR[g[1] - 1]) setStop(g[1] - 1, ms); else if (p) setShot(p); else if (s && STEPS[s[1] - 1]) setStep(s[1] - 1, ms); else setEra(e < 0 ? 5 : e, ms); }
+function route(ms) { if (location.hash === '#harz') { setEra(6, 0); harz(ms); return; } const h = location.hash.slice(1), e = ERAS.findIndex(e => 'y' + e.y === h), s = /^step-([1-9])$/.exec(h), p = PHOTOS.find(p => 'photo-' + p.y === h), g = /^(tour|railway)-?(\d*)$/.exec(h), n = g ? (g[2] || 1) - 1 : 0; trail = g?.[1] === 'railway' ? RAILWAY : TOUR; if (g && trail[n]) setStop(n, ms); else if (p) setShot(p); else if (s && STEPS[s[1] - 1]) setStep(s[1] - 1, ms); else setEra(e < 0 ? 5 : e, ms); }
 
 $('eras').onclick = e => { const i = e.target.dataset.i; if (i !== undefined) { const small = +i < 2 || era < 2; setEra(+i, small || inside ? 1200 : undefined); $('era' + i).focus(); } };
-$('tWorks').onclick = () => { sel = null; setEra(era, 1000); }; $('tProd').onclick = () => setStep(0); $('tTour').onclick = () => setStop(0);
+$('tWorks').onclick = () => { sel = null; setEra(era, 1000); }; $('tProd').onclick = () => setStep(0); $('tTour').onclick = () => { trail = TOUR; setStop(0); };
 $('cert').onclick = () => { certain = !certain; if (certain && inside) setEra(era, 1000); else { apply(); ui(); } };
 $('lab').onclick = () => { labelsOn = !labelsOn; land.year(year(), !inside, labelsOn && !shot); ui(); };
-$('panel').onclick = e => { const id = e.target.id; if (id === 'tStart') { setStop(0); $('panel').focus(); } else if (id === 'tNext' || id === 'tPrev') { setStop(stop + (id === 'tNext' ? 1 : -1)); ($(id)?.disabled ? $('panel') : $(id) || $('panel')).focus(); } else if (e.target.dataset.v) { view = +e.target.dataset.v; enter(STEPS[step].id, view); ui(); $(id).focus(); } else if (id === 'next') setStep(step + 1); else if (id === 'prev') setStep(step - 1); else if (id === 'shut') { sel = null; ui(); overview(900); } else if (id === 'photo') setShot(PHOTOS.find(p => p.era === era)); else if (e.target.dataset.y) setShot(PHOTOS.find(p => p.y === +e.target.dataset.y)); else if (id === 'mFade' || id === 'mWipe') { wipe = id === 'mWipe'; ui(); blend(); } else if (id === 'look') { const k = STEPS.findIndex(s => s.b === sel); setStep(k); } if (id === 'next' || id === 'prev') ($(id) || $('panel')).focus?.(); };
+$('panel').onclick = e => { const id = e.target.id; if (id === 'tStart') { trail = TOUR; setStop(0); $('panel').focus(); } else if (id === 'tNext' || id === 'tPrev') { setStop(stop + (id === 'tNext' ? 1 : -1)); ($(id)?.disabled ? $('panel') : $(id) || $('panel')).focus(); } else if (e.target.dataset.v) { view = +e.target.dataset.v; enter(STEPS[step].id, view); ui(); $(id).focus(); } else if (id === 'next') setStep(step + 1); else if (id === 'prev') setStep(step - 1); else if (id === 'shut') { sel = null; ui(); overview(900); } else if (id === 'photo') setShot(PHOTOS.find(p => p.era === era)); else if (e.target.dataset.y) setShot(PHOTOS.find(p => p.y === +e.target.dataset.y)); else if (id === 'mFade' || id === 'mWipe') { wipe = id === 'mWipe'; ui(); blend(); } else if (id === 'look') { const k = STEPS.findIndex(s => s.b === sel); setStep(k); } if (id === 'next' || id === 'prev') ($(id) || $('panel')).focus?.(); };
 $('panel').oninput = e => { if (e.target.id === 'mix') { mix = +e.target.value; blend(); } };
 $('tPhoto').onclick = () => setShot(PHOTOS.find(p => p.era === era) || PHOTOS[1]);
 $('labels').onclick = e => { if (e.target.dataset.id && !shot && stop < 0) select(e.target.dataset.id); };
@@ -208,7 +210,7 @@ function animate(clock) {
   if (halls.forge.visible) halls.forge.userData.spin(clock); if (life.root.visible) life.update(clock);
   if (smoke.visible) smoke.children.forEach(s => { if (!s.visible) return; const u = s.userData, a = (u.i + (clock * .22 + u.o) % 1) / 7, k = 5 + a * 26; s.position.set(u.x - a * a * 95 - a * 12, u.y + 3 + a * 34, u.z + a * 14 * Math.sin(u.o * 9)); s.scale.set(k, k, 1); });
 }
-// The ironworks as a focus point of the general view (main.js). Its addresses: #ehw, #y1912, #tour-1, #step-1, #photo-1930, #harz.
+// The ironworks as a focus point of the general view (main.js). Its addresses: #ehw, #y1912, #tour-1, #step-1, #photo-1930, #harz. The railway tour uses it too: #railway, #railway-2.
 export default {
   live: true, frame: animate, place, size: fit, theme,
   show(h, ms) { scene.visible = true; theme(W.night); route(ms); if (era < 2 && !ms) overview(0); },
