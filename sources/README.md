@@ -69,7 +69,7 @@ State agency LHW. Its servers refuse cloud computers as well. Terms are at gld.l
 |---|---|---|
 | OpenStreetMap via Overture Maps (theme base, type land_use) | Outlines of the nature reserves Bodetal, "Teufelsmauer und Bode nordöstlich Thale" and others | ODbL 1.0 |
 | [Regionalverband Harz, Natura-Tipp 4](https://harzregion.de/files/rvh/content/download/natur_erleben/natura-tipp/NATURA_Tipp_4_Bodetal_und_Laubwaelder_des_Harzrandes_bei_Thale.pdf) | Natura 2000 area DE 4231-303, 5,776 ha: forest types and species | Facts only |
-| State protected areas ([metadata](https://gdk.gdi-de.org/geonetwork/srv/api/records/30BC0527-D4BF-4B35-83CC-5070FC995022)) | Official outlines | dl-de/by-2-0; not fetched, the federal and state servers refuse the cloud |
+| State protected areas ([metadata](https://gdk.gdi-de.org/geonetwork/srv/api/records/30BC0527-D4BF-4B35-83CC-5070FC995022)) | Official outlines; around Thale (10.85 to 11.20 E, 51.66 to 51.83 N) 18 nature reserves, 18 habitat areas, 2 bird areas, 4 landscape protection areas, no national park or biosphere reserve | The [record](https://metaver.de/trefferanzeige?docuuid=30BC0527-D4BF-4B35-83CC-5070FC995022) says dl-de/by-2-0, credit Landesamt für Umweltschutz Sachsen-Anhalt; the service itself says all rights reserved. Fetched from an ordinary computer, but not published here until that is clear |
 
 ## Places and companies
 
