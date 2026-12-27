@@ -1,20 +1,40 @@
 # Focus points
 
-The page opens on Thale today. Each subject is a focus point that is opened from there.
+The page opens on a rotation of the main subjects, which are also in the header. The map (`#map`) shows every place.
 
 | File in `ehw/site/` | Role |
 |---|---|
 | `main.js` | Start, addresses, language, Sources window |
 | `world.js` | The shared renderer, camera, light, sky, landscape and drawing loop |
 | `trees.js` | All trees: real shapes near the camera, flat pictures further away. `forest([[x, z, height, kind, crown width], …], ground)` also takes single measured trees |
+| `ground.js` | The painted ground of the land: rock, scree, forest floor, grass, fields, blended in the shader by slope and land cover. `painted(material, far)` gives it to any land mesh |
+| `areas.js`, `areas/` | The villages: simple houses from afar, finer land and measured roofs in squares of 3.2 km that load near the camera and are dropped again |
+| `villages.js` | The villages as places on the map |
 | `focus.js` | The list of focus points |
 | `thale.js` | The general view, and the panel for places in the landscape |
-| `buildings.js` | The buildings, shared by the general view and the ironworks |
+| `start.js`, `start.css` | The start page with the rotating slides, and the subjects in the header |
+| `thale.js` | The map with all places, and the panel for places in the landscape |
+| `buildings.js` | The buildings, shared by the map and the ironworks |
 | `app.js` | The ironworks, loaded only when opened |
 
 ## Add a place in the landscape
 
-Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in English and German, sources (`s`) and a line on what is real in the model (`real`). Nothing else is needed.
+Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in English and German, sources (`s`) and a line on what is real in the model (`real`). Nothing else is needed. A village of the town also gets `village: true`, and the map lists it in a group of its own.
+
+## Make it a main subject
+
+An entry with `slide` appears in the header and in the rotation. Use it for the few big subjects only; everything else belongs on the map.
+
+| Field in `slide` | Meaning |
+|---|---|
+| `h` | Headline, if it differs from the name `n` |
+| `k`, `kl` | Key figure and what it counts, for example `6,500` and `people worked here in the 1980s`. It needs a source, as everywhere. For the companies the number is counted from their data |
+| `t` | One sentence |
+| `g` | Key graphic: the name of a function in `GRAPHICS` in `start.js` that returns an SVG. Draw it from the data of the model |
+| `view`, `tall`, `wide` | Camera behind the slide, the same for upright phones, and the metres around it that get shadows |
+| `years` | Pictures instead of the live scene, one per year. Those of the ironworks come from `ehw/tools/start-pictures/render.cjs`; run it again when the works model changes |
+
+The view behind a slide is the town of today. A subject with its own 3D content only loads when it is opened.
 
 ## Add a subject with its own content
 
@@ -25,6 +45,14 @@ Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in E
 
 ## Colours
 
-Use the names in `colors.css` for everything on the page: `--brand` for buttons and labels, `--accent` for what is selected, `--card`, `--ink`, `--soft` and `--line` for panels. They are green and white, based on the town's website. Add no other interface colours. Map and chart colours that carry meaning, such as water depth, are free, but check them in light and dark mode.
+Use the names in `colors.css` for everything on the page: `--brand` for buttons and labels, `--accent` for what is selected, `--card`, `--ink`, `--soft` and `--line` for panels. The town's bright green comes first, white second. White text on `--brand` needs `text-shadow: var(--edge)`, bold type and at least 16 px; smaller text goes dark on white. `--accent` is white, so give it an outline in `--brand`. Add no other interface colours. Map and chart colours that carry meaning, such as water depth, are free, but check them in light and dark mode.
 
 Only list a focus point once it has real content.
+
+## Add something that moves in the landscape
+
+`motion.js` drives the lifts (`lifts.js`), the train (`train.js`) and the river (`river.js`). They move only while they are near and in the picture, and not when the device asks for reduced motion. To add one, write a module that returns `{ g, year(y, open), movers() }` and list it there; the comment at the top of `motion.js` says what a mover needs. Do not set `live` for it.
+
+## Phones
+
+Most visitors use a phone. All phone styles are in `phone.css`, and `phone.js` tells the code which layout applies: `small()` is any phone, `side()` means that the panel stands beside the model (desktop, or a phone held sideways). Names on the model use the class `tag`, which is small on phones but keeps a 40 px touch area. A new panel gets the fold button by adding its id to `folding()` in `main.js`. Check 360 × 640, 393 × 727 and 780 × 330 in both languages.

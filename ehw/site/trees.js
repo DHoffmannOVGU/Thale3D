@@ -3,6 +3,7 @@
 //
 // forest([[x, z, height, kind, crown width], …], ground) returns a group. Metres; crown width may be left out; kind is a key of KINDS.
 // Single measured trees can be passed in the same way. Shapes and colours are drawn by hand for each kind, not taken from real trees.
+import { small as phone } from './phone.js';
 import * as THREE from './vendor/three.js';
 
 // wide: crown width as a share of the height; leaf, bark: colours; tile: picture in the leaf sheet
@@ -13,7 +14,7 @@ export const KINDS = {
   spruce: { id: 3, wide: .36, base: .05, leaf: 0x3d5a35, bark: 0x5f4a38, tile: 3 },
 };
 const NAMES = Object.keys(KINDS), SHAPES = 3, TILTS = 5, COLS = NAMES.length * SHAPES, HALF = .62; // pictures per kind; camera heights 0 to 90 degrees; half a picture in tree heights
-const small = innerWidth < 760, CELL = small ? 128 : 192, MOST = small ? 80 : 260, REACH = small ? 80 : 130; // near trees: at most so many, up to so far
+const small = phone(), CELL = small ? 128 : 192, MOST = small ? 80 : 260, REACH = small ? 80 : 130; // near trees: at most so many, up to so far
 const rng = s => () => { s = s * 16807 % 2147483647; return s / 2147483647; };
 
 // Leaf sheet, drawn once: three broadleaf clusters, a spruce branch and plain bark. Grey values only, the colour comes from the tree.
@@ -130,6 +131,8 @@ export function plant(ren) {
 }
 
 const quad = new THREE.PlaneGeometry(2, 2), blocks = [], dark = new THREE.Color();
+// Takes a forest away again and frees its memory
+export function fell(g) { g.removeFromParent(); g.traverse(o => { const i = blocks.indexOf(o); if (i < 0) return; blocks.splice(i, 1); const q = o.geometry; for (const n of ['position', 'normal', 'uv']) q.deleteAttribute(n); q.setIndex(null); q.dispose(); }); } // the shared card stays
 export function forest(list, ground, { size = 800, shadow = true, seed = 7 } = {}) {
   const g = new THREE.Group(), rn = rng(seed), cells = new Map(); for (const t of list) { const k = Math.floor(t[0] / size) + ',' + Math.floor(t[1] / size); cells.get(k)?.push(t) ?? cells.set(k, [t]); }
   for (const l of cells.values()) {
