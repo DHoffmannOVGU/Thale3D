@@ -1,5 +1,7 @@
 """Step 2: reads area, slope and direction of every roof face from the state survey's 3D buildings (LoD2 CityGML, DATA/lod2/*.gz).
 
+python lod2.py addresses    writes DATA/addresses.pkl instead: street and house number of every building that has them
+
 Source: (c) GeoBasis-DE / LVermGeo ST, dl-de/by-2-0.
 """
 import os
@@ -37,6 +39,17 @@ def one(f):
                     faces.append((A,np.degrees(np.arccos(n[2]/A)),np.degrees(np.arctan2(n[0],n[1]))%360,rings))
         out.append(dict(id=b.get(G+'id'),key=key,fn=fu,rt=rt,h=h,ground=ground,faces=faces)); b.clear()
     return out
+X='{urn:oasis:names:tc:ciq:xsdschema:xAL:2.0}'
+def address(f):
+    out={}
+    for ev,b in etree.iterparse(gzip.open(f),tag=B+'Building'):
+        street,number=(next((x.text.strip() for x in b.iter(X+k) if x.text),'') for k in('ThoroughfareName','ThoroughfareNumber'))
+        if street and number: out[b.get(G+'id')]=(street,number)
+        b.clear()
+    return out
+if __name__=='__main__' and sys.argv[1:]==['addresses']:
+    with Pool(4) as p: A={k:v for d in p.map(address,sorted(glob.glob(DATA+'lod2/*.gz')),chunksize=1) for k,v in d.items()}
+    pickle.dump(A,open(DATA+'addresses.pkl','wb')); print(len(A),'addresses'); sys.exit()
 if __name__=='__main__':
     with Pool(4) as p: R=sum(p.map(one,sorted(glob.glob(DATA+'lod2/*.gz')),chunksize=1),[])
     d={}; 

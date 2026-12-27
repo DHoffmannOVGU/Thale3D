@@ -1,10 +1,11 @@
 """Step 6: data for the focus point "Solar and wind" on the page.
 
 python page.py roofs        ehw/site/energy/<column>_<row>.js: houses with their roofs and what each roof could yield
+python page.py addresses    ehw/site/energy/addresses.js: street and house number for the search, needs lod2.py addresses
 python page.py numbers      ehw/site/energy/numbers.js: need against supply for every setting of the panel, and the sums
 
 The squares of 3.2 km are the same as in ehw/site/areas/. The page fetches them only near the camera.
-Roof yields are estimates from the shape of the roof. Which house already has panels is not written, nor any owner.
+Roof yields are estimates from the shape of the roof. Which house already has panels is not written, nor any owner; sums by street and district come from left.py.
 python page.py hours        ehw/site/energy/year.js: one measured year, hour by hour, for the simulation
 """
 import base64
@@ -12,6 +13,7 @@ import json
 import math
 import os
 import pickle
+import re
 import sys
 import zlib
 from collections import defaultdict
@@ -49,32 +51,41 @@ def simple(p):
     return p[keep] if keep.sum() >= 3 else p
 
 
-def roofs():
+def houses():
+    """Every house on the page: number in roofs.pkl, roof, faces, square, place in the square, position in the frame of the page."""
     from pyproj import Transformer
-    from roofs import ground
 
     lonlat = Transformer.from_crs(25832, 4326, always_xy=True)
+
+    def frame(p):
+        lon, lat = lonlat.transform(p[..., 0], p[..., 1])
+        e, n = (np.asarray(lon) - LON) * KX, (np.asarray(lat) - LAT) * KY
+        return e * C + n * S, e * S - n * C
+
+    count = defaultdict(int)
+    for number, roof in enumerate(load("roofs.pkl")):
+        faces = [(k, simple(f[3][0][:-1])) for k, f in enumerate(roof["faces"])]
+        if not faces or not roof["key"].startswith("15085330") or sum(f[0] for f in roof["faces"]) < 15:
+            continue
+        middle = np.concatenate([p for _, p in faces]).mean(0)
+        x, z = (float(v) for v in frame(middle))
+        square = math.floor(x / SQUARE), math.floor(z / SQUARE)
+        yield number, roof, faces, middle, square, count[square], x, z, frame
+        count[square] += 1
+
+
+def roofs():
+    from roofs import ground
+
     power, energy = defaultdict(float), defaultdict(float)
     measured = {(x[0], x[1], x[4]): x for x in load("sol_dom.pkl")}
     for x in load("sol_lod2.pkl"):
         x = measured.get((x[0], x[1], x[4]), x)
         power[x[0], x[1]] += x[2]
         energy[x[0], x[1]] += x[2] * x[5]
-    squares, houses = defaultdict(list), 0
-    for number, roof in enumerate(load("roofs.pkl")):
-        faces = [(k, simple(f[3][0][:-1])) for k, f in enumerate(roof["faces"])]
-        if not faces or not roof["key"].startswith("15085330") or sum(f[0] for f in roof["faces"]) < 15:
-            continue
-        middle = np.concatenate([p for _, p in faces]).mean(0)
+    squares, total = defaultdict(list), 0
+    for number, roof, faces, middle, (column, row), _, x, z, frame in houses():
         base = float(ground(np.array([middle[0]]), np.array([middle[1]]))[0])
-
-        def frame(p):
-            lon, lat = lonlat.transform(p[..., 0], p[..., 1])
-            e, n = (np.asarray(lon) - LON) * KX, (np.asarray(lat) - LAT) * KY
-            return e * C + n * S, e * S - n * C
-
-        x, z = (float(v) for v in frame(middle))
-        column, row = math.floor(x / SQUARE), math.floor(z / SQUARE)
         x, z = (round((v - o * SQUARE) * 10) / 10 + o * SQUARE for v, o in ((x, column), (z, row)))
         out = [round((x - column * SQUARE) * 10), round((z - row * SQUARE) * 10), len(faces)]
         for k, p in faces:
@@ -84,14 +95,14 @@ def roofs():
             for a, b, h in zip(fx, fz, p[:, 2]):
                 out += [round((a - x) * 10), round((b - z) * 10), round((h - base) * 10)]
         squares[column, row].append(out)
-        houses += 1
+        total += 1
     for (column, row), rows in squares.items():
         flat = np.array([v for r in rows for v in r])
         assert abs(flat).max() < 32768
         text = base64.b64encode(zlib.compress(flat.astype("<i2").tobytes(), 9)).decode()
         write(f"{column}_{row}.js", CREDIT + f"export default '{text}';\n")
     write("squares.js", "// Written by page.py: the squares that have houses\nexport default " + json.dumps([f"{c}_{r}" for c, r in sorted(squares)]) + ";\n")
-    print(houses, "houses in", len(squares), "squares")
+    print(total, "houses in", len(squares), "squares")
 
 
 def numbers():
@@ -126,6 +137,21 @@ def numbers():
     print(json.dumps(out))
 
 
+def addresses():
+    """Street: number, square and place of the house in it, position in metres."""
+    from collections import Counter
+
+    known, streets = load("addresses.pkl"), defaultdict(list)
+    for number, roof, _, _, (column, row), place, x, z, _ in houses():
+        if roof["id"] in known:
+            street, house = known[roof["id"]]
+            streets[street].append((int(re.match(r"\d+", house)[0]), house, f"{house},{column}_{row},{place},{x:.0f},{z:.0f}"))
+    assert max(Counter((s, a[1]) for s, v in streets.items() for a in v).values()) == 1
+    text = {s: ";".join(a[2] for a in sorted(streets[s])) for s in sorted(streets)}
+    write("addresses.js", CREDIT + "// house number, square, place in the square, x, z\nexport default " + json.dumps(text, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    print(sum(map(len, streets.values())), "addresses in", len(streets), "streets")
+
+
 def hours():
     """One measured year for the simulation: the one whose sun and wind come closest to the average of 2010 to 2021, among the years with less than a day of gaps."""
     import pandas as pd
@@ -153,4 +179,4 @@ def hours():
 
 
 if __name__ == "__main__":
-    {"roofs": roofs, "numbers": numbers, "hours": hours}[sys.argv[1]]()
+    {"roofs": roofs, "addresses": addresses, "numbers": numbers, "hours": hours}[sys.argv[1]]()
