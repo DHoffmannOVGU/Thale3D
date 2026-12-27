@@ -15,7 +15,7 @@ import { gates } from './gates.js';
 export function motion(land, changed) {
   const small = mini(), line = train(), figures = myths(changed), parts = [lifts(), line, gates(line, small.traffic), wild(), small, figures, hydro()], g = new THREE.Group(), frustum = new THREE.Frustum(), m = new THREE.Matrix4(); parts.forEach(p => g.add(p.g)); small.traffic.train = line; let time = 0;
   const seen = (cam, u) => (u.balls || [u.ball]).some(b => b.center.distanceTo(cam.position) - b.radius < u.reach && frustum.intersectsSphere(b)), look = cam => { cam.updateMatrixWorld(); frustum.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); };
-  const rest = [() => { const p = river(land); parts.push(p); g.add(p.g); p.year(...last); }]; let last = [2026, true]; // the river takes long to build, so world.js does it after the first picture
+  const rest = [function* () { const p = yield* river(land); parts.push(p); g.add(p.g); p.year(...last); }]; let last = [2026, true]; // the river takes long to build, so world.js does it after the first picture
   return { g, rest, small, cue: k => parts.forEach(p => p.cue?.(k)), year: (y, open) => { last = [y, open]; parts.forEach(p => p.year(y, open)); },
     // true if something that moves is in view
     near(cam) { if (!g.visible) return false; parts.forEach(p => p.approach?.(cam)); look(cam); return parts.some(p => p.movers().some(o => seen(cam, o.userData))); },

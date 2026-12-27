@@ -125,7 +125,7 @@ const v = V();
 export default {
   get live() { return shown && !document.hidden && (travelling() && !busy() || flight < 1 || grows || Math.abs(lean) > .002); },
   show(h, ms) {
-    const first = !base; shown = true; cur = 0; year = 2026; free = false; base = today(true, first && !ms ? later : undefined); if (first && !ms) land.quick().forEach(later); outside(); land.year(2026, true, true); land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); ctl.enabled = true; draw();
+    const first = !base; shown = true; cur = 0; year = 2026; free = false; base = today(true, first && !ms ? later : undefined); if (first && !ms) land.quick().forEach(f => later(f, true)); outside(); land.year(2026, true, true); land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); ctl.enabled = true; draw();
     turn(0, ms ? undefined : 0); if (first && !ms && !still) { opening = true; now.az -= .55; now.d *= 1.5; now.el += .12; } camera(0); fill(); clearInterval(tick); before = performance.now(); tick = setInterval(clock, 100); resume(ms);
   },
   hide() { shown = false; roam(false); if (sharp) { ren.setPixelRatio(sharp); sharp = 0; } clearInterval(tick); setYear(2026, true); for (const k in shows) { shows[k].k = 0; shows[k].g.visible = false; } land.tags.children.forEach(s => { s.visible = true; }); today(false); },

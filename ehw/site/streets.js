@@ -65,7 +65,7 @@ export function streets(wide) {
       const t0 = performance.now();
       if (job) { if (!land(busy)) { job = busy = null; return false; } let r; do r = actual(() => job.next()); while (!r.done && performance.now() - t0 < SPARE); if (r.done) { live.set(busy, { g: r.value, used: t0 }); g.add(settle(r.value, true, UP - .1)); job = busy = null; show(); return true; } return false; }
       if (fresh) { fresh = false; return true; } if (busy || t0 < look || !open || now < 1912) return false; look = t0 + 300; for (const k of [...live.keys()]) if (!land(k)) { drop(k); fresh = true; }
-      const p = cam.position, high = p.y - ground(p.x, p.z); if (high > HIGH) return fresh; const far = p.distanceTo(target), at = far < 2600 ? target : p;
+      const p = cam.position, high = p.y - ground(p.x, p.z), far = p.distanceTo(target); if (high > HIGH && far > HIGH * 2) return fresh; const at = far < 2600 ? target : p;
       const want = SQUARES.map(k => { const [i, j] = k.split('_').map(Number), gap = q => Math.hypot(Math.max(0, Math.abs(q.x - (i + .5) * T) - T / 2), Math.max(0, Math.abs(q.z - (j + .5) * T) - T / 2)); return [Math.min(gap(p), gap(at)), k]; }).filter(([d, k]) => d < REACH && land(k)).sort((a, b) => a[0] - b[0]).slice(0, KEEP);
       for (const [, k] of want) if (live.has(k)) live.get(k).used = t0; const next = want.find(([, k]) => !live.has(k) && !(failed.get(k) > t0));
       if (next) { if (live.size >= KEEP) drop([...live].sort((a, b) => a[1].used - b[1].used)[0][0]); load(next[1]); } return fresh;

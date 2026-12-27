@@ -4,6 +4,7 @@
 - Work on your own branch and open a pull request into `main`. Run `node scripts/check.mjs` first, and look at the page in a browser.
 - The published page is a copy of `ehw/site/`. Change the repository first, then publish the changed files from `main`. Never edit only the published page.
 - The page opens on the open 3D map with the main places and one teaser for each use case (History, Legends, Businesses, Towns, Stay & eat, Trails, Energy, Nature, Animals), which are also in the header; `groups.js` says what belongs where. The map (`#map`) shows all places. New subjects and places are focus points: see `docs/focus-points.md`. Keep the start light, since most visitors use a phone, and keep existing addresses such as `#tour-1` working.
+- After adding or renaming a script that others import, run `node scripts/preload.mjs`; it lists the files a browser fetches ahead. Long building work in `world.js` goes in steps (`later`, or a `function*`), and what loads near the camera depends on its distance to the point looked at, not on its height.
 - Large data: follow `docs/data.md`.
 - Keep facts honest: mark what is documented, estimated or assumed. The 1944 view shows no people on purpose, because the sources say too little about the forced labourers.
 - Interface colours come from `ehw/site/colors.css` only. Do not use the coat of arms, logo or typeface of the town.

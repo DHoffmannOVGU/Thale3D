@@ -84,7 +84,7 @@ async function mesh(p, m) {
 const picture = async s => { const i = new Image(); i.src = 'data:image/jpeg;base64,' + s; await i.decode(); const t = new THREE.Texture(i); t.flipY = false; t.anisotropy = small() ? 2 : 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return t; };
 const far = await Promise.all(FAR.map(p => mesh(p, rocky)));
 
-// field: the mesh of the ground square, first without holes. Returns a group; step(cam) loads the fine rocks once the camera is near.
+// field: the mesh of the ground square, first without holes. Returns a group; step(cam, wait) loads the fine rocks once the camera is near; wait: not yet, more important things are on their way.
 export function wall(field, ground, cover) {
   const g = new THREE.Group(), fine = new THREE.Group(), coarse = new THREE.Group(); g.name = 'teufelsmauer'; earth(field.material); g.add(field, coarse); coarse.add(...far); let state = 0;
   async function load() {
@@ -98,7 +98,7 @@ export function wall(field, ground, cover) {
   const wood = []; let r = 77; const rn = () => (r = r * 16807 % 2147483647) / 2147483647; for (let x = box.x0 + 6; x < box.x1; x += 17) for (let z = box.z0 + 6; z < box.z1; z += 17) { const X = x + rn() * 11, Z = z + rn() * 11, q = rn(), s = .7 + rn() * .5; if (inWall(X, Z) && cover(X, Z) === 1 && !measured(X, Z)) wood.push([X, Z, 17 * s, q < .55 ? 'oak' : q < .85 ? 'beech' : 'birch', 13 * s]); }
   g.add(forest(wood, ground));
   g.rim = l => { const p = field.geometry.attributes.position; for (let i = 0; i < l.H.length; i++) p.setY(i, l.H[i]); p.needsUpdate = true; };
-  g.step = cam => { if (!state && Math.hypot(cam.position.x - WALL.cx - 200, cam.position.z - WALL.cz - 200) < NEAR) { state = 1; load().then(() => { g.fresh = true; }, () => { state = 0; }); } if (g.fresh) { g.fresh = false; return true; } return false; };
+  g.step = (cam, wait) => { if (!state && !wait && Math.hypot(cam.position.x - WALL.cx - 200, cam.position.y, cam.position.z - WALL.cz - 200) < NEAR) { state = 1; load().then(() => { g.fresh = true; }, () => { state = 0; }); } if (g.fresh) { g.fresh = false; return true; } return false; };
   g.load = load; return g;
 }
 // The three strips of the 20 cm survey, turned by 30 degrees: single trees are measured there
