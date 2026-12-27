@@ -62,7 +62,7 @@ export const group = (shape, list, folk = true) => { const o = crowd(shape, list
 
 /* ---------- figures, 1.75 m tall, looking along x ---------- */
 const SKIN = 0xd9a888, TROUSERS = 0x39424d;
-function body(k, { top = 1, legs = TROUSERS, skirt = 0, shirt = 0xffffff, shoe = 0x2a2523, hair = 4, long = false, arms = 1 } = {}) {
+export function body(k, { top = 1, legs = TROUSERS, skirt = 0, shirt = 0xffffff, shoe = 0x2a2523, hair = 4, long = false, arms = 1 } = {}) {
   const cloth = { role: top }; k.rod(shirt, .15, .2, .56, 0, 1.17, 0, { ...cloth, scale: [.78, 1, 1.12] }, 8).ball(shirt, .165, 0, 1.42, 0, { ...cloth, scale: [.75, .55, 1.25] });
   for (const s of [1, -1]) { const L = s > 0 ? 1 : 2, z = s * .1; if (!skirt || skirt < .7) k.rod(legs, .09, .075, .46, 0, .64, z, { limb: L }).rod(legs, .07, .055, .42, 0, .24, z, { limb: L + 4 }); k.box(shoe, .27, .08, .1, .05, .04, z, { limb: L + 4 }); k.rod(shirt, .06, .05, .32, 0, 1.24, s * .24, { role: arms, limb: L + 2 }, 5).rod(SKIN, .045, .038, .28, 0, .95, s * .245, { limb: L + 2 }, 5); }
   if (skirt) k.rod(shirt, .16, .17 + skirt * .28, skirt, 0, .98 - skirt / 2, 0, cloth, 10); else k.ball(legs, .17, 0, .9, 0, { scale: [.8, .6, 1.05] });

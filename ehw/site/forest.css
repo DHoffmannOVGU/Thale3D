@@ -5,13 +5,23 @@
 .wy{display:flex;gap:4px;margin:0 0 14px}.wy button{flex:1;padding:0;background:none;color:var(--ink);text-shadow:none;font:700 21px/1 "Barlow Condensed",Barlow,sans-serif;box-shadow:inset 0 0 0 1px var(--line)}.wy button[aria-pressed=true]{background:var(--brand);color:var(--on-brand);text-shadow:var(--edge);box-shadow:none}
 .wk{display:grid;gap:4px;margin:0 0 12px;font-size:15px}.wk span{display:flex;gap:8px;align-items:center}.wk .lost{border-radius:50%}
 .wy .soon:not([aria-pressed=true]){box-shadow:none;border:2px dashed var(--line)}#woods .proj{font-weight:700;margin:0 0 8px}
-.wv button{font-size:18px;min-height:40px}
+.years{gap:3px}.years button{min-width:0;font-size:17px}.wv button{font-size:18px;min-height:40px}
 @media(max-width:760px){
   #woods{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:44%;padding:12px 14px;font-size:15px;line-height:1.4}#woods h2{font-size:23px;margin:0 0 6px}#woods p{margin:0 0 8px}.wy{margin:0 0 8px}
   #woods .big{display:inline;font-size:27px}#woods .lead{display:inline;margin-left:6px}#woods .wt{margin-top:6px}.wk{font-size:14px}
 }
-@media(max-height:500px) and (orientation:landscape){#woods{left:8px;right:auto;top:8px;bottom:auto;width:min(290px,40%);max-height:calc(100% - 16px);padding:10px 14px;font-size:15px}#woods h2{font-size:23px}#woods .big{font-size:30px}.wy:not(.wv) button{font-size:18px}}
+@media(max-height:500px) and (orientation:landscape){#woods{left:8px;right:auto;top:8px;bottom:auto;width:min(290px,40%);max-height:calc(100% - 16px);padding:10px 14px;font-size:15px}#woods h2{font-size:23px}#woods .big{font-size:30px}.wy.years button{font-size:15px}}
 @media (max-width:760px),(max-height:500px) and (orientation:landscape){
   #woods .folder{display:grid;place-items:center;float:right;position:sticky;top:-10px;z-index:1;width:44px;height:36px;min-height:0;margin:-10px -12px -8px 4px;padding:0;background:var(--card);color:var(--ink);text-shadow:none}
   .fold #woods>:not(.folder,h2,.wy){display:none}.fold #woods .wy{margin:0}
 }
+/* The story in steps, forest-story.js */
+#woods .fback{padding:0;min-height:32px;margin:-6px 0 4px;background:none;color:var(--ink);text-shadow:none;font-weight:600;text-decoration:underline;text-decoration-color:var(--mark);text-underline-offset:4px}
+.fnav{position:sticky;top:-18px;z-index:2;display:flex;align-items:center;gap:8px;background:var(--card);margin:0;padding:8px 0}.fnav>span{flex:1;min-width:0;text-align:center;font-size:14px}.fnav>span>b{font-weight:600}
+#woods .fnav>button{min-height:44px;min-width:74px;padding:0 10px;font-size:15px;background:none;color:var(--ink);text-shadow:none;box-shadow:inset 0 0 0 1px var(--line)}#woods .fnav [data-go=next]:not(:disabled){font-weight:700;box-shadow:inset 0 0 0 3px var(--brand)}#woods .fnav button:disabled{opacity:.45}
+.fdots{display:flex;justify-content:center}#woods .fdots button{flex:0 1 18px;min-width:0;height:24px;min-height:24px;padding:0;background:none;display:grid;place-items:center}.fdots i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--soft)}.fdots [aria-current] i{background:var(--ink);box-shadow:none}
+#woods h3{font-size:16px;margin:4px 0 6px}#woods .fh{font:600 25px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:6px 0 8px}
+.fsvg{display:block;width:100%;margin:0 0 10px}.fpics{display:grid;gap:10px}.fpics figure{margin:0}.fpics img{display:block;width:100%;height:auto;border-radius:6px}.fpics figcaption{font-size:14px;margin-top:4px}#woods .fpics+.meta{margin-top:8px}
+.ftest{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px;font-size:15px}.ftest li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px}.ftest small{font-size:14px;color:var(--soft)}.fbar{position:relative;flex:0 0 100%;height:12px;border-radius:3px;background:var(--line)}.fbar i{display:block;height:100%;border-radius:3px}.fbar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+@media (max-width:760px),(max-height:500px) and (orientation:landscape){.fnav{top:-12px;margin-right:36px}#woods .fh{font-size:21px}.fold #woods>.fnav{display:flex!important}#woods.tale h2{display:none}.fold #woods.tale h2{display:block}}
+@media (max-height:500px) and (orientation:landscape){.fdots{display:none}#woods .fnav>button{min-width:64px}}

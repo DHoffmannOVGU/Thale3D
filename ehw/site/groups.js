@@ -10,7 +10,7 @@ import { MINI } from './mini-places.js';
 // years = the works grow through these years (years.js), yl = what the card says meanwhile, at, view, tall = camera, wide = metres around it that get shadows
 const DEF = [
   { id: 'history', n: ['History', 'Geschichte'], p: ['Choose a chapter, from the oldest to the youngest.', 'Wählen Sie ein Kapitel, vom ältesten zum jüngsten.'], at: [420, 330], view: [[-.62, .5, .72], 2500], tall: [[-.62, .6, .72], 2700],
-    list: [['sachsenwall', ['age unsure', 'Alter offen']], ['wendhusen-1', ['c. 825', 'um 825']], ['ehw', ['1686', '1686']], ['rosstrappe-1', ['1819', '1819']], ['hexentanzplatz-1', ['c. 1850', 'um 1850']], ['railway', ['1862', '1862']], ['bergtheater-1', ['1903', '1903']], ['flood-1925', ['1925', '1925']], ['war-end-1', ['1945', '1945']], ['seilbahn-1', ['1970', '1970']]], top: ['ehw', 'railway'],
+    list: [['sachsenwall', ['age unsure', 'Alter offen']], ['wendhusen-1', ['c. 825', 'um 825']], ['ehw', ['1686', '1686']], ['rosstrappe-1', ['1819', '1819']], ['hexentanzplatz-1', ['c. 1850', 'um 1850']], ['railway', ['1862', '1862']], ['bergtheater-1', ['1903', '1903']], ['central-theater-1', ['1911', '1911']], ['flood-1925', ['1925', '1925']], ['war-end-1', ['1945', '1945']], ['seilbahn-1', ['1970', '1970']]], top: ['ehw', 'railway'],
     slide: { at: [90, -140], k: ['1686', '1686'], kl: ['the ironworks begins', 'beginnt das Eisenhüttenwerk'], years: [1880, 1912, 1985, 2026], yl: ['the halls of this year in today’s town', 'die Hallen dieses Jahres in der heutigen Stadt'], view: [[-.5, .42, .9], 960] } },
   { id: 'tales', n: ['Legends', 'Sagen'], p: ['Old tales told where they are set, and the figures of Norse myth that stand in town.', 'Alte Sagen an ihren Orten und die Gestalten der nordischen Mythen, die in der Stadt stehen.'], at: [-300, 420], view: [[-.62, .5, .72], 3600], tall: [[-.62, .6, .72], 4600],
     list: ['legends', 'myths'], top: ['legends', 'myths'],
@@ -32,7 +32,7 @@ const DEF = [
   { id: 'wildlife', n: ['Animals', 'Tiere'], list: ['animals'], top: ['animals'],
     slide: { at: [-1530, 4280], k: ['13', '13'], kl: ['animals to walk, swim and fly along with', 'Tiere, die Sie begleiten können'], view: [[.6, .2, .9], 17], tall: [[.6, .24, .9], 15], wide: 60 } }, // at: the roe deer of animals-wild.js, which appear when the camera comes near; k: the list in animals.js
   // quiet: a page without a button in the header and without a teaser; the map and the page of the towns lead to it
-  { id: 'mini', quiet: true, n: ['Little scenes', 'Kleine Szenen'], p: ['All invented, for fun. One more scene is hidden. Can you find it?', 'Alles ausgedacht, zum Spaß. Eine Szene ist versteckt. Finden Sie sie?'], at: [420, 330], view: [[-.62, .5, .72], 2900], tall: [[-.62, .6, .72], 3300], list: MINI.map(f => f.id), top: [] }
+  { id: 'mini', quiet: true, n: ['Little scenes', 'Kleine Szenen'], p: ['All invented, for fun. Two more scenes are hidden. Can you find them?', 'Alles ausgedacht, zum Spaß. Zwei Szenen sind versteckt. Finden Sie sie?'], at: [420, 330], view: [[-.62, .5, .72], 2900], tall: [[-.62, .6, .72], 3300], list: MINI.map(f => f.id), top: [] }
 ];
 const find = id => FOCUS.find(f => f.id === id) || TOURS.find(f => f.go === id);
 const listed = new Set(DEF.flatMap(g => g.list.map(e => [e].flat()[0])));

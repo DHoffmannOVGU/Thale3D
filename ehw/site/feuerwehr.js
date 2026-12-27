@@ -16,7 +16,7 @@ const cab = (K, w, z, l, h) => { // z: its front
   K.box(RED, w, h - .55, l, 0, .55, z - l / 2).box(WHITE, w + .02, .2, l + .02, 0, 1.15, z - l / 2).box(DARK, w - .1, .3, .12, 0, .5, z + .02).box(0x2f63d8, w * .72, .2, .3, 0, h, z - .5);
   K.window([0, h - 1.35, z], [1, 0], [0, 1], w - .35, 1, { trim: null, deep: 0 }); for (const s of [-1, 1]) { K.window([s * w / 2, h - 1.3, z - l / 2], [0, 1], [s, 0], l - .5, .85, { trim: null, deep: 0 }); K.box(0xf6efcf, .4, .18, .06, s * (w / 2 - .35), .85, z + .03).box(DARK, .1, .5, .22, s * (w / 2 + .16), h - 1.2, z - .1); }
 };
-function engine(K) { // rescue and pumping vehicle, 8.4 m
+export function engine(K) { // rescue and pumping vehicle, 8.4 m
   const w = 2.5; K.box(DARK, 2.1, .4, 8, 0, .45, -.1); wheels(K, w, [2.6, -2.1]); cab(K, w, 4.2, 3.1, 3); K.box(RED, w, 2.35, 5.2, 0, .75, -1.6).box(WHITE, w + .02, .2, 5.22, 0, 1.15, -1.6);
   for (const s of [-1, 1]) for (const z of [-3.25, -1.6, .05]) K.box(0xb4babd, .06, 1.45, 1.4, s * w / 2, 1.4, z); K.box(0xb4babd, 1.9, 1.7, .06, 0, 1.15, -4.2); for (const s of [-.28, .28]) K.box(0xcdd2d5, .08, .1, 4.6, s - .5, 3.16, -1.7); for (let i = 0; i < 12; i++) K.box(0xcdd2d5, .56, .06, .06, -.5, 3.18, -3.8 + i * .39);
 }
@@ -75,8 +75,8 @@ export function feuerwehr() {
   // low wall towards the street, with the drive between its two parts; its height is assumed
   K.at(); for (const [a, b] of [[[967.6, -254.7], [982.8, -260.3]], [[991.2, -263.4], [1001.6, -267.2]]]) { const n = 3, p = i => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]; for (let i = 0; i < n; i++) { const q = p(i), r = p(i + 1), h = Math.max(ground(...q), ground(...r)); K.bar(0xb7afa0, [q[0], h - .2, q[1]], [r[0], h - .2, r[1]], .25, 2.1).bar(0x8d887d, [q[0], h + .9, q[1]], [r[0], h + .9, r[1]], .34, .1); } }
 
-  // an engine looking out of the open gate, the turntable ladder in front
-  { const p = spot(23.3, -3.1); K.at(p[0], y + .03, p[1], TURN); } engine(K); stand(20.2, 8.6, -14); ladder(K);
+  // the turntable ladder in front; the engine drives out of the open gate in mini-rescue.js
+  stand(18.4, 8.6, -14); ladder(K);
   const g = K.at().done(), flat = (c, P, up) => g.add(sheet(P, std(c, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), up, 3)); // forecourt down to the street and yard, from the aerial photo
   flat(0x9b9893, [[958, -267.2], [963.94, -272.1], [988.7, -292.4], [990.2, -291], [1001.6, -267], [991.2, -263.4], [994.6, -254.8], [983.6, -251], [982.6, -260.2], [968.4, -254.7]], .1);
   flat(0xa8a297, [[930.4, -303.6], [954.8, -309.2], [957.6, -323], [978.6, -326.6], [981, -314], [990, -300.6], [988.7, -292.4], [972.4, -312.2], [962, -303.6], [967.5, -296.6], [958, -291], [945, -289], [938, -286]], .08);

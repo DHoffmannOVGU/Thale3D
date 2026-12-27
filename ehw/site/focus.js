@@ -31,7 +31,7 @@ export const FOCUS = [
   { id: 'rain', at: toWorld(11.0337, 51.7425), up: 55, n: ['Rain and flood', 'Regen und Flut'], sub: ['Where water would run', 'Wohin das Wasser liefe'],
     load: () => import('./rain/view.js'), routes: /^(rain|flood-1925)$/, title: ['Rain and flood in Thale', 'Regen und Flut in Thale'] },
   { id: 'forest', at: toWorld(11.0118, 51.7262), up: 45, n: ['Forest change', 'Waldwandel'], sub: ['Tree by tree', 'Baum für Baum'],
-    load: () => import('./forest.js'), routes: /^forest(-\d{4}|-growth)?$/, title: 'Thale in 3D' },
+    load: () => import('./forest.js'), routes: /^forest(-\d{4}|-growth|-how(-\d)?)?$/, title: 'Thale in 3D' },
   { id: 'bodetal', at: toWorld(11.0212, 51.7347), up: 40, view: [[.72, .52, -.5], 1250], n: ['Bode gorge', 'Bodetal'], sub: ['Granite ravine', 'Schlucht im Granit'], k: ['about 280 m deep', 'rund 280 m tief'],
     t: ['The Bode has cut deep into the hard Ramberg granite. The gorge runs about 10 km from Treseburg to Thale and is deepest here, where the river leaves the Harz. It has been a nature reserve since 1937. Sessile oak is the most common tree, and yew grows here too.',
         'Die Bode hat sich tief in den harten Ramberg-Granit eingeschnitten. Die Schlucht zieht sich rund 10 km von Treseburg bis Thale und ist hier am tiefsten, wo der Fluss den Harz verlässt. Seit 1937 ist sie Naturschutzgebiet. Am häufigsten wächst die Traubeneiche, auch Eiben kommen vor.'], s: ['wbode', 'natura'],
@@ -78,7 +78,7 @@ export const FOCUS = [
 ];
 
 // The map with all places (#map), the first stop of the start page. slide: see groups.js
-export const MAP = { id: 'map', at: [-420, 420], n: ['Thale and the Harz', 'Thale und der Harz'], slide: { k: [0, 1].map(() => String(FOCUS.filter(f => !f.load).length)), kl: ['places to discover', 'Orte zum Entdecken'], view: [[.62, .42, -.72], 3600], tall: [[.62, .5, -.72], 3300], wide: 1500 } };
+export const MAP = { id: 'map', at: [-420, 420], n: ['Thale and the Harz', 'Thale und der Harz'], slide: { k: [0, 1].map(() => String(FOCUS.filter(f => !f.load && !f.mini).length)), kl: ['places to discover', 'Orte zum Entdecken'], view: [[.62, .42, -.72], 3600], tall: [[.62, .5, -.72], 3300], wide: 1500 } };
 
 // Tours that belong to a place: its own address opens the place, these open the tour. A button there leads to it (field tour of the place).
 // go = its first stop, for the lists in groups.js
@@ -88,4 +88,5 @@ export const TOURS = [{ id: 'seilbahn', go: 'seilbahn-1', at: [-518, 862], up: 2
   { id: 'wendhusen', go: 'wendhusen-1', at: [1836, -303], up: 28, n: ['Wendhusen Abbey', 'Kloster Wendhusen'], sub: ['Since about 825', 'Seit etwa 825'], load: () => import('./app.js'), routes: /^wendhusen-\d+$/, title: 'Kloster Wendhusen' },
   { id: 'hexentanzplatz', go: 'hexentanzplatz-1', at: toWorld(11.0252, 51.7328), up: 45, n: ['Hexentanzplatz', 'Hexentanzplatz'], sub: ['From bare rock to witches’ village', 'Vom kahlen Fels zum Hexendorf'], load: () => import('./app.js'), routes: /^hexentanzplatz-\d+$/, title: 'Hexentanzplatz, Thale' },
   { id: 'rosstrappe', go: 'rosstrappe-1', at: toWorld(11.0187, 51.7352), up: 40, n: ['Roßtrappe', 'Roßtrappe'], sub: ['A mountain inn since 1819', 'Bergwirtschaft seit 1819'], load: () => import('./app.js'), routes: /^rosstrappe-\d+$/, title: 'Roßtrappe, Thale' },
-  { id: 'war-end', go: 'war-end-1', at: [620, 120], up: 28, n: ['The end of the war', 'Das Kriegsende'], sub: ['Thale in April 1945', 'Thale im April 1945'], load: () => import('./app.js'), routes: /^war-end-\d+$/, title: ['The end of the war in Thale', 'Das Kriegsende in Thale'] }];
+  { id: 'war-end', go: 'war-end-1', at: [620, 120], up: 28, n: ['The end of the war', 'Das Kriegsende'], sub: ['Thale in April 1945', 'Thale im April 1945'], load: () => import('./app.js'), routes: /^war-end-\d+$/, title: ['The end of the war in Thale', 'Das Kriegsende in Thale'] },
+  { id: 'central-theater', go: 'central-theater-1', at: [235, 95], up: 20, n: ['Central-Theater', 'Central-Theater'], sub: ['Cinema since 1911', 'Kino seit 1911'], load: () => import('./app.js'), routes: /^central-theater-\d+$/, title: 'Central-Theater Thale' }];

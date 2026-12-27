@@ -1,13 +1,14 @@
 """Writes ehw/site/forest-data.js, the trees and cleared ground that forest.js shows, and ehw/site/clearings.js, a small map of
-the cleared ground for the general landscape.
+the cleared ground for the general landscape. Also ehw/site/forest/plots.js and two parts of images for the story of the method (forest-story.js).
 
-    python3 page.py        needs numpy and pyproj; reads trees, regrowth and growth (.csv.gz) in results/
+    python3 page.py        needs numpy, pillow and pyproj; reads trees, regrowth and growth (.csv.gz) in results/
 
 Positions are turned from EPSG:25832 into the frame of the 3D model (toWorld in terrain.js). Rows marked unclear are left out,
 because they can repeat a standing tree.
 """
-import base64, csv, gzip, math, os, zlib
+import base64, csv, gzip, json, math, os, zlib
 import numpy as np
+from PIL import Image
 from pyproj import Transformer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -82,3 +83,34 @@ import { bytes } from './unpack.js';
 print('cleared in 10 m cells, ha', (half >= .5).sum() / 100)
 print(counts, 'cells', len(cells), 'KB', os.path.getsize(f'{HERE}/../ehw/site/forest-data.js') // 1024)
 print('focus point', world(638900, 5732500))
+
+# the story of the method: test plots with their scores, and how far tree tops lean in the image of 2018 around plot L5
+score = json.load(open(f'{HERE}/results/reliability.json'))['groups']
+used = [('L', 'conifers_2018_in_final_list'), ('B', 'broadleaf_2024'), ('S', 'gorge_2024'), ('C', 'conifers_still_standing_2024_list')]
+plots, tests = {p['id']: p for p in json.load(open(f'{HERE}/results/plots.json')) if p['use'] == 'test'}, []
+for i, p in plots.items():
+    k = next(k for k, u in enumerate(used) if u[0] == i[0])
+    x, z = world(p['E'], p['N'])
+    tests.append([round(float(x), 1), round(float(z), 1), k, int(i in score[used[k][1]]['per_plot_found_missed_false'])])
+centre, fly = (1480, 890), 3290   # photo centre in metres east and south of the north-west corner (alignment.json), flying height (lean.py)
+marks, p = json.load(open(f'{HERE}/results/marks.json'))['conifers_2018_as_seen']['L5'], plots['L5']
+seen = np.array([[p['E'] - E0 - 12.5 + q[0], N0 + 2000 - p['N'] - 12.5 + q[1]] for q in marks])
+gone = np.array([[float(t['E']) - E0, N0 + 2000 - float(t['N']), float(t['height_m'])] for t in trees if t['status'] == 'gone' and t['vanished_between'] == '2018-2024'])
+top = gone[:, :2] + gone[:, 2:] * (gone[:, :2] - centre) / fly
+miss = np.hypot(*(seen[:, None] - top[None]).transpose(2, 0, 1)).min(1)
+near = np.abs(top - [p['E'] - E0, N0 + 2000 - p['N']]).max(1) < 14
+shift = np.hypot(*(top - gone[:, :2]).T)[near]
+print('plot L5: crowns marked by eye to the worked out tops, median m', np.median(miss).round(2), 'lean m', shift.min().round(1), shift.max().round(1), 'trees', near.sum())
+lean = []
+for (e, s, h), (e2, s2) in zip(gone[near], top[near]):
+    a, b = world(E0 + e, N0 + 2000 - s), world(E0 + e2, N0 + 2000 - s2)
+    lean.append([round(float(v), 1) for v in (*a, h, *b)])
+os.makedirs(f'{HERE}/../ehw/site/forest', exist_ok=True)
+with open(f'{HERE}/../ehw/site/forest/plots.js', 'w') as f:
+    f.write('// Written by forest/page.py from forest/results. © GeoBasis-DE / LVermGeo ST, dl-de/by-2-0, edited. Do not edit by hand.\n')
+    f.write('// SCORES: marked, found, false, found by chance. PLOTS: x, z, group, 1 = could be judged by eye. LEAN, plot L5: x, z and height of a tree, x, z of its top in the image of 2018.\n')
+    f.write(f"export const SCORES = {[[score[u][k] for k in ('marked', 'found', 'false', 'found_by_chance')] for _, u in used]};\n")
+    f.write(f'export const PLOTS = {tests};\nexport const LEAN = {lean};\n')
+im = Image.open(f'{HERE}/results/good_2_lost_conifers.jpg')
+for i, y in enumerate((2018, 2024)):   # panels of 822 pixels with a gap of 6, title line cut off
+    im.crop((i * 828, 24, i * 828 + 822, 822)).resize((480, 466), Image.LANCZOS).save(f'{HERE}/../ehw/site/forest/plot-{y}.webp', quality=80)
