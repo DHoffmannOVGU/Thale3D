@@ -36,6 +36,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `railway.js` | The eight stops of the railway tour, with sources and a line on what is assumed |
 | `lift-tour.js` | The same for the history of the cable car and the chair lift (`#seilbahn-1` to `#seilbahn-8`) |
 | `theatre-tour.js`, `theatre-past.js` | The same for the Bergtheater (`#bergtheater-1` to `#bergtheater-7`), and the theatre in its earlier stages, fetched only for those years |
+| `wendhusen-tour.js`, `wendhusen.js`, `wendhusen-past.js` | The same for Kloster Wendhusen (`#wendhusen-1` to `#wendhusen-8`), its buildings of today, and the church in its stages from 825 to 1540, fetched only for those years |
 | `rampart.js`, `rampart-data.js` | The Sachsenwall on the Hexentanzplatz; measured data for it and for the theatre baked by `ehw/tools/hexentanzplatz/bake.py` |
 
 ## Add a place in the landscape
@@ -72,7 +73,7 @@ The start has to be quick. `world.js` first builds the land, the river and the o
 
 ## Add a tour
 
-`app.js` shows four tours with the same panel: `tour.js`, `railway.js`, `lift-tour.js` and `theatre-tour.js`. A stop names a year (`era`, or `y` for a year between the dates), a building (`b`) and a camera (`view`). `cue` lets the train arrive, wait, turn its engine or leave when the stop opens (see `train.js`), and `a` says what is assumed. `tall` is the camera for upright phones, `wide` the metres around the view that get shadows, and `prop` something that stands only at this stop, such as the building site of 1969. A further tour needs a list like `RAILWAY`, a line in `TRAILS` in `app.js`, its address in `route()`, and an entry in `focus.js`. If the place itself keeps its own address, as `#seilbahn` does, the tour goes on the list `TOURS` there, and the field `tour` puts a button on the panel of the place.
+`app.js` shows five tours with the same panel: `tour.js`, `railway.js`, `lift-tour.js`, `theatre-tour.js` and `wendhusen-tour.js`. A stop names a year (`era`, or `y` for a year between the dates), a building (`b`) and a camera (`view`). `cue` lets the train arrive, wait, turn its engine or leave when the stop opens (see `train.js`), and `a` says what is assumed. `tall` is the camera for upright phones, `wide` the metres around the view that get shadows, and `prop` something that stands only at this stop, such as the building site of 1969 (add it to `PROPS` in `lift-tour.js`). Buildings that stood only in some years go into a file of their own on the list `PAST` in `sights-plan.js`. A further tour needs a list like `RAILWAY`, a line in `TRAILS` in `app.js`, its address in `route()`, and an entry in `focus.js`. If the place itself keeps its own address, as `#seilbahn` does, the tour goes on the list `TOURS` there, and the field `tour` puts a button on the panel of the place.
 
 ## Colours
 
