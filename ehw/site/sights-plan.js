@@ -27,10 +27,11 @@ export const clear = (x, z) => Math.abs(near(x, z)?.d ?? 9) < 7.5 || ROOM.some((
 const STAGE = [[-345, 960], [-326, 960], [-304, 986], [-303, 1016], [-334, 1013], [-338, 1000], [-339, 984]];
 export const levelled = (x, z, h) => { const w = near(x, z); if (w && w.i > 4) { const a = sides[w.i * 2] / 100 + 200, b = sides[w.i * 2 + 1] / 100 + 200; return Math.min(h, a + (b - a) * (w.d + SIDE) / 2 / SIDE); } if (x < -372 || x > -300 || z < 955 || z > 1025) return h; if (hold(STAGE, x, z)) return 226.5; const r = Math.hypot(x + 309, z - 998), a = (Math.atan2(z - 998, x + 309) / Math.PI * 180 + 360) % 360; return r > 24 && r < 60 && a > 150 && a < 217 ? Math.min(h, r < 50 ? 231 + (r - 28) * .52 : 242.6 + (r - 50) * .62) : h; };
 
-// Fetches the models after the first picture and shows each from its first year on, and the earlier theatres until their last year.
-// Those are fetched only when one of their years is shown
+// Fetches the models after the first picture and shows each from its first year on, and earlier stages until their last year.
+// Those are fetched only when one of their years is shown: first year, last year, file
+const PAST = [[1903, 2025, () => import('./theatre-past.js')], [825, 1540, () => import('./wendhusen-past.js')]];
 export function sights(scene, done) {
-  let year = 2026, wide = true; const show = () => scene.children.forEach(g => { g.visible = wide && year >= g.userData.y && year <= (g.userData.to ?? 1e4); }), past = () => { if (wide && year >= 1903 && year < 2026) import('./theatre-past.js').then(m => { if (m.past(scene, year)) { show(); done(); } }).catch(e => console.error(e)); };
+  let year = 2026, wide = true; const show = () => scene.children.forEach(g => { g.visible = wide && year >= g.userData.y && year <= (g.userData.to ?? 1e4); }), past = () => { for (const [a, b, load] of PAST) if (wide && year >= a && year <= b) load().then(m => { if (m.past(scene, year)) { show(); done(); } }).catch(e => console.error(e)); };
   const idle = () => new Promise(r => setTimeout(r, 30)); setTimeout(() => import('./sights.js').then(m => m.sights(scene, () => { show(); done(); return idle(); })).catch(e => console.error(e)), 400);
   return { year(y, open) { year = y; wide = open; show(); past(); } };
 }
