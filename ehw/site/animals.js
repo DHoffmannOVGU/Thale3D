@@ -5,7 +5,7 @@ import * as THREE from './vendor/three.js';
 import { SRC } from './data.js';
 import { ground } from './terrain.js';
 import { riverAt } from './river.js';
-import { $, stage, cam, ctl, land, light, moving, W, follow, outside, ren, root, size, still, store } from './world.js';
+import { $, stage, cam, ctl, edge, land, light, moving, W, follow, outside, ren, root, size, still, store } from './world.js';
 import { today } from './thale.js';
 import { folding, folded, side, small } from './phone.js';
 import { WILD, PLACES } from './animals-wild.js';
@@ -93,7 +93,7 @@ async function visit(ms) {
   const me = w = WILD[cur.id], [x, z] = me.p.at; was = null; wait(true); await me.build(); if (w !== me || W.view !== view) return; wait(false); if (!me.life) return;
   if (!met.has(me.id)) { met.add(me.id); store.set('thale-animals', [...met].join(',')); }
   me.o.visible = true; me.o.userData.move(moving.time); const air = AIR.includes(me.id), y = ground(x, z), r = air ? 500 : Math.max(9, me.p.ring * 1.7); me.cast(!air); light(x, z, r, .55, .75, y);
-  const p = spot(), d = me.p.eye[1] * (side() ? 1 : 1.3); ctl.minDistance = Math.min(8, d * .35); was = p.clone(); travel(p.clone().add(v.set(...me.p.eye[0]).normalize().multiplyScalar(d)), p, ms);
+  const p = spot(), d = me.p.eye[1] * (side() ? 1 : 1.3); edge.set({ near: d * .6, tilt: 80, low: 4 }); was = p.clone(); travel(p.clone().add(v.set(...me.p.eye[0]).normalize().multiplyScalar(d)), p, ms);
 }
 let turn = 0;
 function go() { // the camera moves by as much as the animal has moved

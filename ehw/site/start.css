@@ -52,4 +52,4 @@
 @media (min-width:1001px) and (min-height:501px){.card .big{flex-direction:column;gap:4px}.card .big small{overflow-wrap:anywhere;hyphens:auto}}
 @media (min-width:1001px) and (max-width:1600px) and (min-height:501px){#track{gap:8px}.card{padding:14px 12px}.card h2{font-size:22px;padding-right:0}.card .big{font-size:29px}.card .big small{font-size:14px}
   .card .enter{inset:0;min-height:100%;background:none;color:transparent;text-shadow:none;outline-offset:-4px}} /* no room for the arrow: the whole card is the button */
-@media (min-width:1001px) and (max-width:1240px) and (min-height:501px){.card{padding:12px 9px}.card h2{font-size:19px}.card .big{font-size:25px}.card .big small{font-size:13px}}
+@media (min-width:1001px) and (max-width:1240px) and (min-height:501px){.card{padding:12px 8px}.card h2{font-size:17.5px}.card .big{font-size:25px}.card .big small{font-size:13px}}

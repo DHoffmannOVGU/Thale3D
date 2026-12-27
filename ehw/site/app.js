@@ -4,8 +4,9 @@ import { HOUSES, NEW, RIVER, RAILS, PARK, WESTSIDE, CENTRE, west } from './geo.j
 import { ground, onStreet } from './terrain.js';
 import { FROM, relief, settle, show } from './relief.js';
 import { inYard } from './yard.js';
-import { $, root, still, stage, cam, ren, ctl, land, light, moving, W, goto, arrive, follow, outside, size, frame, scene as space } from './world.js';
+import { $, root, still, stage, cam, ren, ctl, land, light, moving, W, edge, goto, arrive, follow, outside, size, frame, scene as space } from './world.js';
 import { small, side, folded } from './phone.js';
+import { HALL } from './limits.js';
 import { trees } from './park.js';
 import { forest } from './trees.js';
 import { corner1930 } from './houses.js';
@@ -46,13 +47,13 @@ const mid = HOUSES.map(P => [P.reduce((s, p) => s + p[0], 0) / P.length, P.reduc
 const PLACES = B.filter(b => !b.park).map(b => [b.p[0], b.p[1], Math.max(b.wdh[0], b.wdh[1]) * .62]);
 const grove = (() => { const rn = rng(1930), l = []; for (let x = -75; x < 260; x += 10) for (let z = 88; z < 400; z += 10) { const X = x + rn() * 7, Z = z + rn() * 7, road = Math.abs(Z - (100 - (X + 40) * .06)) < 7; if (road || west(X, Z) || within(RIVER, X, Z) || within(RIVER, X - 9, Z) || Math.hypot((X + 2) / 50, (Z - 215) / 78) < 1 || Math.hypot(X - 41, Z - 298) < 30 || PLACES.some(p => Math.hypot(p[0] - X, p[1] - Z) < p[2]) || mid.some(p => Math.hypot(p[0] - X, p[1] - Z) < 14)) continue; l.push([X, Z, 9 + rn() * 5]); } return trees(l); })(); scene.add(grove);
 const large = HOUSES.filter(P => Math.max(...P.map(p => p[0])) - Math.min(...P.map(p => p[0])) > 22 || Math.max(...P.map(p => p[1])) - Math.min(...P.map(p => p[1])) > 22);
-let wild; // trees outside the works; those inside the park give way to the mapped ones
+let wild; // trees outside the works in earlier years, assumed; today's are measured (town-trees.js)
 { const rn = rng(77), n = 1700, keep = [], late = [], gave = []; let i = 0, guard = 0;
   while (i < n && guard++ < 40000) {
     const w = rn() < .45, x = w ? -480 + rn() * 420 : -480 + rn() * 1700, z = w ? -500 + rn() * 1000 : -900 + rn() * 1500;
     if (west(x, z) || within(YARD, x, z) || within(RIVER, x, z) || within(RIVER, x + 7, z) || within(RIVER, x - 7, z) || Math.abs(z - 38) < 40 && x > 0 || B.some(b => !b.f && Math.hypot(b.p[0] - x, b.p[1] - z) < Math.max(b.wdh[0], b.wdh[1]) * .62) || mid.some(p => Math.abs(p[0] - x) < 13 && Math.abs(p[1] - z) < 13)) continue;
     const v = rn(); if (!onStreet(x, z) && !large.some(P => within(P, x, z))) (within(PARK.lawn, x, z) ? late : inYard(x, z) ? gave : keep).push([x, z, 7 + rn() * 9, v < .4 ? 'oak' : v < .7 ? 'beech' : v < .93 ? 'birch' : 'spruce']); i++;
-  } wild = new THREE.Group(); wild.add(forest(keep, ground), forest([...late, ...gave], ground)); scene.add(wild); }
+  } wild = new THREE.Group(); wild.add(forest([...keep, ...late, ...gave], ground)); scene.add(wild); }
 // the wooded slope west of the Bode, in every year; the houses there belong to today only
 const recent = town([...WESTSIDE, ...CENTRE], gm(0xe8dfcc), gm(0x9b5a45), ground); scene.add(recent);
 // today's houses, split into shares that appear one after another
@@ -94,14 +95,14 @@ function interior(k) {
 const roomSky = new THREE.HemisphereLight(0xdfe8f2, 0x6a5a4c, 1.35), roomSun = new THREE.DirectionalLight(0xfff1dc, 1.9); roomSun.castShadow = true; roomSun.shadow.mapSize.set(2048, 2048); roomSun.shadow.bias = -.0004; roomSun.shadow.normalBias = .03;
 for (const o of [roomSky, roomSun, roomSun.target]) { o.layers.set(1); scene.add(o); }
 const roomFog = new THREE.Fog(0x24282c, 60, 260), roomBack = new THREE.Color(0x1b1e21);
-function mood() { if (!inside) return outside(); ctl.minDistance = 1.2; cam.layers.set(1); space.background = roomBack; space.fog = roomFog; }
+function mood() { if (!inside) return outside(); edge.set(HALL); cam.layers.set(1); space.background = roomBack; space.fog = roomFog; }
 
 // smoke, drifting towards the hills as in Fontane's "Cécile"
 const puffTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
 const smokeMat = Array.from({ length: 7 }, (_, i) => new THREE.SpriteMaterial({ map: puffTex, color: 0x8c8782, transparent: true, depthWrite: false, opacity: .75 * (1 - i / 7) })), smoke = new THREE.Group(); scene.add(smoke);
 B.forEach(b => (b.st || []).forEach((c, j) => { const [x, z, h] = c; for (let i = 0; i < 7; i++) { const s = new THREE.Sprite(smokeMat[i]); s.userData = { b, c, x, y: h + ground(x, z), z, i, o: j * .31 + x * .01 }; smoke.add(s); } }));
 
-for (const o of [recent, ...homes, fresh, north, wild.children[0], ...rails.filter(r => r[1] >= FROM).map(r => r[2]), ...life.parts.filter(g => g.userData.y[1] >= FROM)]) settle(o); show(real);
+for (const o of [recent, ...homes, fresh, north, ...rails.filter(r => r[1] >= FROM).map(r => r[2]), ...life.parts.filter(g => g.userData.y[1] >= FROM)]) settle(o); show(real);
 
 /* ---------- state ---------- */
 const year = () => shot ? shot.y : stop >= 0 && trail[stop].y || ERAS[era].y, alive = b => year() >= b.y[0] && year() <= b.y[1];
@@ -110,7 +111,7 @@ function apply() {
   land.year(year(), !inside, labelsOn && !shot); prop(stop >= 0 && trail[stop].prop, space); const y = year(), cutIds = inside === 'mill' ? ['engine', 'bloom'] : inside ? [inside] : [];
   B.forEach(b => { const g = halls[b.id], u = g.userData, on = cutIds.includes(b.id); g.visible = shown(b) && (!inside || on); u.cut.visible = !on; if (u.inner) u.inner.visible = on; u.stacks.children.forEach(c => { const s = c.userData.s; c.visible = !inside && y >= s[3] && y <= s[4]; }); if (b.id === 'engine') u.back.visible = !on; });
   sheds.forEach(g => { g.visible = y >= g.userData.y[0] && y <= g.userData.y[1] && !inside; });
-  kuh.visible = y >= 1993; wall.visible = y >= 2005; ditch.visible = y < 1890; north.visible = y >= 1950; recent.visible = y === 2026 && !inside; marks.visible = y >= 1930 && !inside; waterTower.visible = y >= 1985 && !inside; life.show(y, !inside); B.forEach(b => halls[b.id].userData.year?.(y)); dawn.show(y, !inside); halls.forge.userData.furnace.visible = y < 1711; bridge.visible = y >= 1963 && y < 1992 && !inside; corner.visible = y >= 1930 && y < 1950 && !inside; grove.visible = y >= 1880 && y < 2026 && !inside; front.visible = y >= 1991; wild.children[1].visible = y < 2026; site.visible = y > 1850 && y < FROM; site.material = y > 1994 ? meadow : yard;
+  kuh.visible = y >= 1993; wall.visible = y >= 2005; ditch.visible = y < 1890; north.visible = y >= 1950; recent.visible = y === 2026 && !inside; marks.visible = y >= 1930 && !inside; waterTower.visible = y >= 1985 && !inside; life.show(y, !inside); B.forEach(b => halls[b.id].userData.year?.(y)); dawn.show(y, !inside); halls.forge.userData.furnace.visible = y < 1711; bridge.visible = y >= 1963 && y < 1992 && !inside; corner.visible = y >= 1930 && y < 1950 && !inside; grove.visible = y >= 1880 && y < 2026 && !inside; front.visible = y >= 1991; wild.visible = y < FROM; site.visible = y > 1850 && y < FROM; site.material = y > 1994 ? meadow : yard;
   homes.forEach((g, i) => { g.visible = i <= era && y >= ERAS[0].y; }); fresh.visible = y > 2000 && !inside; rails.forEach(r => r[2].visible = y >= r[0] && y <= r[1] && !inside);
   if (inside) interior(inside); for (const k in inner) inner[k].g.visible = inside === k; mood();
   smoke.visible = !inside && !certain; smoke.children.forEach(s => { const { b, c } = s.userData; s.visible = alive(b) && y >= c[3] && y <= Math.min(1991, c[4]); });

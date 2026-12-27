@@ -55,7 +55,7 @@ export function zoo() {
     K.at(-1533.8, y + 2.4, 1232, -14).gable(GREY, 7.6, 4.8, 1, 0, 0, 0, { wall: WOOD, over: .4 }).at(); // the survey has a roof 4.3 m above the ground
     for (let i = 0; i < 6; i++) { const z = 1249.4 + i * .75; K.box(PALE, 1.9, .12, .5, -1536.5, y - .3 - i * .32, z); } }
   hut(-1487.3, 1198.6, 5, 5, 2.6, 7, WOOD, 0xd9dcda);
-  for (const [x, z, r] of [[-1520, 1222, .9], [-1507, 1240, 1.1], [-1509, 1242, .7], [-1498, 1225, .8], [-1541, 1243, .9]]) rock(x, z, r); log([-1518, 1237], [-1511, 1231], .22); log([-1501, 1214], [-1495, 1219], .18);
+  for (const [x, z, r] of [[-1528, 1222, .9], [-1507, 1240, 1.1], [-1509, 1242, .7], [-1498, 1225, .8], [-1541, 1243, .9]]) rock(x, z, r); log([-1524, 1245], [-1517, 1241], .22); log([-1501, 1214], [-1495, 1219], .18);
 
   /* ---------- bear forest: trench under the visitors' path, pond, trunks, bear house ---------- */
   { const W = [[-1282, 1433.5], [-1277, 1431.8], [-1273, 1434.5], [-1250, 1448.8], [-1249.6, 1457]], B = PENS.bear, up = p => { const m = [0, 1].map(k => B.reduce((s, q) => s + q[k], 0) / B.length), l = dist(p, m); return ground(p[0] + (p[0] - m[0]) / l * 1.6, p[1] + (p[1] - m[1]) / l * 1.6); }; // height of the path beside the wall
