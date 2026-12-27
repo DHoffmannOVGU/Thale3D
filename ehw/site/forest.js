@@ -47,20 +47,22 @@ const T = {
   why: [['Slow: as where deer browse the young trees.', 'Middle: as measured in and near the Harz 17 years after a storm.', 'Fast: as birch on good ground.'], ['Langsam: wie dort, wo Wild die jungen Bäume verbeißt.', 'Mittel: wie im Harz und in der Nähe 17 Jahre nach einem Sturm gemessen.', 'Schnell: wie Birken auf gutem Boden.']],
   f0: ['Without trees', 'Ohne Bäume'], f1: ['Up to 2 m', 'Bis 2 m'], f2: ['2 to 5 m', '2 bis 5 m'], f3: ['Above 5 m', 'Über 5 m'],
   sureF: ['Kinds and places of the young trees are assumed. The old wood is shown as in 2024. New droughts, storms or beetles are not included.', 'Arten und Plätze der jungen Bäume sind angenommen. Der alte Wald steht da wie 2024. Neue Dürren, Stürme oder Käfer sind nicht eingerechnet.'],
-  more: ['How this was made', 'Wie das entstand'], aboutH: ['About the forest map', 'Über die Waldkarte']
+  how: ['How we know this, step by step', 'Woher wir das wissen, Schritt für Schritt'], map: ['‹ Back to the years', '‹ Zurück zu den Jahren'], story: ['How we know this', 'Woher wir das wissen'],
+  more: ['All details and sources', 'Alle Details und Quellen'], aboutH: ['About the forest map', 'Über die Waldkarte']
 };
 const L = k => T[k][W.lang], esc = s => s.replace(/&/g, '&amp;'), num = n => (Math.round(n / 10) * 10).toLocaleString(W.lang ? 'de' : 'en');
 
 // ---- trees and cleared ground
 const bytes = async s => new Response(new Blob([Uint8Array.from(atob(s), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
 const [trees, cells] = await Promise.all([TREES, GROUND].map(async s => new Int16Array(await bytes(s)))), put = (m, a, b) => m.map(r => r[0] + r[1] * a + r[2] * b);
-let all, lost, cleared, mapped, now = 3, mark = true, grow = true, speed = 1, box; // grow: the new growth is shown for 2024, else the losses
+let story, how = -1; // forest-story.js once it is needed, and its step; -1: the years are shown
+let all, leaves, needles, lost, cleared, mapped, now = 3, mark = true, grow = true, speed = 1, box; // grow: the new growth is shown for 2024, else the losses
 function build() {
   all = new THREE.Group(); all.name = 'forest'; const N = trees.length / 4, hash = i => (Math.imul(i, 2654435761) >>> 0) / 4294967296, sets = {}; let i = 0;
   for (const k in COUNTS) for (sets[k] = []; sets[k].length < COUNTS[k]; i++) sets[k].push([trees[i] / 10, trees[N + i] / 10, trees[2 * N + i] / 10, trees[3 * N + i] / 10, hash(i + 1)]);
   const free = t => !built(t[0], t[1]); // not inside the buildings that are modelled one by one
   const wood = (l, kind, wide) => forest(l.map(t => [t[0], t[1], t[2], kind(t), wide(t)]), ground, { size: 500, shadow: !small() }), fir = () => 'spruce', slim = t => Math.min(t[2] * .36, t[3] || 4.6);
-  all.add(wood(sets.leaf.filter(free), t => t[4] < .55 ? 'oak' : 'beech', t => Math.max(2.5, Math.min(t[3], t[2] * .95))), wood(sets.needle.filter(free), fir, slim)); // which broadleaf tree is which is not known, see about()
+  leaves = wood(sets.leaf.filter(free), t => t[4] < .55 ? 'oak' : 'beech', t => Math.max(2.5, Math.min(t[3], t[2] * .95))); needles = wood(sets.needle.filter(free), fir, slim); all.add(leaves, needles); // which broadleaf tree is which is not known, see about()
   const stems = new THREE.InstancedMesh(new THREE.CylinderGeometry(.08, .28, 1, 5).translate(0, .5, 0), new THREE.MeshStandardMaterial({ color: 0x9a9285, roughness: 1 }), sets.dead.length), m = new THREE.Matrix4(); // dead, still standing
   sets.dead.forEach(([x, z, h], j) => stems.setMatrixAt(j, m.makeScale(1, h, 1).setPosition(x, ground(x, z), z))); stems.castShadow = true; stems.computeBoundingSphere(); all.add(stems);
   lost = ['gone16', 'gone18', 'gone24'].map((k, j) => { const g = wood(sets[k], fir, slim); g.userData.until = j; all.add(g); return g; }); // shown up to this date
@@ -100,12 +102,31 @@ function clear(on) {
 
 // ---- panel
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'forest.css'; const styled = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css); await styled; // the camera is set by the size of the panel
-const address = () => { try { history.replaceState(null, '', '#forest-' + (now === 3 && grow ? 'growth' : YEARS[now])); } catch {} };
+const address = () => { try { history.replaceState(null, '', '#forest-' + (how >= 0 ? 'how' + (how ? '-' + (how + 1) : '') : now === 3 && grow ? 'growth' : YEARS[now])); } catch {} };
 function make() {
   box = document.createElement('section'); box.id = 'woods'; box.tabIndex = -1; box.setAttribute('aria-live', 'polite'); stage.append(box); folding(['woods'], size);
-  box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.y) { now = +b.dataset.y; address(); } else if (b.dataset.s) speed = +b.dataset.s; else if (b.dataset.v) { grow = b.dataset.v === '1'; address(); } else if ('mark' in b.dataset) mark = !mark; else { $('tAbout').click(); return; } const key = b.dataset.y ? `[data-y="${now}"]` : b.dataset.s ? `[data-s="${speed}"]` : b.dataset.v ? `[data-v="${b.dataset.v}"]` : '[data-mark]'; draw(); box.querySelector(key)?.focus(); });
+  box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.h) { tell(+b.dataset.h); return; } if (b.dataset.y) { now = +b.dataset.y; address(); } else if (b.dataset.s) speed = +b.dataset.s; else if (b.dataset.v) { grow = b.dataset.v === '1'; address(); } else if ('mark' in b.dataset) mark = !mark; else { $('tAbout').click(); return; } const key = b.dataset.y ? `[data-y="${now}"]` : b.dataset.s ? `[data-s="${speed}"]` : b.dataset.v ? `[data-v="${b.dataset.v}"]` : '[data-mark]'; draw(); box.querySelector(key)?.focus(); });
+}
+// The story behind the results: step i, or -1 for back to the years
+async function tell(i, ms, quiet) { // quiet: opened by its address, so nothing takes the focus
+  if (i >= 0) try { story ||= await import('./forest-story.js'); } catch (e) { console.error(e); return; }
+  const was = how; if (!root.classList.contains('woods')) return; how = i < 0 ? -1 : Math.min(i, story.LAST); address(); draw();
+  if (how < 0) { overview(ms); box.querySelector('[data-h]')?.focus({ preventScroll: true }); return; }
+  if (was < 0 || !story.same(was, how)) story.fly(how, ms); if (!quiet) (box.querySelector(`.fnav [data-go="${how >= was ? 'next' : 'back'}"]:not(:disabled)`) || box.querySelector('.fnav button:not(:disabled)')).focus({ preventScroll: true });
+}
+const overview = ms => goto(...(side() ? [-1950, 230, 1150, [-.45, .62, .75], 2100] : [-1950, 230, 1150, [-.45, .8, .75], 1900]), ms);
+// What stands on the map. m: leaf, needle (standing trees), lost (index of the date up to which lost conifers stand), dots (2: larger), cells (0 losses, 1 new growth, 2030 the projection), speed
+function stand(m) {
+  leaves.visible = !!m.leaf; needles.visible = !!m.needle; lost.forEach(g => { g.visible = m.lost !== undefined && m.lost <= g.userData.until; }); lost.dots.visible = !!m.dots; lost.dots.material.size = m.dots === 2 ? 6 : 3.2; cleared.visible = m.cells !== undefined;
+  if (m.cells === 2030) { cleared.future(m.speed); future(m.speed); } else if (cleared.visible) cleared.paint(m.cells); young.forEach((g, i) => { g.visible = m.cells === 2030 && i === m.speed; });
+  box.scrollTop = 0; size(); W.dirty = true; light(-1950, 950, 1500); story?.show(how, all);
 }
 function draw() {
+  box.classList.toggle('tale', how >= 0);
+  if (how >= 0) {
+    box.innerHTML = `<button class="fback" data-h="-1">${L('map')}</button><h2>${L('story')}</h2>${story.html(how, ahead)}<button class="alt" data-more>${L('more')}</button>`;
+    const m = story.map(how); stand({ ...m, lost: m.lost ? 2 : undefined, speed: 1 }); return;
+  }
   const next = now === 4, o = next && ahead(speed), ha = m => Math.round(44.5 * o.over(m)), last = now === 3, fresh = last && grow, key = (...l) => `<div class="wk">${l.map(([k, t]) => `<span><i class="${k}" style="background:${C[k]}"></i>${L(t || k)}</span>`).join('')}</div>`;
   box.innerHTML = `<h2>${L('h')}</h2><div class="wy" role="group" aria-label="${L('year')}">${YEARS.map((y, i) => `<button data-y="${i}"${i === 4 ? ' class="soon"' : ''} aria-pressed="${i === now}">${y}</button>`).join('')}</div>
     ${next ? `<p class="proj">${L('proj')}</p><div class="wy wv" role="group" aria-label="${L('speed')}">${L('speeds').map((t, i) => `<button data-s="${i}" aria-pressed="${i === speed}">${t}</button>`).join('')}</div>
@@ -113,15 +134,15 @@ function draw() {
     ${last ? `<div class="wy wv" role="group" aria-label="${L('view')}">${['losses', 'grown'].map((k, i) => `<button data-v="${i}" aria-pressed="${!!i === grow}">${L(k)}</button>`).join('')}</div>` : ''}
     <p class="big">${fresh ? L('ha') : num(LOST[now || 3])}</p><p class="lead">${fresh ? L('again') : now ? L('gone') : L('start')}</p><p class="wt"><b>${L('when')[now]}.</b> ${fresh ? L('g') : L('t')[now]}</p>
     ${fresh ? key(['high'], ['mid'], ['low'], ['bare', 'dry']) : last ? key(['lost'], ['young'], ['bare']) + `<button class="alt" data-mark aria-pressed="${mark}">${L('mark')}</button>` : ''}`}
-    <p class="meta">${L(next ? 'sureF' : fresh ? 'sureG' : 'sure')}</p><button class="alt" data-more>${L('more')}</button>`;
-  lost.forEach(g => { g.visible = now <= g.userData.until; }); lost.dots.visible = last && mark && !grow; cleared.visible = last || next; if (next) { cleared.future(speed); future(speed); } else cleared.paint(grow ? 1 : 0); young.forEach((g, i) => { g.visible = next && i === speed; }); box.scrollTop = 0; size(); W.dirty = true; light(-1950, 950, 1500);
+    <p class="meta">${L(next ? 'sureF' : fresh ? 'sureG' : 'sure')}</p><button class="alt" data-h="0">${L('how')}</button>`;
+  stand({ leaf: 1, needle: 1, lost: now, dots: last && mark && !grow, cells: next ? 2030 : last ? +grow : undefined, speed });
 }
 
 export default {
   show(h, ms) {
-    if (!box) make(); if (!all) build(); const y = YEARS.indexOf(+h.split('-')[1]); if (y >= 0) now = y; if (y === 3) grow = false; if (h === 'forest-growth') { now = 3; grow = true; }
+    if (!box) make(); if (!all) build(); how = -1; const y = YEARS.indexOf(+h.split('-')[1]); if (y >= 0) now = y; if (y === 3) grow = false; if (h === 'forest-growth') { now = 3; grow = true; }
     root.classList.add('woods'); outside(); today(true); land.year(2026, true, true); clear(true); all.visible = true; land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); draw();
-    goto(...(side() ? [-1950, 230, 1150, [-.45, .62, .75], 2100] : [-1950, 230, 1150, [-.45, .8, .75], 1900]), ms);
+    const step = /^forest-how(?:-(\d))?$/.exec(h); overview(ms); if (step) tell(Math.max(0, (+step[1] || 1) - 1), ms, true);
   },
   hide() { root.classList.remove('woods'); all.visible = false; clear(false); today(false); land.tags.children.forEach(s => { s.visible = true; }); },
   text: () => draw(), frame: () => follow(0),

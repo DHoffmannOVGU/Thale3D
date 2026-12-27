@@ -65,7 +65,7 @@ Green again in 2024: the limit (NDVI 0.48) was set on 48 random points and check
 
 ## On the page
 
-`page.py` writes `ehw/site/forest-data.js` from the results, and `ehw/site/forest.js` shows it as a focus point. It also writes `clearings.js`, 10 m cells that keep the cleared ground open in the general view. Rows marked *unclear* are left out there.
+`page.py` writes `ehw/site/forest-data.js` from the results, and `ehw/site/forest.js` shows it as a focus point. It also writes `clearings.js`, 10 m cells that keep the cleared ground open in the general view. Rows marked *unclear* are left out there. `forest-story.js` tells the method in steps; its plots, scores and two image parts are written to `ehw/site/forest/`. The trees of plot L5 moved by the worked out lean lie 0.3 m (median) from the crowns marked by eye.
 
 ## 2030, a projection
 
