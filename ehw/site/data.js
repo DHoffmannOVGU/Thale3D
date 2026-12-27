@@ -29,6 +29,7 @@ export const SRC = {
   p30: ['museum-digital: works photo 1930', 'https://st.museum-digital.de/object/2406'],
   p85: ['museum-digital: works photo 1985', 'https://st.museum-digital.de/object/2407'],
   p94: ['museum-digital: works photo about 1994', 'https://st.museum-digital.de/object/2408'],
+  teamwork: ['Teamwork workshops, Evangelische Stiftung Neinstedt', 'https://www.teamwork-wfbm.de/wfbm/die-werkstatt/anschriften.php'],
   a53: ['State survey: aerial photos of 1953', 'https://www.lvermgeo.sachsen-anhalt.de/de/gdp-diglss-alliiertenbefliegung-1953.html'],
   osm: ['OpenStreetMap contributors', 'https://www.openstreetmap.org/copyright'],
   e7: ['museum-digital: Heißdampfmaschine, photos', 'https://st.museum-digital.de/object/5112'],
@@ -139,7 +140,7 @@ export const B = [
    now:{n:['BTZ training centre','BTZ Bildungszentrum'], t:['Map data lists the BTZ training and technology centre here.','Kartendaten führen hier das Bildungs- und Technologiezentrum BTZ.'], s:['places']}},
   {id:'lantern', n:['Brick hall by the river','Backsteinhalle am Fluss'], y:[1950,2026], yt:P85, p:[-109,-42], wdh:[40,24,8], rot:-94, roof:'mon', wall:'brick', cert:'a',
    t:['Its use in the days of the ironworks still has to be identified.','Die Nutzung zu Zeiten des Hüttenwerks ist noch zu klären.'], s:['p85','p94','osm'],
-   now:{n:['Brick hall by the river','Backsteinhalle am Fluss'], t:['Who uses it today is still open.','Wer sie heute nutzt, ist noch offen.'], s:['osm']}}
+   now:{n:['Workshop teamwork','Werkstatt teamwork'], t:['A workshop for people with disabilities, in the old brick hall (local knowledge). The Evangelische Stiftung Neinstedt lists its branch “Maschinenhalle Thale” at An der Hütte 1.','Eine Werkstatt für Menschen mit Behinderungen in der alten Backsteinhalle (Ortskenntnis). Die Evangelische Stiftung Neinstedt nennt ihre Zweigwerkstatt „Maschinenhalle Thale“ unter An der Hütte 1.'], s:['teamwork']}}
 ];
 
 export const STEPS = [
