@@ -20,6 +20,7 @@ import { TREES as ZOO_TREES } from './zoo-data.js';
 import { BEARS } from './zoo-land.js';
 import { LAND as TOR } from './bodetor-data.js';
 import { LAND as CRAG, TREES as OAKS } from './crag-data.js';
+import { LAND as HEXE, FINE as HEXE_AT, CLIFF as HEXE_MAP, TREES as HEXE_TREES } from './hexe-data.js';
 import { cleared } from './clearings.js';
 import { relief, today, settle, show, FROM } from './relief.js';
 
@@ -34,18 +35,23 @@ export const grid = async l => { // unpacks a square of heights and land cover
   for (let j = 0; j < n; j++) { let v = row += d[j * n]; H[j * n] = v / per; for (let i = 1; i < n; i++) { v += d[j * n + i]; H[j * n + i] = v / per; } }
   const half = (n - 1) * l.s / 2; return { ...l, H, K: new Uint8Array(await bytes(l.c)), x0: l.cx - half, z0: l.cz - half, x1: l.cx + half, z1: l.cz + half };
 };
-const L = await Promise.all([...LEVELS, BEARS, TOR, CRAG].map(grid)), AREAS = []; for (const l of L) if (l.s < 20) for (let i = 0; i < l.H.length; i++) l.H[i] = levelled(l.x0 + i % l.n * l.s, l.z0 + Math.floor(i / l.n) * l.s, l.H[i]); // AREAS: finer squares further out, loaded when needed (areas.js)
+const L = await Promise.all([...LEVELS, BEARS, TOR, HEXE, CRAG].map(grid)), AREAS = []; for (const l of L) if (l.s < 20) for (let i = 0; i < l.H.length; i++) l.H[i] = levelled(l.x0 + i % l.n * l.s, l.z0 + Math.floor(i / l.n) * l.s, l.H[i]); // AREAS: finer squares further out, loaded when needed (areas.js)
 const MINE = await grid(WALL); // the square of the Teufelsmauer (wall.js), finer than all others there
-const CRAG_TREES = new Int16Array(await bytes(OAKS)), HOMES = new Int16Array(await bytes(MORE)), TALL = new Int16Array(await bytes(HEIGHTS)); // TALL: surveyed eaves and roof height of each house in decimetres, -1 if unknown, 0 if the house is gone
+const HEXE_CELLS = new Uint8Array(await bytes(HEXE_MAP)), HIGH = new Int16Array(await bytes(HEXE_TREES)), CRAG_TREES = new Int16Array(await bytes(OAKS)), HOMES = new Int16Array(await bytes(MORE)), TALL = new Int16Array(await bytes(HEIGHTS)); // TALL: surveyed eaves and roof height of each house in decimetres, -1 if unknown, 0 if the house is gone
 const levelAt = (x, z, all = true) => { if (all && inWall(x, z)) return MINE; for (let k = L.length + AREAS.length - 1; k >= 0; k--) { const l = k > 1 + AREAS.length ? L[k - AREAS.length] : k > 1 ? AREAS[k - 2] : L[k]; if (x >= l.x0 && x <= l.x1 && z >= l.z0 && z <= l.z1 && !l.out?.(x, z)) return l; } return null; };
 const sample = (l, x, z) => { const n = l.n, u = (x - l.x0) / l.s, v = (z - l.z0) / l.s, i = Math.min(n - 2, Math.floor(u)), j = Math.min(n - 2, Math.floor(v)), a = u - i, b = v - j, H = l.H, p = j * n + i;
   return a + b <= 1 ? H[p] + a * (H[p + 1] - H[p]) + b * (H[p + n] - H[p]) : H[p + n + 1] + (1 - a) * (H[p + n] - H[p + n + 1]) + (1 - b) * (H[p + 1] - H[p + n + 1]); };
-{ // the bear forest and the Bodetor (every metre) and the Roßtrappe (every 2 m) run into the coarser land around them over their last six metres
-  const around = L.find(o => o.s === 8), crag = L.at(-1), bank = []; crag.out = (x, z) => !!patchAt(around, x, z); crag.bank = bank; // the crag leaves the banks of the Bode in its corners to bed.js
-  for (let x = crag.x0 + 4; x < crag.x1; x += 8) for (let z = crag.z0 + 4; z < crag.z1; z += 8) if (crag.out(x, z)) bank.push([x, z]);
-  for (const l of L.slice(-3)) { const n = l.n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = l.x0 + i * l.s, z = l.z0 + j * l.s; let e = Math.min(i, j, n - 1 - i, n - 1 - j) * l.s / 6; if (l === crag) for (const b of bank) e = Math.min(e, Math.max(0, Math.abs(b[0] - x) - 4, Math.abs(b[1] - z) - 4) / 6); if (e < 1) l.H[j * n + i] = l.H[j * n + i] * e + sample(around, x, z) * (1 - e); } }
+{ // the bear forest and the Bodetor (every metre), the cliffs of the Hexentanzplatz (every 4 m) and the Roßtrappe (every 2 m) run into the coarser land around them over their last six metres
+  const around = L.find(o => o.s === 8), [hexe, crag] = L.slice(-2), mid = (v, o) => Math.floor((v - o) / 8) * 8 + o + 4;
+  crag.out = (x, z) => !!patchAt(around, x, z); // both leave the banks of the Bode to bed.js
+  hexe.out = (x, z) => z < HEXE_AT[2] || z > HEXE_AT[3] || .853 * mid(x, around.x0) + .525 * mid(z, around.z0) > -42 /* the survey data end here */ || !!patchAt(around, x, z);
+  hexe.K.forEach((k, i) => { if (!k) hexe.K[i] = around.K[Math.floor((hexe.z0 + Math.floor(i / hexe.m) * 8 + 4 - around.z0) * around.m / (around.z1 - around.z0)) * around.m + Math.floor((hexe.x0 + i % hexe.m * 8 + 4 - around.x0) * around.m / (around.x1 - around.x0))]; });
+  for (const l of [hexe, crag]) { l.bank = []; for (let x = l.x0 + 4; x < l.x1; x += 8) for (let z = l.z0 + 4; z < l.z1; z += 8) if (l.out(x, z) && [[8, 0], [-8, 0], [0, 8], [0, -8], [8, 8], [8, -8], [-8, 8], [-8, -8]].some(([a, b]) => !l.out(x + a, z + b))) l.bank.push([x, z]); }
+  for (const l of L.slice(-4)) { const n = l.n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = l.x0 + i * l.s, z = l.z0 + j * l.s; let e = Math.min(i, j, n - 1 - i, n - 1 - j) * l.s / 6; for (const b of l.bank || []) e = Math.min(e, Math.max(0, Math.abs(b[0] - x) - 4, Math.abs(b[1] - z) - 4) / 6); if (e < 1) l.H[j * n + i] = l.H[j * n + i] * e + sample(around, x, z) * (1 - e); } }
 }
-export const cliff = L.at(-1); // the Roßtrappe, for crag.js
+export const cliff = L.at(-1), steep = L.at(-2); // the Roßtrappe and the Hexentanzplatz, for crag.js and hexe.js
+// Is this cell of 4 m part of the cliffs below the Hexentanzplatz?
+export const onSteep = (x, z) => { const [a, b, c, d] = HEXE_AT; if (x < a || x >= b || z < c || z >= d) return false; const k = Math.floor((z - c) / 4) * (b - a) / 4 + Math.floor((x - a) / 4); return !!(HEXE_CELLS[k >> 3] >> 7 - (k & 7) & 1) && !steep.out(x, z); };
 { // the pit of the power plant and the level garden of the Therme: the finer ground keeps its measured height where the coarser one changes under it
   const l = L.find(o => o.s === 8), near = (x, z) => x > -180 && x < -85 && z > 160 && z < 335, todo = []; for (const p of patches) if (p.level === l.name) for (let k = 0; k < p.nx * p.nz; k++) { const x = l.x0 + p.a * l.s + k % p.nx * p.step, z = l.z0 + p.b * l.s + Math.floor(k / p.nx) * p.step; if (near(x, z)) todo.push([p.D, k, x, z, sample(l, x, z) + p.D[k]]); }
   l.H.forEach((h, i) => { const x = l.x0 + i % l.n * l.s, z = l.z0 + Math.floor(i / l.n) * l.s; if (near(x, z)) l.H[i] = garden(x, z, h); }); for (const [D, k, x, z, y] of todo) D[k] = garden(x, z, pit(x, z, y)) - sample(l, x, z);
@@ -131,19 +137,21 @@ function woods(small) {
   const lists = [0, 1, 2, 3, 4, 5].map(() => [[], []]); // each: near the works (casts shadows), further out
   for (let i = 0; i < ZOO_TREES.length; i += 3) { const [x, z, h] = [0, 1, 2].map(k => ZOO_TREES[i + k] / 10); lists[0][0].push([x, z, h, hash(i, 7) < .55 ? 'beech' : 'oak', Math.min(12.5, 3 + h * .4)]); } // the Tierpark: each tree at its measured place and height
   const crag = CRAG_TREES; for (let i = 0; i < crag.length; i += 4) { const h = crag[i + 2] / 10, q = hash(i, 5); lists[0][0].push([cliff.x0 + crag[i] / 5, cliff.z0 + crag[i + 1] / 5, h, q < .62 ? 'oak' : q < .84 ? 'birch' : 'beech', crag[i + 3] / 10]); } // the same for the Roßtrappe, kinds assumed
+  const foot = new Map(), stands = (x, z) => foot.get(x + ',' + z) ?? ground(x, z); // on the cliffs below the Hexentanzplatz each tree brings its own height, as the ground is steeper than its grid
+  for (let i = 0; i < HIGH.length; i += 5) { const x = HEXE_AT[0] + HIGH[i] / 5, z = HEXE_AT[2] + HIGH[i + 1] / 5, h = HIGH[i + 2] / 10, q = hash(i, 9); if (!onSteep(x, z)) continue; foot.set(x + ',' + z, HIGH[i + 4] / 10); const under = underLift(x, z, HIGH[i + 4] / 10 + h); lists[under === 'hexe' ? 3 : 0][0].push([x, z, h, q < .5 ? 'oak' : q < .7 ? 'birch' : q < .97 ? 'beech' : 'spruce', HIGH[i + 3] / 10]); }
   const bode = []; for (let i = 0; i < RIVER.length; i++) { const a = RIVER[i], b = RIVER[(i + 1) % RIVER.length], n = Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / 8); for (let k = 0; k < n; k++) bode.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } const wet = new Set(bode.flatMap(p => [-1, 0, 1].flatMap(i => [-1, 0, 1].map(j => Math.round(p[0] / 8 + i) + ',' + Math.round(p[1] / 8 + j)))));
   // rows: spacing, from, to (metres from the works), mean tree height where none is measured (tree-heights.js). The outer rows stand wider apart, with broader crowns.
   // the steps that fill the groups; they take a while, so the start page runs them after the first picture (see world.js)
   const rows = [[11, 0, 1250, 19], [15, 1250, 2100, 19], [23, 2100, 3190, 19]].map(([d, r0, r1, h0], ring) => function* () { if (small) d *= 1.3; let n = 0; for (let gx = -r1; gx < r1; gx += d) { if (n++ % 4 === 3) yield; for (let gz = -r1; gz < r1; gz += d) { const x = gx + rn() * d * .8, z = gz + rn() * d * .8, m = Math.max(Math.abs(x), Math.abs(z)), s = .78 + rn() * .45; if (m < r0 || m > r1) continue;
     const c = cover(x, z), w = west(x, z), y = ground(x, z); if (Math.abs(flatland(x, z)) < .01 && !w || wet.has(Math.round(x / 8) + ',' + Math.round(z / 8)) || inWall(x, z) || inside(RIVER, x, z) || Math.abs((x + 164) * -.438 + (z + 88) * .899) < 52 && Math.abs((x + 164) * .899 + (z + 88) * .438) < 17) continue;
-    if (inside(TENDED, x, z) || clear(x, z) || levelAt(x, z) === cliff) continue; const water = onRiver(x, z); if (water && water.d < 5) continue; const steep = ring < 2 ? Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8 : 0; if (steep > .95 && rn() < .75) continue;
+    if (inside(TENDED, x, z) || clear(x, z) || levelAt(x, z) === cliff || onSteep(x, z)) continue; const water = onRiver(x, z); if (water && water.d < 5) continue; const steep = ring < 2 ? Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8 : 0; if (steep > .95 && rn() < .75) continue;
     const h = w && homes.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]), lost = c <= 2 && cleared(x, z), list = c === 1 && !h ? OPEN(x, z) ? 2 : 0 : w && x > -700 && (c === 4 || h) ? 1 : -1;
     if (lost && c === 2 && !h && !onStreet(x, z) && !inZoo(x, z)) lists[5][ring ? 1 : 0].push([x, z, h0 * s * 1.12, 'spruce', d * .62 * (ring < 2 ? s : 1)]); // open on the land cover map of 2021 already
     if (list < 0) continue;
     const high = Math.max(0, y - 80), any = rn() < .08 + high / 480 ? 'spruce' : steep > .7 && rn() < .4 || rn() < .06 ? 'birch' : rn() < .62 - high / 700 ? 'oak' : 'beech', k = lost && list === 0 ? 'spruce' : any, high0 = lost ? 0 : wood(x, z), tall = (high0 ? high0 * .92 * s : h0 * s * (steep > .5 ? .72 : 1)) * (k === 'spruce' ? 1.12 : k === 'birch' ? .85 : 1);
     if (onStreet(x, z) || inZoo(x, z)) continue; const lift = list === 0 && underLift(x, z, y + tall); if (list === 1 && underLift(x, z, y + tall)) continue;
     lists[lift ? lift === 'hexe' ? 3 : 4 : lost && list === 0 ? 5 : list][ring ? 1 : 0].push([x, z, tall, k, Math.max(k === 'spruce' ? 0 : tall * .46, d * (k === 'spruce' ? .62 : k === 'birch' ? .72 : 1.05) * (ring < 2 ? s : 1))]); } } });
-  const plant = lists.flatMap((l, i) => l.map((t, far) => () => { if (t.length) [all, young, later, before.hexe, before.ross, gone][i].add(far ? forest(t, ground, { shadow: false }) : settle(forest(t, ground))); }));
+  const plant = lists.flatMap((l, i) => l.map((t, far) => () => { if (t.length) [all, young, later, before.hexe, before.ross, gone][i].add(far ? forest(t, ground, { shadow: false }) : settle(forest(t, stands))); }));
   all.add(young, later, before.hexe, before.ross, gone, stand); return { all, young, later, gone, before, rest: [...rows, ...plant] };
 }
 // Houses further out, from today's outlines: position, size and most heights are real, colours and dates are assumed
@@ -156,7 +164,7 @@ function outskirts() {
 }
 // Small outcrops mapped in OpenStreetMap. Those near the works stand 8 to 16 m above the smoothed ground, measured in the laser scan (tools/heights); the other heights are assumed. The Teufelsmauer itself is in wall.js.
 function ribs() {
-  const geos = ROCKS.filter(r => !inWall(r[0], r[1]) && !['tor', 'crag'].includes(levelAt(r[0], r[1]).name) /* bodetor.js, crag.js */).map((r, k) => { const P = []; for (let i = 0; i < r.length; i += 2) P.push(new THREE.Vector2(r[i], -r[i + 1])); const A = Math.abs(THREE.ShapeUtils.area(P)), big = A > 900, near = Math.max(Math.abs(r[0]), Math.abs(r[1])) < 3190, top = near ? r[0] < -730 && r[1] > 700 ? 17 : 9 : big ? 17 : 6, g = new THREE.ExtrudeGeometry(new THREE.Shape(P), { depth: 1, steps: 2, bevelEnabled: false }); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); p.setY(i, ground(x, z) + (y < .01 ? -6 : y * top * (.45 + .9 * noise(x / 9 + k, z / 9)))); } g.deleteAttribute('uv'); g.computeVertexNormals(); return g; });
+  const geos = ROCKS.filter(r => !inWall(r[0], r[1]) && !['tor', 'hexe', 'crag'].includes(levelAt(r[0], r[1]).name) /* bodetor.js, hexe.js, crag.js */).map((r, k) => { const P = []; for (let i = 0; i < r.length; i += 2) P.push(new THREE.Vector2(r[i], -r[i + 1])); const A = Math.abs(THREE.ShapeUtils.area(P)), big = A > 900, near = Math.max(Math.abs(r[0]), Math.abs(r[1])) < 3190, top = near ? r[0] < -730 && r[1] > 700 ? 17 : 9 : big ? 17 : 6, g = new THREE.ExtrudeGeometry(new THREE.Shape(P), { depth: 1, steps: 2, bevelEnabled: false }); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); p.setY(i, ground(x, z) + (y < .01 ? -6 : y * top * (.45 + .9 * noise(x / 9 + k, z / 9)))); } g.deleteAttribute('uv'); g.computeVertexNormals(); return g; });
   const o = new THREE.Mesh(mergeGeometries(geos), std(0xa79c86, { flatShading: true })); o.castShadow = true; return o;
 }
 const PLACES = [['Brocken 1141 m', 10.6156, 51.7991, 90], ['Hexentanzplatz 454 m', 11.0252, 51.7328, 55], ['Roßtrappe 403 m', 11.0187, 51.7352, 45], ['Teufelsmauer', 11.0835, 51.7577, 50], ['Viktorshöhe', 11.0689, 51.6836, 60], ['Quedlinburg', 11.147, 51.789, 60], ['Blankenburg', 10.955, 51.79, 60], ['Halberstadt', 11.05, 51.895, 80]];

@@ -5,6 +5,8 @@
     pip install numpy scipy scikit-image pillow pyproj shapely lxml pyfqmr
     python bake.py data ../../site   # about a minute
 
+`granite.py` holds the joints and the packing of meshes, shared with `../hexentanzplatz/cliffs.py`.
+
 Run it again after a change of `terrain-data.js` in this area.
 
 ## Input

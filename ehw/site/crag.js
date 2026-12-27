@@ -32,32 +32,36 @@ const STONE = `
     c=mix(c,vec3(.25,.165,.1),smoothstep(.6,.85,b.a*.4+w.r*.75)*.45*(1.-trod)); // rust along the joints
     c=mix(c,vec3(.17,.18,.09),smoothstep(.5,.78,a.a*.5+w.a*.5+n.y*.15)*.4*(1.-trod)); // lichen
     c=mix(c,mix(vec3(.16,.155,.14),vec3(.235,.22,.19),patchy),trod*.9);c*=.42+rough*1.15+grit*.7;c*=1.+((f.b-.5)*1.3+(s.r-.5)*1.1)*(1.-smoothstep(3.,12.,far));c*=1.-trod*(.38*smoothstep(.45,.75,a.a*.55+b.r*.5)+.12);
-    vec3 soil=mix(vec3(.075,.09,.03),vec3(.15,.13,.062),b.r)*(.6+.8*a.r);
+    if(uLight>1.){vec3 e=normalize(cross(dFdx(vLand),dFdy(vLand)));if(dot(e,n)<0.)e=-e;c*=uLight*(1.+.85*dot(mix(n,e,.6),vec3(-.72,.3,.35)));} // seen by the soft light of the western sky, so that ledges stand out in the shadow
+    vec3 soil=mix(vec3(.075,.09,.03),vec3(.15,.13,.062),b.r)*(.6+.8*a.r);if(uLight>1.)soil=mix(soil,vec3(.1,.135,.045)*(.55+.9*b.r),.55);
     float cover=smoothstep(.62,.34,bare+(a.a-.5)*.5)*smoothstep(.36,.62,n.y+(b.r-.5)*.25)*(1.-trod);c=mix(c,soil,cover);
     c=mix(c,mix(vec3(.24,.15,.09),vec3(.33,.22,.14),b.r)*(.8+grit*.5),vDent*.8);
     diffuseColor.rgb=c*mix(.3,1.,smoothstep(0.,.75,sky)); }`;
-function stone() {
+// light above 1: for faces that look north and lie in shadow; drawn brighter, with some light from the west
+export function stone(light = 1) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
   m.onBeforeCompile = s => {
-    s.uniforms.uRock = { value: granite() };
+    s.uniforms.uRock = { value: granite() }; s.uniforms.uLight = { value: light };
     s.vertexShader = swap(swap(s.vertexShader, '#include <common>', '#include <common>\nattribute vec4 look;attribute float dent;varying vec4 vLook;varying float vDent;varying vec3 vLand,vUp;'), '#include <begin_vertex>', '#include <begin_vertex>\nvLand=position;vUp=normal;vLook=look;vDent=dent;');
-    s.fragmentShader = swap(swap(swap(s.fragmentShader, '#include <common>', '#include <common>\nuniform sampler2D uRock;varying vec4 vLook;varying float vDent;varying vec3 vLand,vUp;'), '#include <map_fragment>', STONE),
+    s.fragmentShader = swap(swap(swap(s.fragmentShader, '#include <common>', '#include <common>\nuniform sampler2D uRock;uniform float uLight;varying vec4 vLook;varying float vDent;varying vec3 vLand,vUp;'), '#include <map_fragment>', STONE),
       // broken edges: the true face of each triangle counts for half, except on the trodden slab
       '#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n{vec3 cut=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));if(dot(cut,normal)<0.)cut=-cut;normal=normalize(mix(normal,cut,.55*(1.-vLook.w))+(viewMatrix*vec4(bend,0.)).xyz);}');
   };
   m.customProgramCacheKey = () => 'crag'; return m;
 }
 
-async function mesh(d, m, fit) {
+// The rim runs into the level of terrain.js over 6 m; the banks of the Bode are left out
+function rim(P, n, I) {
+  for (let j = 0; j < n; j++) { const x = P[j * 3], z = P[j * 3 + 2]; if (x < X0 || x > X1 || z < Z0 || z > Z1) continue; let e = Math.min(x - X0, X1 - x, z - Z0, Z1 - z); for (const b of cliff.bank) e = Math.min(e, Math.max(0, Math.abs(b[0] - x) - 4, Math.abs(b[1] - z) - 4)); if (e < 6) { const w = e / 6; P[j * 3 + 1] = P[j * 3 + 1] * w + coarse(cliff, x, z) * (1 - w); } }
+  const idx = []; for (let i = 0; i < I.length; i += 3) { const [a, c, e] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3]; if (!cliff.out((P[a] + P[c] + P[e]) / 3, (P[a + 2] + P[c + 2] + P[e + 2]) / 3)) idx.push(I[i], I[i + 1], I[i + 2]); } return idx;
+}
+// fit(P, n, I, extra) may move the points P and returns the triangles to keep; extra(j): the fifth value of point j
+export async function mesh(d, m, fit) {
   const n = d.n, q = new Int16Array(await bytes(d.p)), I = new Int32Array(await bytes(d.i)), b = new Uint8Array(await bytes(d.b)), P = new Float32Array(n * 3), deep = b.length / n;
   for (let k = 0; k < 3; k++) for (let j = 0, v = 0; j < n; j++) { v += q[k * n + j]; P[j * 3 + k] = v * d.u + d.o[k]; }
   for (let i = 1; i < I.length; i++) I[i] += I[i - 1];
-  let idx = I;
-  if (fit) { // the rim runs into the level of terrain.js over 6 m; the banks of the Bode are left out
-    for (let j = 0; j < n; j++) { const x = P[j * 3], z = P[j * 3 + 2]; if (x < X0 || x > X1 || z < Z0 || z > Z1) continue; let e = Math.min(x - X0, X1 - x, z - Z0, Z1 - z); for (const b of cliff.bank) e = Math.min(e, Math.max(0, Math.abs(b[0] - x) - 4, Math.abs(b[1] - z) - 4)); if (e < 6) { const w = e / 6; P[j * 3 + 1] = P[j * 3 + 1] * w + coarse(cliff, x, z) * (1 - w); } }
-    idx = []; for (let i = 0; i < I.length; i += 3) { const [a, c, e] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3]; if (!cliff.out((P[a] + P[c] + P[e]) / 3, (P[a + 2] + P[c + 2] + P[e + 2]) / 3)) idx.push(I[i], I[i + 1], I[i + 2]); }
-  }
-  const g = new THREE.BufferGeometry(), L = new Uint8Array(n * 4), D = new Uint8Array(n); for (let j = 0; j < n; j++) { for (let k = 0; k < 4; k++) L[j * 4 + k] = b[k * n + j]; if (deep > 4) D[j] = b[4 * n + j]; }
+  const idx = fit ? fit(P, n, I, j => b[4 * n + j]) : I;
+  const g = new THREE.BufferGeometry(), L = new Uint8Array(n * 4), D = new Uint8Array(n); for (let j = 0; j < n; j++) { for (let k = 0; k < 4; k++) L[j * 4 + k] = b[k * n + j]; if (deep > 4 && !fit) D[j] = b[4 * n + j]; }
   g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('look', new THREE.BufferAttribute(L, 4, true)); g.setAttribute('dent', new THREE.BufferAttribute(D, 1, true)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1)); g.computeVertexNormals();
   const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o;
 }
@@ -84,15 +88,20 @@ function pool() {
   g.add(wet, coins); return g;
 }
 
+// Takes the triangles away from a mesh of the land where fine rock lies
+export function without(field, here) {
+  const g = field.geometry, I = g.index.array, p = g.attributes.position.array, keep = []; for (let i = 0; i < I.length; i += 3) { let x = 0, z = 0; for (let k = 0; k < 3; k++) { x += p[I[i + k] * 3] / 3; z += p[I[i + k] * 3 + 2] / 3; } if (!here(x, z)) keep.push(I[i], I[i + 1], I[i + 2]); } g.setIndex(keep);
+}
+
 // land: from landscape(). print(on, film) shows the slab with or without the hoofprint, in a film without water and coins. step(cam) loads the rock once the camera is near and returns true when it has appeared.
 export function crag(land) {
   const g = new THREE.Group(), fine = new THREE.Group(), field = land.levels.find(o => o.l === cliff).mesh; g.name = 'crag'; g.add(fine); let state = 0, fresh = false, now = 2026, open = true, struck = true, told = false, rails, more, water, print, lid;
   const show = () => { if (!rails) return; rails.visible = open && now >= FENCED; more.visible = open && now >= 2000; water.visible = more.visible && !told; print.visible = struck; lid.visible = !struck; };
   async function load() {
-    const { ROCK, PLATE, SHRUBS } = await import('./crag-detail.js'), m = stone(), [rock, plate] = await Promise.all([mesh(ROCK, m, true), mesh(PLATE, m)]), a = new Int16Array(await bytes(SHRUBS)), list = [];
+    const { ROCK, PLATE, SHRUBS } = await import('./crag-detail.js'), m = stone(), [rock, plate] = await Promise.all([mesh(ROCK, m, rim), mesh(PLATE, m)]), a = new Int16Array(await bytes(SHRUBS)), list = [];
     for (let i = 0; i < a.length; i += 4) { const h = a[i + 2] / 10; list.push([cliff.x0 + a[i] / 5, cliff.z0 + a[i + 1] / 5, h * 1.2, ['oak', 'birch', 'oak'][i / 4 % 3], a[i + 3] / 10]); } // kinds assumed
     rails = lookout(); more = extras(); water = pool(); print = plate; lid = whole(plate); fine.add(rock, plate, lid, rails, more, water, forest(list, (x, z) => ground(x, z) - .15, { size: 400 })); show();
-    { const q = field.geometry, I = q.index.array, p = q.attributes.position.array, keep = []; for (let i = 0; i < I.length; i += 3) { let x = 0, z = 0; for (let k = 0; k < 3; k++) { x += p[I[i + k] * 3] / 3; z += p[I[i + k] * 3 + 2] / 3; } if (x < X0 || x > X1 || z < Z0 || z > Z1) keep.push(I[i], I[i + 1], I[i + 2]); } q.setIndex(keep); }
+    without(field, (x, z) => x > X0 && x < X1 && z > Z0 && z < Z1);
     state = 2; fresh = true;
   }
   const start = () => ready ||= load().catch(e => { ready = null; console.error(e); }); let ready = null;
