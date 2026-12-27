@@ -15,8 +15,8 @@ function soft(cells, s, rows = cells) { // smooth noise with so many cells per t
   const o = new Float32Array(N * N), k = cells / N; for (let y = 0; y < N; y++) { const v = y * rows / N, j = Math.floor(v), b = v - j, B = b * b * (3 - 2 * b), j1 = (j + 1) % rows; for (let x = 0; x < N; x++) { const u = x * k, i = Math.floor(u), a = u - i, A = a * a * (3 - 2 * a), i1 = (i + 1) % cells; o[y * N + x] = (hash(i, j, s) * (1 - A) + hash(i1, j, s) * A) * (1 - B) + (hash(i, j1, s) * (1 - A) + hash(i1, j1, s) * A) * B; } } return o;
 }
 function stones(cells, s, stretch = 1) { // distance to the nearest and second nearest point, and the number of the nearest
-  const near = new Float32Array(N * N), rim = new Float32Array(N * N), id = new Float32Array(N * N), rows = Math.round(cells / stretch), w = cells / N, h = rows / N;
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x * w, v = y * h, i = Math.floor(u), j = Math.floor(v); let a = 9, b = 9, n = 0; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const I = (i + p + cells) % cells, J = (j + q + rows) % rows, d = Math.hypot(i + p + hash(I, J, s) - u, (j + q + hash(I, J, s + 1)) - v); if (d < a) { b = a; a = d; n = hash(I, J, s + 2); } else if (d < b) b = d; } const k = y * N + x; near[k] = a; rim[k] = b - a; id[k] = n; }
+  const near = new Float32Array(N * N), rim = new Float32Array(N * N), id = new Float32Array(N * N), rows = Math.round(cells / stretch), w = cells / N, h = rows / N, [A, B, C] = [0, 1, 2].map(k => Float64Array.from({ length: cells * rows }, (_, q) => hash(q % cells, Math.floor(q / cells), s + k)));
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x * w, v = y * h, i = Math.floor(u), j = Math.floor(v); let a = 9, b = 9, n = 0; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const I = (i + p + cells) % cells, J = (j + q + rows) % rows, c = J * cells + I, X = i + p + A[c] - u, Y = j + q + B[c] - v, d = Math.sqrt(X * X + Y * Y); if (d < a) { b = a; a = d; n = C[c]; } else if (d < b) b = d; } const k = y * N + x; near[k] = a; rim[k] = b - a; id[k] = n; }
   return { near, rim, id };
 }
 function draw() {

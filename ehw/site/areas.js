@@ -121,7 +121,8 @@ export function areas(land, ren) {
       const t0 = performance.now(); clock = t0; if (!asked) { asked = 1; look = t0 + 600; return false; } if (asked === 1) { if (t0 > look) { asked = 1.5; overview().then(() => { asked = 2; fresh = true; }, () => { asked = 1; look = performance.now() + 20000; }); } return false; }
       if (job) { let r; do r = job.next(); while (!r.done && performance.now() - t0 < SPARE); if (r.done) { job = null; busy = false; return true; } return false; }
       if (fresh) { fresh = false; return true; } if (busy || t0 < look || asked < 2 || !today()) return false; look = t0 + 250;
-      const p = cam.position, high = p.y - ground(p.x, p.z), aim = p.distanceTo(target) < 3600 ? target : p, want = (high > (phone() ? 1600 : 1100) ? [] : [...far.values()]).map(f => [Math.min(Math.hypot(gap(f, p), Math.max(0, high - 300)), gap(f, aim) + p.distanceTo(aim) * .5), f]).filter(w => w[0] < REACH).sort((a, b) => a[0] - b[0]); let room = KEEP; const wish = want.filter(([, f]) => f.part || room-- > 0);
+      // what lies around the point looked at counts by its distance alone: the same from above as from the side
+      const p = cam.position, high = p.y - ground(p.x, p.z), aim = p.distanceTo(target) < 3600 ? target : p, want = (aim === p && high > (phone() ? 1600 : 1100) ? [] : [...far.values()]).map(f => [Math.min(Math.hypot(gap(f, p), Math.max(0, high - 300)), gap(f, aim) + p.distanceTo(aim) * .5), f]).filter(w => w[0] < REACH).sort((a, b) => a[0] - b[0]); let room = KEEP; const wish = want.filter(([, f]) => f.part || room-- > 0);
       for (const [, f] of wish) { const t = live.get(f.k); if (t) t.used = t0; } const next = wish.find(([, f]) => !live.has(f.k) && !(failed.get(f.k) > t0)), lands = [...live].filter(([k]) => !k.startsWith('town'));
       if (next) { if (!next[1].part && lands.length >= KEEP) drop(lands.sort((a, b) => a[1].used - b[1].used)[0][0]); fetchOne(next[1]); } return false;
     } };

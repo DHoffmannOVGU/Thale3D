@@ -4,9 +4,9 @@ import * as THREE from './vendor/three.js';
 
 let picture = null; // red: brightness, green and blue: slope of the surface, alpha: moss
 function granite() {
-  if (picture) return picture; let s = 91; const n = 256, rn = () => (s = s * 16807 % 2147483647) / 2147483647, h = new Float32Array(n * n), P = Array.from({ length: 15 }, () => [rn() * n, rn() * n, rn()]), waves = Array.from({ length: 40 }, (_, i) => { const a = Math.round((rn() - .5) * (4 + i * 1.3)), b = Math.round((rn() - .5) * (4 + i * 1.3)); return [a, b, rn() * 6.283, 1 / (1.5 + Math.hypot(a, b))]; }), sum = new Float32Array(n * n);
+  if (picture) return picture; let s = 91; const n = 256, rn = () => (s = s * 16807 % 2147483647) / 2147483647, h = new Float32Array(n * n), P = Array.from({ length: 15 }, () => [rn() * n, rn() * n, rn()]), waves = Array.from({ length: 40 }, (_, i) => { const a = Math.round((rn() - .5) * (4 + i * 1.3)), b = Math.round((rn() - .5) * (4 + i * 1.3)); return [a, b, rn() * 6.283, 1 / (1.5 + Math.hypot(a, b))]; }), sum = new Float32Array(n * n), turn = k => waves.map(w => Array.from({ length: n }, (_, i) => { const t = w[k] * i / n * 6.2832 + (k ? 0 : w[2]); return [Math.sin(t), Math.cos(t)]; })), X = turn(0), Y = turn(1); // sines of the sum from those of its two parts
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    let v = 0; for (const [a, b, p, k] of waves) v += Math.sin((a * i + b * j) / n * 6.2832 + p) * k;
+    let v = 0; for (let w = 0; w < waves.length; w++) { const p = X[w][i], q = Y[w][j]; v += (p[0] * q[1] + p[1] * q[0]) * waves[w][3]; }
     let d1 = 1e9, d2 = 1e9, c = 0; const wx = i + v * 3, wy = j - v * 2.5; for (const p of P) { let x = Math.abs(wx - p[0]) % n, y = Math.abs(wy - p[1]) % n; x = Math.min(x, n - x); y = Math.min(y, n - y) * 1.6; const d = Math.max(x, y) + .35 * Math.min(x, y); if (d < d1) { d2 = d1; d1 = d; c = p[2]; } else if (d < d2) d2 = d; }
     const crack = Math.min(1, (d2 - d1) / 3.5); sum[j * n + i] = v; h[j * n + i] = crack * .45 + c * 1.3 + Math.abs(v) * .8 + .5 + rn() * .2;
   }

@@ -4,7 +4,7 @@ import { AXIS, BASE } from './rampart-data.js';
 import { ZOO } from './zoo-data.js';
 import { PATH } from './bodetor-data.js';
 
-const pairs = a => a.flatMap((v, i) => i % 2 ? [] : [[v, a[i + 1]]]), hold = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+const pairs = a => a.flatMap((v, i) => i % 2 ? [] : [[v, a[i + 1]]]), hold = (P, x, z) => { const b = P.frame ||= [0, 1].flatMap(k => [Math.min(...P.map(p => p[k])), Math.max(...P.map(p => p[k]))]); if (x < b[0] || x > b[1] || z < b[2] || z > b[3]) return false; let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 const grow = (P, d) => { const x = P.reduce((s, p) => s + p[0], 0) / P.length, z = P.reduce((s, p) => s + p[1], 0) / P.length; return P.map(p => { const l = Math.hypot(p[0] - x, p[1] - z) || 1; return [p[0] + (p[0] - x) / l * d, p[1] + (p[1] - z) / l * d]; }); };
 // traced from the aerial photo: holiday village, theatre with its square, witches' village with the upside-down house, leisure park by the Bode
 const SITES = [
@@ -56,7 +56,8 @@ const POND = grow([[-118.1, 176], [-113, 179.1], [-111.5, 183.3], [-114.3, 195.5
 // Those are fetched only when one of their years is shown: first year, last year, file
 const PAST = [[-1e4, -1, () => import('./rampart-past.js')], [1903, 2025, () => import('./theatre-past.js')], [825, 1540, () => import('./wendhusen-past.js')], [1780, 1911, () => import('./plateau-past.js')], [2022, 2023, () => import('./plateau-past.js')], [1911, 2018, () => import('./cinema-past.js')]];
 export function sights(scene, done) {
+  const plan = { ready: false }; // ready: every model stands
   let year = 2026, wide = true; const show = () => scene.children.forEach(g => { g.visible = wide && year >= g.userData.y && year <= (g.userData.to ?? 1e4); }), past = () => { for (const [a, b, load] of PAST) if (wide && year >= a && year <= b) load().then(m => { if (m.past(scene, year)) { show(); done(); } }).catch(e => console.error(e)); };
-  const idle = () => new Promise(r => setTimeout(r, 30)); setTimeout(() => import('./sights.js').then(m => m.sights(scene, () => { show(); done(); return idle(); })).catch(e => console.error(e)), 400);
-  return { year(y, open) { year = y; wide = open; show(); past(); } };
+  const idle = () => new Promise(r => setTimeout(r, 8)); setTimeout(() => import('./sights.js').then(m => m.sights(scene, () => { show(); done(); return idle(); })).catch(e => console.error(e)).then(() => { plan.ready = true; }), 0);
+  return Object.assign(plan, { year(y, open) { year = y; wide = open; show(); past(); } });
 }
