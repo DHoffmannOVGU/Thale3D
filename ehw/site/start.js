@@ -11,7 +11,7 @@ import { side } from './phone.js';
 import { OVERLAYS } from './overlays.js';
 import { growth } from './years.js';
 import thale, { today } from './thale.js';
-import { roam, roaming, onRoam, words } from './roam.js';
+import { roam, roaming, onRoam, words, step, resume, onVisit } from './roam.js';
 
 const T = { open: ['Explore', 'Entdecken'], prev: ['Previous subject', 'Voriges Thema'], next: ['Next subject', 'Nächstes Thema'], stop: ['Pause the journey', 'Reise anhalten'], run: ['Continue the journey', 'Reise fortsetzen'], all: ['Subjects', 'Themen'], own: ['An independent project, not a page of the town of Thale.', 'Ein unabhängiges Projekt, keine Seite der Stadt Thale.'] };
 const L = k => T[k][W.lang], STAY = 11000, ROUNDS = 3; // milliseconds per stop with the flight; after three rounds without a touch it rests on the open map, which saves the battery
@@ -95,7 +95,7 @@ function to(i) { turn(i); sliding = !still; lock = performance.now() + 900; trac
   t.addEventListener('click', e => { if (slid) { slid = false; return; } if (e.target.closest('.card')) go(address(STOPS[+e.target.closest('.slide').dataset.i])); });
   // whoever moves the map keeps it
   ctl.addEventListener('start', () => { if (!shown || free) return; free = true; opening = false; flight = 1; lean = 0; play = false; knob(); });
-  onRoam(on => { if (!shown) return; free = true; opening = false; flight = 1; lean = 0; play = held = false; knob(); land.tags.visible = !on; setYear(2026); if (!on) draw(); size(); });
+  onVisit(h => go(h)); onRoam(on => { if (!shown) return; free = true; opening = false; flight = 1; lean = 0; play = held = false; knob(); land.tags.visible = !on; setYear(2026); if (!on) draw(); size(); });
   wide.addEventListener('change', () => { if (shown) { draw(); size(); } });
   $('spots').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.go); };
   $('dots').onclick = e => { const b = e.target.closest('button'); if (b) { turns = 0; to(+b.dataset.i); } }; $('sPrev').onclick = () => { turns = 0; to(cur - 1); }; $('sNext').onclick = () => { turns = 0; to(cur + 1); };
@@ -126,7 +126,7 @@ export default {
   get live() { return shown && !document.hidden && (travelling() && !busy() || flight < 1 || grows || Math.abs(lean) > .002); },
   show(h, ms) {
     const first = !base; shown = true; cur = 0; year = 2026; free = false; base = today(true, first && !ms ? later : undefined); if (first && !ms) land.quick().forEach(later); outside(); land.year(2026, true, true); land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); ctl.enabled = true; draw();
-    turn(0, ms ? undefined : 0); if (first && !ms && !still) { opening = true; now.az -= .55; now.d *= 1.5; now.el += .12; } camera(0); fill(); clearInterval(tick); before = performance.now(); tick = setInterval(clock, 100);
+    turn(0, ms ? undefined : 0); if (first && !ms && !still) { opening = true; now.az -= .55; now.d *= 1.5; now.el += .12; } camera(0); fill(); clearInterval(tick); before = performance.now(); tick = setInterval(clock, 100); resume(ms);
   },
   hide() { shown = false; roam(false); if (sharp) { ren.setPixelRatio(sharp); sharp = 0; } clearInterval(tick); setYear(2026, true); for (const k in shows) { shows[k].k = 0; shows[k].g.visible = false; } land.tags.children.forEach(s => { s.visible = true; }); today(false); },
   frame(_, dt) { ease(); camera(dt); world(dt); },
@@ -134,7 +134,7 @@ export default {
   size(w, h) { if (roaming()) { cam.setViewOffset(w, h, 0, 0, w, h); return; } measure(); const [c] = taken; if (!c) return; if (side() && !row()) cam.setViewOffset(w, h, -(c[0] >= 0 ? c[2] : 0) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (h - c[1]) / 2, w, h); },
   // The names: the open subject first, then the nearest. A name keeps its height while there is room, so that nothing jumps during the flight
   place() {
-    if (roaming()) return;
+    if (roaming()) { step(); return; }
     const w = ren.domElement.clientWidth, h = ren.domElement.clientHeight, used = [...taken], open = STOPS[cur], p = cam.position, far = open.id === 'towns'; // that teaser shows the villages and no other names
     for (const t of spots) {
       const [x, z] = t.f.at; v.set(x, ground(x, z) + t.f.up, z); t.d = v.distanceTo(p); t.ok = (!t.f.village && !far || far && t.g === open) && t.d < (far ? 30000 : 9000) && t.d > 60; for (let i = 1; i < 14 && t.ok; i++) { const k = i / 14; if (ground(p.x + (v.x - p.x) * k, p.z + (v.z - p.z) * k) > p.y + (v.y - p.y) * k) t.ok = false; }
