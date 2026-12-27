@@ -3,6 +3,7 @@ import * as THREE from './vendor/three.js';
 import { ground } from './terrain.js';
 import { park, landmarks } from './park.js';
 import { house, detailed } from './houses.js';
+import { station } from './station.js';
 import { dress, skinned } from './works.js';
 import { hammerworks, enamelworks } from './early.js';
 import { hall, mural } from './build.js';
@@ -17,13 +18,21 @@ function gables(sheet) {
 }
 // One entry of B in data.js. userData.wall is the mural on the engine house, userData.front the gables of the sheet mill.
 export function building(b) {
-  const g = b.park ? park(b) : b.id === 'forge' ? hammerworks(b) : b.id === 'enamel0' ? enamelworks(b) : detailed(b.id) ? house(b) : skinned(b.id) ? dress(hall(b), b.id) : hall(b); if (!b.park && !b.f) seat(g, b.wdh[0], b.wdh[1]);
+  const g = b.park ? park(b) : b.id === 'forge' ? hammerworks(b) : b.id === 'enamel0' ? enamelworks(b) : b.id === 'hbf' ? station(b) : detailed(b.id) ? house(b) : skinned(b.id) ? dress(hall(b), b.id) : hall(b); if (!b.park && !b.f) seat(g, b.wdh[0], b.wdh[1]);
   if (b.id === 'sheet') gables(g); if (b.id === 'engine') { const wall = mural(); wall.rotation.y = Math.PI / 2; wall.scale.set(.8, .8, 1); wall.position.set(11.1, 4.2, 0); g.userData.shell.add(wall); g.userData.wall = wall; }
   return g;
 }
 // St. Petri and the water tower
 export function marks() { const o = landmarks(); seat(o.church.children[0], 26, 32, [[27, 10.4, 0, 0], [11, 32.4, .6, .8]]); seat(o.tower.children[0], 11, 11); return o; }
-// filler sheds between the documented halls: x, z, width, depth, height, turn, certainty, first and last year
-const SKIN = { '-38': 'patch', 104: 'darkbox', 258: 'smart', '-164': 'river', '-9': 'steelS', '-83': 'cream', 212: 'cube', 524: 'block' };
-export const SHEDS = [[-38,-42,68,80,9,3,'b',1950,1991],[-164,-88,92,18,7,-116,'a',1970,2026],[104,-222,28,30,9,-100,'b',1912,2006],[-6,14,60,16,13,-126,'b',1950,1991],[258,-380,80,50,10,-96,'a',1970,2026],[132,-292,40,18,7,-20,'c',1912,1992],[60,-300,30,14,7,-50,'c',1912,1992],[84,-262,26,16,6,-20,'c',1912,1992],[272,-160,26,18,7,-100,'c',1912,1992],[210,-128,22,16,6,-100,'c',1912,1969],[300,-300,44,16,7,-10,'c',1912,1992],[250,-300,30,18,7,0,'c',1950,1992],[-100,-104,22,12,7,-102,'c',1912,1949],[-9,-55,70,36,16,-104,'b',1901,1949],[-83,-101,27,16,11.6,-105,'b',1950,1991],[212,-137,20,18,13,-100,'b',1970,2006],[524,-204,78,14,10,-115,'b',1970,2006]];
-export function shed(s) { const g = hall({ id: 'shed', p: [s[0], s[1]], wdh: s.slice(2, 5), rot: s[5], roof: s[1] < -370 ? 'saw' : s[2] === 68 ? 'gable3' : s[2] === 60 ? 'slate' : 'mon', wall: s[1] < -370 ? 'concrete' : s[2] === 60 ? 'plaster' : 'brick', cert: s[6], floors: s[2] === 60 && s[1] > 0 ? 4 : 1 }); if (SKIN[s[0]]) dress(g, SKIN[s[0]]); g.userData.y = s.slice(7); return g; }
+// Halls and sheds without a name: x, z, width, depth, height, turn, certainty, first and last year, look
+export const SHEDS = [
+  // from the 1953 aerial photo; the 1930 photo shows the same halls
+  [-8,-60,125,24,16,-101.5,'e',1901,1991,'steelS'], [-53,-30,50,84,9,-8,'e',1950,1991,'patch'], [17,-28,28,18,8,-99,'e',1912,1991], [124,-200,73,43,10,-7,'e',1912,1969,'lights'], [106,-242,46,15,8,-7,'e',1912,1969], [149,-234,36,22,8,-7,'e',1912,1969],
+  [263,-95,66,21,10,-98,'e',1912,1969], [343,-95,34,23,8,-97,'e',1912,1969,'lights'], [351,-197,28,33,10,-7,'e',1912,1969,'lights'], [339,-153,44,29,9,-97,'e',1912,1969], [396,-170,86,62,8,-97,'e',1912,1969,'bigsaw'],
+  // rows of houses in the north of the works, gone when the central boiler house came
+  [139,-398,64,13,7,14,'e',1912,1962,'cottage'], ...[[154.5,-340],[160.5,-319.5],[165.5,-297],[170,-277],[168,-374],[175,-347],[181,-326],[185,-303],[189,-282],[192,-381],[197,-353],[201,-332],[206,-311],[211.5,-289]].map(([x, z], i) => [x,z,i === 4 || i === 9 ? 27 : 17,12,6,-75,'e',1912,1962,'cottage']),
+  // from the photos of 1985 and 1994, or on today's map
+  [183,-100,64,46,9,-98,'b',1970,2006,'ridges'], [-164,-88,92,18,7,-116,'a',1970,2026,'river'], [104,-222,28,30,9,-100,'b',1970,2006,'darkbox'], [-6,14,60,16,13,-126,'b',1950,1991], [258,-380,80,50,10,-96,'a',1970,2026,'smart'], [-83,-101,27,16,11.6,-105,'b',1950,1991,'cream'], [212,-137,20,18,13,-100,'b',1970,2006,'cube'], [524,-204,78,14,10,-115,'b',1970,2006,'block'],
+  // assumed
+  [132,-292,40,18,7,-20,'c',1970,1992], [60,-300,30,14,7,-50,'c',1970,1992], [300,-300,44,16,7,-10,'c',1970,1992], [250,-300,30,18,7,0,'c',1970,1992], [-100,-104,22,12,7,-102,'c',1912,1949]];
+export function shed(s) { const slate = s[2] === 60, g = hall({ id: 'shed', p: [s[0], s[1]], wdh: s.slice(2, 5), rot: s[5], roof: slate ? 'slate' : 'mon', wall: slate ? 'plaster' : 'brick', cert: s[6], floors: slate ? 4 : 1 }); if (s[9]) dress(g, s[9]); g.userData.y = s.slice(7, 9); return g; }
