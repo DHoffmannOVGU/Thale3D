@@ -7,8 +7,8 @@ import { onRiver, line } from './bed.js';
 import { small } from './phone.js';
 import { VEHICLES, FOLK, CLOTHES, crowd } from './mini-folk.js';
 
-const { min, max, hypot, abs, floor, random, atan2, sqrt } = Math, UP = .45, WIDTH = [6.5, 6, 5, 5, 4.6], SPEED = [13, 12, 11, 8.3, 4], BUSY = [5, 3.6, 1.6, 1, .35]; // by class: main, through, country, residential, calm streets
-const MOST = small() ? 60 : 220, WALKERS = small() ? 26 : 90, PARKED = small() ? 220 : 900, FAR = small() ? 700 : 1050;
+const { min, max, hypot, abs, floor, random, atan2, sqrt } = Math, UP = .45, WIDTH = [6.5, 6, 5, 5, 4.6], SPEED = [13, 12, 11, 8.3, 4], BUSY = [6, 5, 3.2, 1, .3]; // by class: main, through, country, residential, calm streets
+const MOST = small() ? 90 : 340, WALKERS = small() ? 26 : 90, PARKED = small() ? 220 : 900, FAR = small() ? 700 : 1050;
 const PAINT = [0xe9e9e6, 0xe9e9e6, 0x2b3036, 0x2b3036, 0x8f979c, 0x8f979c, 0xc4c9cc, 0x1f4b86, 0x9e2822, 0x3e6b8f, 0x5b6a4a, 0xd9b13a, 0x7a4a2e];
 // kind: length, how many of 100, colours, top speed as a share, big ones stay on the larger streets
 const KINDS = [['hatch', 4.1, 34, PAINT], ['estate', 4.6, 26, PAINT], ['van', 5.4, 9, [0xf1f1ee, 0xf1f1ee, 0xe0b52c, 0x2f6b4d]], ['camper', 6.2, 5, [0x3f7fa8, 0xc9742e, 0x7c8a4a], .85], ['bus', 11.8, 5, [0x2f8f4e, 0xd8402f, 0xf0c22f], .85, true], ['lorry', 8.4, 6, [0x2f5f9e, 0xb3382f, 0x3f7f52], .85, true], ['moto', 1.9, 6, [0xb3382f, 0x22262b, 0x2f5f9e], 1.15], ['tractor', 3.8, 4, [0x3f8a3a, 0xb3382f, 0x2f5f9e], .6], ['police', 4.6, 2, [0xf1f1ee], 1.1], ['fire', 8.6, 2, [0xffffff], 1.2, true], ['wedding', 4.8, 1, [0xffffff], .7]];
@@ -48,6 +48,7 @@ const draw = (l, w) => { let s = 0; const a = l.map(q => s += w(q)); const r = r
 
 /* ---------- part of mini.js ---------- */
 export function traffic() {
+  const T = { halt: null }; let last = 0; // halt: { list: [[x, z, radius]], t }, places where cars wait
   const g = new THREE.Group(), cars = [], people = [], c = new THREE.Vector3(1e9, 0, 0), eye = new THREE.Vector3(), look = new THREE.Vector3(), a = [], b = []; let ready = false, near = [], paths = [], R = 0, want = 0, walking = 0, high = 0, clock = 0, seated = -1e9, spot = [1e9, 1e9], view = null, fill = true;
   const M = KINDS.map(([k, , n]) => crowd(VEHICLES[k](), Math.max(3, Math.ceil(MOST * n / 85)), false)), walkers = ['man', 'woman'].map(k => crowd(FOLK[k](), Math.ceil(WALKERS / 2) + 1)), still = ['hatch', 'estate'].map(k => crowd(VEHICLES[k](), Math.ceil(PARKED / 2) + 1, false)); M.forEach(o => { o.free = Array.from({ length: o.instanceMatrix.count }, (_, i) => i); }); g.add(...M, ...walkers, ...still);
   let asked = false; const load = () => { if (asked) return; asked = true; network().then(() => { ready = true; view = null; }).catch(e => console.error('traffic', e)); }; // the streets are fetched when the camera first comes near
@@ -55,22 +56,24 @@ export function traffic() {
   const free = () => { let n = 0; do { n++; var k = KINDS.indexOf(draw(KINDS, q => q[2])); } while (!M[k].free.length && n < 20); return k; };
   function join() { // one more car, out of sight if there are others already
     const k = free(), big = KINDS[k][5]; if (!M[k].free.length || !near.length) return false;
-    for (let n = 0; n < 6; n++) { const l = draw(near, l => l.len * chance(l, big)); if (!l || l.len < 14) continue; const s = 6 + random() * (l.len - 12); at(l, s, a); const d = hypot(a[0] - eye.x, a[1] - eye.z); if (!fill && d < 450 && ((a[0] - eye.x) * look.x + (a[1] - eye.z) * look.z) > 0 || l.cars.some(o => abs(o.s - s) < 16)) continue;
+    for (let n = 0; n < 6; n++) { const l = draw(near, l => l.len * chance(l, big)); if (!l || l.len < 14) continue; const s = 6 + random() * (l.len - 12); at(l, s, a); const d = hypot(a[0] - eye.x, a[1] - eye.z); if (!fill && d < 450 && ((a[0] - eye.x) * look.x + (a[1] - eye.z) * look.z) > 0 || l.cars.some(o => abs(o.s - s) < 16) || l.cars.length > l.len / 34) continue;
       const i = M[k].free.pop(), o = { k, i, long: KINDS[k][1], big, lane: l, s, v: l.v * .7, top: (KINDS[k][4] || 1) * (.88 + random() * .2), held: [], stuck: 0, next: null }; M[k].paint(i, KINDS[k][3][floor(random() * KINDS[k][3].length)]); l.cars.push(o); cars.push(o); pick(o); return true; } return false;
   }
-  function pick(o) { const l = o.lane, n = l.b, i = l.P.length - 1, h = [l.P[i][0] - l.P[i - 1][0], l.P[i][1] - l.P[i - 1][1]], m = hypot(...h) || 1, ways = n.out.filter(q => q !== l.back); o.next = ways.length ? draw(ways, q => chance(q, o.big, [h[0] / m, h[1] / m])) : l.back || null; o.turn = o.next && turn(l, o.next); }
+  function pick(o) { const l = o.lane, n = l.b, i = l.P.length - 1, h = [l.P[i][0] - l.P[i - 1][0], l.P[i][1] - l.P[i - 1][1]], m = hypot(...h) || 1, ways = n.out.filter(q => q !== l.back); o.next = ways.length ? draw(ways, q => chance(q, o.big, [h[0] / m, h[1] / m]) * (q.cars.length > q.len / 18 ? .03 : 1)) : l.back || null; o.turn = o.next && turn(l, o.next); }
   const ahead = (l, o, s) => { let d = 1e9, v = 0; for (const q of l.cars) if (q !== o && q.s > s || q !== o && q.s === s && q.i > o.i) { const e = q.s - s - q.long / 2; if (e < d) { d = e; v = q.v; } } return [d, v]; };
   function drive(o, dt) {
     const l = o.lane, cross = !!l.junction; let goal = l.v * o.top, gap = 1e9, lead = 0; [gap, lead] = ahead(l, o, o.s); const rest = l.len - o.s;
     if (!cross) {
       if (!o.next) { leave(o); return false; }
       const T = o.turn, n = l.b; goal = min(goal, sqrt(T.v * T.v + 5 * max(0, rest - 1)));
-      if (n.ways > 2 && rest < 12 + o.v * 2 && !n.hold.has(o)) { // goes when no crossing car is on the junction and there is room behind it; a car that has stood there for long no longer counts
+      if (n.ways > 2 && rest < 9 + o.long + o.v * 2 && !n.hold.has(o)) { // goes when no crossing car is on the junction and there is room behind it; a car that has stood there for long no longer counts
         const [room] = ahead(o.next, o, -.01); let clear = gap > rest && (room > o.long + 2 || o.stuck > 5); if (clear) for (const [q, t] of n.hold) if (meet(T, t) && !(o.stuck > 5 && q.stuck > 3)) { clear = false; break; } if (clear) { n.hold.set(o, T); o.held.push(n); } }
+      if (o.stuck > 6 && !n.hold.has(o) && n.ways > 2 && rest < 5 + o.long && o.asked !== (o.stuck >> 2)) { o.asked = o.stuck >> 2; pick(o); } // no way through: tries another street
       if (n.ways > 2 && !n.hold.has(o) && rest - 1 < gap) { gap = rest - 1 - o.long / 2; lead = 0; }
       for (const [q, t] of n.hold) if (q !== o && t !== T && t.from === l && q.lane === t) { const e = rest + q.s - q.long / 2; if (e < gap) { gap = max(0, e); lead = q.v; } } // the car in front that turns off another way
       if (gap > rest) { const [e, v] = ahead(T, o, -.01); if (e < 1e8) { gap = rest + e; lead = v; } else { const [e, v] = ahead(o.next, o, -.01); if (e < 1e8) { gap = rest + T.len + e; lead = v; } } }
     } else { goal = min(goal, l.v); if (gap > 1e8) { const [e, v] = ahead(o.next, o, -.01); if (e < 1e8) { gap = rest + e; lead = v; } } }
+    if (T.halt && last - T.halt.t < .5 && o.x !== undefined) for (const [x, z, r] of T.halt.list) { const u = x - o.x, v = z - o.z, c = Math.cos(o.h), s = Math.sin(o.h), e = u * c + v * s - r; if (e > -2 && e < 50 && abs(v * c - u * s) < 2.6 && e + o.long / 2 < gap) { gap = max(0, e + o.long / 2 - 1); lead = 0; } } // the fire brigade is there
     gap -= o.long / 2; const safe = 2 + o.v * 1.1 + max(0, o.v * (o.v - lead) / 6), acc = 2.4 * (1 - (o.v / max(.5, goal)) ** 4 - (gap < 1e8 ? (safe / max(.4, gap)) ** 2 : 0)); o.v = max(0, o.v + max(-9, acc) * dt); if (gap < .3) o.v = 0;
     o.stuck = o.v < .3 ? o.stuck + dt : 0; if (o.stuck > 40) { leave(o); return false; }
     o.s += o.v * dt; if (o.held.length && !cross && o.held[0] !== l.b && o.s > o.long * .6) o.held.shift().hold.delete(o);
@@ -79,10 +82,10 @@ export function traffic() {
   }
   function set(o) { // stands on both axles, also over the joint between two pieces
     const l = o.lane, h = o.long * .3; let y0, y1; if (o.s + h > l.len && !l.junction && o.turn) at(o.turn, o.s + h - l.len, a); else if (o.s + h > l.len && l.junction) at(o.next, o.s + h - l.len, a); else at(l, o.s + h, a); if (o.s - h < 0 && l.junction) at(o.come, o.come.len + o.s - h, b); else if (o.s - h < 0 && o.come?.b === l.a) { const t = turn(o.come, l); at(t, t.len + o.s - h, b); } else at(l, o.s - h, b);
-    const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, dx = a[0] - b[0], dz = a[1] - b[1], d = hypot(dx, dz) || 1; y0 = height(b[0], b[1], l.S); y1 = height(a[0], a[1], l.S); M[o.k].place(o.i, x, (y0 + y1) / 2 + UP, z, atan2(dz, dx), 1, max(-.35, min(.35, atan2(y1 - y0, d)))); o.x = x; o.z = z;
+    const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, dx = a[0] - b[0], dz = a[1] - b[1], d = hypot(dx, dz) || 1; y0 = height(b[0], b[1], l.S); y1 = height(a[0], a[1], l.S); M[o.k].place(o.i, x, (y0 + y1) / 2 + UP, z, atan2(dz, dx), 1, max(-.35, min(.35, atan2(y1 - y0, d)))); o.x = x; o.z = z; o.h = atan2(dz, dx);
   }
   function stand() { // parked cars and the lists of streets around the place looked at
-    near = lanes.filter(l => hypot(l.mid[0] - c.x, l.mid[1] - c.z) < R + min(300, l.len / 2)); paths = walks.filter(l => l.len > 20 && hypot(l.mid[0] - c.x, l.mid[1] - c.z) < 330); const long = near.reduce((s, l) => s + l.len * min(1.6, BUSY[l.c]), 0); want = high > 1900 ? 0 : min(MOST, long / 95 | 0); walking = high > 420 ? 0 : min(WALKERS, paths.reduce((s, l) => s + l.len, 0) / 45 | 0);
+    near = lanes.filter(l => hypot(l.mid[0] - c.x, l.mid[1] - c.z) < R + min(300, l.len / 2)); paths = walks.filter(l => l.len > 20 && hypot(l.mid[0] - c.x, l.mid[1] - c.z) < 330); const long = near.reduce((s, l) => s + l.len * min(1.6, BUSY[l.c]), 0); want = high > 1900 ? 0 : min(MOST, long / 62 | 0); walking = high > 420 ? 0 : min(WALKERS, paths.reduce((s, l) => s + l.len, 0) / 45 | 0);
     const l = []; if (high < 1500) for (let i = 0; i < parked.length; i += 3) { const x = parked[i] / 2, z = parked[i + 1] / 2, d = hypot(x - c.x, z - c.z); if (d < 900) l.push([d, x, z, parked[i + 2] / 1000, i]); } l.sort((p, q) => p[0] - q[0]); const n = [0, 0];
     for (const [, x, z, t, i] of l.slice(0, PARKED)) { const k = i / 3 % 5 < 3 ? 0 : 1; if (n[k] >= still[k].instanceMatrix.count) continue; const e = 1.4, y0 = ground(x - Math.cos(t) * e, z - Math.sin(t) * e), y1 = ground(x + Math.cos(t) * e, z + Math.sin(t) * e); still[k].place(n[k], x, (y0 + y1) / 2 + UP - .02, z, t, 1, atan2(y1 - y0, 2 * e)).paint(n[k]++, PAINT[i * 7 % PAINT.length]); } still.forEach((o, k) => { o.count = n[k]; });
   }
@@ -91,13 +94,13 @@ export function traffic() {
     while (people.length < walking) { const i = people.length, k = i % 2, j = i >> 1, p = stroll(); if (!p) break; Object.assign(p, { k, j }); people.push(p); walkers[k].paint(j, CLOTHES[floor(random() * CLOTHES.length)]).pose(j, { at: random() * 6, speed: p.v * 4.3, stride: .48 }); } while (people.length > walking) { const p = people.pop(); walkers[p.k].hide(p.j); }
     for (const p of people) { p.s += p.v * p.d * dt; if (p.s > p.w.len || p.s < 0) { p.d *= -1; p.s = max(0, min(p.w.len, p.s)); } at(p.w, p.s, a); if (hypot(a[0] - c.x, a[1] - c.z) > 420) { const q = stroll(); if (q) { p.w = q.w; p.s = q.s; } continue; } at(p.w, p.s + .5, b); walkers[p.k].place(p.j, a[0], height(a[0], a[1], p.w.S) + UP + .1, a[1], atan2(b[1] - a[1], b[0] - a[0]) + (p.d < 0 ? Math.PI : 0)); }
   }
-  const o = new THREE.Group(); let last = 0; o.userData = { reach: 1e5, ball: new THREE.Sphere(c, 900), move(t) {
+  const o = new THREE.Group(); o.userData = { reach: 1e5, ball: new THREE.Sphere(c, 900), move(t) {
     const dt = min(.1, max(0, t - last)); last = t; if (!ready) return; if (clock++ % 60 === 0 && t - seated > 2) { seated = t; stand(); }
     for (let i = cars.length; i--;) { const q = cars[i]; if (cars.length > want + 4 && hypot((q.x ?? c.x) - eye.x, (q.z ?? c.z) - eye.z) > 500 || hypot((q.x ?? c.x) - c.x, (q.z ?? c.z) - c.z) > R * 1.25 + 60) { leave(q); cars.splice(i, 1); } } if (cars.length < want * .3) fill = true; for (let n = fill ? 400 : 3; n-- && cars.length < want;) join(); if (cars.length >= want * .9 || want < 5) fill = false;
     for (let i = cars.length; i--;) if (drive(cars[i], dt)) set(cars[i]); else cars.splice(i, 1); walk(dt);
   } }; g.add(o);
-  return { g, o, cars, lanes, nodes, get ready() { return ready; }, // looks at where the camera looks
+  return Object.assign(T, { g, o, cars, lanes, nodes, get ready() { return ready; }, // looks at where the camera looks
     approach(cam) {
       eye.copy(cam.position); cam.getWorldDirection(look); high = eye.y - ground(eye.x, eye.z); const down = max(.05, -look.y), t = min(high / down, 250 + high * 2.2, 1500), x = eye.x + look.x * t, z = eye.z + look.z * t; R = max(260, min(FAR, 220 + high * 1.3)); o.visible = g.visible = high < 1900; if (o.visible) load();
-      if (hypot(x - spot[0], z - spot[1]) > R * .16 || view === null || abs(R - view) > R * .3) { spot = [x, z]; view = R; c.set(x, ground(x, z), z); o.userData.ball.radius = R; if (ready) { stand(); seated = last; } } } };
+      if (hypot(x - spot[0], z - spot[1]) > R * .16 || view === null || abs(R - view) > R * .3) { spot = [x, z]; view = R; c.set(x, ground(x, z), z); o.userData.ball.radius = R; if (ready) { stand(); seated = last; } } } });
 }
