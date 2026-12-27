@@ -17,11 +17,11 @@ python simulate.py ../data/rain/in2.npz 100 0 10800 A     # 45 mm, nothing seeps
 python simulate.py ../data/rain/in2.npz 100 1 10800 C     # 45 mm, normal soil
 python simulate.py ../data/rain/in2.npz extreme 0 10800 B # 100 mm, nothing seeps in
 python official.py                                        # federal map for the comparison
-python stats.py                                           # figures and comparison, writes cases.js
+python stats.py                                           # figures for the texts in ehw/site/rain/cases.js, and the comparison
 python export.py base; python export.py case A a; python export.py case C c; python export.py case B b
 ```
 
-A case takes about 45 minutes on four cores.
+A case takes about an hour on four cores.
 
 ## Method
 

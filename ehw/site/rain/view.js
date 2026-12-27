@@ -5,6 +5,7 @@ import * as THREE from '../vendor/three.js';
 import { SRC } from '../data.js';
 import { toWorld } from '../terrain.js';
 import { $, scene, land, light, W, goto, follow, outside, size, cam, ctl, root, still } from '../world.js';
+import { folding, folded, side } from '../phone.js';
 import { CORNERS, NX, NZ, SX, SZ, HEIGHTS, HOUSES } from './base.js';
 import { CASES, STEP, TIMES, RAIN_END, CHECK } from './cases.js';
 
@@ -121,7 +122,7 @@ const VIEWS = [[.5, .53, [-.25, .75, .85], 2900], [.46, .72, [.1, .62, .9], 1250
 function look(i, ms = 1500) { const [u, v, d, r] = VIEWS[i], [x, z] = at(u, v), a = at(u, v + .1), n = Math.hypot(a[0] - x, a[1] - z), s = [(a[0] - x) / n, (a[1] - z) / n]; goto(x, height(u, v), z, [s[0] * d[2] - s[1] * d[0], d[1], s[1] * d[2] + s[0] * d[0]], r, ms); }
 
 function draw() {
-  if (!box) { box = document.createElement('section'); box.id = 'rainbox'; box.tabIndex = -1; $('stage').append(box); const css = document.createElement('style'); css.textContent = CSS; document.head.append(css);
+  if (!box) { box = document.createElement('section'); box.id = 'rainbox'; box.tabIndex = -1; $('stage').append(box); folding(['rainbox'], size); const css = document.createElement('style'); css.textContent = CSS; document.head.append(css);
     box.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.c) { cur = +b.dataset.c; draw(); fetchCase(); } else if (b.dataset.v) look(+b.dataset.v); else if (b.id === 'rplay') { playing = !playing; if (playing) { top = false; if (t >= END) t = 0; } set(t); state(); } else if (b.id === 'rmax') { top = !top; playing = false; set(t); state(); } };
     box.oninput = e => { if (e.target.id === 'rt') { playing = false; top = false; set(+e.target.value); state(); } }; }
   const l = W.lang, c = CASES[cur], big = Math.max(...c.rain);
@@ -139,7 +140,12 @@ const CSS = `.rain :is(#home,#pins,#panel,#labels,#eras,#key,#cert,#lab,#harz,#t
 #rainbox :is(.rcase button,.ralt){background:var(--card);color:var(--ink);text-shadow:none;box-shadow:inset 0 0 0 1px var(--line)}#rainbox .ralt{font-weight:600;font-size:16px}#rainbox .ralt[aria-pressed=true]{background:var(--brand);color:var(--on-brand);font-weight:700;text-shadow:var(--edge);box-shadow:none}#rainbox .rcase button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--brand)}.rcase b{font-weight:600;font-size:16px}
 .rbars{display:flex;align-items:flex-end;height:34px;gap:1px;margin:0 8px}.rbars i{all:unset;flex:1;background:#3d86d8;border-radius:1px 1px 0 0}#rt{width:100%;height:32px;margin:0;accent-color:var(--brand);cursor:pointer}#rainbox #rnow{flex:1 1 100%;min-height:42px;margin:0}
 .rrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}#rplay{min-width:112px}.rkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:12px;font-size:13px}.rkey span{display:flex;gap:5px;align-items:center}.rkey i{width:14px;height:14px;border-radius:3px;border:1px solid #0005}.rlook{margin:0}.rlook span{font-size:14px;color:var(--soft)}.rlook button{padding:0 10px}
-@media(max-width:760px){#rainbox{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:50%;padding:12px 14px}#rainbox h2{font-size:24px;margin-bottom:4px}.rcase{grid-template-columns:repeat(3,1fr)}.rcase button{padding:6px 8px;justify-content:flex-start}.rcase b{font-size:14px}.rcase small{font-size:12px;line-height:1.25}.rbars{height:22px}#rainbox p{margin-bottom:8px}#rainbox #rnow{flex:1 1 120px;font-size:14px;line-height:1.3}.rrow button{padding:0 10px}#rplay{min-width:0}.rkey{gap:2px 10px}.rain header{flex-wrap:nowrap}.rain h1{flex:1 1 auto;font-size:21px}}`;
+/* Phones: the same conditions as in phone.css. Folded, the warning, the time and the depths stay */
+@media (max-width:760px),(max-height:500px) and (orientation:landscape){
+#rainbox{padding:10px 14px}#rainbox h2{font-size:23px;margin-bottom:4px}#rainbox p{margin-bottom:8px}#rainbox .rwarn{font-size:13px;line-height:1.3}.rbars{height:22px}#rainbox #rnow{flex:1 1 120px;font-size:14px;line-height:1.3;min-height:36px}.rrow{margin-bottom:8px}#rainbox .rrow button{min-height:40px;padding:0 10px;font-size:16px}#rplay{min-width:0}.rkey{gap:2px 8px;font-size:12px;margin-bottom:8px}.rkey span{gap:3px}.rkey i{width:11px;height:11px}.rcase{margin-bottom:8px}
+#rainbox .folder{display:grid;place-items:center;float:right;width:44px;height:40px;min-height:0;margin:-8px -12px -14px 4px;padding:0;background:none;color:var(--ink);text-shadow:none}.fold #rainbox>:is(h2,.rcase,.rtext,.rlook){display:none}.fold #rainbox .rkey{margin:0}}
+@media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:501px){#rainbox{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:50%}.rcase{grid-template-columns:repeat(3,1fr)}.rcase button{padding:5px 8px;justify-content:flex-start}.rcase b{font-size:14px;line-height:1.2}.rcase small{font-size:12px;line-height:1.2}}
+@media (max-height:500px) and (orientation:landscape){#rainbox{left:8px;top:8px;width:min(310px,42%);max-height:calc(100% - 16px)}}`;
 
 export default {
   live: true,
@@ -156,7 +162,7 @@ export default {
     if (playing && ready) { set(t + dt * 4); if (t >= END) { playing = false; state(); } if (++tick % 4 === 0) clockText(); }
     drops.material.uniforms.o.value = top || !ready ? 0 : Math.min(.75, rate() ? .18 + rate() * .035 : 0);
   },
-  size(w, h) { if (!box) return; const p = box.getBoundingClientRect(), s = $('stage').getBoundingClientRect(); if (innerWidth > 760) cam.setViewOffset(w, h, -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
+  size(w, h) { if (!box) return; const p = box.getBoundingClientRect(), s = $('stage').getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
   about: () => { const l = W.lang; return `<h2>${ABOUT.h[l]}</h2>${ABOUT.p.map(p => `<p>${p[l]}</p>`).join('')}<ul>${['bkg', 'mapterhorn', 'osm', 'kostra', 'cover', 'saw22', 'vs22', 'iksk'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`; },
   test: { set, get ready() { return ready; }, max(v) { top = v; set(t); state(); }, pick(i) { cur = i; draw(); return fetchCase(); }, look } // for the browser check
 };
