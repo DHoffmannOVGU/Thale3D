@@ -1,6 +1,6 @@
 # Focus points
 
-The page opens on one live 3D world. The camera travels through it from one main subject to the next, and names and a short card lie over it. The main subjects are also in the header. The map (`#map`) shows every place.
+The page opens on the open 3D map of Thale. It shows the names of the most important places and one teaser for each use case: History, Businesses, Towns, Energy, Nature. The teasers take turns and the camera flies to a scene of each; whoever drags or zooms the map keeps it. The header holds the same use cases. The map (`#map`) shows every place.
 
 | File in `ehw/site/` | Role |
 |---|---|
@@ -12,14 +12,16 @@ The page opens on one live 3D world. The camera travels through it from one main
 | `rock.js` | Granite for boulders and rock faces: `rocky(material, moss)` |
 | `bode.js`, `bode.css` | The Bode gorge as a subject: places along the river, height profile, flight |
 | `areas.js`, `areas/` | The villages: simple houses from afar, finer land and measured roofs in squares of 3.2 km that load near the camera and are dropped again |
+| `town-roofs.js` | Surveyed heights and roofs of the houses in Thale, used by `town()` in `build.js` and `outskirts()` in `terrain.js` |
 | `villages.js` | The villages as places on the map |
 | `sights.js`, `sights-heights.js`, `sights-park.js` | The best-known buildings one by one, fetched after the first picture. `sights-kit.js` draws walls, roofs and windows on the surveyed planes in `sights-data.js` (baked by `ehw/tools/survey-buildings/bake.py`) |
 | `sights-plan.js` | Where these buildings stand: `taken(x, z)` for plain houses, `clear(x, z)` for trees, `levelled(x, z, h)` for the land under the theatre |
 | `sights-places.js` | These buildings as places on the map |
-| `focus.js` | The list of focus points |
-| `thale.js` | The general view, and the panel for places in the landscape |
-| `menu.js`, `menu.css` | The header: items side by side on wide screens, a drop-down on phones and tablets. A new subject needs no change here |
-| `start.js`, `start.css` | The start page: the camera's journey, the names and cards over the world, and the subjects in the header |
+| `focus.js` | The list of focus points: subjects, places and tours |
+| `groups.js`, `groups.css` | The use cases: what belongs to each, its page, its teaser on the start page |
+| `forest.js` | Forest change tree by tree; its data comes from `forest/`, see the README there |
+| `menu.js`, `menu.css` | The header: use cases side by side on wide screens, a drop-down on phones and tablets |
+| `start.js`, `start.css` | The start page: the map, its names, the teasers and the camera |
 | `overlays.js` | Key graphics drawn into the landscape, such as the section across the gorge |
 | `years.js` | The halls of the ironworks in other years, for the start page |
 | `thale.js` | The map with all places, and the panel for places in the landscape |
@@ -27,24 +29,30 @@ The page opens on one live 3D world. The camera travels through it from one main
 | `app.js` | The ironworks, loaded only when opened. It also shows the railway (`#railway`) |
 | `station.js` | The main station by year: building, platforms, signal box, turntable, today's young wood |
 | `railway.js` | The eight stops of the railway tour, with sources and a line on what is assumed |
+| `lift-tour.js` | The same for the history of the cable car and the chair lift (`#seilbahn-1` to `#seilbahn-8`) |
+| `theatre-tour.js`, `theatre-past.js` | The same for the Bergtheater (`#bergtheater-1` to `#bergtheater-7`), and the theatre in its earlier stages, fetched only for those years |
+| `rampart.js`, `rampart-data.js` | The Sachsenwall on the Hexentanzplatz; measured data for it and for the theatre baked by `ehw/tools/hexentanzplatz/bake.py` |
 
 ## Add a place in the landscape
 
 Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in English and German, sources (`s`) and a line on what is real in the model (`real`). Nothing else is needed. A village of the town also gets `village: true`, and the map lists it in a group of its own. A well-known building gets `building: true` in the same way.
 
-## Make it a main subject
+## Put it into a use case
 
-An entry with `slide` appears in the header and becomes a stop of the journey. Use it for the few big subjects only; everything else belongs on the map.
+Every subject, place and tour belongs to at least one use case in `groups.js`. Add its id to the `list` there; for History also the year it began, since that page is a timeline. Buildings and villages join Towns by themselves (a direct link lights up History if they are listed there), and anything else that is not listed ends up in Nature. An id that is not in `focus.js` yet is skipped, so a place can be kept free for coming work. A tour is listed by its first address, such as `seilbahn-1` (field `go` in `TOURS`).
+
+The page of a use case (`#history`, `#towns`, `#nature`) lists its entries and shows only their names on the map. A use case with a single entry opens that entry at once.
+
+Under Nature, what is worth seeing comes first. Losses and risks are told just as honestly, but they are not the headline.
+
+The start page only teases. It shows the names in `top`, at most two for each use case, and the teaser in `slide`:
 
 | Field in `slide` | Meaning |
 |---|---|
-| `h` | Headline, if it differs from the name `n` |
-| `k`, `kl` | Key figure and what it counts, for example `6,500` and `people worked here in the 1980s`. It needs a source, as everywhere. For the companies the number is counted from their data |
-| `t` | One sentence |
+| `k`, `kl` | Key figure and what it counts. It needs a source, as everywhere. For the companies the number is counted from their data |
 | `g` | Key graphic: the name of a function in `OVERLAYS` in `overlays.js` that returns `{ g, grow(k) }`, a group at its true place in the landscape and how far it has appeared (0 to 1). Draw it from the data of the model |
-| `view`, `tall`, `wide` | Camera at the stop, the same for upright phones, and the metres around it that get shadows |
-| `years` | The halls of the ironworks grow and sink through these years; the key figure shows the year. The town around them stays the one of today, and the card says so |
-| `ride` | The camera goes with a cabin of the cable car, starting this many metres from the valley station |
+| `at`, `view`, `tall`, `wide` | The point looked at, the camera, the same for upright phones, and the metres around it that get shadows |
+| `years`, `yl` | The halls of the ironworks grow and sink through these years; the key figure shows the year and `yl` says what it means. The town around them stays the one of today |
 
 The world is the town of today. A subject with its own 3D content only loads when it is opened.
 
@@ -59,7 +67,7 @@ The start has to be quick. `world.js` first builds the land, the river and the o
 
 ## Add a tour
 
-`app.js` shows two tours with the same panel: `tour.js` and `railway.js`. A stop names a year (`era`, or `y` for a year between the dates), a building (`b`) and a camera (`view`). `cue` lets the train arrive, wait, turn its engine or leave when the stop opens (see `train.js`), and `a` says what is assumed. A further tour needs a list like `RAILWAY`, its address in `route()` and an entry in `focus.js`.
+`app.js` shows four tours with the same panel: `tour.js`, `railway.js`, `lift-tour.js` and `theatre-tour.js`. A stop names a year (`era`, or `y` for a year between the dates), a building (`b`) and a camera (`view`). `cue` lets the train arrive, wait, turn its engine or leave when the stop opens (see `train.js`), and `a` says what is assumed. `tall` is the camera for upright phones, `wide` the metres around the view that get shadows, and `prop` something that stands only at this stop, such as the building site of 1969. A further tour needs a list like `RAILWAY`, a line in `TRAILS` in `app.js`, its address in `route()`, and an entry in `focus.js`. If the place itself keeps its own address, as `#seilbahn` does, the tour goes on the list `TOURS` there, and the field `tour` puts a button on the panel of the place.
 
 ## Colours
 

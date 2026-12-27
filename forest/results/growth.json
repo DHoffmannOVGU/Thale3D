@@ -1,0 +1,24 @@
+{
+ "cleared_ha": 44.8,
+ "green_share": 0.76,
+ "green_share_if_limit_is": {
+  "0.45": 0.84,
+  "0.5": 0.69
+ },
+ "ha_by_height_m": {
+  "below 1": 26.9,
+  "1 to 2": 14.6,
+  "2 to 5": 2.8,
+  "above 5": 0.5
+ },
+ "check_48_new_points": {
+  "eye_green": 21,
+  "of_these_called_green": 19,
+  "eye_dry_or_dead": 11,
+  "of_these_called_not_green": 7,
+  "eye_unsure_or_shade": 16
+ },
+ "standing_wood_ha": 246.8,
+ "of_this_leafless_in_spring": 0.95,
+ "of_this_broadleaf_look_in_summer": 0.82
+}

@@ -107,7 +107,8 @@ function course(S) {
 }
 export const hexe = () => course(SYSTEMS[0]); // today's cable car, for the drawing on the start page
 // True where a tree reaching up to `top` would stand in the way of a cabin or a station
-export const LIFT_FROM = { hexe: 1970, ross: 1980 };
+export const LIFT_FROM = { hexe: 1969, ross: 1980 }; // the line of the cable car was cleared when building began
+export const route = n => course(SYSTEMS[n]); // for the cameras of lift-tour.js
 export function underLift(x, z, top) {
   for (const S of [SYSTEMS[0], SYSTEMS[3]]) { const c = course(S), a = c.pts[0], d = (x - a.x) * c.dir.x + (z - a.z) * c.dir.z, off = Math.abs((x - a.x) * c.side.x + (z - a.z) * c.side.z); if (d < -60 || d > c.run + 34 || off > 24) continue;
     if (S.lift === 'ross' && d < -12) continue;
@@ -223,6 +224,20 @@ function cabin70() {
   glass.box(0xffffff, L * 2 - .06, .92, W * 2 - .06, 0, top - .5, 0); for (const s of [-1, 1]) fix.box(0x4b3a2e, .36, .07, W * 1.8, s * .52, y + .85, 0); fix.box(DARK, L * 2 + .1, .07, W * 2 + .1, 0, y, 0);
   fix.tube(0x8d979c, [V(0, .3, 0), V(0, .1, .2), V(0, -.6, .32), V(0, -1.6, .28), V(0, top + .25, .04), V(0, top, 0)], .055, 12, 6).box(0x7b8589, .9, .12, .12, 0, .42, .02); for (const x of [-.36, .36]) fix.wheel(0x8d979c, .12, .08, x, .4, 0);
   return { paint: body.done(), fix: fix.done(), glass: glass.done() };
+}
+
+// The building site of 1969: both stations as shells, the first pylon just put up, and the tall crane beside it (assumed)
+export function site() {
+  const S = SYSTEMS[2], c = course(S), k = kit(), q = c.p[1]; c.gauge = S.gauge; pylon(k, S, q, c, 1); valley(k, c, true); summit(k, c, true);
+  const at = (x, y, z) => { const p = V(q.x + c.dir.x * x + c.side.x * z, 0, q.z + c.dir.z * x + c.side.z * z); p.y = ground(p.x, p.z) + y; return p; }, foot = at(-9, 2.6, 15), tip = at(-1.5, 0, 3.4); tip.y = q.y + 15; const RED = 0xb5532a, yaw = Math.atan2(-c.side.z, c.side.x);
+  // undercarriage with outriggers, cabin, then a lattice boom that narrows to both ends
+  k.base.makeRotationY(yaw).setPosition(foot.x, foot.y - 2.6, foot.z); k.box(0x4a4f4a, 10, 1, 2.8, 1, 1.3, 0).box(RED, 5.5, 2.1, 2.9, 1.6, 2.9, 0).box(0x5b5f5c, 1.6, 1.8, 2.9, 5, 2.8, 0).box(0x2b3338, 1.5, 1.1, .1, -.4, 3.3, 1.46); for (const x of [-3, -1.4, 3, 4.6]) for (const z of [-1.35, 1.35]) k.wheel(RUBBER, .62, .5, x, .62, z); for (const x of [-3.6, 5.6]) { k.box(0x4a4f4a, .4, .4, 7, x, 1, 0); for (const z of [-3.4, 3.4]) k.box(0x7a5c3c, 1.2, 1.6, 1.2, x, 0, z); } k.base.identity();
+  const n = 30, dir = tip.clone().sub(foot), len = dir.length(); dir.divideScalar(len); const u = V().crossVectors(dir, UP).normalize(), v = V().crossVectors(u, dir), P = (i, j) => { const t = i / n, w = .15 + .75 * Math.min(1, t * 7, (1 - t) * 7); return foot.clone().addScaledVector(dir, len * t).addScaledVector(u, (j === 0 || j === 3 ? 1 : -1) * w).addScaledVector(v, (j < 2 ? 1 : -1) * w); };
+  for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) k.bar(RED, P(i, j), P(i + 1, j), .12, .12, 4).bar(RED, P(i, j), P(i + 1, (j + 1) % 4), .06, .06, 3);
+  const back = foot.clone().add(V(0, 5, 0)).addScaledVector(c.side, 4); k.bar(RED, foot, back, .12, .12, 4).bar(DARK, back, P(n - 1, 0), .06, .06, 3).bar(DARK, tip, V(tip.x, q.y + 3.4, tip.z), .06, .06, 3).box(0xe9b81c, .6, .9, .5, tip.x, q.y + 3, tip.z);
+  // timber and parts of the next pylons on the ground
+  for (let i = 0; i < 4; i++) { const p = at(-15 - i * .9, .5, -7), r = at(-15 - i * .9, .5, -15); k.bar(0xa3a9a8, p, r, .4, .4, 10); } for (let i = 0; i < 3; i++) for (let j = 0; j < 6; j++) k.bar(0xa37d4e, at(-20 - j * .32, .15 + i * .22, 6), at(-20 - j * .32, .15 + i * .22, 11), .1, .1, 4);
+  const m = new THREE.Mesh(k.done(), paint({ side: THREE.DoubleSide })), g = new THREE.Group(); m.castShadow = m.receiveShadow = true; g.add(m); return g;
 }
 
 // The lifts of a year; each system is built when it is first shown

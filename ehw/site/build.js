@@ -1,6 +1,8 @@
 // Geometry helpers: halls, roofs, chimneys, landscape.
 import * as THREE from './vendor/three.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
+import { bytes } from './unpack.js';
+import { ROOFS } from './town-roofs.js';
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .88, metalness: 0, ...o });
 export const M = {
@@ -134,6 +136,19 @@ export function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 
 
 // Town houses from their outlines. Four-cornered ones get a gable roof along the longer side, others a hipped roof
 // drawn in towards the middle, and large ones a flat roof. Roof and wall colours vary; windows are regular.
+// Surveyed roof faces of a house, by the first two corners of its outline: points in metres from the middle of the outline and the ground
+const faces = new Map(); { const a = new Int16Array(await bytes(ROOFS)); for (let i = 0; i < a.length;) { const key = a.slice(i, i + 4).join(), F = []; let n = a[i + 4]; i += 5; while (n--) { const p = []; let m = a[i++]; while (m--) { p.push([a[i] / 10, a[i + 2] / 10, a[i + 1] / 10]); i += 3; } F.push(p); } faces.set(key, F); } }
+// Draws such a house: roof faces, and a wall under every edge that no second face shares or runs along
+function surveyed(F, cx, cz, flat, tri, wall, wc, w, roof, rc, r, win) {
+  const id = (p, q) => { const a = p.join(), b = q.join(); return a < b ? a + ';' + b : b + ';' + a; }, edges = new Map(), at = (p, y = p[1]) => [cx + p[0], y, cz + p[2]], joined = (p, a, b) => [.1, .5, .9].every(t => { const m = a.map((v, i) => v + (b[i] - v) * t); return F.some(q => q !== p && q.some((c, i) => { const d = q[(i + 1) % q.length].map((v, j) => v - c[j]), u = Math.max(0, Math.min(1, m.reduce((s, v, j) => s + (v - c[j]) * d[j], 0) / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2 || 1))); return Math.hypot(...m.map((v, j) => v - c[j] - d[j] * u)) < .3; })); }); F.forEach(p => p.forEach((q, i) => { const k = id(q, p[(i + 1) % p.length]); edges.set(k, (edges.get(k) || 0) + 1); }));
+  for (const face of F) {
+    let A = 0, p = face; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; A += a[0] * b[2] - b[0] * a[2]; }); if (A < 0) p = [...p].reverse(); const ys = p.map(q => q[1]), low = Math.min(...ys), level = Math.max(...ys) - low < .5;
+    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(p.map(q => new THREE.Vector2(q[0], q[2])), [])) { const n = (p[j][0] - p[i][0]) * (p[k][2] - p[i][2]) - (p[j][2] - p[i][2]) * (p[k][0] - p[i][0]); tri(roof, rc, level ? flat : r, at(p[i]), at(p[n > 0 ? k : j]), at(p[n > 0 ? j : k])); }
+    p.forEach((a, i) => { const b = p[(i + 1) % p.length]; if (edges.get(id(a, b)) > 1 || joined(face, a, b)) return; tri(wall, wc, w, at(a, 0), at(a), at(b, 0)); tri(wall, wc, w, at(b, 0), at(a), at(b));
+      const L = Math.hypot(b[0] - a[0], b[2] - a[2]), h = Math.min(a[1], b[1]); if (L < 4 || h < 2.4 || !win) return; const dx = (b[0] - a[0]) / L, dz = (b[2] - a[2]) / L, m = Math.floor(L / 3.2), fl = Math.max(1, Math.round(h / 3)); for (let f = 0; f < fl; f++) for (let j = 0; j < m; j++) { const s = L * (j + .5) / m, y = h / fl * (f + .32), t = h / fl * .46, u = e => [cx + a[0] + dx * (s + e) + dz * .06, cz + a[2] + dz * (s + e) - dx * .06], [x0, z0] = u(-.5), [x1, z1] = u(.5); win.push(x0, y, z0, x0, y + t, z0, x1, y, z1, x1, y, z1, x0, y + t, z0, x1, y + t, z1); } });
+  }
+}
+// Heights and roofs come from the survey where it knows the house; the others get assumed ones
 export function town(list, mw, mr, base) {
   const wall = [], roof = [], wc = [], rc = [], win = [], tone = new THREE.Color(), W = [0xf0e6d2, 0xe3d3b4, 0xd9cdbb, 0xcfb994, 0xe8dcd0, 0xb98a6c], R = [0xa8543f, 0x96493a, 0xb36449, 0x7d4a40, 0x565e66, 0xa05a45];
   const tri = (a, c, col, ...v) => { v.forEach(p => { a.push(...p); c.push(col.r, col.g, col.b); }); };
@@ -141,6 +156,8 @@ export function town(list, mw, mr, base) {
     const from = [wall.length, roof.length, win.length]; let A = 0, cx = 0, cz = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; A += p[0] * q[1] - q[0] * p[1]; cx += p[0] / P.length; cz += p[1] / P.length; });
     const pts = A > 0 ? P : [...P].reverse(), n = pts.length, a = Math.abs(A) / 2, big = a > 420, small = a < 50, h = big ? 9 : small ? 2.8 : 5.6 + k * 7 % 3, seed = Math.abs(Math.round(cx * 13 + cz * 7)), w = tone.setHex(big ? 0xddd4c3 : W[seed % 6]).clone(), r = tone.setHex(big ? 0x7f8386 : R[seed % 11 % 6]).clone();
     const len = pts.map((p, i) => Math.hypot(pts[(i + 1) % n][0] - p[0], pts[(i + 1) % n][1] - p[1])), at = (i, y) => [pts[i % n][0], y, pts[i % n][1]];
+    const F = faces.get([...P[0], ...P[1]].join()); if (F) surveyed(F, cx, cz, tone.setHex(0x8d8b86).clone(), tri, wall, wc, w, roof, rc, big ? tone.setHex(0x8c5a48).clone() : r, small ? null : win);
+    else {
     pts.forEach((p, i) => { tri(wall, wc, w, at(i, 0), at(i, h), at(i + 1, 0)); tri(wall, wc, w, at(i + 1, 0), at(i, h), at(i + 1, h));
       if (small || len[i] < 4) return; const q = pts[(i + 1) % n], dx = (q[0] - p[0]) / len[i], dz = (q[1] - p[1]) / len[i], m = Math.floor(len[i] / 3.2), fl = big ? 3 : 2; for (let f = 0; f < fl; f++) for (let j = 0; j < m; j++) { const s = len[i] * (j + .5) / m, y = h / fl * (f + .32), t = h / fl * .46, u = b => [p[0] + dx * (s + b) + dz * .06, p[1] + dz * (s + b) - dx * .06], [x0, z0] = u(-.5), [x1, z1] = u(.5); win.push(x0, y, z0, x0, y + t, z0, x1, y, z1, x1, y, z1, x0, y + t, z0, x1, y + t, z1); } });
     if (n === 4 && !big) {
@@ -153,6 +170,7 @@ export function town(list, mw, mr, base) {
       const inn = big ? 1 : .42, rise = big ? .15 : 3.4, T = i => { const p = pts[i % n]; return [cx + (p[0] - cx) * inn, h + rise, cz + (p[1] - cz) * inn]; };
       if (!big) pts.forEach((p, i) => { tri(roof, rc, r, at(i, h), T(i), at(i + 1, h)); tri(roof, rc, r, at(i + 1, h), T(i), T(i + 1)); });
       THREE.ShapeUtils.triangulateShape(pts.map(p => new THREE.Vector2(p[0], p[1])), []).forEach(t => { const [p, q, s] = t; tri(roof, rc, r, T(p), T(s), T(q)); });
+    }
     }
     const y0 = base ? base(cx, cz) : 0; if (y0) [wall, roof, win].forEach((l, i) => { for (let j = from[i] + 1; j < l.length; j += 3) l[j] += !i && l[j] < .01 ? y0 - 3 : y0; });
   });

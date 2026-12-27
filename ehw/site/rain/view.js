@@ -16,6 +16,8 @@ Object.assign(SRC, {
   mapterhorn: ['Mapterhorn: laser-scan heights of LVermGeo Sachsen-Anhalt', 'https://mapterhorn.com/attribution'],
   saw22: ['radio SAW on the storm of 7 September 2022', 'https://www.radiosaw.de/keine-herbstwanderung-mehr-im-bodetal'],
   vs22: ['Volksstimme: Straßen und Keller in Thale überflutet, 2022', 'https://www.volksstimme.de/lokal/halberstadt/unwetter-video-schlammlawine-im-harz-strassen-und-keller-in-thale-ueberflutet-3440639'],
+  uba: ['Umweltbundesamt: the sponge city', 'https://www.umweltbundesamt.de/wie-gelingt-die-transformation-zur-schwammstadt'],
+  bmu: ['Bundesumweltministerium: precautions against heavy rain and floods', 'https://bundesumweltministerium.de/faq/welche-vorsorgemassnahmen-kann-ich-gegen-starkregen-und-hochwasser-treffen'],
   jungfern: ['Wikipedia: Jungfernbrücke, flood of 30 December 1925', 'https://de.wikipedia.org/wiki/Jungfernbr%C3%BCcke_(Thale)'],
   bodetal: ['Wikipedia: Bodetal, peak of the flood', 'https://de.wikipedia.org/wiki/Bodetal'],
   iksk: ['Town of Thale: climate concept 2025, short version (PDF)', 'https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/iKSK_Thale_2025_-_Kurzversion.pdf']
@@ -46,6 +48,18 @@ const ABOUT = {
      '<b>Verglichen:</b> Die Hinweiskarte des Bundes, von anderen berechnet, nimmt dieselben beiden Regenmengen und ebenfalls keine Versickerung an. Bei 45 mm liegen 83 % unserer Flächen ab 10 cm höchstens 6 m neben ihren und 95 % ihrer Flächen höchstens 6 m neben unseren. Der größte Unterschied liegt im Nordwesten: Die Karte des Bundes ist in getrennten Blöcken berechnet, und einer endet westlich der Stadt am Silberbach, sodass dessen Wasser dort nicht ankommt. Unsere Rechnung verfolgt es weiter.'],
     ['<b>The flood of December 1925:</b> on 30 December 1925 a sudden thaw and rain on deep snow made the Bode rise 4.5 m above normal in the gorge, and it swept away the wooden Jungfernbrücke. The peak is given as 350 m³ a second. We let that much water enter above Königsruhe, over the ground, the houses and the river bed of today. Around Königsruhe it then stands 2 to 5 m deep, the same order as the reported 4.5 m; a smoother or rougher bed changes that by at most 0.6 m. How fast the river rose is assumed. The Rappbode dam and its reservoirs were built later to hold back such water, so this is a look at history, not a forecast.',
      '<b>Das Hochwasser vom Dezember 1925:</b> Am 30. Dezember 1925 ließen plötzliches Tauwetter und Regen auf hohem Schnee die Bode in der Schlucht 4,5 m über normal steigen, und sie riss die hölzerne Jungfernbrücke weg. Als Spitze werden 350 m³ pro Sekunde genannt. So viel Wasser lassen wir oberhalb der Königsruhe einströmen, über Gelände, Häuser und Flussbett von heute. Rund um die Königsruhe steht es dann 2 bis 5 m tief, in derselben Größenordnung wie die berichteten 4,5 m; ein glatteres oder raueres Bett ändert das um höchstens 0,6 m. Wie schnell der Fluss stieg, ist angenommen. Die Rappbodetalsperre und ihre Stauseen wurden später gebaut, um solches Wasser zurückzuhalten. Dies ist also ein Blick in die Geschichte, keine Vorhersage.']
+  ]
+};
+const HELP = {
+  h: ['What holds the water back, and what helps', 'Was das Wasser zurückhält und was hilft'],
+  p: [
+    ['<b>Forest, meadows and fields</b> hold back about 1.5 million m³ of the 45 mm rain in the calculation with normal soil, two thirds of it in the woods. If the ground took in nothing, the streets with more than 10 cm of water would grow from 4 to 23 km.',
+     '<b>Wald, Wiesen und Felder</b> halten in der Rechnung mit normalem Boden rund 1,5 Millionen m³ des 45-mm-Regens zurück, zwei Drittel davon der Wald. Nähme der Boden nichts auf, wüchsen die Straßen mit mehr als 10 cm Wasser von 4 auf 23 km.'],
+    ['<b>Most streets stay almost dry:</b> with normal soil, 42 of 46 km stay below 10 cm.', '<b>Die meisten Straßen bleiben fast trocken:</b> Bei normalem Boden bleiben 42 von 46 km unter 10 cm.'],
+    ['<b>The town</b> plans a heavy rain concept in its <a href="$iksk">climate concept</a>. Opening sealed ground and greening roofs keep more rain where it falls (<a href="$uba">Environment Agency</a>).',
+     '<b>Die Stadt</b> plant in ihrem <a href="$iksk">Klimakonzept</a> ein Starkregenkonzept. Entsiegelte Flächen und grüne Dächer halten mehr Regen dort, wo er fällt (<a href="$uba">Umweltbundesamt</a>).'],
+    ['<b>At home:</b> a backflow valve, raised light wells and doorsteps, and watertight cellar windows (<a href="$bmu">Environment Ministry</a>).',
+     '<b>Zu Hause:</b> Rückstausicherung, erhöhte Lichtschächte und Schwellen, dichte Kellerfenster (<a href="$bmu">Bundesumweltministerium</a>).']
   ]
 };
 const L = k => T[k][W.lang], esc = s => s.replace(/&/g, '&amp;');
@@ -131,12 +145,12 @@ function draw() {
   if (!box) { box = document.createElement('section'); box.id = 'rainbox'; box.tabIndex = -1; $('stage').append(box); folding(['rainbox'], size); const css = document.createElement('style'); css.textContent = CSS; document.head.append(css);
     box.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.c) { const was = CASES[cur].flow; cur = +b.dataset.c; draw(); fetchCase(); if (CASES[cur].flow && !was) look(3); } else if (b.dataset.v) look(+b.dataset.v); else if (b.id === 'rplay') { playing = !playing; if (playing) { top = false; if (t >= END) t = 0; } set(t); state(); } else if (b.id === 'rmax') { top = !top; playing = false; set(t); state(); } };
     box.oninput = e => { if (e.target.id === 'rt') { playing = false; top = false; set(+e.target.value); state(); } }; }
-  const l = W.lang, c = CASES[cur], bars = c.flow || c.rain, big = Math.max(...bars, c.flow ? 0 : 18.7);
+  const helpOpen = box.querySelector('.rhelp')?.open, l = W.lang, c = CASES[cur], bars = c.flow || c.rain, big = Math.max(...bars, c.flow ? 0 : 18.7);
   box.innerHTML = `<h2>${L('h')}</h2><p class="rwarn">${L('warn')}</p><div class="rcase" role="group" aria-label="${L('case')}">${CASES.map((q, i) => `<button data-c="${i}" aria-pressed="${i === cur}"><b>${q.n[l]}</b><small>${q.sub[l]}</small></button>`).join('')}</div>
 <div class="rtime"><div class="rbars" aria-hidden="true">${Array.from({ length: END / STEP }, (_, i) => `<i style="height:${Math.round((bars[i] || 0) / big * 100)}%"></i>`).join('')}</div><input id="rt" type="range" min="0" max="${END}" step="1" aria-label="${L('time')}"></div>
 <div class="rrow"><button id="rplay"></button><button id="rmax" class="ralt"></button><p id="rnow"></p></div>
 <div class="rkey" role="img" aria-label="${L('depth')}: ${BAND[l].join(', ')}">${COL.map((x, i) => `<span><i style="background:${x[1]}"></i>${BAND[l][i]}</span>`).join('')}</div>
-<p class="rtext">${c.t[l]}</p><div class="rrow rlook"><span>${L('look')}</span>${L('views').map((n, i) => `<button class="ralt" data-v="${i}">${n}</button>`).join('')}</div>`;
+<p class="rtext">${c.t[l]}</p><div class="rrow rlook"><span>${L('look')}</span>${L('views').map((n, i) => `<button class="ralt" data-v="${i}">${n}</button>`).join('')}</div><details class="rhelp"${helpOpen ? ' open' : ''}><summary>${HELP.h[l]}</summary>${HELP.p.map(p => `<p>${p[l].replace(/\$(\w+)"/g, (_, k) => `${SRC[k][1]}" target="_blank" rel="noopener"`)}</p>`).join('')}</details>`;
   $('rmax').textContent = L('max'); state(); size();
 }
 const CSS = `.rain :is(#home,#pins,#panel,#labels,#eras,#key,#cert,#lab,#harz,#tWorks,#tTour,#tProd,#tPhoto){display:none!important}:root:not(.rain) #rainbox{display:none}
@@ -145,20 +159,21 @@ const CSS = `.rain :is(#home,#pins,#panel,#labels,#eras,#key,#cert,#lab,#harz,#t
 .rcase{display:grid;gap:4px;margin-bottom:12px}.rcase button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:6px 12px;text-align:left}.rcase small{font-size:13px;font-weight:400}
 #rainbox :is(.rcase button,.ralt){background:var(--card);color:var(--ink);text-shadow:none;box-shadow:inset 0 0 0 1px var(--line)}#rainbox .ralt{font-weight:600;font-size:16px}#rainbox .ralt[aria-pressed=true]{background:var(--brand);color:var(--on-brand);font-weight:700;text-shadow:var(--edge);box-shadow:none}#rainbox .rcase button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--brand)}.rcase b{font-weight:600;font-size:16px}
 .rbars{display:flex;align-items:flex-end;height:34px;gap:1px;margin:0 8px}.rbars i{all:unset;flex:1;background:#3d86d8;border-radius:1px 1px 0 0}#rt{width:100%;height:32px;margin:0;accent-color:var(--brand);cursor:pointer}#rainbox #rnow{flex:1 1 100%;min-height:42px;margin:0}
+.rhelp{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}.rhelp summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center;text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:3px}.rhelp a{color:inherit;text-decoration-color:var(--mark)}
 .rrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}#rplay{min-width:112px}.rkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:12px;font-size:13px}.rkey span{display:flex;gap:5px;align-items:center}.rkey i{width:14px;height:14px;border-radius:3px;border:1px solid #0005}.rlook{margin:0}.rlook span{font-size:14px;color:var(--soft)}.rlook button{padding:0 10px}
 /* Phones: the same conditions as in phone.css. Folded, the warning, the time and the depths stay */
 @media (max-width:760px),(max-height:500px) and (orientation:landscape){
 #rainbox{padding:10px 14px}#rainbox h2{font-size:23px;margin-bottom:4px}#rainbox p{margin-bottom:8px}#rainbox .rwarn{font-size:13px;line-height:1.3}.rbars{height:22px}#rainbox #rnow{flex:1 1 120px;font-size:14px;line-height:1.3;min-height:36px}.rrow{margin-bottom:8px}#rainbox .rrow button{min-height:40px;padding:0 10px;font-size:16px}#rplay{min-width:0}.rkey{gap:2px 8px;font-size:12px;margin-bottom:8px}.rkey span{gap:3px}.rkey i{width:11px;height:11px}.rcase{margin-bottom:8px}
-#rainbox .folder{display:grid;place-items:center;float:right;width:44px;height:40px;min-height:0;margin:-8px -12px -14px 4px;padding:0;background:none;color:var(--ink);text-shadow:none}.fold #rainbox>:is(h2,.rcase,.rtext,.rlook){display:none}.fold #rainbox .rkey{margin:0}}
+#rainbox .folder{display:grid;place-items:center;float:right;width:44px;height:40px;min-height:0;margin:-8px -12px -14px 4px;padding:0;background:none;color:var(--ink);text-shadow:none}.fold #rainbox>:is(h2,.rcase,.rtext,.rlook,.rhelp){display:none}.fold #rainbox .rkey{margin:0}}
 @media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:501px){#rainbox{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:50%}.rcase{grid-template-columns:1fr 1fr}.rcase button{padding:4px 8px;min-height:44px}#rainbox .rcase b{font-size:14px;line-height:1.2}.rcase small{display:none}}
 @media (max-height:500px) and (orientation:landscape){#rainbox{left:8px;top:8px;width:min(310px,42%);max-height:calc(100% - 16px)}}`;
 
 export default {
   live: true,
   show(h, ms) {
-    open = true; root.classList.add('rain'); outside(); land.year(2026, true, true); const first = !made; draw();
-    (building ||= build()).then(() => { if (!open) return; group.visible = true; hole(true); this.theme(W.night); look(0, first ? 0 : ms); fetchCase(); W.dirty = true; }).catch(e => { console.error(e); state(true); });
-    const [x, z] = at(.5, .5); light(x, z, 2000); look(0, ms);
+    open = true; if (h === 'flood-1925') { if (!CASES[cur].flow) t = 60; cur = CASES.findIndex(c => c.flow); } const spot = CASES[cur].flow ? 3 : 0; root.classList.add('rain'); outside(); land.year(2026, true, true); const first = !made; draw();
+    (building ||= build()).then(() => { if (!open) return; group.visible = true; hole(true); this.theme(W.night); look(spot, first ? 0 : ms); fetchCase(); W.dirty = true; }).catch(e => { console.error(e); state(true); });
+    const [x, z] = at(.5, .5); light(x, z, 2000); look(spot, ms);
   },
   hide() { open = false; playing = false; ask++; root.classList.remove('rain'); if (made) { group.visible = false; hole(false); } frames.forEach(x => x.dispose()); frames = []; used = []; ready = false; },
   text: draw,
@@ -170,7 +185,7 @@ export default {
     drops.material.uniforms.o.value = top || !ready ? 0 : Math.min(.75, rate() ? .18 + rate() * .035 : 0);
   },
   size(w, h) { if (!box) return; const p = box.getBoundingClientRect(), s = $('stage').getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
-  about: () => { const l = W.lang; return `<h2>${ABOUT.h[l]}</h2>${ABOUT.p.map(p => `<p>${p[l]}</p>`).join('')}<ul>${['bkg', 'mapterhorn', 'osm', 'kostra', 'cover', 'saw22', 'vs22', 'iksk', 'jungfern', 'bodetal'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`; },
+  about: () => { const l = W.lang; return `<h2>${ABOUT.h[l]}</h2>${ABOUT.p.map(p => `<p>${p[l]}</p>`).join('')}<ul>${['bkg', 'mapterhorn', 'osm', 'kostra', 'cover', 'saw22', 'vs22', 'iksk', 'uba', 'bmu', 'jungfern', 'bodetal'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`; },
   test: { set, get ready() { return ready; }, max(v) { top = v; set(t); state(); }, pick(i) { cur = i; draw(); return fetchCase(); }, look } // for the browser check
 };
 if (still) setInterval(() => { if (open && playing && ready) { set(t + STEP); if (t >= END) playing = false; state(); } }, 900); // reduced motion: step from picture to picture

@@ -1,68 +1,158 @@
 {
- "tile": "326405734",
+ "tiles": [
+  "326325732",
+  "326345726",
+  "326365726",
+  "326405728",
+  "326405734",
+  "326405736",
+  "326405740",
+  "326425734",
+  "326425736",
+  "326425740",
+  "326445732",
+  "326445734",
+  "326445736"
+ ],
  "years": [
   {
    "year": 2014,
-   "buildings": 85,
-   "area_m2": 2812,
-   "sample": {
-    "with_panels": 7,
-    "found": 4,
-    "without_panels": 227,
-    "false_alarms": 8
+   "buildings": 293,
+   "area_m2": 23261,
+   "centre": {
+    "buildings": 85,
+    "area_m2": 2812
    }
   },
   {
    "year": 2016,
-   "buildings": 96,
-   "area_m2": 3128,
-   "sample": {
-    "with_panels": 8,
-    "found": 5,
-    "without_panels": 225,
-    "false_alarms": 10
+   "buildings": 343,
+   "area_m2": 25633,
+   "centre": {
+    "buildings": 96,
+    "area_m2": 3128
    }
   },
   {
    "year": 2018,
-   "buildings": 110,
-   "area_m2": 3595,
-   "sample": {
-    "with_panels": 9,
-    "found": 5,
-    "without_panels": 225,
-    "false_alarms": 7
+   "buildings": 367,
+   "area_m2": 26490,
+   "centre": {
+    "buildings": 110,
+    "area_m2": 3595
    }
   },
   {
    "year": 2024,
-   "buildings": 286,
-   "area_m2": 12977,
-   "sample": {
-    "with_panels": 28,
-    "found": 22,
-    "without_panels": 207,
-    "false_alarms": 5
+   "buildings": 878,
+   "area_m2": 57829,
+   "centre": {
+    "buildings": 286,
+    "area_m2": 12977
    }
   },
   {
    "year": 2026,
-   "buildings": 317,
-   "area_m2": 13734,
-   "sample": {
-    "with_panels": 35,
-    "found": 29,
-    "without_panels": 202,
-    "false_alarms": 5
+   "buildings": 1003,
+   "area_m2": 62926,
+   "centre": {
+    "buildings": 317,
+    "area_m2": 13734
    }
   }
  ],
- "review": {
-  "sample_with_panels": 35,
-  "among_the_finds": 32,
-  "range_95": [
-   0.78,
-   0.97
-  ]
+ "samples": {
+  "centre": {
+   "buildings": 237,
+   "with_panels": 35,
+   "among_the_finds": 32,
+   "range_95": [
+    0.78,
+    0.97
+   ],
+   "network_alone": [
+    {
+     "year": 2014,
+     "with_panels": 7,
+     "found": 4,
+     "without_panels": 227,
+     "false_alarms": 8
+    },
+    {
+     "year": 2016,
+     "with_panels": 8,
+     "found": 5,
+     "without_panels": 225,
+     "false_alarms": 10
+    },
+    {
+     "year": 2018,
+     "with_panels": 9,
+     "found": 5,
+     "without_panels": 225,
+     "false_alarms": 7
+    },
+    {
+     "year": 2024,
+     "with_panels": 28,
+     "found": 22,
+     "without_panels": 207,
+     "false_alarms": 5
+    },
+    {
+     "year": 2026,
+     "with_panels": 35,
+     "found": 29,
+     "without_panels": 202,
+     "false_alarms": 5
+    }
+   ]
+  },
+  "rest": {
+   "buildings": 260,
+   "with_panels": 45,
+   "among_the_finds": 35,
+   "range_95": [
+    0.64,
+    0.87
+   ],
+   "network_alone": [
+    {
+     "year": 2014,
+     "with_panels": 11,
+     "found": 10,
+     "without_panels": 246,
+     "false_alarms": 7
+    },
+    {
+     "year": 2016,
+     "with_panels": 15,
+     "found": 13,
+     "without_panels": 243,
+     "false_alarms": 11
+    },
+    {
+     "year": 2018,
+     "with_panels": 15,
+     "found": 12,
+     "without_panels": 243,
+     "false_alarms": 2
+    },
+    {
+     "year": 2024,
+     "with_panels": 36,
+     "found": 32,
+     "without_panels": 222,
+     "false_alarms": 6
+    },
+    {
+     "year": 2026,
+     "with_panels": 45,
+     "found": 35,
+     "without_panels": 213,
+     "false_alarms": 11
+    }
+   ]
+  }
  }
 }

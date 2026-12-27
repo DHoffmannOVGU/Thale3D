@@ -1,5 +1,5 @@
 // Focus point "Solar and wind": what the roofs could yield, how need and supply fit together through the year, and how the
-// panels in the centre grew. The data in energy/ is written by energy/tools/page.py; methods and limits are in energy/README.md.
+// panels on the roofs grew. The data in energy/ is written by energy/tools/page.py; methods and limits are in energy/README.md.
 import * as THREE from './vendor/three.js';
 import { SRC } from './data.js';
 import { bytes, ground, std } from './terrain.js';
@@ -10,6 +10,9 @@ import { folding, folded, side, small } from './phone.js';
 import SQUARES from './energy/squares.js';
 import N from './energy/numbers.js';
 import * as sim from './energy-sim.js';
+import * as find from './energy-find.js';
+import * as left from './energy-left.js';
+import * as open from './energy-land.js';
 
 Object.assign(SRC, {
   iksk: ['Stadt Thale: climate concept 2025, short version (PDF)', 'https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/iKSK_Thale_2025_-_Kurzversion.pdf'],
@@ -17,6 +20,8 @@ Object.assign(SRC, {
   mastr: ['Bundesnetzagentur: Marktstammdatenregister, 9 February 2025, via open-MaStR (dl-de/by-2-0)', 'https://zenodo.org/records/14843222'],
   lod2: ['Buildings and aerial images: © GeoBasis-DE / LVermGeo ST, changed (dl-de/by-2-0)', 'https://www.lvermgeo.sachsen-anhalt.de/'],
   dwd: ['Deutscher Wetterdienst: hourly sun, wind and temperature, changed (CC BY 4.0)', 'https://opendata.dwd.de/'],
+  lau: ['Landesamt für Umweltschutz Sachsen-Anhalt: protected areas, used for the calculation only', 'https://lau.sachsen-anhalt.de/'],
+  cover: ['Land cover: © ESA WorldCover 2021, contains modified Copernicus Sentinel data (CC BY 4.0)', 'https://esa-worldcover.org/'],
   bdappv: ['BDAPPV: labelled images of solar roofs, used to train the search (CC BY 4.0)', 'https://zenodo.org/records/7358126'],
   energy: ['How this was calculated, with all limits (GitHub)', 'https://github.com/DHoffmannOVGU/thale3d/tree/main/energy']
 });
@@ -27,17 +32,18 @@ const T = {
   roofP: ['could come from the well-suited roofs of Thale. The town uses about 78 GWh of electricity, without the Wendefurth pumped-storage plant. But most solar power comes in summer.', 'könnten von den gut geeigneten Dächern Thales kommen. Die Stadt verbraucht rund 78 GWh Strom, ohne das Pumpspeicherwerk Wendefurth. Der meiste Solarstrom fällt aber im Sommer an.'],
   roofNote: ['Estimated from roof shape, direction, slope and shade. 17% is taken off for chimneys, windows and dormers, from a sample of 300 spots in the aerial images.', 'Geschätzt aus Form, Richtung, Neigung und Schatten der Dächer. Für Schornsteine, Fenster und Gauben sind 17 % abgezogen, nach einer Stichprobe von 300 Stellen in den Luftbildern.'],
   key: ['Yield a year for each kWp of panels', 'Ertrag im Jahr je kWp Modulleistung'], keys: [['950 kWh and more', '850 to 950 kWh', '750 to 850 kWh', 'less, or no room'], ['950 kWh und mehr', '850 bis 950 kWh', '750 bis 850 kWh', 'weniger oder kein Platz']],
-  tap: ['Tap a roof to see what it could yield.', 'Tippen Sie auf ein Dach, um seinen möglichen Ertrag zu sehen.'],
-  one: ['This building', 'Dieses Gebäude'], none: ['No well-suited roof area found.', 'Keine gut geeignete Dachfläche gefunden.'], est: ['Rough estimate, no advice for a purchase. Statics, monument protection and the state of the roof are not checked.', 'Grobe Schätzung, keine Kaufberatung. Statik, Denkmalschutz und Zustand des Dachs sind nicht geprüft.'],
+  tap: ['Or tap a roof to see what it could yield.', 'Oder tippen Sie auf ein Dach, um seinen möglichen Ertrag zu sehen.'],
+  one: ['Building without an address of its own', 'Gebäude ohne eigene Adresse'], gross: ['Panels that are already there are not taken off. Sheds and barns are separate: tap them.', 'Schon vorhandene Module sind nicht abgezogen. Nebengebäude zählen einzeln: Tippen Sie darauf.'], none: ['No well-suited roof area found.', 'Keine gut geeignete Dachfläche gefunden.'], est: ['Rough estimate, no advice for a purchase. Statics, monument protection and the state of the roof are not checked.', 'Grobe Schätzung, keine Kaufberatung. Statik, Denkmalschutz und Zustand des Dachs sind nicht geprüft.'],
   room: ['Room for', 'Platz für'], year: ['Yield a year', 'Ertrag im Jahr'], homes: ['As much as', 'So viel wie'], people: ['households of three use (3,500 kWh each, assumed)', 'Haushalte mit drei Personen verbrauchen (je 3.500 kWh, angenommen)'],
   now: ['of the electricity is covered at the moment it is needed', 'des Stroms sind in dem Moment gedeckt, in dem er gebraucht wird'], paper: ['Over the whole year, supply is %s of the need.', 'Übers ganze Jahr entspricht das Angebot %s des Bedarfs.'],
   sets: { roof: ['Roofs', 'Dächer'], park: ['Open land', 'Freifläche'], wind: ['Wind', 'Wind'], battery: ['Batteries', 'Speicher'] },
   opts: { roof: [['as in 2025', '¼ of them', '½', '¾', 'all suited'], ['wie 2025', '¼ davon', '½', '¾', 'alle geeigneten']], park: [['as in 2025', 'town’s plan'], ['wie 2025', 'Potenzial der Stadt']], wind: [['none', '3 turbines', '6 turbines'], ['keiner', '3 Anlagen', '6 Anlagen']], battery: [['none', '100 MWh', '500 MWh'], ['keine', '100 MWh', '500 MWh']] },
   chart: ['Electricity by month in GWh', 'Strom je Monat in GWh'], names: { roof: ['Solar on roofs', 'Solar auf Dächern'], park: ['Solar on open land', 'Solar auf Freiflächen'], wind: ['Wind', 'Wind'] }, need: ['Need', 'Bedarf'], month: ['Month', 'Monat'], table: ['Show as a table', 'Als Tabelle zeigen'],
   mixNote: ['Calculated for every hour of 2010 to 2021. The course of the need over the day is assumed. Heat pumps and electric cars would raise the need, mostly in winter. Six turbines of 4 MW are the town’s assumption, not a decision.', 'Berechnet für jede Stunde von 2010 bis 2021. Der Tagesverlauf des Bedarfs ist angenommen. Wärmepumpen und E-Autos würden den Bedarf erhöhen, vor allem im Winter. Sechs Anlagen mit 4 MW sind eine Annahme der Stadt, kein Beschluss.'],
-  oldBig: ['85 → 317 buildings', '85 → 317 Gebäude'], oldP: ['had solar panels in the town centre in March 2014 and in May 2026. We found them in the aerial images of five years.', 'hatten in der Kernstadt im März 2014 und im Mai 2026 Solarmodule. Gefunden haben wir sie in den Luftbildern aus fünf Jahren.'],
-  oldChart: ['Panel area in the centre in m²', 'Modulfläche in der Kernstadt in m²'], oldB: ['buildings', 'Gebäude'],
-  oldNote: ['A trained detector marked the panels and every find was checked by eye. In a random sample about one roof in ten was missed. Solar heating looks the same from above and is included. The area is two by two kilometres. Single houses are not shown, to protect the residents.', 'Ein trainiertes Programm hat die Module markiert, jeder Fund wurde mit dem Auge geprüft. In einer Stichprobe fehlte etwa jedes zehnte Dach. Solarthermie sieht von oben gleich aus und ist enthalten. Das Gebiet misst zwei mal zwei Kilometer. Einzelne Häuser zeigen wir zum Schutz der Bewohner nicht.'],
+  oldBig: ['%a → %b buildings', '%a → %b Gebäude'], oldP: ['had solar panels in Thale and its villages in 2014 and in spring 2026. We found them in the aerial images of five years.', 'hatten in Thale und den Ortsteilen 2014 und im Frühjahr 2026 Solarmodule. Gefunden haben wir sie in den Luftbildern aus fünf Jahren.'],
+  oldChart: ['Panel area on roofs in m²', 'Modulfläche auf Dächern in m²'],
+  leftBig: ['about 88% is still free', 'rund 88 % sind noch frei'], leftP: ['of the well-suited roof area: room for about 89 MWp, or 77 GWh a year. Look up an address in “Roofs” to see the figure for its street or district.', 'der gut geeigneten Dachfläche: Platz für rund 89 MWp oder 77 GWh im Jahr. Unter „Dächer“ zeigt die Adresssuche die Zahl für Straße oder Ortsteil.'],
+  oldNote: ['A trained detector marked the panels and every find was checked by eye. In two random samples about one roof in six was missed, mostly those with a handful of modules. Solar heating looks the same from above and is included. The images cover 94% of the buildings: Treseburg and parts of Altenbrak and Stecklenberg are missing. Single houses are not shown, to protect the residents.', 'Ein trainiertes Programm hat die Module markiert, jeder Fund wurde mit dem Auge geprüft. In zwei Stichproben fehlte etwa jedes sechste Dach, meist mit nur wenigen Modulen. Solarthermie sieht von oben gleich aus und ist enthalten. Die Bilder decken 94 % der Gebäude ab: Treseburg und Teile von Altenbrak und Stecklenberg fehlen. Einzelne Häuser zeigen wir zum Schutz der Bewohner nicht.'],
   aboutH: ['About solar and wind', 'Über Sonne und Wind'], wait: ['Loading roofs …', 'Dächer werden geladen …'], fail: ['Some roofs could not be loaded.', 'Einige Dächer ließen sich nicht laden.']
 };
 const L = k => T[k][W.lang], num = (v, d = 0) => v.toLocaleString(W.lang ? 'de' : 'en', { maximumFractionDigits: d }), pct = v => num(v) + (W.lang ? ' %' : '%');
@@ -73,7 +79,7 @@ async function load(k) {
   const t = { used: clock }; live.set(k, t);
   try {
     const [i, j] = k.split('_').map(Number), a = new Int16Array(await bytes((await import(`./energy/${k}.js`)).default)); if (live.get(k) !== t) return;
-    t.mesh = houses(a, i * SQ, j * SQ); group.add(t.mesh); sim.dress(t.mesh); swap(); ren.shadowMap.needsUpdate = W.dirty = true; note();
+    t.mesh = houses(a, i * SQ, j * SQ); t.mesh.list.forEach((b, place) => { b.square = k; b.place = place; }); group.add(t.mesh); sim.dress(t.mesh); swap(); ren.shadowMap.needsUpdate = W.dirty = true; note(); arrived();
   } catch (e) { console.error(e); failed = t.failed = true; note(); }
 }
 // For the start page, which shows the roofs of the centre at its stop there
@@ -92,8 +98,13 @@ function tap(cx, cy) {
   const s = ren.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((cx - s.left) / s.width * 2 - 1, 1 - (cy - s.top) / s.height * 2), cam);
   const hit = ray.intersectObjects(group.children.filter(o => o.isMesh), false)[0]; choose(hit ? hit.object.list[hit.object.owner[hit.faceIndex]] : null);
 }
+let sought = null; // the address someone looks for, until its square is there
+function seek(h) {
+  sought = h; if (!live.has(h.square) || live.get(h.square).failed) load(h.square); if (picked) choose(null); goto(h.x, ground(h.x, h.z) + 4, h.z, [-.35, .95, .6], small() ? 120 : 140); arrived();
+}
+function arrived() { const h = sought, t = h && live.get(h.square); if (h && t) t.used = clock + 9; if (t?.mesh) { sought = null; choose(t.mesh.list[h.place]); } }
 function choose(b) {
-  picked = b; ring?.geometry.dispose(); ring?.removeFromParent(); ring = null;
+  if (b && !find.loaded()) Promise.all([find.load(), left.load()]).then(() => { if (picked === b) draw(); }, () => {}); else if (b) left.load().then(() => { if (picked === b) draw(); }, () => {}); picked = b; ring?.geometry.dispose(); ring?.removeFromParent(); ring = null;
   if (b) { const v = []; for (const p of b.rims) p.forEach((u, k) => { const w = p[(k + 1) % p.length]; v.push(u[0], u[1] + .3, u[2], w[0], w[1] + .3, w[2]); }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); ring = new THREE.LineSegments(g, glow); ring.renderOrder = 9; group.add(ring); if (tab) { tab = 0; } if (folded()) box.querySelector('.folder').click(); }
   draw(); W.dirty = true; if (b) box.querySelector('.house')?.scrollIntoView({ block: 'nearest' });
 }
@@ -117,8 +128,8 @@ function make() {
 }
 const figure = (big, text) => `<p class="big">${big}</p><p>${text}</p>`;
 function roofTab() {
-  const b = picked, house = b ? `<div class="house"><h3>${L('one')}</h3>${b.kwp ? `<dl><dt>${L('room')}</dt><dd>${num(b.kwp * N.keep, b.kwp < 12 ? 1 : 0)} kWp</dd><dt>${L('year')}</dt><dd>${num(Math.round(b.kwh * N.keep / 100) * 100)} kWh</dd><dt>${L('homes')}</dt><dd>${num(b.kwh * N.keep / 3500, b.kwh < 35000 ? 1 : 0)} ${L('people')}</dd></dl><p class="meta">${L('est')}</p>` : `<p>${L('none')}</p>`}</div>` : `<p class="hint">${L('tap')}</p>`;
-  return figure(L('roofBig'), L('roofP')) + house + `<h3>${L('key')}</h3><ul class="keys">${L('keys').map((k, i) => `<li><i style="background:${RAMP[i]}"></i>${k}</li>`).join('')}</ul><p class="meta">${L('roofNote')}</p><p class="meta load" role="status"></p>`;
+  const b = picked, house = b ? `<div class="house"><h3>${b && find.nameOf(b.square, b.place) || L('one')}</h3>${b.kwp ? `<dl><dt>${L('room')}</dt><dd>${num(b.kwp * N.keep, b.kwp < 12 ? 1 : 0)} kWp</dd><dt>${L('year')}</dt><dd>${num(Math.round(b.kwh * N.keep / 100) * 100)} kWh</dd><dt>${L('homes')}</dt><dd>${num(b.kwh * N.keep / 3500, b.kwh < 35000 ? 1 : 0)} ${L('people')}</dd></dl><p class="meta">${L('gross')} ${L('est')}</p>` : `<p>${L('none')}</p>`}${left.html(find.streetOf(b.square, b.place))}</div>` : `<p class="hint">${L('tap')}</p>`;
+  return find.field(b && find.nameOf(b.square, b.place)) + (b ? house + figure(L('roofBig'), L('roofP')) : figure(L('roofBig'), L('roofP')) + house) + `<h3>${L('key')}</h3><ul class="keys">${L('keys').map((k, i) => `<li><i style="background:${RAMP[i]}"></i>${k}</li>`).join('')}</ul><p class="meta">${L('roofNote')}</p><p class="meta load" role="status"></p>`;
 }
 const setting = () => { const c = N.choice, i = ((now.roof * c.park.length + now.park) * c.wind.length + now.wind) * c.battery.length + now.battery, gwh = { roof: c.roof[now.roof], park: c.park[now.park], wind: c.wind[now.wind] }; return { share: N.share[i], gwh, sum: gwh.roof + gwh.park + gwh.wind }; };
 const set = k => `<div class="set" role="group" aria-label="${T.sets[k][W.lang]}"><b>${T.sets[k][W.lang]}</b><span>${T.opts[k][W.lang].map((o, i) => `<button data-set="${k}" data-i="${i}" aria-pressed="${now[k] === i}">${o}</button>`).join('')}</span></div>`;
@@ -131,18 +142,19 @@ function mixTab() {
   return `<p class="big" role="status">${pct(s.share)}</p><p>${L('now')}. ${L('paper').replace('%s', pct(s.sum / N.need * 100))}</p>${Object.keys(now).map(set).join('')}<h3>${L('chart')}</h3>
     <div class="legend">${keys.map(k => `<span><i style="background:${MIX[k]}"></i>${T.names[k][W.lang]}</span>`).join('')}<span><i class="line"></i>${L('need')}</span></div>
     <div class="plot"><div class="tip" hidden></div><svg viewBox="0 0 322 164" role="img" aria-label="${L('chart')}">${g}</svg></div>
-    <details><summary>${L('table')}</summary><table><tr><th>${L('month')}</th><th>${L('need')}</th>${keys.map(k => `<th>${T.names[k][W.lang]}</th>`).join('')}</tr>${months.map((o, m) => `<tr><td>${name(m)}</td><td>${num(o.need, 1)}</td>${o.v.map(v => `<td>${num(v, 1)}</td>`).join('')}</tr>`).join('')}</table></details><p class="meta">${L('mixNote')}</p>`;
+    <details><summary>${L('table')}</summary><table><tr><th>${L('month')}</th><th>${L('need')}</th>${keys.map(k => `<th>${T.names[k][W.lang]}</th>`).join('')}</tr>${months.map((o, m) => `<tr><td>${name(m)}</td><td>${num(o.need, 1)}</td>${o.v.map(v => `<td>${num(v, 1)}</td>`).join('')}</tr>`).join('')}</table></details><p class="meta">${L('mixNote')}</p>${open.html()}`;
 }
 function oldTab() {
-  const X = y => 30 + (y - 2014) / 12 * 262, Y = v => 132 - v / 15000 * 108; let g = '';
+  const ends = [N.panels[0], N.panels.at(-1)].map(p => num(p[1])), X = y => 30 + (y - 2014) / 12 * 262, Y = v => 132 - v / top * 108, top = Math.max(...N.panels.map(p => p[2])); let g = '';
   g += '<path class="grid" d="M12 132H310"/>';
-  for (const [y, n, a] of N.panels) g += `<rect x="${X(y) - 11}" y="${Y(a)}" width="22" height="${132 - Y(a)}" rx="3" fill="${MIX.roof}"/><text class="v" x="${X(y)}" y="${Y(a) - 5}" text-anchor="middle">${num(a)}</text><text x="${X(y)}" y="147" text-anchor="middle">${y}</text><text x="${X(y)}" y="161" text-anchor="middle">${n}</text>`;
-  return figure(L('oldBig'), L('oldP')) + `<h3>${L('oldChart')}</h3><div class="plot"><svg viewBox="0 0 322 166" role="img" aria-label="${L('oldChart')}: ${N.panels.map(p => `${p[0]}: ${num(p[2])}`).join(', ')}">${g}</svg></div><p class="meta">${W.lang ? 'Untere Zeile: Zahl der Gebäude mit Modulen.' : 'Lower line: number of buildings with panels.'}</p><p class="meta">${L('oldNote')}</p>`;
+  for (const [y, n, a] of N.panels) g += `<rect x="${X(y) - 11}" y="${Y(a)}" width="22" height="${132 - Y(a)}" rx="3" fill="${MIX.roof}"/><text class="v" x="${X(y)}" y="${Y(a) - 5}" text-anchor="middle">${num(Math.round(a / 100) * 100)}</text><text x="${X(y)}" y="147" text-anchor="middle">${y}</text><text x="${X(y)}" y="161" text-anchor="middle">${num(n)}</text>`;
+  return figure(L('oldBig').replace('%a', ends[0]).replace('%b', ends[1]), L('oldP')) + `<h3>${L('oldChart')}</h3><div class="plot"><svg viewBox="0 0 322 166" role="img" aria-label="${L('oldChart')}: ${N.panels.map(p => `${p[0]}: ${num(p[2])}`).join(', ')}">${g}</svg></div><p class="meta">${W.lang ? 'Untere Zeile: Zahl der Gebäude mit Modulen.' : 'Lower line: number of buildings with panels.'}</p><p class="meta">${L('oldNote')}</p>` + figure(L('leftBig'), L('leftP'));
 }
 function draw() {
   const y = box.querySelector('.eb')?.scrollTop || 0, wide = box.querySelector('details')?.open;
   box.innerHTML = `<h2>${L('h')}</h2><div class="et" role="group" aria-label="${L('h')}">${L('tabs').map((t, i) => `<button data-tab="${i}" aria-pressed="${tab === i}">${t}</button>`).join('')}</div><div class="eb">${[roofTab, mixTab, () => sim.html(Object.keys(now).map(set).join('')), oldTab][tab]()}</div>`;
   if (!box.dataset.fold) { box.dataset.fold = 1; folding(['energy'], size); } box.querySelector('.eb').scrollTop = y; if (wide && box.querySelector('details')) box.querySelector('details').open = true; note();
+  if (!tab) find.wire(box, seek);
   if (tab !== LIVE) sim.close(); else if (group.visible && !sim.ready(now)) sim.open(box, group, { ...now }, draw); else sim.mount();
 }
 const note = () => { const p = box?.querySelector('.load'); if (p) p.textContent = failed ? L('fail') : ready() ? '' : L('wait'); };
@@ -152,20 +164,20 @@ const view = {
     if (!box) make(); tab = Math.max(0, TABS.indexOf(h)); root.classList.add('energy'); outside(); group.visible = true; near(); today(!ready()); land.year(2026, true, true); light(450, -300, 1500); W.dirty = true;
     land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); draw(); size(); goto(430, ground(430, -330) + 4, -330, [-.35, .75, .8], small() ? 620 : 760, ms);
   },
-  hide() { root.classList.remove('energy'); today(false); group.visible = false; sim.close(); picked = null; ring?.removeFromParent(); ring = null; land.tags.children.forEach(s => { s.visible = true; }); },
+  hide() { root.classList.remove('energy'); today(false); group.visible = false; sim.close(); picked = sought = null; ring?.removeFromParent(); ring = null; land.tags.children.forEach(s => { s.visible = true; }); },
   text: draw, frame() { follow(0); near(); },
   size(w, h) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
   about() {
     const P = W.lang ? [
       'Der Strombedarf stammt aus den Berichten der Stadt für 2022: rund 191,7 GWh. Wir ziehen 113,8 GWh für das Pumpspeicherwerk Wendefurth ab, so bleiben 77,9 GWh. Der Abzug ist unsere Rechnung und nicht von der Stadt bestätigt.',
       'Dächer: Die Landesvermessung misst Dachformen aus der Luft. Wir legen Module in echter Größe auf jede Fläche und rechnen Schatten und Sonne für jede Stunde von 2010 bis 2021. Gut geeignet heißt hier: mindestens 750 kWh je kWp im Jahr. Bäume sind nur in der Kernstadt berücksichtigt.',
-      'Freiflächen (148,5 GWh) und Wind (6 Anlagen, 43,2 GWh) sind Annahmen aus der Wärmeplanung der Stadt. Ob sie so gebaut werden dürfen, ist offen. Grenzen des Stromnetzes sind nicht berücksichtigt.',
-      'Bisherige Anlagen: Von 35 zufällig gewählten Dächern mit Modulen waren 32 unter den Funden. Zehn unklare Funde sind weggelassen.'] : [
+      'Freiflächen (148,5 GWh) und Wind (6 Anlagen, 43,2 GWh) sind Annahmen aus der Wärmeplanung der Stadt. Ob sie so gebaut werden dürfen, ist offen. Wie viel Fläche nicht von vornherein ausfällt, haben wir selbst berechnet: ohne Wald und Siedlung für Solar, mit Abstand zu Gebäuden, Straßen und Wasser. Grenzen des Stromnetzes sind nicht berücksichtigt.',
+      'Bisherige Anlagen: Von 80 zufällig gewählten Dächern mit Modulen waren 67 unter den Funden. 24 unklare Funde sind weggelassen. Für die freie Fläche ziehen wir die gefundene Modulfläche ab, mit heutigen Modulen gerechnet. Straßen mit weniger als 15 Adressen oder weniger als drei Anlagen bekommen keine eigene Zahl.'] : [
       'The need for electricity comes from the town’s reports for 2022: about 191.7 GWh. We take off 113.8 GWh for the Wendefurth pumped-storage plant, which leaves 77.9 GWh. This step is our own calculation and not confirmed by the town.',
       'Roofs: the state survey measures roof shapes from the air. We lay panels of real size on every face and calculate shade and sun for every hour of 2010 to 2021. Well suited means at least 750 kWh a year for each kWp here. Trees are included in the town centre only.',
-      'Open land (148.5 GWh) and wind (6 turbines, 43.2 GWh) are assumptions from the town’s heat plan. Whether they may be built is open. Limits of the power grid are not included.',
-      'Panels so far: of 35 randomly chosen roofs with panels, 32 were among the finds. Ten unclear finds are left out.'];
-    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'lod2', 'dwd', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
+      'Open land (148.5 GWh) and wind (6 turbines, 43.2 GWh) are assumptions from the town’s heat plan. Whether they may be built is open. How much land is not ruled out from the start is our own calculation: without forest and settlements for solar, and with distances to buildings, roads and water. Limits of the power grid are not included.',
+      'Panels so far: of 80 randomly chosen roofs with panels, 67 were among the finds. 24 unclear finds are left out. For the free area we take off the panel area found, counted as modern modules. Streets with fewer than 15 addresses or fewer than three systems get no figure of their own.'];
+    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'lod2', 'dwd', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
   }
 };
 export default view;
