@@ -3,6 +3,7 @@
 import * as THREE from './vendor/three.js';
 import { M, track, ribbon, rng } from './build.js';
 import { kit, mat, C } from './houses.js';
+import { FROM } from './relief.js';
 
 const L = { cobble: mat(0x857c72), asphalt: mat(0x74736f), dirt: mat(0x9d8a68), coal: mat(0x26262a), ore: mat(0x7d4a35), slag: mat(0x6b645c), sand: mat(0xc2a878), scrap: mat(0x7a5a48), scrap2: mat(0x6d747a), scrap3: mat(0x4b4440), iron: mat(0x54585c), steel: mat(0x9aa3a8, { roughness: .5, metalness: .3 }), hot: mat(0xb4532c), wagon: mat(0x6b4234), wagon2: mat(0x4a4f4c), black: mat(0x222427), red: mat(0xa8352a), orange: mat(0xc7672b), blue: mat(0x2b579a), green: mat(0x44664c), cream: mat(0xe6dcc0), yellow: mat(0xd9a527), pipe: mat(0xa9afae), wood: mat(0x8d6b47), straw: mat(0xc6a95f), horse: mat(0x5b3d29), skin: mat(0xd6a985), work: mat(0x3f5673), work2: mat(0x5a5348), light: mat(0xd8d4c8), dark: mat(0x33363a), enamel: mat(0xf2f1ec, { roughness: .35 }), brick: mat(0x74513f), roof: mat(0x43474b) };
 const D = 180 / Math.PI;
@@ -115,7 +116,7 @@ function stock(y, solids, late) {
 export function life(groups) {
   const solids = groups.map(([g, y]) => ({ x: g.position.x, z: g.position.z, r: g.rotation.y, w: g.userData.b.wdh[0], d: g.userData.b.wdh[1], y }));
   const root = new THREE.Group(), parts = [], add = (from, to, g, c = 'c') => { g.userData.y = [from, to]; g.userData.c = c; root.add(g); parts.push(g); return g; }, one = f => { const K = kit(); f(K); return K.done(); };
-  const early1 = [ROADS[1], ROADS[3], EAST[0]]; add(1874, 1895, roads(early1, L.dirt, .1)); add(1896, 1949, roads([...ROADS, EAST[0]], L.cobble, .1)); add(1950, 1991, roads([...ROADS, EAST[1]], L.asphalt, .1)); add(1995, 2026, roads(TODAY, L.asphalt, .15), 'a');
+  const early1 = [ROADS[1], ROADS[3], EAST[0]]; add(1874, 1895, roads(early1, L.dirt, .1)); add(1896, 1949, roads([...ROADS, EAST[0]], L.cobble, .1)); add(1950, 1991, roads([...ROADS, EAST[1]], L.asphalt, .1)); add(1995, FROM - 1, roads(TODAY, L.asphalt, .15), 'a'); // later: yard.js
   add(1896, 1992, track(LINES.a)); add(1896, 1992, track(LINES.b)); add(1896, 1992, track(LINES.c));
   add(1874, 1895, early()); add(1896, 1949, works(false)); add(1950, 1991, works(true)); add(1896, 1932, works(false, true)); add(1950, 1991, works(true, true)); // no figures in the war years: nothing is known that could be shown honestly
   add(1896, 1949, gate(false)); add(1950, 1991, gate(true)); add(1896, 1962, stoke()); add(2026, 2026, today()); FLUES.forEach(([a, b, p, q]) => add(a, b, one(K => flue(K, p, q)), 'c'));

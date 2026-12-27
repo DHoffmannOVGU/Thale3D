@@ -148,6 +148,7 @@ export function forest(list, ground, { size = 800, shadow = true, seed = 7 } = {
 }
 
 // Before each picture: gives the trees around the camera their real shape. Works out a new choice only after the camera has moved.
+export const stir = () => { if (near) near.key = ''; }; // after trees were moved
 const seen = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
 export const stand = new THREE.Group(); stand.name = 'near trees';
 export function around(cam) {

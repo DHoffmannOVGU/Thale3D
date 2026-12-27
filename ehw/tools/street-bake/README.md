@@ -5,6 +5,7 @@ Carriageways, footways, kerbs, car parks and centre lines of Thale and its villa
 1. Map data into `DATA/`: run `../terrain-bake/ov.py` there with `BOX=10.83,51.62,11.20,51.86` for `transportation segment`, `base infrastructure` and `buildings building`.
 2. `python measure.py DATA PHOTOS` writes `DATA/widths.json`, in about 3 minutes. `PHOTOS` holds the state survey's aerial images (DOP20) as `32EEENNNN_date_rgb.jpg`, see `sources/survey/photos.py`.
 3. `python bake.py DATA` writes the squares, in about 2 minutes. Run it again when `friedensbruecke.js` or the squares in `areas/` change. Changed ground heights need no new run.
+4. `python bake.py DATA yard` writes only `streets/yard.js`, the streets of today inside the works yard and at the station. The full run leaves that file alone. The largest mapped car park there is left out: the aerial photo of 2026 shows a dry meadow.
 
 Needs numpy, scipy, shapely, pyproj, opencv.
 

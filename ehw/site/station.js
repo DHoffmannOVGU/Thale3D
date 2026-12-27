@@ -7,7 +7,8 @@ import * as THREE from './vendor/three.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { M, frame, rng } from './build.js';
 import { forest } from './trees.js';
-import { ground } from './terrain.js';
+import { ground, sheet } from './terrain.js';
+import { settle, level } from './relief.js';
 import { kit, paint } from './lifts.js';
 import { RAILS } from './geo.js';
 
@@ -156,7 +157,7 @@ export function bridge() {
   k.box(0x54504c, 22.9, .22, 4.3, 0, .33, 0).box(0x463f3a, 23, .1, 1.9, 0, .46, 0); for (const s of [-1, 1]) { k.box(0x7a5445, 23, .14, .1, 0, .54, s * .72).box(0x2f3335, 23, .06, .06, 0, 1.5, s * 2.1).box(0x2f3335, 23, .05, .05, 0, 1, s * 2.1); for (let i = 0; i <= 8; i++) k.box(0x2f3335, .07, 1.1, .07, -11.4 + i * 2.85, 1, s * 2.1); } k.box(0x3a3d3f, 2, 2.5, 1.7, 9.4, 1.7, 3).box(0x9fb0b8, 2.04, .9, 1.74, 9.4, 2.2, 3).box(0x6a6d6e, 2.6, .12, 2.2, 9.4, 3, 3);
   const m = new THREE.Mesh(k.done(), paint({ roughness: .85, side: THREE.DoubleSide })), to = i => Math.atan2(TABLE[1] - RAILS[i][0][1], RAILS[i][0][0] - TABLE[0]); m.castShadow = m.receiveShadow = true; m.position.set(TABLE[0], 0, TABLE[1]); m.userData = { one: to(3), two: to(0) }; m.rotation.y = m.userData.one; return m;
 }
-function ballast() { const p = [[24, 62], [70, 46.5], [150, 36.5], [240, 26], [327, 16], [383, 14], [383, 22], [330, 35.5], [262, 45], [150, 57], [60, 67.5], [24, 70]]; const o = new THREE.Mesh(new THREE.ShapeGeometry(shape(p.map(q => [q[0], -q[1]]))).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x8b847b, roughness: 1 })); o.position.y = .13; o.receiveShadow = true; return o; }
+function ballast() { return sheet([[24, 62], [70, 46.5], [150, 36.5], [240, 26], [327, 16], [383, 14], [383, 22], [330, 35.5], [262, 45], [150, 57], [60, 67.5], [24, 70]], new THREE.MeshStandardMaterial({ color: 0x8b847b, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), .13, 4); }
 
 // Mapped outlines that this file replaces: the roof on platform 1 and signal box 2
 export const replaced = P => [[197, 55], [352.3, 35.5]].some(([x, q]) => Math.hypot(P.reduce((s, p) => s + p[0], 0) / P.length - x, P.reduce((s, p) => s + p[1], 0) / P.length - q) < 4);
@@ -173,11 +174,11 @@ function wood() {
 // The whole station as the building "hbf" of data.js. userData.year(y) shows it as in that year; parts are built when first needed.
 export function station(b) {
   const g = new THREE.Group(), shell = new THREE.Group(), none = () => new THREE.Group(), made = {}; frame(g, b); g.updateMatrix(); g.add(shell);
-  const area = new THREE.Group(); area.applyMatrix4(g.matrix.clone().invert()); shell.add(area); area.add(ballast()); // the area keeps the coordinates of the model
-  const part = (key, on, make) => { if (on && !made[key]) { made[key] = make(); (key[0] === 'h' ? shell : area).add(made[key]); made[key].traverse(o => { o.userData.id = b.id; }); } if (made[key]) made[key].visible = on; }, solid = (k, glass) => { const o = new THREE.Group(), m = new THREE.Mesh(k.done(), paint({ roughness: .85, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; o.add(m); if (glass) o.add(new THREE.Mesh(mergeGeometries(glass.map(q => q.index ? q.toNonIndexed() : q)), M.glass)); return o; };
+  const area = new THREE.Group(); area.applyMatrix4(g.matrix.clone().invert()); shell.add(area); const bed = level(ballast); area.add(bed); settle(bed, false); // the area keeps the coordinates of the model
+  const part = (key, on, make) => { if (on && !made[key]) { made[key] = level(make); (key[0] === 'h' ? shell : area).add(made[key]); if (key[0] !== 'h') settle(made[key], false); made[key].traverse(o => { o.userData.id = b.id; }); } if (made[key]) made[key].visible = on; }, solid = (k, glass) => { const o = new THREE.Group(), m = new THREE.Mesh(k.done(), paint({ roughness: .85, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; o.add(m); if (glass) o.add(new THREE.Mesh(mergeGeometries(glass.map(q => q.index ? q.toNonIndexed() : q)), M.glass)); return o; };
   const year = y => { const now = y >= 2013;
     part('hNow', now, () => house(true, 2026)); part('hOld', !now && y >= 1897, () => house(false, 1990)); part('hFirst', y < 1897, () => house(false, 1862));
     part('now', now, () => solid(platforms(true))); part('old', !now && y >= 1897, () => solid(platforms(false))); part('first', y < 1897, () => solid(platforms(false, true)));
     part('box', y >= 1897, () => { const k = kit(), glass = []; box2(k, glass); signal(k, 341, 28.6, -.1, true); signal(k, 341, 24.2, -.1); signal(k, 341, 20.4, -.1); return solid(k, glass); }); part('wood', now, wood); part('table', y < 2003, () => solid(turntable())); };
-  g.userData = { b, shell, cut: none(), back: none(), stacks: none(), year }; year(2026); return g;
+  g.userData = { b, area, shell, cut: none(), back: none(), stacks: none(), year }; year(2026); return g;
 }

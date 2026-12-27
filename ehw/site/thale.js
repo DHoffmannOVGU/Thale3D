@@ -4,6 +4,7 @@ import * as THREE from './vendor/three.js';
 import { B, SRC, UI } from './data.js';
 import { HOUSES, NEW, RAILS, WESTSIDE, CENTRE } from './geo.js';
 import { ground } from './terrain.js';
+import { settle } from './relief.js';
 import { town, track } from './build.js';
 import { replaced, STILL } from './station.js';
 import { building, marks, SHEDS, shed } from './buildings.js';
@@ -31,11 +32,11 @@ let base = null; // built when the general view is first shown, so that a link i
 function build(step = f => f()) { // step: runs a part now, or puts it on the list in world.js
   base = new THREE.Group(); scene.add(base); const m = c => new THREE.MeshStandardMaterial({ color: c, roughness: 1 }), middle = (P, k) => P.reduce((s, p) => s + p[k], 0) / P.length;
   const put = (o, years) => { o.userData.years = years; base.add(o); }; // years: used by the start page, which shows the works in other years too
-  step(() => { base.add(town(HOUSES.filter(P => Math.hypot(middle(P, 0) - 485, middle(P, 1) + 580) > 45 && !replaced(P)), m(0xe8dfcc), m(0x9b5a45), ground)); put(town([...NEW, ...WESTSIDE, ...CENTRE], m(0xe8dfcc), m(0x9b5a45), ground), [2001, 2026]); }); // the one left out is the powder metallurgy hall
+  step(() => { base.add(settle(town(HOUSES.filter(P => Math.hypot(middle(P, 0) - 485, middle(P, 1) + 580) > 45 && !replaced(P)), m(0xe8dfcc), m(0x9b5a45), ground))); put(settle(town([...NEW, ...WESTSIDE, ...CENTRE], m(0xe8dfcc), m(0x9b5a45), ground)), [2001, 2026]); }); // the one left out is the powder metallurgy hall
   for (const b of B) if (b.y[1] >= 2026) step(() => put(building(b), b.y));
   for (const s of SHEDS) if (s[8] >= 2026) step(() => put(shed(s), s.slice(7)));
   step(() => { const o = marks(); base.add(o.church, o.tower); });
-  for (const l of RAILS.filter((_, i) => STILL.includes(i)).map(l => l.filter(p => p[0] < 1700))) if (l.length > 1) base.add(track(l, ground));
+  for (const l of RAILS.filter((_, i) => STILL.includes(i)).map(l => l.filter(p => p[0] < 1700))) if (l.length > 1) base.add(settle(track(l, ground)));
 }
 
 export const today = (on, step) => { if (on && !base) build(step); if (base) base.visible = on; return base; }; // the town of today, for focus points that need it
