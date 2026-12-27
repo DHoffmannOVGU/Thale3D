@@ -122,14 +122,14 @@ function place() {
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 2; const few = dots.length <= 28, used = [];
   for (const o of [...dots].reverse()) {
     const n = o.f.length, me = o.f[0] === sel, same = o.f.every(f => f.c === o.f[0].c); o.r = me ? 11 : n > 1 ? Math.min(20, 10 + Math.log2(n) * 1.7) : 7;
-    g.beginPath(); g.arc(o.x, o.y, o.r, 0, 7); g.fillStyle = n > 1 ? ink.strong : CAT[o.f[0].c][0]; g.fill(); g.strokeStyle = me ? ink.accent : n > 1 && same ? CAT[o.f[0].c][0] : '#fff'; g.lineWidth = me ? 4 : n > 1 && same ? 3.5 : 2; g.stroke();
-    if (n > 1) { g.fillStyle = ink.on; g.font = '600 13px Barlow,system-ui,sans-serif'; g.fillText(n, o.x, o.y + .5); }
+    g.beginPath(); g.arc(o.x, o.y, o.r, 0, 7); g.fillStyle = n > 1 ? ink.card : CAT[o.f[0].c][0]; g.fill(); g.strokeStyle = me ? ink.ink : n > 1 ? same ? CAT[o.f[0].c][0] : ink.brand : '#fff'; g.lineWidth = me ? 4 : n > 1 ? 3.5 : 2; g.stroke();
+    if (n > 1) { g.fillStyle = ink.ink; g.font = '600 13px Barlow,system-ui,sans-serif'; g.fillText(n, o.x, o.y + .5); }
   }
   g.font = '600 13px Barlow,system-ui,sans-serif'; g.textAlign = 'left'; // names, where there is room
   for (const o of dots) if (o.f.length === 1 && (few || o.f[0] === sel)) { const s = o.f[0].n.length > 34 ? o.f[0].n.slice(0, 32) + '…' : o.f[0].n, tw = g.measureText(s).width + 12, x = o.x + o.r + 4, q = [x, o.y - 11, x + tw, o.y + 11]; if (o.f[0] !== sel && (used.some(u => q[0] < u[2] && q[2] > u[0] && q[1] < u[3] && q[3] > u[1]) || dots.some(p => p !== o && p.x + p.r > q[0] && p.x - p.r < q[2] && p.y + p.r > q[1] && p.y - p.r < q[3]))) continue; used.push(q); g.fillStyle = ink.card; g.beginPath(); g.roundRect(x, o.y - 11, tw, 22, 5); g.fill(); g.fillStyle = ink.ink; g.fillText(s, x + 6, o.y + .5); }
 }
 
-const inks = () => { ink = { strong: colour('--brand'), on: colour('--on-brand'), accent: colour('--accent') }; const s = getComputedStyle(box); ink.card = s.backgroundColor; ink.ink = s.color; };
+const inks = () => { ink = { brand: colour('--brand') }; const s = getComputedStyle(box); ink.card = s.backgroundColor; ink.ink = s.color; };
 const n = k => FIRMS.filter(k).length;
 const view = {
   show(h, ms) {
