@@ -8,6 +8,8 @@ The squares of 3.2 km are the same as in ehw/site/areas/. The page fetches them 
 Roof yields are estimates from the shape of the roof. Which house already has panels is not written, nor any owner; sums by street and district come from left.py.
 python page.py land         ehw/site/energy/land.js: open land that is not ruled out for solar parks and wind, sums only
 python page.py wind         ehw/site/energy/wind-steps.js: land left after each rule, and the places for wind turbines
+python page.py battery      ehw/site/energy/battery.js: a battery with a solar park of the town, coverage and money by size
+python page.py sites        ehw/site/energy/sites.js: where that solar park could stand
 python page.py hours        ehw/site/energy/year.js: one measured year, hour by hour, for the simulation
 """
 import base64
@@ -57,6 +59,9 @@ def houses():
     """Every house on the page: number in roofs.pkl, roof, faces, square, place in the square, position in the frame of the page."""
     from pyproj import Transformer
 
+    from no_roofs import keep
+
+    real = keep()  # no bridges, dams or buildings that are gone
     lonlat = Transformer.from_crs(25832, 4326, always_xy=True)
 
     def frame(p):
@@ -66,8 +71,8 @@ def houses():
 
     count = defaultdict(int)
     for number, roof in enumerate(load("roofs.pkl")):
-        faces = [(k, simple(f[3][0][:-1])) for k, f in enumerate(roof["faces"])]
-        if not faces or not roof["key"].startswith("15085330") or sum(f[0] for f in roof["faces"]) < 15:
+        faces = [(k, simple(f[3][0][:-1])) for k, f in enumerate(roof["faces"]) if real(number, k)]
+        if not faces or not roof["key"].startswith("15085330") or sum(roof["faces"][k][0] for k, _ in faces) < 15:
             continue
         middle = np.concatenate([p for _, p in faces]).mean(0)
         x, z = (float(v) for v in frame(middle))
@@ -149,6 +154,55 @@ def land():
     write("land.js", "// Written by energy/tools/page.py from energy/data/land.json. Hectares; pairs: outside all protection, and with landscape\n"
           "// protection areas added; wind: distance to homes in m first. townPlan: GWh a year from open land in the town's heat plan\n"
           "export default " + json.dumps(out) + ";\n")
+
+
+def battery():
+    """Battery and a solar park of the town: coverage and money for every size, from energy/data/battery.json."""
+    with open(os.path.join(HERE, "..", "data", "battery.json")) as f:
+        d = json.load(f)
+    t, m = d["town"], d["market"]
+    parks, stores = (0, 20, 40, 80, 120), (0, 50, 100, 200, 400)
+    key = lambda a, b: f"{a} MWp, {b} MWh"
+    row = lambda c: [c[k] for k in ("covered", "summer_night", "winter")]
+    out = {
+        "parks": parks, "stores": stores, "need": t["need_by_month"], "gap": t["winter_gap_gwh_40_100"], "periods": list(m["price"]),
+        "sizes": [[{"share": row(t["grid"][key(a, b)]), "direct": t["grid"][key(a, b)]["direct_by_month"], "store": t["grid"][key(a, b)]["battery_by_month"],
+                    "income": [v[1] for v in m["both"][key(a, b)].values()], "cost": [round(sum(m["cost_meur_a_year"][key(a, b)][r]), 2) for r in ("low", "middle", "high")]}
+                   for b in stores] for a in parks],
+        "wind": row(t["other"]["6 turbines, no new park, 100 MWh"]),
+    }
+    write("battery.js", "// Written by energy/tools/page.py from energy/data/battery.json. share: percent of the need covered in the year, in summer nights and from November\n"
+          "// to February; direct, store: GWh by month from the sun at once and out of the battery; income, cost: million EUR a year\nexport default " + json.dumps(out) + ";\n")
+
+
+def sites():
+    """Sites for the solar park of the town, from energy/data/sites.json, in the frame of the page."""
+    from pyproj import Transformer
+
+    with open(os.path.join(HERE, "..", "data", "sites.json")) as f:
+        d = json.load(f)
+    turn = Transformer.from_crs(25832, 4326, always_xy=True).transform
+
+    def at(x, y):
+        lon, lat = turn(x, y)
+        e, n = (lon - LON) * KX, (lat - LAT) * KY
+        return np.array([e * C + n * S, e * S - n * C])
+
+    keep = {"ha": "ha", "mwp": "mwp", "far": "ha_300_m_from_homes", "near": "homes_within_500_m", "see": "homes_that_see_half", "of": "homes_within_2_km",
+            "wall": "teufelsmauer_km", "share": "seen_from_teufelsmauer_percent", "grid": "substation_km"}
+    a, step = np.array(d["sites"][0]["squares_utm32"][0]), d["square_m"]
+    side = [[round(float(v), 1) for v in at(*(a + b)) - at(*a)] for b in ((step, 0), (0, -step))]
+    rows, (x, y) = d["squares_north_to_south"], d["corner_utm32"]
+    w, h = len(rows[0]), len(rows)
+    corners = [at(x + i * step, y - j * step) for i, j in ((0, 0), (w, 0), (0, h), (w, h))]
+    assert np.hypot(*(sum(corners) / 4 - at(x + w * step / 2, y - h * step / 2))) < 10  # m: between the corners the page may count in straight lines
+    squares = np.array([[int(c) for c in r] for r in rows], np.uint8)
+    out = {"ha": list(d["land_left_ha"].values()), "side": side, "motorway": d["motorway"]["within_200_m_of_motorway_ha"],
+           "sites": [{**{k: s[v] for k, v in keep.items()}, "squares": [round(float(v)) for q in s["squares_utm32"] for v in at(*q)]} for s in d["sites"]],
+           "grid": {"w": w, "h": h, "corners": [[round(float(v)) for v in c] for c in corners], "squares": base64.b64encode(zlib.compress(squares.tobytes(), 9)).decode()}}
+    write("sites.js", "// Written by energy/tools/page.py from energy/data/sites.json. ha: land of the municipality, then what is left after each rule. far: ha at least 300 m from homes; near: homes within 500 m; see: homes, of those within 2 km,\n"
+          "// that see at least half; wall, share: km to the Teufelsmauer and percent seen from it; grid: km to the substation. motorway: ha within 200 m of it, all protected landscape.\n"
+          "// squares: north-west corners x, z of squares of 100 m, side: their two sides. grid: all squares of 100 m; 0 outside, 1 to 6 the rule by which most of it falls away, 7 left. Coarse on purpose, no outlines of protected areas.\nexport default " + json.dumps(out) + ";\n")
 
 
 def official(frame):
@@ -246,4 +300,4 @@ def hours():
 
 
 if __name__ == "__main__":
-    {"roofs": roofs, "addresses": addresses, "numbers": numbers, "land": land, "wind": wind, "hours": hours}[sys.argv[1]]()
+    {"roofs": roofs, "addresses": addresses, "numbers": numbers, "land": land, "wind": wind, "hours": hours, "battery": battery, "sites": sites}[sys.argv[1]]()

@@ -16,6 +16,7 @@ import * as open from './energy-land.js';
 import * as wind from './energy-wind.js';
 import * as water from './energy-water.js';
 import * as lift from './energy-lift.js';
+import * as battery from './energy-battery.js';
 
 Object.assign(SRC, {
   iksk: ['Stadt Thale: climate concept 2025, short version (PDF)', 'https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/iKSK_Thale_2025_-_Kurzversion.pdf'],
@@ -41,15 +42,27 @@ Object.assign(SRC, {
   rappb: ['dpa: second turbine at the Rappbode dam, June 2026', 'https://www.news.de/wirtschaft/859705684/rappbodetalsperre-liefert-mehr-klimafreundlichen-strom-news-aus-sachsen-anhalt-harz-wendefurth-zu-energie-und-erneuerbare-energie-dpa-st/1/'],
   wwkw: ['Wikipedia: Talsperre Wendefurth', 'https://de.wikipedia.org/wiki/Talsperre_Wendefurth'],
   hammer: ['Hüttenmuseum Thale, audio guide: the beginnings', 'https://www.museum.de/audioguide/62/3/EN'],
+  smard: ['Bundesnetzagentur, SMARD.de: hours of pumped storage and day-ahead prices, 2016 to 2026, evaluated (CC BY 4.0)', 'https://www.smard.de/en/datennutzung'],
+  psw: ['WasserWirtschaft 12/2025: pumped-storage plants in Germany (PDF)', 'https://www.fwt.fichtner.de/userfiles/fileadmin-fwt/Publikationen/WaWi_12_2025_PSW_Heimerl_Kohler_Akpinar.pdf'],
+  algo: ['Vattenfall 2026: how pumped-storage plants run today', 'https://group.vattenfall.com/press-and-media/newsroom/2026/how-algorithms-are-boosting-pumped-storage-hydropower/'],
+  riedl: ['Verbund: permit for the Riedl energy store, 16 September 2025', 'https://www.verbund.com/en/group/news-press/press-releases/2025/9/16/riedl-energy-store'],
+  eeg40: ['Payment for electricity from water power (section 40 EEG)', 'https://www.gesetze-im-internet.de/eeg_2014/__40.html'],
+  floeck: ['Ingenieurbüro Floecksmühle 2015: what small water power plants cost', 'https://doczz.net/doc/5929303'],
   lau: ['Landesamt für Umweltschutz Sachsen-Anhalt: protected areas, used for the calculation only', 'https://lau.sachsen-anhalt.de/'],
   cover: ['Land cover: © ESA WorldCover 2021, contains modified Copernicus Sentinel data (CC BY 4.0)', 'https://esa-worldcover.org/'],
   bdappv: ['BDAPPV: labelled images of solar roofs, used to train the search (CC BY 4.0)', 'https://zenodo.org/records/7358126'],
+  packs: ['Announced cost of large batteries in Germany (overview)', 'https://batteriespeicher-report.de/markt/grossspeicher-kosten'],
+  parks: ['Fraunhofer ISE: cost of electricity from solar parks and batteries, 2024 (PDF)', 'https://www.ise.fraunhofer.de/content/dam/ise/de/documents/publications/studies/DE2024_ISE_Studie_Stromgestehungskosten_Erneuerbare_Energien.pdf'],
+  tender: ['Tender for solar parks of December 2026: 4.48 cents per kWh', 'https://www.solarserver.de/2026/12/22/solar-ausschreibung-der-bundesnetzagentur-zuschlagswert-sinkt-auf-448-cent-pro-kilowattstunde'],
+  dump: ['Landkreis Harz: planned landfill in the gravel pit Warnstedt-Timmenrode', 'https://stadt.bodetal.de/fileadmin/user_upload/Dokumente/Bauamt/Bauamt_Bekanntmachungen/Bekanntmachung_Auslegung.pdf'],
+  cop: ['Heights around the sites: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved', 'https://registry.opendata.aws/copernicus-dem/'],
+  eeg27: ['New Renewable Energy Act from 2027: solar parks feed in 70% at most', 'https://www.cleanthinking.de/bundestag-beschliesst-eeg-netzpaket'],
   energy: ['How this was calculated, with all limits (GitHub)', 'https://github.com/DHoffmannOVGU/thale3d/tree/main/energy']
 });
 
 const T = {
-  h: ['Sun, wind and water', 'Sonne, Wind und Wasser'], tabs: [['Roofs', 'Wind', 'Water', 'Mix', 'Simulation', 'So far'], ['Dächer', 'Wind', 'Wasser', 'Mix', 'Simulation', 'Bisher']],
-  roofBig: ['about 94 GWh a year', 'rund 94 GWh im Jahr'],
+  h: ['Sun, wind and water', 'Sonne, Wind und Wasser'], tabs: [['Roofs', 'Wind', 'Water', 'Battery', 'Mix', 'Simulation', 'So far'], ['Dächer', 'Wind', 'Wasser', 'Speicher', 'Mix', 'Simulation', 'Bisher']],
+  roofBig: ['about 92 GWh a year', 'rund 92 GWh im Jahr'],
   roofP: ['could come from the well-suited roofs of Thale. The town uses about 78 GWh of electricity, without the Wendefurth pumped-storage plant. But most solar power comes in summer.', 'könnten von den gut geeigneten Dächern Thales kommen. Die Stadt verbraucht rund 78 GWh Strom, ohne das Pumpspeicherwerk Wendefurth. Der meiste Solarstrom fällt aber im Sommer an.'],
   roofNote: ['Estimated from roof shape, direction, slope and shade. 17% is taken off for chimneys, windows and dormers, from a sample of 300 spots in the aerial images.', 'Geschätzt aus Form, Richtung, Neigung und Schatten der Dächer. Für Schornsteine, Fenster und Gauben sind 17 % abgezogen, nach einer Stichprobe von 300 Stellen in den Luftbildern.'],
   key: ['Yield a year for each kWp of panels', 'Ertrag im Jahr je kWp Modulleistung'], keys: [['950 kWh and more', '850 to 950 kWh', '750 to 850 kWh', 'less, or no room'], ['950 kWh und mehr', '850 bis 950 kWh', '750 bis 850 kWh', 'weniger oder kein Platz']],
@@ -64,7 +77,7 @@ const T = {
   mixNote: ['Calculated for every hour of 2010 to 2021. The course of the need over the day is assumed. Heat pumps and electric cars would raise the need, mostly in winter. Six turbines of 4 MW are the town’s assumption, not a decision.', 'Berechnet für jede Stunde von 2010 bis 2021. Der Tagesverlauf des Bedarfs ist angenommen. Wärmepumpen und E-Autos würden den Bedarf erhöhen, vor allem im Winter. Sechs Anlagen mit 4 MW sind eine Annahme der Stadt, kein Beschluss.'],
   oldBig: ['%a → %b buildings', '%a → %b Gebäude'], oldP: ['had solar panels in Thale and its villages in 2014 and in spring 2026. We found them in the aerial images of five years.', 'hatten in Thale und den Ortsteilen 2014 und im Frühjahr 2026 Solarmodule. Gefunden haben wir sie in den Luftbildern aus fünf Jahren.'],
   oldChart: ['Panel area on roofs in m²', 'Modulfläche auf Dächern in m²'],
-  leftBig: ['about 88% is still free', 'rund 88 % sind noch frei'], leftP: ['of the well-suited roof area: room for about 89 MWp, or 77 GWh a year. Look up an address in “Roofs” to see the figure for its street or district.', 'der gut geeigneten Dachfläche: Platz für rund 89 MWp oder 77 GWh im Jahr. Unter „Dächer“ zeigt die Adresssuche die Zahl für Straße oder Ortsteil.'],
+  leftBig: ['about 88% is still free', 'rund 88 % sind noch frei'], leftP: ['of the well-suited roof area: room for about 88 MWp, or 76 GWh a year. Look up an address in “Roofs” to see the figure for its street or district.', 'der gut geeigneten Dachfläche: Platz für rund 88 MWp oder 76 GWh im Jahr. Unter „Dächer“ zeigt die Adresssuche die Zahl für Straße oder Ortsteil.'],
   oldNote: ['A trained detector marked the panels and every find was checked by eye. In two random samples about one roof in six was missed, mostly those with a handful of modules. Solar heating looks the same from above and is included. The images cover 94% of the buildings: Treseburg and parts of Altenbrak and Stecklenberg are missing. Single houses are not shown, to protect the residents.', 'Ein trainiertes Programm hat die Module markiert, jeder Fund wurde mit dem Auge geprüft. In zwei Stichproben fehlte etwa jedes sechste Dach, meist mit nur wenigen Modulen. Solarthermie sieht von oben gleich aus und ist enthalten. Die Bilder decken 94 % der Gebäude ab: Treseburg und Teile von Altenbrak und Stecklenberg fehlen. Einzelne Häuser zeigen wir zum Schutz der Bewohner nicht.'],
   aboutH: ['About sun, wind and water', 'Über Sonne, Wind und Wasser'], wait: ['Loading roofs …', 'Dächer werden geladen …'], fail: ['Some roofs could not be loaded.', 'Einige Dächer ließen sich nicht laden.']
 };
@@ -133,14 +146,14 @@ function choose(b) {
 }
 
 // ---- panel
-let box, tab = 0; const now = { roof: 0, park: 0, wind: 0, battery: 0 }, TABS = ['energy', 'energy-wind', 'energy-water', 'energy-mix', 'energy-live', 'energy-panels'], WIND = 1, WATER = 2, LIVE = 4;
+let box, tab = 0; const now = { roof: 0, park: 0, wind: 0, battery: 0 }, TABS = ['energy', 'energy-wind', 'energy-water', 'energy-battery', 'energy-mix', 'energy-live', 'energy-panels'], WIND = 1, WATER = 2, BATTERY = 3, LIVE = 5;
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'energy.css'; const styled = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css); await styled;
 function make() {
   box = document.createElement('section'); box.id = 'energy'; box.tabIndex = -1; stage.append(box);
   box.addEventListener('click', e => {
     const d = e.target.closest('button')?.dataset; if (!d) return;
-    if (d.sim) sim.press(d.sim, draw); else if (d.wstep || d.wfly) wind.press(d, draw, box); else if (d.water) water.press(d, draw, box); else if (d.lift) lift.fly(+d.lift);
-    else if (d.tab) { const was = tab; tab = +d.tab; if (tab === WIND && was !== WIND) { if (picked) choose(null); wind.fly(small() ? 0 : -1); } else if (tab === WATER && was !== WATER) { if (picked) choose(null); water.fly(); } else if (was === WIND && tab !== WIND || was === WATER && tab !== WATER) centre(); swap(); try { history.replaceState(null, '', '#' + TABS[tab]); } catch {} draw(); box.querySelector('.eb').scrollTop = 0; box.querySelector(`[data-tab="${tab}"]`).focus(); }
+    if (d.sim) sim.press(d.sim, draw); else if (d.wstep || d.wfly) wind.press(d, draw, box); else if (d.water || d.wpart || d.wset || d.wmore) water.press(d, draw, box); else if (d.bat || d.bpart || d.site || d.sstep) battery.press(d, draw, box); else if (d.lift) lift.fly(+d.lift);
+    else if (d.tab) { const was = tab; tab = +d.tab; if (tab === WIND && was !== WIND) { if (picked) choose(null); wind.fly(small() ? 0 : -1); } else if (tab === WATER && was !== WATER) { if (picked) choose(null); water.fly(); } else if (tab === BATTERY && was !== BATTERY && battery.sites()) battery.fly(); else if (was !== tab && (was === WIND || was === WATER || was === BATTERY && battery.moved())) centre(); swap(); try { history.replaceState(null, '', '#' + TABS[tab]); } catch {} draw(); box.querySelector('.eb').scrollTop = 0; box.querySelector(`[data-tab="${tab}"]`).focus(); }
     else if (d.set) { now[d.set] = +d.i; draw(); box.querySelector(`[data-set="${d.set}"][data-i="${d.i}"]`).focus(); }
   });
   const tip = e => { const m = e.target.closest?.('[data-tip]'), t = box.querySelector('.tip'); if (!t) return; t.hidden = !m; if (m) { t.innerHTML = m.dataset.tip; const b = m.getBoundingClientRect(), p = t.parentElement.getBoundingClientRect(); t.style.left = Math.max(0, Math.min(p.width - t.offsetWidth, b.left + b.width / 2 - p.left - t.offsetWidth / 2)) + 'px'; } };
@@ -175,36 +188,38 @@ function oldTab() {
 }
 function draw() {
   const y = box.querySelector('.eb')?.scrollTop || 0, wide = box.querySelector('details')?.open;
-  box.innerHTML = `<h2>${L('h')}</h2><div class="et" role="group" aria-label="${L('h')}">${L('tabs').map((t, i) => `<button data-tab="${i}" aria-pressed="${tab === i}">${t}</button>`).join('')}</div><div class="eb">${[roofTab, wind.html, water.html, mixTab, () => sim.html(Object.keys(now).map(set).join('')), oldTab][tab]()}</div>`;
+  box.innerHTML = `<h2>${L('h')}</h2><div class="et" role="group" aria-label="${L('h')}">${L('tabs').map((t, i) => `<button data-tab="${i}" aria-pressed="${tab === i}">${t}</button>`).join('')}</div><div class="eb">${[roofTab, wind.html, water.html, battery.html, mixTab, () => sim.html(Object.keys(now).map(set).join('')), oldTab][tab]()}</div>`;
   if (!box.dataset.fold) { box.dataset.fold = 1; folding(['energy'], size); } box.querySelector('.eb').scrollTop = y; if (wide && box.querySelector('details')) box.querySelector('details').open = true; note();
-  if (!tab) find.wire(box, seek); if (tab === WIND && group.visible) wind.open(scene); else wind.close(); if (tab === WATER && group.visible) water.open(scene); else water.close();
+  if (!tab) find.wire(box, seek); if (tab === WIND && group.visible) wind.open(scene); else wind.close(); if (tab === WATER && group.visible) water.open(scene); else water.close(); if (tab === BATTERY && group.visible) battery.open(scene); else battery.close();
   if (tab !== LIVE) sim.close(); else if (group.visible && !sim.ready(now)) sim.open(box, group, { ...now }, draw); else sim.mount();
 }
 const note = () => { const p = box?.querySelector('.load'); if (p) p.textContent = failed ? L('fail') : ready() ? '' : L('wait'); };
 
 const centre = ms => goto(430, ground(430, -330) + 4, -330, [-.35, .75, .8], small() ? 620 : 760, ms);
 const view = {
-  get live() { return tab === WIND && wind.turning(); },
+  get live() { return tab === WIND && wind.turning() || tab === WATER && water.moving(); },
   show(h, ms) {
     if (!box) make(); tab = Math.max(0, TABS.indexOf(h)); root.classList.add('energy'); outside(); group.visible = true; near(); swap(); lift.show(group).catch(console.error); land.year(2026, true, true); light(450, -300, 1500); W.dirty = true;
-    land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); draw(); size(); if (tab === WIND) wind.fly(small() ? 0 : -1); else if (tab === WATER) water.fly(ms); else centre(ms);
+    land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); draw(); size(); if (tab === WIND) wind.fly(small() ? 0 : -1); else if (tab === WATER) water.fly(ms); else if (tab === BATTERY && battery.sites()) battery.fly(ms); else centre(ms);
   },
-  hide() { root.classList.remove('energy'); today(false); group.visible = false; sim.close(); wind.close(); water.close(); picked = sought = null; ring?.removeFromParent(); ring = null; land.tags.children.forEach(s => { s.visible = true; }); },
-  text: draw, frame(t, dt) { follow(0); near(); wind.step(dt); if (tab === WATER) water.step(); },
+  hide() { root.classList.remove('energy'); today(false); group.visible = false; sim.close(); wind.close(); water.close(); battery.close(); picked = sought = null; ring?.removeFromParent(); ring = null; land.tags.children.forEach(s => { s.visible = true; }); },
+  text: draw, frame(t, dt) { follow(0); near(); wind.step(dt); if (tab === WATER) water.step(dt); if (tab === BATTERY) battery.step(); },
   size(w, h) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
   about() {
     const P = W.lang ? [
       'Der Strombedarf stammt aus den Berichten der Stadt für 2022: rund 191,7 GWh. Wir ziehen 113,8 GWh für das Pumpspeicherwerk Wendefurth ab, so bleiben 77,9 GWh. Der Abzug ist unsere Rechnung und nicht von der Stadt bestätigt.',
-      'Dächer: Die Landesvermessung misst Dachformen aus der Luft. Wir legen Module in echter Größe auf jede Fläche und rechnen Schatten und Sonne für jede Stunde von 2010 bis 2021. Gut geeignet heißt hier: mindestens 750 kWh je kWp im Jahr. Bäume sind nur in der Kernstadt berücksichtigt.',
+      'Dächer: Die Landesvermessung misst Dachformen aus der Luft. Wir legen Module in echter Größe auf jede Fläche und rechnen Schatten und Sonne für jede Stunde von 2010 bis 2021. Gut geeignet heißt hier: mindestens 750 kWh je kWp im Jahr. Brücken, Dämme und Mauern, die in den 3D-Daten der Landesvermessung ebenfalls stehen, sind ausgenommen, ebenso abgerissene Häuser. Bäume sind nur in der Kernstadt berücksichtigt.',
       'Freiflächen (148,5 GWh) und Wind (6 Anlagen, 43,2 GWh) sind Annahmen aus der Wärmeplanung der Stadt. Ob sie so gebaut werden dürfen, ist offen. Beim Wind halten wir es für unwahrscheinlich, weil der Entwurf des Regionalplans in Thale kein Windgebiet vorsieht. Wie viel Fläche nicht von vornherein ausfällt, haben wir selbst berechnet: ohne Wald und Siedlung für Solar, mit Abstand zu Gebäuden, Straßen und Wasser. Die Standorte im Reiter Wind stammen aus einer eigenen Suche. Zwei Windkarten des Wetterdienstes liegen dafür weit auseinander, deshalb steht dort eine Spanne. Grenzen des Stromnetzes sind nicht berücksichtigt.',
       'Wasser: Die Mengen stammen aus den Jahresabrechnungen des Netzbetreibers 50Hertz für 2024 und 2025, Leistung und Ort aus dem Marktstammdatenregister. Die Fallhöhe an der Therme haben wir aus Laserscan und Luftbild gelesen: Wasser oberhalb des Wehrs 174,15 m, unterhalb des Kraftwerks 170,0 m über dem Meer.',
+      'Wendefurth: Stunden und Preise stammen von SMARD.de, der Datenplattform der Bundesnetzagentur, für alle Pumpspeicherwerke im Gebiet von 50Hertz zusammen. Wie viel vom Bedarf in Thale gedeckt wäre, rechnen wir für jede Stunde des Jahres 2015 mit Sonne und Bedarf aus dem Reiter Simulation, den heutigen Solarparks, ohne Windräder und mit einem Speicher, der 76 % des Stroms zurückgibt. Weitere Orte: Der Fall der Bode stammt aus dem Höhenmodell der Landesvermessung, der Ertrag misst sich am Kraftwerk an der Therme. Wehre und Nebenbäche haben wir nicht vor Ort angesehen.',
       'Bisherige Anlagen: Von 80 zufällig gewählten Dächern mit Modulen waren 67 unter den Funden. 24 unklare Funde sind weggelassen. Für die freie Fläche ziehen wir die gefundene Modulfläche ab, mit heutigen Modulen gerechnet. Straßen mit weniger als 15 Adressen oder weniger als drei Anlagen bekommen keine eigene Zahl.'] : [
       'The need for electricity comes from the town’s reports for 2022: about 191.7 GWh. We take off 113.8 GWh for the Wendefurth pumped-storage plant, which leaves 77.9 GWh. This step is our own calculation and not confirmed by the town.',
-      'Roofs: the state survey measures roof shapes from the air. We lay panels of real size on every face and calculate shade and sun for every hour of 2010 to 2021. Well suited means at least 750 kWh a year for each kWp here. Trees are included in the town centre only.',
+      'Roofs: the state survey measures roof shapes from the air. We lay panels of real size on every face and calculate shade and sun for every hour of 2010 to 2021. Well suited means at least 750 kWh a year for each kWp here. Bridges, dams and walls, which the survey also holds as 3D shapes, are left out, and so are houses that are gone. Trees are included in the town centre only.',
       'Open land (148.5 GWh) and wind (6 turbines, 43.2 GWh) are assumptions from the town’s heat plan. Whether they may be built is open. For wind we think it unlikely, since the draft regional plan has no wind area in Thale. How much land is not ruled out from the start is our own calculation: without forest and settlements for solar, and with distances to buildings, roads and water. The places in the tab Wind come from a search of our own. Two wind maps of the weather service lie far apart there, so a range is given. Limits of the power grid are not included.',
       'Water: the amounts come from the yearly accounts of the grid operator 50Hertz for 2024 and 2025, power and place from the register of power plants. We read the fall at the Therme from the laser scan and the aerial photo: water above the weir at 174.15 m, below the plant at 170.0 m above sea level.',
+      'Wendefurth: hours and prices come from SMARD.de, the data platform of the Federal Network Agency, for all pumped-storage plants in the 50Hertz area together. We calculate Thale’s share covered for every hour of 2015 with the sun and the need of the tab Simulation, today’s solar parks, no wind turbines, and a store that takes 76% of the electricity back out. Further places: the fall of the Bode comes from the state survey’s height model, the yield from the plant by the Therme as a yardstick. Weirs and side streams were not looked at on site.',
       'Panels so far: of 80 randomly chosen roofs with panels, 67 were among the finds. 24 unclear finds are left out. For the free area we take off the panel area found, counted as modern modules. Streets with fewer than 15 addresses or fewer than three systems get no figure of their own.'];
-    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'feedin', 'showplant', 'seilb', 'twoplants', 'rappb', 'wwkw', 'hammer', 'vatten', 'lod2', 'dwd', 'quwind', 'qlb', 'windbg', 'baugb', 'bnat', 'blades', 'bast', 'osm', 'kites', 'guide', 'rpg', 'radar', 'military', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
+    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'feedin', 'showplant', 'seilb', 'twoplants', 'rappb', 'wwkw', 'hammer', 'vatten', 'smard', 'packs', 'parks', 'tender', 'eeg27', 'dump', 'cop', 'psw', 'algo', 'riedl', 'eeg40', 'floeck', 'schunk', 'lod2', 'dwd', 'quwind', 'qlb', 'windbg', 'baugb', 'bnat', 'blades', 'bast', 'osm', 'kites', 'guide', 'rpg', 'radar', 'military', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
   }
 };
 export default view;

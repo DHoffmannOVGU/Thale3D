@@ -42,6 +42,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `focus.js` | The list of focus points: subjects, places and tours |
 | `groups.js`, `groups.css` | The use cases: what belongs to each, its page, its teaser on the start page |
 | `energy.js`, `energy-*.js` | Sun, wind and water: one file for each tab |
+| `energy-plants.js` | Sketches of more water power for the tab Water: small plants with a water screw at three weirs and a second upper basin. Their pits lie below the ground without changing it: drawn first, then an invisible lid |
 | `hydro.js` | The show power plant by the Therme; `inside(true)` opens the house so that wheel and screw can be seen. Its pit is dug by `pit()` in `sights-plan.js`, and `garden()` there levels the garden of the Therme |
 | `forest.js` | Forest change tree by tree; its data comes from `forest/`, see the README there |
 | `forest-story.js` | How the forest results were made, in steps on the map (`#forest-how`, `#forest-how-5`); test plots and images in `forest/` come from `forest/page.py` |

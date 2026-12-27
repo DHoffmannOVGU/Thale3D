@@ -46,11 +46,35 @@ Fed in by year, from the accounts of the grid operator 50Hertz under the Renewab
 | **All** | **6,385 kW** | **14,861 MWh** | **5,683 MWh** |
 
 - Power, place and first year come from the register of February 2025. Since June 2026 the drinking water plant has a second turbine; 9,600 instead of 6,000 MWh a year are expected ([dpa](https://www.news.de/wirtschaft/859705684/rappbodetalsperre-liefert-mehr-klimafreundlichen-strom-news-aus-sachsen-anhalt-harz-wendefurth-zu-energie-und-erneuerbare-energie-dpa-st/1/)).
-- Electricity that an owner uses on site can be missing. For the show plant an average of 60 kW is [reported](https://www.harzlife.de/harzrand/schauwasserkraftwerk-thale.html), about 530 MWh a year, nine times what was fed in in 2024. Why is open: own use by the lifts, or a standstill. Ask the operator.
+- Electricity that an owner uses on site can be missing. For the show plant an average of 60 kW is [reported](https://www.harzlife.de/harzrand/schauwasserkraftwerk-thale.html), about 530 MWh a year, nine times what was fed in in 2024. Why is open: probably own use by the lifts, as people in Thale assume (December 2026). Against that, the register lists the plant as feeding in everything. Ask the operator.
 - Fall at the show plant: 4.1 m, from the state survey's laser scan: water at 174.15 m above the weir and 170.0 m below the plant. With the reported 4 m³/s that is 160 kW in the water, which fits a plant of 99 to 130 kW.
 - Only two years are published at the moment, one with much water and one with little, so there is no long-term mean.
-- The pumped-storage plant Wendefurth (80 MW) is a store and not counted.
+- The pumped-storage plant Wendefurth (80 MW) is a store and not counted, see below.
 - Not in `balance.py` yet: mix and simulation run without water power.
+
+**The store in Wendefurth** (`tools/storage.py`, results in `data/storage.json`)
+
+- 523 MWh in a full upper basin, 80 MW turbines, 72 MW pumps, 126 m of fall, 76 % of the electricity comes back ([WasserWirtschaft 12/2025](https://www.fwt.fichtner.de/userfiles/fileadmin-fwt/Publikationen/WaWi_12_2025_PSW_Heimerl_Kohler_Akpinar.pdf), [Vattenfall](https://powerplants.vattenfall.com/wendefurth)). Mean year 91 GWh, from 4.1 TWh in 45 years.
+- No hours are published for the plant alone. We use all pumped-storage plants in the 50Hertz area (about 2,900 MW). That Wendefurth runs like them is an assumption; Vattenfall [describes](https://group.vattenfall.com/press-and-media/newsroom/2026/how-algorithms-are-boosting-pumped-storage-hydropower/) the same change, with two rounds a day. The years 2015, 2017 and 2020 are left out because pumping and delivery do not fit together.
+
+  | Share of the pumping | Summer, 22 to 6 h | Summer, 9 to 17 h | Winter, 22 to 6 h | Winter, 9 to 17 h |
+  |---|---|---|---|---|
+  | 2016 | 60 % | 31 % | 90 % | 3 % |
+  | 2025 | 6 % | 83 % | 69 % | 22 % |
+
+- Money: hours of the group times the day-ahead price, for 91 GWh delivered. 2019 1.2, 2024 5.3, 2025 5.9, 2026 7.1 million euros, before running costs and grid fees and without income from balancing services.
+- For Thale: all sensible roofs and today's solar parks, weather of 2015, the whole store used for the town alone. Its real use follows the market of all Germany, so this shows what is possible, not what happens.
+
+**Places for more water power** (`tools/falls.py`, results in `data/falls.json`)
+
+- Yardstick: 14.6 kW on average for each metre of fall, from the reported 60 kW at 4.1 m of the plant by the Therme. The flow is about 5 m³/s at Wendefurth and, by our estimate, 6 m³/s in Thale. The yields are a guide, not a forecast.
+- Weirs with a plant in the register are left out. Ownership, water rights and the state of the weirs are not checked.
+- The weir at the holiday village may be in use. The state survey's building model gives the building on the bank about 70 m below it (about 10 by 13 m, 12.6 m high) the function 2512, pumping station. A resident reports a water power plant run by Schunk there. Schunk lists [a process water network](https://www.schunk-group.com/en/contact/site-thale) in the streets Am Bodeufer and An der Hütte. The register of February 2025 has no plant at this place, and we found no report of one. Ask Schunk.
+- All weirs below the gorge lie on a river protected under the Habitats Directive; the law asks for protection of fish (section 35 WHG).
+- Money: 12.03 ct/kWh under section 40 EEG, less 0.5 % a year from 2024, against running costs of about 26,200 euros a year for 100 kW (Ingenieurbüro Floecksmühle 2015). We found no reliable building cost for plants this small. Support for new plants from 2027 waits for approval by the EU.
+- Second upper basin (its middle at 51.7519 N, 10.9146 E): a search over all heights within reach of the Wendefurth lake for level ground more than 100 m above the water. It found the existing basin by itself, and one more place of similar size. Cost by comparison only: Riedl, 300 MW, over 400 million euros. Geology is not checked.
+- The 3D view (`ehw/site/energy-plants.js`) is our sketch. Second basin: about 20 ha inside a rim that follows the 460 to 467 m contours, water at 470 m, a dam of about 10 m. Weirs: an open screw of 3 m diameter with a small house beside the river. Heights of the water are measured, the buildings and the way of the water are not planned by anyone.
+- The gorge (about 100 m of fall between Treseburg and Thale, roughly 16 GWh with half the water) is a nature reserve; the side streams lie in protected areas. Both are named on the page and not advised.
 
 ### Potentials
 
@@ -60,18 +84,21 @@ Fed in by year, from the accounts of the grid operator 50Hertz under the Renewab
 
   | Roof faces that yield at least | Power | Electricity in an average year |
   |---|---|---|
-  | any | 201 MWp | 155,000 MWh |
-  | 650 kWh/kWp | 157 MWp | 132,000 MWh |
-  | 750 kWh/kWp | 130 MWp | 113,000 MWh |
-  | 850 kWh/kWp | 74 MWp | 68,000 MWh |
+  | any | 198 MWp | 153,000 MWh |
+  | 650 kWh/kWp | 154 MWp | 130,000 MWh |
+  | 750 kWh/kWp | 127 MWp | 111,000 MWh |
+  | 850 kWh/kWp | 73 MWp | 68,000 MWh |
 
   An unshaded roof facing south at 35° yields 1,013 kWh/kWp. We take 750 as the limit for a sensible roof, which is a choice.
   **Chimneys, windows and dormers** are missing in the survey's roof shapes. We drew 300 random modules of the layout on the aerial image of 2024 and looked at each one: 35 are blocked (12 %, 95 % range 8 to 16 %), 15 more are unclear.
-  We take off all 50, or 17 %. That turns 113,000 into about 94,000 MWh, close to the town's figure. The sample is from the town centre and is applied to all of Thale. Load limits and monuments are not taken off.
+  We take off all 50, or 17 %. That turns 111,000 into about 92,000 MWh, close to the town's figure. The sample is from the town centre and is applied to all of Thale. Load limits and monuments are not taken off.
+  **What is no roof** (`tools/no_roofs.py`, corrected on 27 December 2026 after a hint that bridges were coloured). The survey's 3D buildings also hold 129 structures: bridges, the Wendefurth dam, weirs, walls, silos and open stands. They are left out by their function, as are 6 greenhouses.
+  188 shapes have an outline but no height, so no roof is known; some are houses built since, whose roof is therefore missing. 27 buildings and parts of 42 more are gone in the laser scan of 2024, and 5 have no usable roof in the photo of 2026.
+  Together this takes off 1.7 GWh of 112.8. The scan covers 8 of the 21 squares. In the others we looked at the doubtful ones and the largest roofs in the photo; single demolished houses may be left there, and in the squares of Treseburg and Altenbrak, which have no photo.
   To reach it, nearly every sensible roof would need panels.
   In the centre, shade is measured with trees and lowers the yield by a further 3.4 % compared with buildings and hills alone. Elsewhere tree shade is missing.
   Check of the roof shapes: in the centre 11.5 % of the roof area differs by more than 1.5 m from the surface model of August 2024 (trees above roofs, rebuilt or simplified houses).
-- **Summer and winter.** The sensible roofs would give 16,400 MWh in July and 1,800 MWh in December. Thale's need without the pumped-storage plant is about 6,500 MWh in an average month.
+- **Summer and winter.** The sensible roofs would give 16,100 MWh in July and 1,800 MWh in December. Thale's need without the pumped-storage plant is about 6,500 MWh in an average month.
 - **Wind.** Town: the heat plan (p. 67) assumes 6 turbines of 4 MW with 1,800 full-load hours, between Westerhausen and Warnstedt and between Allrode and Friedrichsbrunn: 43,200 MWh.
   It says that regional planning is still to be considered (p. 80). The second draft of the regional wind plan was on public display from 23 March to 26 May 2026.
 - **Open-land solar.** Town: 148,500 MWh on areas the town chose, at 750 kWp per hectare (p. 62 f.).
@@ -82,8 +109,8 @@ Fed in by year, from the accounts of the grid operator 50Hertz under the Renewab
 | Supply | A year | On paper | At the moment it is needed | With 100 MWh of batteries | With 500 MWh |
 |---|---|---|---|---|---|
 | Solar of early 2025 | 38 GWh | 49 % | 35 % | 47 % | 48 % |
-| All sensible roofs, solar parks of 2025 | 120 GWh | 154 % | 48 % | 75 % | 81 % |
-| The same with wind as in the heat plan | 163 GWh | 209 % | 66 % | 91 % | 96 % |
+| All sensible roofs, solar parks of 2025 | 118 GWh | 151 % | 48 % | 75 % | 80 % |
+| The same with wind as in the heat plan | 161 GWh | 206 % | 66 % | 91 % | 96 % |
 | Roofs, open land and wind as in the climate concept | 292 GWh | 375 % | 68 % | 95 % | 99 % |
 | Wind as in the heat plan, solar of 2025 | 82 GWh | 105 % | 58 % | 78 % | 86 % |
 
@@ -130,21 +157,21 @@ Solar heating collectors cannot be told apart from above and are included. The r
 ## How much roof is still free
 
 Well-suited roof (750 kWh per kWp and more, after the 17 % for chimneys, windows and dormers) minus the panels found in 2026. The panel area is counted as today's modules, with an assumed slope of 30 degrees.
-In the 94 % of buildings covered, about 89 of 101 MWp are free, or 77 GWh a year. That is 88 %. Missed small systems make this slightly too high.
+In the 94 % of buildings covered, about 88 of 99.5 MWp are free, or 76 GWh a year. That is 88 %. Missed small systems make this slightly too high.
 
 | District | Buildings looked at | With panels | Still free |
 |---|---|---|---|
-| Thale (town) | 5,210 of 5,278 | 444 | 37.0 of 42.4 MWp |
-| Westerhausen | 1,843 of 1,844 | 163 | 13.6 of 16.9 |
-| Neinstedt | 1,281 of 1,283 | 100 | 9.1 of 10.3 |
-| Allrode | 806 of 807 | 55 | 7.0 of 7.6 |
-| Friedrichsbrunn | 999 of 1,070 | 62 | 6.8 of 7.1 |
-| Weddersleben | 825 of 825 | 83 | 6.4 of 6.8 |
-| Warnstedt | 424 of 498 | 48 | 5.4 of 6.0 |
+| Thale (town) | 5,127 of 5,189 | 444 | 36.3 of 41.6 MWp |
+| Westerhausen | 1,807 of 1,808 | 162 | 13.6 of 16.9 |
+| Neinstedt | 1,259 of 1,261 | 100 | 9.1 of 10.2 |
+| Allrode | 797 of 798 | 55 | 6.9 of 7.4 |
+| Friedrichsbrunn | 983 of 1,052 | 62 | 6.8 of 7.0 |
+| Weddersleben | 801 of 801 | 83 | 6.1 of 6.5 |
+| Warnstedt | 413 of 487 | 48 | 5.4 of 5.9 |
 | Altenbrak, Stecklenberg, Treseburg | in part or not at all | | no figure |
 
 **No house is named.** The page shows the potential of every roof by address, but existing panels only as a sum. A street gets its own figure only with at least 15 addresses, three buildings with and three without panels, and no system that makes up more than 60 % of the area.
-81 of 328 streets meet this; the others show their district. Figures of streets are rounded to 10 kWp and 5 %.
+80 of 327 streets meet this; the others show their district. Figures of streets are rounded to 10 kWp and 5 %.
 
 ## Open land for solar parks and wind
 
@@ -263,13 +290,97 @@ The test is rough: road lines are good to about a metre, the shapes of the two v
 - **Bridges on state and district roads:** we found no public load data. On these ways that includes the 77 m bridge in Thale (L 240, L 92) and one of 20 m on the L 95 before Allrode. The heaviest tower parts weigh up to 98 t without the vehicle (Nordex guide).
 - **The last stretch:** the 7 places lie 160 to 1,640 m from the nearest road, and 35 to 160 m from a mapped track or road. Tracks would have to be widened to about 4.5 m and made firm.
 
+## Battery and a solar park of the town
+
+`tools/battery.py`, results in `data/battery.json`, shown in the tab "Battery" (`ehw/site/energy-battery.js`). A study of sizes; sites are in the next section.
+Question: wind power is unlikely in Thale; could a solar park of the town with a large battery take its place?
+
+**Coverage.** Share of the 77.9 GWh covered at the moment it is needed, battery run for the town, mean of 2010 to 2021. The solar systems of early 2025 are always included.
+
+| New park, battery | Year | Nights March to October | November to February | December |
+|---|---|---|---|---|
+| none, none | 35 % | 0 % | 15 % | 10 % |
+| none, 100 MWh | 47 % | 30 % | 17 % | 10 % |
+| 40 MWp, none | 44 % | 0 % | 23 % | 16 % |
+| **40 MWp, 100 MWh** | **67 %** | **71 %** | **32 %** | **21 %** |
+| 40 MWp, 200 MWh | 70 % | 78 % | 33 % | 21 % |
+| 120 MWp, 400 MWh | 85 % | 97 % | 60 % | 40 % |
+| 6 turbines of the heat plan, 100 MWh | 78 % | 74 % | 62 % | 63 % |
+
+- **About 100 MWh is the useful size with 40 MWp**: an average night needs 80 MWh. Twice the battery adds 3 points.
+- **The winter stays open.** With 40 MWp and 100 MWh, 18.4 GWh are missing from November to February, 184 full batteries. Steep panels (65 degrees) bring December from 21 to 23 %.
+- 40 MWp need about 53 ha at the 750 kWp a hectare of the heat plan. 546 ha of suited open land lie outside all protected areas, mostly cropland.
+
+**Money.** Million EUR a year for 40 MWp and 100 MWh (25 MW), battery run for the price, ageing included:
+
+| | 2023 | 2024 | 2025 | Dec 2025 to Nov 2026 |
+|---|---|---|---|---|
+| Income | 5.2 | 4.7 | 5.1 | 6.7 |
+| Cost, middle (low to high) | 4.5 (3.5 to 5.8) | the same | the same | the same |
+| Income when run for the town | 3.1 | 2.4 | 2.7 | 3.9 |
+
+- Investment about 49 million EUR (24 park, 25 battery).
+- The middle case pays, but narrowly, and at high cost only in the last period. If the battery earned half as much, it would lose money in the first three.
+- A battery that follows the price covers 54 to 56 % of the need, one that follows the need 64 to 70 %, in the same years. The second would have lost 0.6 to 2.1 million EUR a year.
+- 2026 was a year of high prices (mean 122 EUR/MWh from December 2025 to November 2026, against 79 in 2024). It should not be taken as normal.
+
+**Assumed.** 600 EUR/kWp (500 to 800) for the park: Fraunhofer ISE has 700 to 900 for 2024, trade figures for parks over 10 MWp are 450 to 550, and the tender of December 2026 closed at 4.48 ct/kWh on average, which our middle (4.8 ct) already exceeds. 13.3 EUR/kWp a year to run it (ISE).
+250 EUR/kWh (180 to 330) for the battery with grid connection: announced German projects cost about 330 EUR/kWh at two hours and 213 to 250 at four hours; worldwide surveys are lower. 2 % a year to run it, 90 % round trip, 15 years, 85 % of its size on average.
+3.5 % interest above inflation, 30 years for the park. The new park may feed in 70 % of its power (EEG 2027). The coverage leaves this cap out, because the battery takes what is above it.
+
+**How reliable.**
+
+- Coverage in single years: 63 to 71 %. An even need day and night gives 66 %, a need mostly by day 69 %.
+- Sun from Braunschweig instead of Leipzig changes the income by 3 % at most. Harzgerode has no sun record after September 2024; both stations are scaled to it over 2020 to 2023.
+- The plan knows all prices of a month in advance. Planning one day at a time gives 1 % less, since prices are known a day ahead anyway; errors in the sun forecast are not included.
+- Income from balancing power and trade within the day is left out. Trade reports see it as large in 2025 and falling, since many batteries compete for it.
+- Not included: taxes, the site and its price, free capacity of the grid, support payments, heat pumps and electric cars. From 2029 new storage may have to pay grid fees (draft of the Bundesnetzagentur, August 2026; not decided when checked).
+- Electricity of the park reaches homes over the public grid, with its fees. The town may run such plants if they are proportionate to its means (section 128 KVG LSA).
+
+**Prices:** Bundesnetzagentur | SMARD.de, CC BY 4.0. The agency is checking the licence of the exchange prices, so only sums are in the repository; `battery.py fetch` loads the hours.
+
+## Sites for the solar park
+
+`tools/sites.py`, results in `data/sites.json`, shown in the tab "Battery", part "Sites for the park" (`ehw/site/energy-sites.js`). A first look, no planning proposal.
+
+Open land (grass, cropland, bare ground) on a grid of 10 m, without protected areas of any kind (landscape protection included), roads, water, pits, landfills, solar parks, slopes over 15 degrees and north slopes over 5 degrees; 100 m to homes and 30 m to other buildings (our choice).
+Land left after each rule, shown on the page step by step with a map in squares of 100 m (each square counts for the rule by which most of it falls away):
+
+| Rule | ha left |
+|---|---|
+| All of Thale | 13,779 |
+| Open land, no settlements, farmyards or pits | 4,930 |
+| Without roads, water, solar parks, steep slopes and north slopes | 3,719 |
+| Without nature reserves and Natura 2000 | 3,208 |
+| Without landscape protection areas | 579 |
+| 100 m to homes, 30 m to other buildings | 425 |
+| Connected areas of 40 ha or more | 342 |
+
+Fields less than about 70 m apart form one site. Four sites have 40 ha or more:
+
+| Site | ha (300 m from homes) | MWp | Homes within 500 m | See at least half, of homes within 2 km | Teufelsmauer: distance, share seen | 110 kV substation |
+|---|---|---|---|---|---|---|
+| North of Warnstedt, by the gravel pit | 63 (63) | 47 | 0 | 0 of 889 | 2.8 km, 52 % | 3.2 km |
+| Between Thale and Warnstedt | 158 (99) | 118 | 358 | 290 of 2,876 | 1.9 km, 33 % | 0.9 km, a line crosses it |
+| North-east of Weddersleben | 74 (74) | 55 | 1 | 243 of 754 | 2.1 km, 100 % | 3.2 km |
+| By the railway at Neinstedt | 48 (36) | 36 | 43 | 495 of 1,018 | 1.0 km, 99 % | 1.9 km |
+
+- **The town marks the same four areas** in its heat plan (p. 63, figure 41, "Potenzielle Freiflächen für Photovoltaik"), compared by eye. The two searches are separate, though both leave out protected land. The plan says it has not yet checked spatial planning (section 4.9) and wants to look into solar parks from 2026 to 2029 (measure A.3).
+- **The order is our judgement**, from the view of homes, the view from the Teufelsmauer and the way to the grid.
+- **Motorway:** 167 ha within 200 m of the A 36 would suit, all of it in landscape protection areas. The plots of the solar park at Westerhausen were first taken out of one.
+- **Gravel pit Warnstedt-Timmenrode:** a landfill for inert waste of 19.5 ha is planned there, for 25 to 30 years ([notice of the district](https://stadt.bodetal.de/fileadmin/user_upload/Dokumente/Bauamt/Bauamt_Bekanntmachungen/Bekanntmachung_Auslegung.pdf)). Its study names midwife toad, sand lizard and other animals of the pit.
+- **View:** lines of sight over the Copernicus height model of 30 m with trees and houses, from 4 m above it at every address and 6 m at Königstein and Mittelsteine to 2.5 m high panels. An estimate: single hedges are missing, and in the largest site a park would fill only a third.
+- **Not checked:** owners, soil quality (about 97 to 99 % is cropland), priority areas for farming in the regional plan, free capacity in the grid, floods, protected animals, whether the site can get support payments.
+
 ## Tools
 
 - `tools/register.py` counts systems by year. Result: `data/register.json`. It writes sums only, because small systems belong to private homes.
-- `tools/weather.py`, `lod2.py`, `roofs.py`, `summary.py` calculate the roof potential, in this order; `balance.py` then compares need and supply (`data/balance.json`). Result: `data/roofs.json`. Input files go to the folder named in `ENERGY_DATA`. Results for single houses stay out of the repository.
+- `tools/weather.py`, `lod2.py`, `roofs.py`, `no_roofs.py`, `summary.py` calculate the roof potential, in this order; `balance.py` then compares need and supply (`data/balance.json`). Result: `data/roofs.json`. Input files go to the folder named in `ENERGY_DATA`. Results for single houses stay out of the repository.
 - `tools/panels.py` searches for solar panels in the aerial images. Result: `data/panels.json`, sums only.
 - `tools/land.py` finds open land that is not ruled out for solar parks or wind. Result: `data/land.json`.
 - `tools/turbines.py` searches for places for wind turbines (needs numba). Result: `data/turbines.json`; `tools/turbines.py best` writes the steps and the best places, ten at most, to `data/wind_steps.json`, and `tools/page.py wind` the page's copy of both.
+- `tools/battery.py` calculates a battery with a solar park of the town: coverage and money. Result: `data/battery.json`; `tools/page.py battery` writes the page's copy.
+- `tools/sites.py` finds sites for that solar park. Result: `data/sites.json`; `tools/page.py sites` writes the page's copy.
 - `tools/kites.py` fits the traced density centre of the red kite to coordinates, for `turbines.py`.
 - `tools/roads.py` checks four ways to Allrode for blade transports. Result: `data/roads.json`.
 - `tools/left.py` takes the found panels off the well-suited roofs. Results: `data/left.json` and `ehw/site/energy/left.js`, sums by street and district only.
