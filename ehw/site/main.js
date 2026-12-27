@@ -26,6 +26,8 @@ function text(all = true) {
   const l = W.lang; root.lang = l ? 'de' : 'en'; $('lang').textContent = l ? 'English' : 'Deutsch'; $('tHome').title = TX.home[l]; $('tHome').setAttribute('aria-label', 'Thale, ' + TX.home[l]); $('tAbout').textContent = TX.about[l]; $('aboutX').textContent = TX.close[l]; if (all) { head(); W.view.text?.(); }
 }
 const go = h => { $('note').hidden = true; try { history.pushState(null, '', '#' + h); } catch {} open(h, 1600); };
+// a view that covers two subjects reports when its address moves from one to the other
+addEventListener('subject', () => { const f = FOCUS.find(f => f.routes?.test(location.hash.slice(1))); if (!f || f.id === root.dataset.view || !W.view || W.view === thale || W.view === start) return; root.dataset.view = f.id; head(); $('title').textContent = f.title; });
 onGo(go); onStart(go); $('subjects').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); }; $('tHome').onclick = () => go('');
 $('lang').onclick = () => { W.lang = 1 - W.lang; store.set('ehw-lang', W.lang ? 'de' : 'en'); text(); };
 const dlg = $('about'); $('tAbout').onclick = () => { $('aboutBody').innerHTML = W.view.about(); dlg.showModal(); dlg.scrollTop = 0; }; $('aboutX').onclick = () => dlg.close(); dlg.onclick = e => { if (e.target === dlg) dlg.close(); };

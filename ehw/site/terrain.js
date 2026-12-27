@@ -10,6 +10,7 @@ import { painted, MARK } from './ground.js';
 import { forest, stand } from './trees.js';
 import { underLift, LIFT_FROM } from './lifts.js';
 import { WALL, inWall, fit, wall } from './wall.js';
+import { taken, clear, levelled } from './sights-plan.js';
 
 export const SEA = 171; // height of y = 0 above sea level
 const LON = 11.028333, LAT = 51.745556, KX = 111320 * Math.cos(LAT * Math.PI / 180), KY = 111240, C = Math.cos(Math.PI / 6), S = Math.sin(Math.PI / 6);
@@ -22,7 +23,7 @@ export const grid = async l => { // unpacks a square of heights and land cover
   for (let j = 0; j < n; j++) { let v = row += d[j * n]; H[j * n] = v / 5; for (let i = 1; i < n; i++) { v += d[j * n + i]; H[j * n + i] = v / 5; } }
   const half = (n - 1) * l.s / 2; return { ...l, H, K: new Uint8Array(await bytes(l.c)), x0: l.cx - half, z0: l.cz - half, x1: l.cx + half, z1: l.cz + half };
 };
-const L = await Promise.all(LEVELS.map(grid)), AREAS = []; // AREAS: finer squares further out, loaded when needed (areas.js)
+const L = await Promise.all(LEVELS.map(grid)), AREAS = []; for (const l of L) if (l.s < 20) for (let i = 0; i < l.H.length; i++) l.H[i] = levelled(l.x0 + i % l.n * l.s, l.z0 + Math.floor(i / l.n) * l.s, l.H[i]); // AREAS: finer squares further out, loaded when needed (areas.js)
 const MINE = await grid(WALL); // the square of the Teufelsmauer (wall.js), finer than all others there
 const HOMES = new Int16Array(await bytes(MORE));
 const levelAt = (x, z, all = true) => { if (all && inWall(x, z)) return MINE; for (let k = L.length + AREAS.length - 1; k >= 0; k--) { const l = k > 1 + AREAS.length ? L[k - AREAS.length] : k > 1 ? AREAS[k - 2] : L[k]; if (x >= l.x0 && x <= l.x1 && z >= l.z0 && z <= l.z1) return l; } return null; };
@@ -99,7 +100,7 @@ function woods(small) {
   // rows: spacing, from, to (metres from the works), mean tree height. The outer rows stand wider apart, with broader crowns.
   [[11, 0, 1250, 21], [15, 1250, 2100, 23], [23, 2100, 3190, 26]].forEach(([d, r0, r1, h0], ring) => { if (small) d *= 1.3; for (let gx = -r1; gx < r1; gx += d) for (let gz = -r1; gz < r1; gz += d) { const x = gx + rn() * d * .8, z = gz + rn() * d * .8, m = Math.max(Math.abs(x), Math.abs(z)), s = .78 + rn() * .45; if (m < r0 || m > r1) continue;
     const c = cover(x, z), w = west(x, z), y = ground(x, z); if (Math.abs(y) < .01 && !w || wet.has(Math.round(x / 8) + ',' + Math.round(z / 8)) || inWall(x, z) || inside(RIVER, x, z) || Math.abs((x + 164) * -.438 + (z + 88) * .899) < 52 && Math.abs((x + 164) * .899 + (z + 88) * .438) < 17) continue;
-    if (inside(TENDED, x, z)) continue; const steep = ring < 2 ? Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8 : 0; if (steep > .95 && rn() < .75) continue;
+    if (inside(TENDED, x, z) || clear(x, z)) continue; const steep = ring < 2 ? Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8 : 0; if (steep > .95 && rn() < .75) continue;
     const h = w && homes.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]), list = c === 1 && !h ? OPEN(x, z) ? 2 : 0 : w && x > -700 && (c === 4 || h) ? 1 : -1; if (list < 0) continue;
     const high = Math.max(0, y - 80), k = rn() < .08 + high / 480 ? 'spruce' : steep > .7 && rn() < .4 || rn() < .06 ? 'birch' : rn() < .62 - high / 700 ? 'oak' : 'beech', tall = h0 * s * (steep > .5 ? .72 : 1) * (k === 'spruce' ? 1.12 : k === 'birch' ? .85 : 1);
     const lift = list === 0 && underLift(x, z, y + tall); if (list === 1 && underLift(x, z, y + tall)) continue;
@@ -110,7 +111,7 @@ function woods(small) {
 // Houses further out, from today's outlines: position and size are real, height, roof and colour are assumed
 function outskirts() {
   const wallG = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), s = new THREE.Shape([[-.5, 0], [.5, 0], [0, 1]].map(p => new THREE.Vector2(...p))), roofG = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }).translate(0, 0, -.5).rotateY(Math.PI / 2), rn = rng(1938), sets = {}, M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color(), W = [0xe9dec8, 0xdccdb0, 0xd4c8b6, 0xe6dbcf, 0xc9b592], R = [0x9e5140, 0x8c4638, 0xa65d44, 0x744740, 0x565e66], since = [1686, 1862, 1912, 1930, 1985], share = [.05, .1, .34, .7, .95], g = new THREE.Group();
-  for (let i = 0; i < HOMES.length; i += 5) { const [x, z, w10, d10, a] = HOMES.subarray(i, i + 5), w = w10 / 10, d = d10 / 10, A = w * d, slab = w > 34 && d < 17, big = A > 400, v = rn(); if (x > 2150 && z > 2350 /* Stecklenberg: areas.js */ || Math.hypot(x + 573, z - 1025) < 5 || Math.hypot(x + 518, z - 859) < 8) continue; /* top station: lifts.js; a pylon that the map data takes for a house */ let y = slab || big ? 1985 : since[Math.max(0, share.findIndex(k => v <= k))] || 1985; if (v > .95) y = 1994; if (x < 600 && z < -430 && y < 1950) y = 1950; if (west(x, z) && x > -650) y = 2026; (sets[y] ||= []).push([x, z, w, d, a / 1000, slab ? 15 : big ? 7.5 : A < 55 ? 2.8 : 5.6 + v, slab || big]); }
+  for (let i = 0; i < HOMES.length; i += 5) { const [x, z, w10, d10, a] = HOMES.subarray(i, i + 5), w = w10 / 10, d = d10 / 10, A = w * d, slab = w > 34 && d < 17, big = A > 400, v = rn(); if (x > 2150 && z > 2350 /* Stecklenberg: areas.js */ || Math.hypot(x + 573, z - 1025) < 5 || Math.hypot(x + 518, z - 859) < 8 || taken(x, z)) continue; /* top station: lifts.js; a pylon that the map data takes for a house */ let y = slab || big ? 1985 : since[Math.max(0, share.findIndex(k => v <= k))] || 1985; if (v > .95) y = 1994; if (x < 600 && z < -430 && y < 1950) y = 1950; if (west(x, z) && x > -650) y = 2026; (sets[y] ||= []).push([x, z, w, d, a / 1000, slab ? 15 : big ? 7.5 : A < 55 ? 2.8 : 5.6 + v, slab || big]); }
   for (const y in sets) { const l = sets[y], pit = l.filter(h => !h[6]), wall = new THREE.InstancedMesh(wallG, std(0xffffff), l.length), roof = new THREE.InstancedMesh(roofG, std(0xffffff), pit.length || 1); roof.count = pit.length; const set = (o, i, [x, z, w, d, a], y0, h, e, col) => { M.compose(new THREE.Vector3(x, ground(x, z) + y0, z), q.setFromAxisAngle(up, a), new THREE.Vector3(w + e, h, d + e)); o.setMatrixAt(i, M); o.setColorAt(i, c.setHex(col)); };
     l.forEach((h, i) => set(wall, i, h, -3, h[5] + 3, 0, h[6] ? 0xd3cec2 : W[Math.floor(rn() * 5)])); pit.forEach((h, i) => set(roof, i, h, h[5], h[3] * .42, .8, R[Math.floor(rn() * 5)])); const u = new THREE.Group(); u.add(wall, roof); u.userData.y = +y; g.add(u); }
   return g;

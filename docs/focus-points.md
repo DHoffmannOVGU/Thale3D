@@ -10,16 +10,21 @@ The page opens on a rotation of the main subjects, which are also in the header.
 | `ground.js` | The painted ground of the land: rock, scree, forest floor, grass, fields, blended in the shader by slope and land cover. `painted(material, far)` gives it to any land mesh |
 | `areas.js`, `areas/` | The villages: simple houses from afar, finer land and measured roofs in squares of 3.2 km that load near the camera and are dropped again |
 | `villages.js` | The villages as places on the map |
+| `sights.js`, `sights-heights.js`, `sights-park.js` | The best-known buildings one by one, fetched after the first picture. `sights-kit.js` draws walls, roofs and windows on the surveyed planes in `sights-data.js` (baked by `ehw/tools/survey-buildings/bake.py`) |
+| `sights-plan.js` | Where these buildings stand: `taken(x, z)` for plain houses, `clear(x, z)` for trees, `levelled(x, z, h)` for the land under the theatre |
+| `sights-places.js` | These buildings as places on the map |
 | `focus.js` | The list of focus points |
 | `thale.js` | The general view, and the panel for places in the landscape |
 | `start.js`, `start.css` | The start page with the rotating slides, and the subjects in the header |
 | `thale.js` | The map with all places, and the panel for places in the landscape |
 | `buildings.js` | The buildings, shared by the map and the ironworks |
-| `app.js` | The ironworks, loaded only when opened |
+| `app.js` | The ironworks, loaded only when opened. It also shows the railway (`#railway`) |
+| `station.js` | The main station by year: building, platforms, signal box, turntable, today's young wood |
+| `railway.js` | The eight stops of the railway tour, with sources and a line on what is assumed |
 
 ## Add a place in the landscape
 
-Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in English and German, sources (`s`) and a line on what is real in the model (`real`). Nothing else is needed. A village of the town also gets `village: true`, and the map lists it in a group of its own.
+Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in English and German, sources (`s`) and a line on what is real in the model (`real`). Nothing else is needed. A village of the town also gets `village: true`, and the map lists it in a group of its own. A well-known building gets `building: true` in the same way.
 
 ## Make it a main subject
 
@@ -42,6 +47,10 @@ The view behind a slide is the town of today. A subject with its own 3D content 
 2. Put all its objects into one group and add that to `scene` from `world.js`. `hide()` makes the group invisible and undoes changes to the camera or controls.
 3. Set `live: true` only if something moves all the time. Otherwise set `W.dirty = true` when the picture has to be drawn again.
 4. Add an entry to `FOCUS` with `load: () => import('./your-module.js')`, `routes` for its addresses, and `title`. The module and its data load only when someone opens it.
+
+## Add a tour
+
+`app.js` shows two tours with the same panel: `tour.js` and `railway.js`. A stop names a year (`era`, or `y` for a year between the dates), a building (`b`) and a camera (`view`). `cue` lets the train arrive, wait, turn its engine or leave when the stop opens (see `train.js`), and `a` says what is assumed. A further tour needs a list like `RAILWAY`, its address in `route()` and an entry in `focus.js`.
 
 ## Colours
 

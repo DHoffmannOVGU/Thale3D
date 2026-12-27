@@ -9,6 +9,7 @@ import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { forest, fell } from './trees.js';
 import { small as phone } from './phone.js';
 import { inWall, box } from './wall.js';
+import { taken } from './sights-plan.js';
 
 const T = 3200, REACH = phone() ? 1500 : 2400, KEEP = phone() ? 3 : 7, SPARE = phone() ? 5 : 9; // metres to the camera; squares in memory; milliseconds of work per frame
 const WALLS = [0xe9dec8, 0xdccdb0, 0xd4c8b6, 0xe6dbcf, 0xc9b592], ROOFS = [0x9e5140, 0x8c4638, 0xa65d44, 0x744740, 0x565e66], FLAT = 0x8d8b86, HALL = 0xd3cec2; // assumed
@@ -38,7 +39,7 @@ function* houses(a, x0, z0) {
   while (i < a.length) {
     const x = x0 + a[i] / 10, z = z0 + a[i + 1] / 10, kind = a[i + 2], faces = a[i + 3], id = a[i] * 31 + a[i + 1], y = ground(x, z), edges = new Map(), F = []; i += 4;
     for (let f = 0; f < faces; f++) { const m = a[i++], p = []; for (let k = 0; k < m; k++, i += 3) p.push([x + a[i] / 10, y + a[i + 2] / 10, z + a[i + 1] / 10, a[i] + ',' + a[i + 1] + ',' + a[i + 2]]); F.push(p); for (let k = 0; k < m; k++) { const u = p[k][3], v = p[(k + 1) % m][3], w = u < v ? u + ';' + v : v + ';' + u; edges.set(w, (edges.get(w) || 0) + 1); } }
-    const tile = kind === 3 ? 0x5b5f63 : pick(ROOFS, id), wall = kind === 2 ? HALL : kind === 3 ? 0xcfc4ae : kind === 1 ? 0xc9bfa9 : pick(WALLS, id); let cx = 0, cz = 0, m = 0; for (const p of F) for (const v of p) { cx += v[0]; cz += v[2]; m++; } cx /= m; cz /= m;
+    const tile = kind === 3 ? 0x5b5f63 : pick(ROOFS, id), wall = kind === 2 ? HALL : kind === 3 ? 0xcfc4ae : kind === 1 ? 0xc9bfa9 : pick(WALLS, id); let cx = 0, cz = 0, m = 0; for (const p of F) for (const v of p) { cx += v[0]; cz += v[2]; m++; } cx /= m; cz /= m; if (taken(cx, cz)) continue;
     for (const p of F) {
       let nx = 0, ny = 0, nz = 0; for (let k = 0; k < p.length; k++) { const u = p[k], v = p[(k + 1) % p.length]; nx += (u[1] - v[1]) * (u[2] + v[2]); ny += (u[2] - v[2]) * (u[0] + v[0]); nz += (u[0] - v[0]) * (u[1] + v[1]); }
       c.setHex(Math.abs(ny) / Math.hypot(nx, ny, nz) > .987 ? FLAT : tile); const flat = p.map(v => new THREE.Vector2(v[0] - x, v[2] - z));
