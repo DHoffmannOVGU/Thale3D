@@ -24,7 +24,7 @@ async function open(h, ms) {
 // The use cases in the header (groups.js)
 function head() {
   const box = $('subjects'); box.setAttribute('aria-label', TX.subj[W.lang]);
-  box.innerHTML = GROUPS.map(g => `<button data-go="${target(g)}" data-group="${g.id}" ${g === here.g ? 'aria-current="page"' : ''}>${g.n[W.lang]}</button>`).join(''); label(here.g?.n[W.lang], W.lang);
+  box.innerHTML = GROUPS.filter(g => !g.quiet).map(g => `<button data-go="${target(g)}" data-group="${g.id}" ${g === here.g ? 'aria-current="page"' : ''}>${g.n[W.lang]}</button>`).join(''); label(here.g?.n[W.lang], W.lang);
 }
 function text(all = true) {
   const l = W.lang; root.lang = l ? 'de' : 'en'; $('title').textContent = named ? [named.title].flat()[l] || named.title : 'Thale in 3D'; $('lang').textContent = l ? 'English' : 'Deutsch'; $('tHome').title = TX.home[l]; $('tHome').setAttribute('aria-label', 'Thale, ' + TX.home[l]); $('tAbout').textContent = TX.about[l]; $('aboutX').textContent = TX.close[l]; if (all) { head(); W.view.text?.(); }

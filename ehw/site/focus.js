@@ -10,6 +10,7 @@ import { SRC } from './data.js';
 import { toWorld } from './terrain.js';
 import { VILLAGES } from './villages.js';
 import { BUILDINGS } from './sights-places.js';
+import { MINI } from './mini-places.js';
 
 Object.assign(SRC, {
   stadt: ['Stadt Thale: website, source of the colours', 'https://stadt.bodetal.de/'],
@@ -44,7 +45,7 @@ export const FOCUS = [
     tour: ['seilbahn-1', ['See its history', 'Geschichte ansehen']],
     t: ['The first cable car to the Hexentanzplatz opened on 7 October 1970 with small cabins for four. Today’s has run since 21 April 2012: 21 cabins for six people, ten of them with a glass floor, at up to 5 m/s. Its third pylon is 50 m high, and from there the rope hangs free over 455 m up to the rocks.',
         'Die erste Seilbahn zum Hexentanzplatz wurde am 7. Oktober 1970 eröffnet, mit kleinen Kabinen für vier Personen. Die heutige fährt seit dem 21. April 2012: 21 Kabinen für sechs Personen, zehn davon mit Glasboden, bis zu 5 m/s schnell. Ihre dritte Stütze ist 50 m hoch, von dort hängt das Seil 455 m frei bis zu den Felsen.'], s: ['seilb', 'wseil', 'osm'],
-    real: ['The line, pylons 1 and 3 to 5, the number of cabins and the speed are documented. Shapes and colours follow photos by eye. The heights of the other pylons and the inside of the stations are assumed.', 'Linie, Stützen 1 und 3 bis 5, Kabinenzahl und Geschwindigkeit sind belegt. Formen und Farben sind nach Fotos geschätzt. Die Höhen der übrigen Stützen und das Innere der Stationen sind angenommen.'] },
+    real: ['The line, the number of cabins, the speed and the 50 m of pylon 3 are documented. Height and place of all five pylons are measured in the state survey’s surface model of 2024. Shapes and colours follow photos by eye. The inside of the stations is assumed.', 'Linie, Kabinenzahl, Geschwindigkeit und die 50 m von Stütze 3 sind belegt. Höhe und Platz aller fünf Stützen sind im Oberflächenmodell der Landesvermessung von 2024 gemessen. Formen und Farben sind nach Fotos geschätzt. Das Innere der Stationen ist angenommen.'] },
   { id: 'railway', at: [194, 60], up: 22, n: ['Railway', 'Eisenbahn'], sub: ['Station and trains since 1862', 'Bahnhof und Züge seit 1862'],
     load: () => import('./app.js'), routes: /^railway(-\d+)?$/, title: 'Eisenbahn in Thale' },
   { id: 'companies', at: [900, -160], up: 60, n: ['Companies', 'Unternehmen'], sub: ['Map with filters', 'Karte mit Filtern'],
@@ -68,7 +69,7 @@ export const FOCUS = [
     t: ['Hard sandstone, about 80 million years old, tilted upright when the Harz rose. The softer rock around it wore away and left ribs up to 20 m high. Quarrying was banned in 1833, and in 1852 the district administrator protected the rocks. The part near Weddersleben has been a nature reserve since 1935. In September 2026 a public vote made the Teufelsmauer Germany’s Natural Wonder of the Year, with 9,666 of more than 31,700 votes.',
         'Harter Sandstein, rund 80 Millionen Jahre alt, steil gestellt, als sich der Harz hob. Das weichere Gestein ringsum wurde abgetragen, übrig blieben Rippen bis 20 m Höhe. 1833 wurde der Abbau verboten, 1852 stellte der Landrat die Felsen unter Schutz. Der Abschnitt bei Weddersleben ist seit 1935 Naturschutzgebiet. Im September 2026 wurde die Teufelsmauer per Abstimmung Deutschlands Naturwunder des Jahres, mit 9.666 von über 31.700 Stimmen.'], s: ['wunder', 'wmauer', 'digeo', 'lvgeo'],
     real: ['Position, outline and height of the rocks, the ground, paths and single trees come from survey data, seen from above. Ledges, joints and overhangs in the rock faces are made up after photos, and so are the colours of the stone and the kinds of trees.', 'Lage, Umriss und Höhe der Felsen, Gelände, Wege und einzelne Bäume stammen aus Vermessungsdaten, von oben gesehen. Bänke, Klüfte und Überhänge in den Felswänden sind nach Fotos frei gestaltet, ebenso die Farben des Gesteins und die Baumarten.'] },
-  ...BUILDINGS, ...VILLAGES
+  ...BUILDINGS, ...VILLAGES, ...MINI
 ];
 
 // The map with all places (#map), the first stop of the start page. slide: see groups.js
