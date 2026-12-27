@@ -36,6 +36,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `railway.js` | The eight stops of the railway tour, with sources and a line on what is assumed |
 | `lift-tour.js` | The same for the history of the cable car and the chair lift (`#seilbahn-1` to `#seilbahn-8`) |
 | `theatre-tour.js`, `theatre-past.js` | The same for the Bergtheater (`#bergtheater-1` to `#bergtheater-7`), and the theatre in its earlier stages, fetched only for those years |
+| `wendhusen-walls.js` | The stone walls around the abbey, from the map and aerial photos (`ehw/tools/wendhusen/walls.py`), and the plan of the old church in its lawn |
 | `wendhusen-tour.js`, `wendhusen.js`, `wendhusen-past.js` | The same for Kloster Wendhusen (`#wendhusen-1` to `#wendhusen-8`), its buildings of today, and the church in its stages from 825 to 1540, fetched only for those years |
 | `rampart.js`, `rampart-past.js`, `rampart-data.js` | The Sachsenwall on the Hexentanzplatz as it is, and a possible look of the wall when it stood (`#sachsenwall-then`), fetched only then; measured data for it and for the theatre baked by `ehw/tools/hexentanzplatz/bake.py` |
 
