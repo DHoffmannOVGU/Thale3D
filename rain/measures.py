@@ -1,5 +1,5 @@
 # The same model input with measures against heavy rain: python measures.py <all|basins|town>  writes data/rain/in2_<name>.npz
-# Basins: earth dams across five valleys above the town, each with a pipe as throttled outlet. Town: green flat roofs, rain gardens,
+# Basins: two earth dams across the Silberbach above the town, each with a pipe as throttled outlet. Town: green flat roofs, rain gardens,
 # opened ground and swales. Fields: ploughing along the slope with stubble left on. Sizes and shares are our own assumptions, not a plan of the town.
 import os,sys,re,gzip,glob,numpy as np
 from rasterio.features import rasterize
@@ -8,8 +8,7 @@ from scipy.ndimage import distance_transform_edt,label
 from shapely.geometry import Polygon,LineString
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../data/rain/')
 # name, dam from E, N to E, N, height of the crest above the bed in m, diameter of the outlet in m
-DAMS=[('Silberbach',637300,5736350,637500,5736900,6,.3),('stream from the south to the Silberbach',637250,5735700,637600,5735700,6,.25),
-      ('Silberbach west of the town',638550,5736000,638750,5736500,5,.3),('Steinbach',639900,5732250,640250,5732250,3.5,.3),('stream in the east',641800,5734520,642060,5734380,5,.3)]
+DAMS=[('Silberbach, upper dam',637646,5736604,637646,5736692,4,.8),('Silberbach, lower dam',638609,5736277,638663,5736331,6,.8)]   # chosen with sites.py
 GREEN=.5    # share of the flat roofs over 200 m² that are green; they shed 30 % of the rain (runoff coefficient 0.3)
 GARDEN=.5   # share of the other roofs whose water goes to rain gardens or cisterns, which keep 30 of the 45 mm
 OPEN=1/3    # share of streets, yards and car parks that drain into swales or are opened; they then take in water like a lawn
