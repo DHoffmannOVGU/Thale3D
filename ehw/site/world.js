@@ -22,10 +22,15 @@ plant(ren); ren.domElement.addEventListener('webglcontextrestored', () => { plan
 export const land = landscape(small()); scene.add(land.g); // terrain.js: hills, river, woods, outer town
 export const moving = motion(land); scene.add(moving.g); land.solid.push(moving.g); // lifts, train and the flowing river
 export const wide = areas(land, ren); scene.add(wide.g); const famous = new THREE.Group(), known = sights(famous, () => { ren.shadowMap.needsUpdate = W.dirty = true; }); scene.add(famous); land.solid.push(famous); // the best-known buildings
-land.also = (y, open) => { moving.year(y, open); wide.year(y, open); known.year(y, open); }; // wide: the villages of the town
+const far = (y, open) => { wide.year(y, open); known.year(y, open); }; land.also = far; // wide: the villages of the town
 
 // Shared state. dirty: draw a new picture. fly: the running camera flight. view: the open view.
 export const W = { dirty: true, fly: null, view: null, lang: store.get('ehw-lang') === 'de' ? 1 : 0, sky: null, fog: null };
+// What takes long to build waits in this list: the start page shows the land first and then fills it, one step at a time, between pictures.
+// Every other view calls finish() before it opens.
+const todo = [...moving.rest, ...land.rest, () => { land.also = (y, open) => { moving.year(y, open); far(y, open); }; if (W.view) moving.year(2026, true); }]; let filling = false;
+export const later = f => { todo.push(f); }, busy = () => todo.length > 0, finish = () => { while (todo.length) todo.shift()(); };
+export function fill() { if (filling || !todo.length) return; filling = true; setTimeout(() => { filling = false; for (const end = performance.now() + 30; todo.length && performance.now() < end;) todo.shift()(); ren.shadowMap.needsUpdate = W.dirty = true; fill(); }, 20); }
 export function goto(tx, ty, tz, dir, dist, ms = 1400) { const t = new THREE.Vector3(tx, ty, tz), k = cam.aspect < 1 ? Math.min(1.75, 1.15 / cam.aspect) : 1, p = t.clone().add(new THREE.Vector3(...dir).normalize().multiplyScalar(dist * k)); if (still || !ms) { cam.position.copy(p); ctl.target.copy(t); W.fly = null; W.dirty = true; } else W.fly = { a: cam.position.clone(), b: p, c: ctl.target.clone(), d: t, s: performance.now(), ms }; }
 export const arrive = () => { const f = W.fly; if (f) { cam.position.copy(f.b); ctl.target.copy(f.d); W.fly = null; W.dirty = true; } }; // ends a flight at once
 export const outside = () => { ctl.minDistance = 8; cam.layers.set(0); scene.background = W.sky; scene.fog = W.fog; };
