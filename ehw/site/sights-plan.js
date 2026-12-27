@@ -27,7 +27,8 @@ export const clear = (x, z) => hold(BRIDGE, x, z) || Math.abs(near(x, z)?.d ?? 9
 // The measured land under the theatre is older than its rebuilding of 2025: the stage lies level now and the slope follows the rows.
 // Under the Sachsenwall the coarse land is laid flat, since rampart.js draws the bank itself, metre by metre.
 const STAGE = [[-345, 960], [-326, 960], [-304, 986], [-303, 1016], [-334, 1013], [-338, 1000], [-339, 984]];
-export const levelled = (x, z, h) => { const w = near(x, z); if (w && w.i > 4) { const a = sides[w.i * 2] / 100 + 200, b = sides[w.i * 2 + 1] / 100 + 200; return Math.min(h, a + (b - a) * (w.d + SIDE) / 2 / SIDE); } if (x < -372 || x > -300 || z < 955 || z > 1025) return h; if (hold(STAGE, x, z)) return 226.5; const r = Math.hypot(x + 309, z - 998), a = (Math.atan2(z - 998, x + 309) / Math.PI * 180 + 360) % 360; return r > 24 && r < 60 && a > 150 && a < 217 ? Math.min(h, r < 50 ? 231 + (r - 28) * .52 : 242.6 + (r - 50) * .62) : h; };
+const SIDE_STAND = [[-353, 962], [-364, 975.5], [-341, 980], [-337.5, 976.5]];
+export const levelled = (x, z, h) => { const w = near(x, z); if (w && w.i > 4) { const a = sides[w.i * 2] / 100 + 200, b = sides[w.i * 2 + 1] / 100 + 200; return Math.min(h, a + (b - a) * (w.d + SIDE) / 2 / SIDE); } if (x < -372 || x > -300 || z < 955 || z > 1025) return h; if (hold(STAGE, x, z)) return 226.5; const r = Math.hypot(x + 309, z - 998), a = (Math.atan2(z - 998, x + 309) / Math.PI * 180 + 360) % 360; if (hold(SIDE_STAND, x, z)) h = Math.min(h, 243 - (x + 350) * .4977 - (z - 972) * .4266); return r > 24 && r < 60 && a > 150 && a < 217 ? Math.min(h, r < 50 ? 231 + (r - 28) * .52 : 242.6 + (r - 50) * .55) : h; };
 
 // Fetches the models after the first picture and shows each from its first year on, and earlier stages until their last year.
 // Those are fetched only when one of their years is shown: first year, last year, file
