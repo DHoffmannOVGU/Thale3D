@@ -1,6 +1,6 @@
 # Focus points
 
-The page opens on the open 3D map of Thale. It shows the names of the most important places and one teaser for each use case: History, Businesses, Towns, Stay & eat, Trails, Energy, Nature. The teasers take turns and the camera flies to a scene of each; whoever drags or zooms the map keeps it. The header holds the same use cases. The map (`#map`) shows every place.
+The page opens on the open 3D map of Thale. It shows the names of the most important places and one teaser for each use case: History, Businesses, Towns, Stay & eat, Trails, Energy, Nature, Animals. The teasers take turns and the camera flies to a scene of each; whoever drags or zooms the map keeps it. The header holds the same use cases. The map (`#map`) shows every place.
 
 | File in `ehw/site/` | Role |
 |---|---|
@@ -26,9 +26,13 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `focus.js` | The list of focus points: subjects, places and tours |
 | `groups.js`, `groups.css` | The use cases: what belongs to each, its page, its teaser on the start page |
 | `forest.js` | Forest change tree by tree; its data comes from `forest/`, see the README there |
+| `forest-future.js` | The projection of the young wood to 2030, shown by `forest.js`; sources and assumptions stand at its top |
 | `clearings.js` | `cleared(x, z)`: where conifers were lost by 2024. `terrain.js` and `areas.js` leave these places open today; earlier years keep the wood |
 | `menu.js`, `menu.css` | The header: use cases side by side on wide screens, a drop-down on phones and tablets |
 | `start.js`, `start.css` | The start page: the map, its names, the teasers and the camera |
+| `roam.js`, `roam.css` | Free movement on the start page, without names and teasers |
+| `nearby.js` | The card there for the place in the middle of the picture; places with a `view` in `focus.js` appear by themselves |
+| `limits.js` | How close, flat and low people can move the camera by hand. A view may open closer; it needs nothing for that, and `edge.set()` gives a view limits of its own |
 | `companies.js`, `company-tabs.js` | The map with filters for two tabs: businesses, and places to stay and eat |
 | `overlays.js` | Key graphics drawn into the landscape, such as the section across the gorge |
 | `years.js` | The halls of the ironworks in other years, for the start page |
@@ -55,7 +59,7 @@ Every subject, place and tour belongs to at least one use case in `groups.js`. A
 
 The page of a use case (`#history`, `#towns`, `#nature`) lists its entries and shows only their names on the map. A use case with a single entry opens that entry at once.
 
-Under Nature, what is worth seeing comes first. Losses and risks are told just as honestly, but they are not the headline.
+Nature is the landscape, its plants and its forest; Animals is a use case of its own. In both, what is worth seeing comes first. Losses and risks are told just as honestly, but they are not the headline.
 
 The start page only teases. It shows the names in `top`, at most two for each use case, and the teaser in `slide`:
 
@@ -117,6 +121,6 @@ Most visitors use a phone. All phone styles are in `phone.css`, and `phone.js` t
 
 1. Model it as a function in `KINDS` in `animals-kinds.js`. Four-legged animals use `four()`, birds use `bird()`.
 2. Give it a place in `PLACES` (`at` in metres, or `s` in metres down the Bode; `eye` is camera direction and distance) and a movement in `LIFE`, both in `animals-wild.js`.
-3. Add its texts and sources to `animals.js`. Its address is `#animals-<id>`.
+3. Add its texts and sources to `animals.js`. Its address is `#animals-<id>`. The key figure on the teaser in `groups.js` is the length of the list there, so raise it too.
 
 Only add animals with a source for this area. Never show real nests, dens or roosts of rare animals: place them roughly, and say so in the text.

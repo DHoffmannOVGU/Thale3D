@@ -48,8 +48,8 @@ for name, key in groups.items():
     parts.append(a)
     counts[name] = len(g)
 cells = [{**c, **g} for c, g in zip(rows('regrowth'), rows('growth'), strict=True) if float(c['cleared_share']) >= .5]
-# cleared ground: cell number east and north (5 m cells), then in percent: plants 1 to 5 m high, green, plants 2 to 5 m high
-ground = np.array([[(float(c['E']) - 2.5 - E0) / 5, (float(c['N']) - 2.5 - N0) / 5, float(c['share_1_to_5m']) * 100, float(c['share_green']) * 100, float(c['share_2_to_5m']) * 100] for c in cells]).round().astype(np.int16).T
+# cleared ground: cell number east and north (5 m cells), then in percent: plants 1 to 5 m high, green, plants 2 to 5 m high; last the mean height in decimetres
+ground = np.array([[(float(c['E']) - 2.5 - E0) / 5, (float(c['N']) - 2.5 - N0) / 5, float(c['share_1_to_5m']) * 100, float(c['share_green']) * 100, float(c['share_2_to_5m']) * 100, float(c['mean_height_m']) * 10] for c in cells]).round().astype(np.int16).T
 # E, N in kilometres from the corner <-> model frame: a plane fits to a few centimetres over 2 km
 e, n = np.meshgrid(np.linspace(0, 2000, 9), np.linspace(0, 2000, 9))
 x, z = world(e.ravel() + E0, n.ravel() + N0)

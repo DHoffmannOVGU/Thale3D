@@ -192,7 +192,7 @@ export function landscape(small) {
     solid: [], // further groups to cut open in photo views
     leafy: [], // those of them that are trees
     // Keeps the camera above the land
-    keep(cam) { if (dug) dig(null); const y = ground(cam.position.x, cam.position.z) + 4; if (cam.position.y < y) cam.position.y = y; },
+    keep(cam, low = 4) { if (dug) dig(null); const y = ground(cam.position.x, cam.position.z) + low; if (cam.position.y < y) cam.position.y = y; },
     // Photo views: a fitted camera can lie inside the hillside. Then the slope in front of it is lowered to a ramp, and the trees and houses on it are hidden.
     open(cam) { const p = cam.position, y = p.y - ground(p.x, p.z); if (dug) dig(null); if (y < 1) dig(cam); else if (y < 16) thin(cam); } };
   // A camera just above the ground: only the trees that would block the lens are hidden
