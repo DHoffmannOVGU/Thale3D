@@ -6,7 +6,7 @@
 // flow] and flow = [speed in m/s, foam from 0 to 1, depth in metres]; call flowTo(seconds) to move them all.
 import * as THREE from './vendor/three.js';
 import { ground, coarse } from './terrain.js';
-import { patches, patchAt, fine, line, onRiver } from './bed.js';
+import { patches, patchAt, fine, line, arm, onRiver } from './bed.js';
 import { small } from './phone.js';
 import { blocks, blockAt, change, level, height, today } from './relief.js';
 import { friedensbruecke } from './friedensbruecke.js';
@@ -15,13 +15,13 @@ import { mergeVertices, mergeGeometries } from './vendor/BufferGeometryUtils.js'
 
 const rng = s => () => (s = s * 16807 % 2147483647) / 2147483647, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), soft = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const { n: N, step: STEP } = line;
-const at = (a, s) => { const u = clamp(s / STEP, 0, N - 1.001), i = Math.floor(u); return a[i] + (a[i + 1] - a[i]) * (u - i); };
-// A point of the river, s metres below the beginning
-export const riverAt = s => ({ x: at(line.x, s), z: at(line.z, s), y: at(line.y, s), w: at(line.w, s), d: at(line.d, s) });
+const MAIN = { from: 0, n: N }, at = (a, s, c = MAIN) => { const u = c.from + clamp(s / STEP, 0, c.n - 1.001), i = Math.floor(u); return a[i] + (a[i + 1] - a[i]) * (u - i); };
+// A point of the river, s metres below the beginning. c: the river itself, or the side arm
+export const riverAt = (s, c = MAIN) => ({ x: at(line.x, s, c), z: at(line.z, s, c), y: at(line.y, s, c), w: at(line.w, s, c), d: at(line.d, s, c) });
 export const LENGTH = (N - 1) * STEP;
 // The measured stretch. Before and after it the water rises to the coarser land of the wider town (see river-bake/bake.py), without foam or spray
 export const FROM = 140, TO = LENGTH - 104;
-const slope = (s, r) => Math.max(0, at(line.y, s - r) - at(line.y, s + r)) / (2 * r);
+const slope = (s, r, c) => Math.max(0, at(line.y, s - r, c) - at(line.y, s + r, c)) / (2 * r);
 
 /* ---------- water ---------- */
 const clockU = { value: 0 }, skyU = { value: new THREE.Color(0xcfe0e6) };
@@ -60,14 +60,14 @@ const tint = (_, scene) => { if (scene.background?.isColor) skyU.value.copy(scen
 
 // White water where the river drops fast, most of all at the weirs and in the Bodekessel
 const foam = s => s < FROM || s > TO ? 0 : clamp(soft(.006, .055, slope(s, 9)) * .8 + soft(.06, .2, slope(s - 3, 5)) * .6);
-function water() {
-  const S = []; for (let s = 0; s <= LENGTH; s += slope(s, 6) > .02 ? 1.5 : 4) S.push(s);
+function water(c = MAIN) {
+  const S = []; for (let s = 0; s <= (c.n - 1) * STEP; s += c !== MAIN ? 2 : slope(s, 6) > .02 ? 1.5 : 4) S.push(s);
   const across = [-1, -.8, -.5, -.2, .2, .5, .8, 1], K = across.length, g = new THREE.Group();
   for (let q = 0; q < S.length - 1; q += 110) { // pieces, so that only what is in view is drawn
     const part = S.slice(q, q + 111), pos = [], uv = [], flow = [], idx = [];
-    part.forEach((s, i) => { const p = riverAt(s), a = riverAt(s - 3), b = riverAt(s + 3), l = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l, f = foam(s), W = p.w + 1;
-      const v = clamp(Math.pow(p.d * .7, 2 / 3) * Math.sqrt(slope(s, 14) + .0008) / .06, .35, 2.6);
-      across.forEach((c, k) => { const o = c * W, dep = Math.max(0, p.d * Math.pow(Math.max(0, 1 - (o / (p.w + .6)) ** 2), .7)); pos.push(p.x + nx * o, p.y, p.z + nz * o); uv.push(o, s); flow.push(v * (.55 + .45 * (1 - c * c)), f, dep); if (i && k) { const e = i * K + k; idx.push(e - K - 1, e - K, e - 1, e - 1, e - K, e); } }); });
+    part.forEach((s, i) => { const p = riverAt(s, c), a = riverAt(s - 3, c), b = riverAt(s + 3, c), l = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l, f = c === MAIN ? foam(s) : soft(.012, .06, slope(s, 5, c)) * .5, W = p.w + 1, fade = c === MAIN ? 1 : clamp(Math.min(s, (c.n - 1) * STEP - s) / 12); // the side arm melts into the river at both ends
+      const v = clamp(Math.pow(p.d * .7, 2 / 3) * Math.sqrt(slope(s, 14, c) + .0008) / .06, .35, 2.6);
+      across.forEach((c, k) => { const o = c * W, dep = fade * Math.max(0, p.d * Math.pow(Math.max(0, 1 - (o / (p.w + .6)) ** 2), .7)); pos.push(p.x + nx * o, p.y, p.z + nz * o); uv.push(o, s); flow.push(v * (.55 + .45 * (1 - c * c)), f, dep); if (i && k) { const e = i * K + k; idx.push(e - K - 1, e - K, e - 1, e - 1, e - K, e); } }); });
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('flow', new THREE.Float32BufferAttribute(flow, 3)); geo.setIndex(idx);
     const o = new THREE.Mesh(geo, waterMaterial()); o.renderOrder = 1; o.receiveShadow = true; o.onBeforeRender = tint; g.add(o);
   }
@@ -149,7 +149,7 @@ function spray() {
 }
 
 export function river(land) {
-  const g = new THREE.Group(), w = water(), mist = spray(), over = new THREE.Group(), past = level(bridges), real = bridges(), peace = friedensbruecke(); over.add(past, real); change(on => { real.visible = on; past.visible = !on; }); land.g.add(bed(land), boulders(), over, peace.g); g.add(w, mist);
+  const g = new THREE.Group(), w = water(), side = water(arm), mist = spray(), over = new THREE.Group(), past = level(bridges), real = bridges(), peace = friedensbruecke(); over.add(past, real); change(on => { real.visible = on; past.visible = !on; }); land.g.add(bed(land), boulders(), over, peace.g); w.add(...side.children); g.add(w, mist);
   // The water is only worth moving where someone can see it, so it is checked in pieces
   const balls = []; for (let s = 0; s < LENGTH; s += 240) { const p = riverAt(s + 120); balls.push(new THREE.Sphere(new THREE.Vector3(p.x, p.y, p.z), 130)); }
   w.userData = { balls, reach: 900, move: flowTo }; let open = true;

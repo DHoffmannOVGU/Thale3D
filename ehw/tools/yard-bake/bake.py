@@ -60,12 +60,16 @@ for a in(0,1):
     for b in(0,1): out[a:nz-1+a,b:nx-1+b]|=~mask
 out[0]=out[-1]=True; out[:,0]=out[:,-1]=True; rim=inn&out
 E,N=utm(X,Z); land=np.mean([survey('dgm1',E+a,N+b) for a in(-.7,.7) for b in(-.7,.7)],0)-Y0; old=drawn(X,Z)
-R=np.load(D+'line.npz'); P=R['P']; seg=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]; s=np.arange(0,seg[-1],.5); on=lambda v:np.interp(s,seg,v); tree=cKDTree(np.column_stack([on(P[:,0]),on(P[:,1])])); d,i=tree.query(np.column_stack([X.ravel(),Z.ravel()])); d,i=d.reshape(X.shape),i.reshape(X.shape); w,y,t=on(R['hw'])[i],on(R['lvl'])[i],on(R['deep'])[i]; e=d-w
+def way(name,X,Z): # a course of bode-data.js: metres from the middle of the water, half width, level and depth at the nearest point
+    v=unpack(re.search(r"export const "+name+r" = '([^']+)'",bode)[1]).reshape(5,-1).cumsum(1)*np.array([[.1],[.1],[.1],[.05],[.05]]); q=np.r_[0,np.cumsum(np.hypot(*np.diff(v[:2],axis=1)))]; s=np.arange(0,q[-1],.5); on=[np.interp(s,q,k) for k in v]; d,i=cKDTree(np.column_stack(on[:2])).query(np.column_stack([X.ravel(),Z.ravel()])); return [d.reshape(X.shape)]+[k[i].reshape(X.shape) for k in on[2:]]
 far3=[LineString(RAILS[i]) for i in(0,3,4)]; pt=points(X,Z); dist=np.array([distance(pt,l) for l in far3]); plat=((X>118)&(X<300)&(dist.min(0)<9))|contains_xy(Polygon([(146,66),(150,38),(272,30),(272,49),(230,53),(230,61),(162,69)]),X,Z) # the scan shows the tops of the platforms, which station.js builds on the level of the tracks
 x3=np.arange(100,321,2.); bed=[]
 for l in far3: q=[l.interpolate(t) for t in np.linspace(0,l.length,600)]; q=np.array([(p.x,p.y) for p in q]); q=q[np.argsort(q[:,0])]; zz=np.interp(x3,q[:,0],q[:,1]); bed.append(survey('dgm1',*utm(x3,zz))-Y0)
 bed=gaussian_filter(np.min(bed,0),4); land=np.where(plat,np.interp(X,x3,bed),land); print('tracks at the station',bed[[10,55,100]].round(2))
-real=np.where(e<0,y-.08-t*np.clip(1-(d/w)**2,0,1)**.7,np.where(e<.9,y-.08,np.where(e<3,np.maximum(land,y+.15+.12*e),land))) # bed as in river-bake
+real=e=None # bed as in river-bake, of the river and its side arm
+for d,w,y,t in(way('LINE',X,Z),way('ARM',X,Z)):
+    f=d-w; h=np.where(f<0,y-.08-t*np.clip(1-(d/np.maximum(w,.1))**2,0,1)**.7,np.where(f<.9,y-.08,np.where(f<3,np.maximum(land,y+.15+.12*f),land)))
+    real,e=(h,f) if real is None else (np.where((f<.9)&(e<.9),np.minimum(real,h),np.where(f<e,h,real)),np.minimum(e,f))
 k=cKDTree(np.column_stack([X[rim],Z[rim]])).query(np.column_stack([X.ravel(),Z.ravel()]))[0].reshape(X.shape); q=smooth(k/16); H=np.where(inn,real*q+old*(1-q),0)
 # 4 m between points where that is as good, 2 m along the river, on steep ground and beside the river's own patches
 def coarse(H): u,v=(X-X0)/4,(Z-Z0)/4; return tri(H[::2,::2],u,v)
@@ -96,7 +100,7 @@ for a in np.unique(E//2000).astype(int)*2:
         rgb[m]=part[np.clip(((v[m]-lo[1])/5).astype(int),0,part.shape[0]-1),np.clip(((u[m]-lo[0])/5).astype(int),0,part.shape[1]-1)]
 f=rgb.astype(float); green=f[...,1]*2-f[...,0]-f[...,2]; soft=gaussian_filter(np.where(house,0,high),1); top=np.zeros(soft.shape,bool)
 for r,a,b in((2,3,10),(3,10,18),(4,18,60)): yy,xx=np.mgrid[-r:r+1,-r:r+1]; top|=(soft==maximum_filter(soft,footprint=xx**2+yy**2<=r*r+1))&(soft>=a)&(soft<b)
-flat=(np.abs(drawn(gx,gz,False))<.01); TENDED=Polygon([[-160,40],[-160,110],[-95,175],[-85,270],[-40,360],[95,370],[175,345],[210,245],[290,245],[290,20]]); wet=tree.query(np.column_stack([gx.ravel(),gz.ravel()])); wet=(wet[0]-on(R['hw'])[wet[1]]).reshape(gx.shape)
+flat=(np.abs(drawn(gx,gz,False))<.01); TENDED=Polygon([[-160,40],[-160,110],[-95,175],[-85,270],[-40,360],[95,370],[175,345],[210,245],[290,245],[290,20]]); wet=np.min([(lambda q:q[0]-q[1])(way(n,gx,gz)) for n in('LINE','ARM')],0)
 may=(flat&~contains_xy(TENDED,gx,gz)&(wet>1.5)|(wet>1.5)&(wet<12)&np.kron(use,np.ones((20,20),bool)))&(uniform_filter(green,3)>0)&~house; top&=may
 grow=(soft>3.2)&may; rn=np.random.default_rng(3) # closed young wood shows few tops: fill it up to one tree in about 5 m
 for j in range(2,top.shape[0]-5,5):
