@@ -131,6 +131,10 @@ export function plant(ren) {
 }
 
 const quad = new THREE.PlaneGeometry(2, 2), blocks = [], dark = new THREE.Color();
+// Opens clearings in all woods, now and in what is planted later: spots = [[x, z, radius], …]. An empty list closes them again
+let holes = [];
+const thin = o => { const a = o.geometry.attributes.aP, h = o.userData.tall ||= Float32Array.from({ length: a.count }, (_, i) => a.getW(i)); let changed = false; for (let i = 0; i < a.count; i++) { const x = a.getX(i), z = a.getZ(i), w = holes.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < q[2] * q[2]) ? 0 : h[i]; if (a.getW(i) !== w) { a.setW(i, w); changed = true; } } if (changed) a.needsUpdate = true; };
+export function glade(spots) { holes = spots; blocks.forEach(thin); if (near) near.key = ''; }
 // Takes a forest away again and frees its memory
 export function fell(g) { g.removeFromParent(); g.traverse(o => { const i = blocks.indexOf(o); if (i < 0) return; blocks.splice(i, 1); const q = o.geometry; for (const n of ['position', 'normal', 'uv']) q.deleteAttribute(n); q.setIndex(null); q.dispose(); }); } // the shared card stays
 export function forest(list, ground, { size = 800, shadow = true, seed = 7 } = {}) {
@@ -142,7 +146,7 @@ export function forest(list, ground, { size = 800, shadow = true, seed = 7 } = {
       dark.setRGB(.76 + t * .3 + warm * .12, .78 + t * .28, .78 + t * .28 - warm * .1); c.set([dark.r, dark.g, dark.b], i * 3); box.expandByPoint(v.set(x, y + h / 2, z)); top = Math.max(top, h);
     });
     const q = new THREE.InstancedBufferGeometry(); q.index = quad.index; for (const n of ['position', 'normal', 'uv']) q.setAttribute(n, quad.attributes[n]); q.setAttribute('aP', new THREE.InstancedBufferAttribute(p, 4)); q.setAttribute('aK', new THREE.InstancedBufferAttribute(k, 3)); q.setAttribute('aC', new THREE.InstancedBufferAttribute(c, 3)); q.instanceCount = l.length; q.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); q.boundingSphere.radius += top;
-    const o = new THREE.Mesh(q, farMat); o.customDepthMaterial = shadeMat; o.castShadow = shadow; o.raycast = () => {}; o.userData.keep = true; blocks.push(o); g.add(o);
+    const o = new THREE.Mesh(q, farMat); o.customDepthMaterial = shadeMat; o.castShadow = shadow; o.raycast = () => {}; o.userData.keep = true; blocks.push(o); if (holes.length) thin(o); g.add(o);
   }
   return g;
 }

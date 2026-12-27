@@ -9,7 +9,7 @@ const { sin, cos, PI, max, min, abs, hypot } = Math, C = o => Object.fromEntries
 // H: height at the shoulder, L: shoulder to hip; chest, belly, hips: radii; w: width as a share of the height of the trunk; neck: [length, angle, radius
 // at the body, radius at the head]; head: [length, angle down, radius of skull, of muzzle]; leg: [thigh, shin, foot] radii; paw: length of the foot;
 // tail: list of [x, y] from the root with radii; ears(P, dir): limbs; paint: see sculpt; limbs: more parts
-async function four(o) {
+export async function four(o) {
   const { H, L, chest, belly, hips, w = .8, neck: [nl, na, n0, n1], head: [hl, ha, h0, h1], leg: [l0, l1, l2], paw, tail, col, cell } = o, X = L / 2, Y = H - chest, Z = chest * w * .55;
   const N = [X + chest * .15, H - chest * .75], P = [N[0] + cos(na) * nl, N[1] + sin(na) * nl], D = [cos(ha), -sin(ha)], up = [sin(ha), cos(ha)], on = (t, u = 0, z = 0) => [P[0] + D[0] * hl * t + up[0] * u, P[1] + D[1] * hl * t + up[1] * u, z], M = on(1);
   const top = H * .74, kneeF = H * (o.kneeF ?? .3), knee = [-X + H * .13, H * .5], hock = [-X - H * .11, H * (o.hock ?? .27)], foot = [-X - H * .04, l2], fz = Z * (o.stance ?? 1), c = col.main, low = col.leg || c;
@@ -44,7 +44,7 @@ async function four(o) {
   };
 }
 // The upper outline of a triangle ear: base point, height, width; hollow inside
-const ear = (on, h0, { t, u, z, up, back = 0, out = .3, r, tip, col, w = 1 }) => ({ b: 'head', a: on(t, h0 * u, h0 * z), c: [on(t)[0] - back * h0, on(t, h0 * u)[1] + up * h0, h0 * (z + out)], r: h0 * r, q: h0 * tip, w, k: h0 * .22, m: 1, col });
+export const ear = (on, h0, { t, u, z, up, back = 0, out = .3, r, tip, col, w = 1 }) => ({ b: 'head', a: on(t, h0 * u, h0 * z), c: [on(t)[0] - back * h0, on(t, h0 * u)[1] + up * h0, h0 * (z + out)], r: h0 * r, q: h0 * tip, w, k: h0 * .22, m: 1, col });
 
 const grey = v => [v, v, v];
 export const KINDS = {
@@ -134,7 +134,7 @@ export const KINDS = {
     return i => { const g = body(m, fur), l = half(-1), r = half(1); g.add(l.g, r.g); return { g, flap(q) { const up = sin(q) * .75 + .15, b = -.35 - .55 * cos(q + .4); l.pose(up, b); r.pose(up, b); } }; }; }
 };
 
-async function bird(o) {
+export async function bird(o) {
   const { span, len, r, c, tail: T, bill: [bl, cere, horn], neck = 0 } = o, h = r * .72, hx = len * .36 + neck, back = -len * .26;
   const limbs = [{ b: 'body', a: [len * .12, 0, 0], c: [back, .002, 0], r, q: r * .42, k: r * .6, col: c.back }, { b: 'head', a: neck ? [len * .2, r * .1, 0] : [len * .2, 0, 0], c: [hx - h * .4, neck ? -.01 : .004, 0], r: neck ? r * .55 : r * .75, q: neck ? h * .62 : h * .8, k: r * .6, col: c.back }, { b: 'head', a: [hx - h * .4, neck ? -.005 : .006, 0], c: [hx + h * .25, neck ? -.006 : .002, 0], r: h * .82, q: h * .6, k: h * .5, col: c.head }];
   const m = await sculpt({ cell: o.cell, limbs, bones: { body: [0, 0, 0, null], head: [len * .2, 0, 0, 'body'] }, paint: (x, y, z, q, n) => o.paint(c, x, y, z, n) });
