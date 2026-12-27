@@ -5,27 +5,41 @@ State: data collection. Nothing of this is on the page yet.
 
 ## Figures so far
 
-| Figure | Value | Status |
+### Published by the town
+
+| Figure | Value | Source |
 |---|---|---|
-| Final energy 2022, all uses | 567,812 MWh | town, climate concept 2025 (short version), p. 9 |
-| Electricity 2022, all sectors | about 191,700 MWh | town, heat plan 2025, p. 39 |
-| of which the Wendefurth pumped-storage plant | about 113,800 MWh | derived: industry 189,945 MWh with it, 76,132 MWh without (climate concept, p. 6) |
-| Electricity without that plant | about 77,900 MWh | derived, assumes the whole difference is electricity |
-| Solar systems at the end of 2022 | 403 with 11,298 kWp | counted in the register; the town names 406 with 11,333 kWp |
+| Final energy 2022, all uses | 567,812 MWh | climate concept 2025 (short version), p. 9 |
+| Electricity 2022, all sectors | about 191,700 MWh | heat plan 2025, p. 39 |
+| Industry 2022, with and without the Wendefurth pumped-storage plant | 189,945 and 76,132 MWh | climate concept, p. 6 |
+| Hydropower fed in, 2022 | 88,756 MWh | climate concept, p. 5 |
+| Share of electricity covered by renewables, 2022 | about 53 % | climate concept, p. 5 |
+| Solar systems at the end of 2022 | 406 with 11,333 kWp | climate concept, p. 5 |
+
+### Our own calculations (not confirmed by the town)
+
+| Figure | Value | How |
+|---|---|---|
+| Electricity used by the pumped-storage plant | about 113,800 MWh | difference of the two industry figures, assuming all of it is electricity |
+| Electricity without that plant | about 77,900 MWh | 191,700 minus 113,800 |
+| Solar systems at the end of 2022 | 403 with 11,298 kWp | counted in the register |
 | Solar systems on 9 February 2025 | 968 with 41,566 kWp, of which 26,974 kWp on open land | counted in the register |
 
-- **Hydropower.** The town counts 88,756 MWh of hydropower for 2022 and concludes that renewables cover about 53 % of the electricity.
-  The register lists only 6.4 MW of hydropower without pumped storage, which could give at most 56,000 MWh if it ran at full power all year.
-  So most likely much of that figure is electricity the pumped-storage plant gave back. It equals 78 % of what the plant took in, a normal value for such plants.
-  This is our reading, not confirmed by the town.
-- **Roof solar.** The heat plan (p. 61) takes 50 % of the ground area of every building over 50 m², 0.22 kWp/m² and 1,000 kWh/kWp: 153,600 MWh, of which 60 % are called feasible by 2045.
-  The climate concept says 100,700 MWh. Slope, direction and shade are not considered.
-  The same rule on OpenStreetMap outlines (via Overture Maps) gives about 166,000 MWh.
-- **Wind.** The heat plan (p. 67) assumes 6 turbines of 4 MW with 1,800 full-load hours, between Westerhausen and Warnstedt and between Allrode and Friedrichsbrunn: 43,200 MWh.
-  The report prints "43,2 MWh/a", which must mean GWh. It does not check the regional plan (p. 80).
-  The second draft of the regional wind plan was on public display from 23 March to 26 May 2026.
-- **Open-land solar.** 148,500 MWh on areas the town chose, at 750 kWp per hectare (p. 62 f.).
-- **Solar park Westerhausen.** Absent in the satellite image of 8 September 2023, present on 28 August 2024. The register gives 25 July 2024 as its start.
+### Open questions for the town
+
+- Does the hydropower figure of 88,756 MWh include electricity that the pumped-storage plant fed back?
+  We ask because the register lists 6.4 MW of other hydropower in Thale, which could give at most about 56,000 MWh a year. We may be missing plants or a different way of counting.
+- Is the difference between the two industry figures all electricity used by the plant?
+- How would the 53 % look with the pumped-storage plant left out on both sides?
+
+### Potentials
+
+- **Roof solar.** Town: the heat plan (p. 61 f.) takes 50 % of the ground area of every building over 50 m², 0.22 kWp/m² and 1,000 kWh/kWp, a method from the KEA-BW guide: 153,600 MWh, of which 60 % are called feasible by 2045.
+  The climate concept (p. 7) says 100,700 MWh. Own calculation: the same rule on OpenStreetMap outlines (via Overture Maps) gives about 166,000 MWh. A calculation with slope, direction and shade is planned here.
+- **Wind.** Town: the heat plan (p. 67) assumes 6 turbines of 4 MW with 1,800 full-load hours, between Westerhausen and Warnstedt and between Allrode and Friedrichsbrunn: 43,200 MWh.
+  It says that regional planning is still to be considered (p. 80). The second draft of the regional wind plan was on public display from 23 March to 26 May 2026.
+- **Open-land solar.** Town: 148,500 MWh on areas the town chose, at 750 kWp per hectare (p. 62 f.).
+- **Solar park Westerhausen.** Own check: absent in the satellite image of 8 September 2023, present on 28 August 2024. The register gives 25 July 2024 as its start.
 
 ## Tools
 
