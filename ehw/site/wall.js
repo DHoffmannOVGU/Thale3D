@@ -11,17 +11,19 @@ import { small } from './phone.js';
 export { WALL };
 export const NEAR = 2600; // metres from the middle of the wall at which the rocks load
 const HALF = (WALL.n - 1) * WALL.s / 2;
-export const inWall = (x, z) => Math.abs(x - WALL.cx) < HALF && Math.abs(z - WALL.cz) < HALF;
 const bytes = async s => { const b = Uint8Array.from(atob(s), c => c.charCodeAt(0)); return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); };
 const holes = new Uint8Array(await bytes(WALL.hole));
 WALL.gap = (i, j) => { const k = j * WALL.m + i; return holes[k >> 3] >> (7 - (k & 7)) & 1; }; // cells the rock meshes fill
 
-export const box = { x0: WALL.cx - HALF, x1: WALL.cx + HALF, z0: WALL.cz - HALF, z1: WALL.cz + HALF };
+const box = { x0: WALL.cx - HALF, x1: WALL.cx + HALF, z0: WALL.cz - HALF, z1: WALL.cz + HALF };
+export const RIVER = { x0: box.x0, x1: 3200, z0: 80, z1: box.z1 }; // this corner of the square is left to the measured bed of the Bode (bed.js)
+export const HOLES = [{ ...box, z1: RIVER.z0 }, { ...box, x0: RIVER.x1, z0: RIVER.z0 }]; // what the square takes from the other levels
+export const inWall = (x, z) => HOLES.some(b => x > b.x0 && x < b.x1 && z > b.z0 && z <= b.z1);
 
-// Bends the rim of the square onto the land around it, over the last eight cells
+// Bends the rim onto the land around it, over the last eight cells
 export function fit(l, outside) {
   const n = l.n; l.own ||= l.H.slice();
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const e = Math.min(i, j, n - 1 - i, n - 1 - j) / 8, p = j * n + i; if (e < 1) l.H[p] = l.own[p] * e + outside(l.x0 + i * l.s, l.z0 + j * l.s) * (1 - e); }
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const e = Math.max(0, Math.min(i, j, n - 1 - i, n - 1 - j, Math.max(l.x0 + i * l.s - RIVER.x1, RIVER.z0 - l.z0 - j * l.s) / l.s)) / 8, p = j * n + i; if (e < 1) l.H[p] = l.own[p] * e + outside(l.x0 + i * l.s, l.z0 + j * l.s) * (1 - e); }
 }
 
 const N = 256; let grain = null;
@@ -91,9 +93,9 @@ export function wall(field, ground, cover) {
     fine.add(forest(list, (x, z) => ground(x, z) - .1, { size: 400 }));
     g.add(fine); coarse.visible = false; field.geometry.setIndex(cut); state = 2;
   }
-  const n = WALL.n, cut = []; for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const p = j * n + i; if (!WALL.gap(i, j)) cut.push(p, p + n, p + 1, p + 1, p + n, p + n + 1); }
+  const n = WALL.n, cut = []; for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const p = j * n + i; if (!WALL.gap(i, j) && inWall(box.x0 + (i + .5) * WALL.s, box.z0 + (j + .5) * WALL.s)) cut.push(p, p + n, p + 1, p + 1, p + n, p + n + 1); }
   // Trees further off the rocks stand where woods are mapped; their places, kinds and heights are assumed
-  const wood = []; let r = 77; const rn = () => (r = r * 16807 % 2147483647) / 2147483647; for (let x = box.x0 + 6; x < box.x1; x += 17) for (let z = box.z0 + 6; z < box.z1; z += 17) { const X = x + rn() * 11, Z = z + rn() * 11, q = rn(), s = .7 + rn() * .5; if (cover(X, Z) === 1 && !measured(X, Z)) wood.push([X, Z, 17 * s, q < .55 ? 'oak' : q < .85 ? 'beech' : 'birch', 13 * s]); }
+  const wood = []; let r = 77; const rn = () => (r = r * 16807 % 2147483647) / 2147483647; for (let x = box.x0 + 6; x < box.x1; x += 17) for (let z = box.z0 + 6; z < box.z1; z += 17) { const X = x + rn() * 11, Z = z + rn() * 11, q = rn(), s = .7 + rn() * .5; if (inWall(X, Z) && cover(X, Z) === 1 && !measured(X, Z)) wood.push([X, Z, 17 * s, q < .55 ? 'oak' : q < .85 ? 'beech' : 'birch', 13 * s]); }
   g.add(forest(wood, ground));
   g.rim = l => { const p = field.geometry.attributes.position; for (let i = 0; i < l.H.length; i++) p.setY(i, l.H[i]); p.needsUpdate = true; };
   g.step = cam => { if (!state && Math.hypot(cam.position.x - WALL.cx - 200, cam.position.z - WALL.cz - 200) < NEAR) { state = 1; load().then(() => { g.fresh = true; }, () => { state = 0; }); } if (g.fresh) { g.fresh = false; return true; } return false; };
