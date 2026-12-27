@@ -18,6 +18,8 @@ const DEF = [
     slide: { k: [0, 1].map(() => String(VILLAGES.length)), kl: ['villages belong to the town of Thale', 'Dörfer gehören zur Stadt Thale'], view: [[.5, .62, -.6], 11500], tall: [[.85, .8, -.42], 9700], wide: 1500 } },
   { id: 'visitors', n: ['Stay & eat', 'Übernachten & Essen'], list: ['visit'], top: ['visit'],
     slide: { at: [500, 150], g: 'visit', k: ['241', '241'], kl: ['places to stay and eat', 'Unterkünfte und Lokale'], view: [[.62, .7, .72], 1900], wide: 1500 } },
+  { id: 'hiking', n: ['Trails', 'Wandern'], list: ['trails'], top: ['trails'],
+    slide: { at: [-2300, 900], g: 'trails', k: ['243 km', '243 km'], kl: ['of marked hiking paths in the town', 'markierte Wanderwege im Stadtgebiet'], view: [[-.16, .8, .62], 6900], tall: [[-.16, .8, .62], 5200], wide: 1500 } }, // k: NET in trails-data.js
   { id: 'energy', n: ['Energy', 'Energie'], list: ['energy'], top: ['energy'],
     slide: { at: [430, -330], g: 'sun', k: ['94 GWh', '94 GWh'], kl: ['a year possible from roofs (estimate)', 'im Jahr von Dächern möglich (Schätzung)'], view: [[-.35, .7, .8], 950], wide: 1000 } },
   { id: 'nature', n: ['Nature', 'Natur'], p: ['A deep granite gorge and Germany’s Natural Wonder of 2026 lie right outside the town.', 'Eine tiefe Granitschlucht und Deutschlands Naturwunder 2026 liegen direkt vor der Stadt.'], at: [1300, 700], view: [[.55, .45, -.75], 5200], tall: [[.92, .5, -.34], 7000], 
