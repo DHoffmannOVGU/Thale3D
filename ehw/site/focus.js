@@ -31,7 +31,7 @@ export const FOCUS = [
   { id: 'ehw', at: [90, -140], up: 60, n: ['Ironworks', 'Eisenhüttenwerk'], sub: ['1686 to today', '1686 bis heute'],
     load: () => import('./app.js'), routes: /^(ehw|harz|y\d{4}|step-\d|tour-\d+|photo-\d{4})$/, title: 'Eisenhüttenwerk Thale' },
   { id: 'rain', at: toWorld(11.0337, 51.7425), up: 55, n: ['Heavy rain', 'Starkregen'], sub: ['How Thale can protect itself', 'So kann Thale sich schützen'],
-    load: () => import('./rain/view.js'), routes: /^rain$/, title: ['Heavy rain in Thale', 'Starkregen in Thale'] },
+    load: () => import('./rain/view.js'), routes: /^rain(-how(-\d)?)?$/, title: ['Heavy rain in Thale', 'Starkregen in Thale'] },
   { id: 'forest', at: toWorld(11.0118, 51.7262), up: 45, n: ['Forest change', 'Waldwandel'], sub: ['Tree by tree', 'Baum für Baum'],
     load: () => import('./forest.js'), routes: /^forest(-\d{4}|-growth|-how(-\d)?)?$/, title: 'Thale in 3D' },
   { id: 'bodetal', at: toWorld(11.0212, 51.7347), up: 40, view: [[.72, .52, -.5], 1250], n: ['Bode gorge', 'Bodetal'], sub: ['Granite ravine', 'Schlucht im Granit'], k: ['about 280 m deep', 'rund 280 m tief'],

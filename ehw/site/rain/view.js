@@ -10,6 +10,7 @@ import { folding, folded, side } from '../phone.js';
 import { CORNERS, NX, NZ, SX, SZ, HEIGHTS, HOUSES } from './base.js';
 import { STEP, TIMES, RAIN, FLOW, ROADS } from './cases.js';
 import { BASINS, GREEN } from './measures.js';
+import * as tale from './how.js';
 
 Object.assign(SRC, {
   kostra: ['Deutscher Wetterdienst: KOSTRA-DWD-2020, grid cell 123158', 'https://opendata.dwd.de/climate_environment/CDC/help/landing_pages/doi_landingpage_KOSTRA_DWD_2020-en.html'],
@@ -201,12 +202,25 @@ function go(n, story) {
   if (n === 1) { show(0, 1800); if (story) queue = [[5, () => look('roofs', 2200)], [5, () => go(2, true)]]; }
   else { look(n === 2 ? 'lower' : 'town', 1800); if (n === 2) queue = still ? [] : [[2.2, () => { fade = 1; }]]; if (n === 2 && still) { blend = 1; set(t); } }
 }
+// "How we know this", how.js: the same landscape, one picture for each step. how: its step, -1: the three steps are shown
+let how = -1;
+function tell(i, ms = 1800, quiet) {
+  const was = how; how = i < 0 ? -1 : Math.min(i, tale.LAST); try { history.replaceState(null, '', '#rain' + (how < 0 ? '' : '-how' + (how ? '-' + (how + 1) : ''))); } catch {}
+  if (made) { const e = tale.edge(); if (!e.parent) scene.add(e); e.visible = how === 0; }
+  queue = []; playing = false; fade = 0;
+  if (how < 0) { go(2); box.querySelector('[data-h]')?.focus({ preventScroll: true }); return; }
+  const k = tale.what(how); step = k === 'measures' ? 1 : k === 'count' ? 2 : 0; top = k === 'count' || k === 'sure'; plan = k === 'count'; blend = 0; fetchAll(); draw(); box.scrollTop = 0;
+  set({ ground: 0, rain: 18, soak: 25, flow: 5 }[k] ?? END);
+  if (k === 'ground') { const [x, z] = toWorld(11.004, 51.733); goto(x, 60, z, [-.1, .9, .4], 15000, ms); } else if (k === 'measures') show(0, ms); else look(top || k === 'flow' ? 'lower' : 'town', ms);
+  if (k === 'flow') playing = !still; if (k === 'flow' && still) set(60); if (k === 'count') { if (still) { blend = 1; set(t); } else queue = [[2.5, () => { fade = 1; }]]; }
+  state(); if (!quiet) (box.querySelector(`.hnav [data-go=${how >= was ? 'next' : 'back'}]:not(:disabled)`) || box.querySelector('.hnav button:not(:disabled)')).focus({ preventScroll: true });
+}
 let fade = 0; // direction in which the highest level changes: 1 towards the measures, -1 back
 function draw() {
-  if (!box) { box = document.createElement('section'); box.id = 'rainbox'; box.tabIndex = -1; $('stage').append(box); folding(['rainbox'], size); const css = document.createElement('style'); css.textContent = CSS; document.head.append(css);
+  if (!box) { box = document.createElement('section'); box.id = 'rainbox'; box.tabIndex = -1; $('stage').append(box); folding(['rainbox'], size); const css = document.createElement('style'); css.textContent = CSS + tale.CSS; document.head.append(css);
     for (let i = 0; i <= ROOFS; i++) { const e = document.createElement('div'); e.className = 'rtag'; $('stage').append(e); tags.push(e); }
     box.onclick = e => { const b = e.target.closest('button'); if (!b || b.className === 'folder') return; queue = [];
-      if (b.dataset.n) { if (+b.dataset.n === 0) t = 0; go(+b.dataset.n); if (+b.dataset.n === 0 && b.id === 'ragain') { playing = true; state(); } } else if (b.dataset.v) look(b.dataset.v); else if (b.dataset.s) show(+b.dataset.s);
+      if (b.dataset.h) tell(+b.dataset.h); else if (b.dataset.n) { if (+b.dataset.n === 0) t = 0; go(+b.dataset.n); if (+b.dataset.n === 0 && b.id === 'ragain') { playing = true; state(); } } else if (b.dataset.v) look(b.dataset.v); else if (b.dataset.s) show(+b.dataset.s);
       else if (b.dataset.p) { plan = !!+b.dataset.p; playing = false; if (top) { if (still) blend = +plan; else fade = plan ? 1 : -1; } set(t); state(); }
       else if (b.id === 'rplay') { if (failed) { fetchAll(); state(); return; } playing = !playing; if (playing) { if (t >= END || top) t = 0; top = false; } set(t); state(); }
       else if (b.id === 'rmax') { top = !top; playing = false; blend = +plan; set(t); state(); } };
@@ -214,20 +228,20 @@ function draw() {
   const l = W.lang, helpOpen = box.querySelector('.rhelp')?.open, flood = mode === 'flood', bars = flood ? FLOW : RAIN, big = Math.max(...bars), links = p => p.replace(/\$(\w+)"/g, (_, k) => `${SRC[k][1]}" target="_blank" rel="noopener"`);
   const time = `<div class="rtime"><div class="rbars" aria-hidden="true">${Array.from({ length: END / STEP }, (_, i) => `<i style="height:${Math.round((bars[i] || 0) / big * 100)}%"></i>`).join('')}</div><input id="rt" type="range" min="0" max="${END}" step="1" aria-label="${L('time')}"></div><div class="rrow"><button id="rplay"></button>${step ? '' : `<button id="rmax" class="ralt">${L('max')}</button>`}<p id="rnow"></p></div>`;
   const key = `<div class="rkey" role="img" aria-label="${L('depth')}: ${BAND[l].join(', ')}">${COL.map((x, i) => `<span><i style="background:${x[1]}"></i>${BAND[l][i]}</span>`).join('')}</div>`;
-  const looks = q => `<div class="rrow rlook"><span>${L('look')}</span>${q.map(([k, v, n]) => `<button class="ralt" data-${k}="${v}">${n}</button>`).join('')}</div>`, next = `<button id="rnext" data-n="${step + 1}">${L('next')(L('steps')[step + 1])}</button>`;
+  const looks = q => `<div class="rrow rlook"><span>${L('look')}</span>${q.map(([k, v, n]) => `<button class="ralt" data-${k}="${v}">${n}</button>`).join('')}</div>`, how1 = `<button class="ralt rhow" data-h="0">${tale.link()}</button>`, next = `<button id="rnext" data-n="${step + 1}">${L('next')(L('steps')[step + 1])}</button>`;
   const steps = `<div class="rsteps" role="group" aria-label="${L('stepsA')}">${L('steps').map((n, i) => `<button data-n="${i}" aria-pressed="${i === step}"><small>${i + 1}</small>${n}</button>`).join('')}</div>`, bar = (k, c, of = 'today') => `<div class="rbar"><span>${L(c === 'a' ? 'now' : 'then')}</span><i class="${c}" style="width:${Math.max(2, ROADS[k] / ROADS[of] * 36)}%"></i><b>${KM[k][l]} km</b></div>`;
-  box.dataset.step = flood ? 'f' : step;
+  box.dataset.step = flood ? 'f' : step; box.classList.toggle('tale', how >= 0); if (how >= 0) { box.innerHTML = tale.html(how); tags.forEach((e, i) => { e.textContent = L('tags')[i]; }); size(); return; }
   box.innerHTML = `<h2>${T.h[mode][l]}</h2><p class="rwarn">${L('warn')}</p>` + (flood ? time + key + `<p class="rtext">${FLOODTEXT[l]}</p><p class="rtext">${FLOODEND[l]}</p>` + looks([['v', 'inn', 'Königsruhe'], ['v', 'town', ['The town', 'Die Stadt'][l]]])
-    : steps + [() => time + key + `<p class="rtext">${RAINTEXT[l]}</p>` + next,
-      () => `<ul class="rlist">${HELPS.map(h => `<li><b>${h.n[l]}</b><p>${h.t[l]}</p>${h.look.length ? `<div class="rrow">${h.look.map(i => `<button class="ralt" data-s="${i}">${i === ROOFS ? L('see') : [...[1, 2, 3].map(n => 'Silberbach ' + n), 'Steinbach', ['East', 'Osten'][l]][i]}</button>`).join('')}</div>` : ''}</li>`).join('')}</ul>` + next,
-      () => `<div class="rrow rboth" role="group" aria-label="${L('both')}"><button class="ralt" data-p="0">${L('now')}</button><button class="ralt" data-p="1">${L('then')}</button></div><div class="rbarbox"><p>${L('streets')}</p>${bar('today', 'a')}${bar('measures', 'b')}<p>${L('deep')}</p>${bar('todayDeep', 'a', 'todayDeep')}${bar('measuresDeep', 'b', 'todayDeep')}</div><p class="rtext">${ENDTEXT[l]}</p>` + time + key + `<details class="rhelp"${helpOpen ? ' open' : ''}><summary>${MORE.h[l]}</summary>${MORE.p.map(p => `<p>${links(p[l])}</p>`).join('')}</details><button id="ragain" class="ralt" data-n="0">${L('again')}</button>`][step]());
+    : steps + [() => time + key + `<p class="rtext">${RAINTEXT[l]}</p>` + next + how1,
+      () => `<ul class="rlist">${HELPS.map(h => `<li><b>${h.n[l]}</b><p>${h.t[l]}</p>${h.look.length ? `<div class="rrow">${h.look.map(i => `<button class="ralt" data-s="${i}">${i === ROOFS ? L('see') : [...[1, 2, 3].map(n => 'Silberbach ' + n), 'Steinbach', ['East', 'Osten'][l]][i]}</button>`).join('')}</div>` : ''}</li>`).join('')}</ul>` + next + how1,
+      () => `<div class="rrow rboth" role="group" aria-label="${L('both')}"><button class="ralt" data-p="0">${L('now')}</button><button class="ralt" data-p="1">${L('then')}</button></div><div class="rbarbox"><p>${L('streets')}</p>${bar('today', 'a')}${bar('measures', 'b')}<p>${L('deep')}</p>${bar('todayDeep', 'a', 'todayDeep')}${bar('measuresDeep', 'b', 'todayDeep')}</div><p class="rtext">${ENDTEXT[l]}</p>` + time + key + `<details class="rhelp"${helpOpen ? ' open' : ''}><summary>${MORE.h[l]}</summary>${MORE.p.map(p => `<p>${links(p[l])}</p>`).join('')}</details>${how1}<button id="ragain" class="ralt" data-n="0">${L('again')}</button>`][step]());
   tags.forEach((e, i) => { e.textContent = L('tags')[i]; }); state(); size();
 }
 const CSS = `.rain :is(#home,#pins,#panel,#labels,#eras,#key,#cert,#lab,#harz,#tWorks,#tTour,#tProd,#tPhoto){display:none!important}:root:not(.rain) #rainbox{display:none}
 #rainbox{position:absolute;left:16px;top:16px;width:340px;max-height:calc(100% - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:12px;padding:16px 18px;font-size:15px;line-height:1.4}
 #rainbox h2{font:600 30px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:0 0 6px}#rainbox p{margin:0 0 10px}#rainbox .rwarn{font-size:14px;font-weight:600;border-left:4px solid var(--brand);padding-left:10px}
 .rsteps{display:grid;grid-template-columns:repeat(3,auto);gap:4px;margin-bottom:12px}#rainbox .rsteps button{display:flex;gap:6px;align-items:center;justify-content:center;padding:6px 8px;font-size:16px}.rsteps small{font-size:14px;font-weight:600}
-.rlist{list-style:none;margin:0;padding:0}.rlist li{border-top:1px solid var(--line);padding:8px 0 2px}.rlist b{font-size:16px}#rainbox .rlist p{margin:2px 0 8px}.rlist .rrow button{padding:0 12px}#rnext,#ragain{width:100%;margin-top:6px}
+.rlist{list-style:none;margin:0;padding:0}.rlist li{border-top:1px solid var(--line);padding:8px 0 2px}.rlist b{font-size:16px}#rainbox .rlist p{margin:2px 0 8px}.rlist .rrow button{padding:0 12px}#rnext,#ragain,.rhow{width:100%;margin-top:6px}
 .rboth button{flex:1}.rbarbox{margin-bottom:12px}#rainbox .rbarbox p{margin:0 0 6px;font-weight:600}.rbar{display:flex;align-items:center;gap:8px;margin:4px 0}.rbar span{flex:0 0 112px;font-size:14px;line-height:1.15}.rbar b{white-space:nowrap}.rbar i{height:18px;border-radius:3px;background:#2473cf}.rbar i.b{background:#5fa03a}
 .rtag{position:absolute;left:0;top:0;padding:4px 10px;border-radius:8px;background:var(--brand);color:var(--on-brand);text-shadow:var(--edge);font-weight:700;font-size:16px;white-space:nowrap;pointer-events:none;border:2px solid var(--strong);visibility:hidden}
 #rainbox :is(.rsteps button,.ralt){background:var(--card);color:var(--ink);text-shadow:none;box-shadow:inset 0 0 0 1px var(--line)}#rainbox .ralt{font-weight:600;font-size:16px}#rainbox :is(.rsteps button,.ralt)[aria-pressed=true]{background:var(--brand);color:var(--on-brand);font-weight:700;text-shadow:var(--edge);box-shadow:none}
@@ -237,7 +251,7 @@ const CSS = `.rain :is(#home,#pins,#panel,#labels,#eras,#key,#cert,#lab,#harz,#t
 /* Phones: the same conditions as in phone.css. Folded, the warning, the time and the depths stay */
 @media (max-width:760px),(max-height:500px) and (orientation:landscape){
 #rainbox{padding:10px 14px}#rainbox h2{font-size:23px;margin-bottom:4px}#rainbox p{margin-bottom:8px}#rainbox .rwarn{font-size:13px;line-height:1.3}.rbars{height:22px}#rainbox #rnow{flex:1 1 120px;font-size:14px;line-height:1.3;min-height:36px}.rrow{margin-bottom:8px}#rainbox .rrow button{min-height:40px;padding:0 10px;font-size:16px}#rplay{min-width:0}.rkey{gap:2px 8px;font-size:12px;margin-bottom:8px}.rkey span{gap:3px}.rkey i{width:11px;height:11px}.rsteps{margin-bottom:8px}.rtag{font-size:14px;padding:2px 8px}
-#rainbox .folder{display:grid;place-items:center;float:right;width:44px;height:40px;min-height:0;margin:-8px -12px -14px 4px;padding:0;background:none;color:var(--ink);text-shadow:none}.fold #rainbox>:is(h2,.rtext,.rlook,.rhelp,.rlist,#ragain,.rbarbox){display:none}.fold #rainbox .rkey{margin:0}}
+#rainbox .folder{display:grid;place-items:center;float:right;width:44px;height:40px;min-height:0;margin:-8px -12px -14px 4px;padding:0;background:none;color:var(--ink);text-shadow:none}.fold #rainbox>:is(h2,.rtext,.rlook,.rhelp,.rlist,#ragain,.rhow,.rbarbox){display:none}.fold #rainbox .rkey{margin:0}}
 @media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:501px){#rainbox{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:50%}}
 @media (max-height:500px) and (orientation:landscape){#rainbox .rsteps button{font-size:14px;padding:4px;gap:4px}#rainbox{left:8px;top:8px;width:min(310px,42%);max-height:calc(100% - 16px)}}`;
 
@@ -245,12 +259,13 @@ const V3 = new THREE.Vector3(), roofAt = () => { const [u, v] = VIEWS.roofs, [x,
 export default {
   live: true,
   show(h, ms) {
-    const m = h === 'flood-1925' ? 'flood' : 'rain'; if (m !== mode || !open) { if (m !== mode) drop(); mode = m; step = 0; plan = top = playing = false; blend = fade = 0; queue = []; t = m === 'flood' ? 60 : CALM; } open = true;
+    const m = h === 'flood-1925' ? 'flood' : 'rain'; if (m !== mode || !open) { if (m !== mode) drop(); mode = m; step = 0; plan = top = playing = false; blend = fade = 0; queue = []; how = -1; t = m === 'flood' ? 60 : CALM; } open = true;
+    const told = /^rain-how(?:-(\d))?$/.exec(h), n = told ? (+told[1] || 1) - 1 : -1; if (!told && how >= 0) { step = 0; top = plan = false; blend = fade = 0; queue = []; t = CALM; } how = n;
     const spot = m === 'flood' ? 'inn' : 'town', first = !made; root.classList.add('rain'); outside(); land.year(2026, true, true); draw();
-    (building ||= build()).then(() => { if (!open) return; group.visible = true; hole(true); this.theme(W.night); look(mode === 'flood' ? 'inn' : 'town', first ? 0 : ms); fetchAll(); set(t); state(); }).catch(e => { console.error(e); failed = true; state(); });
+    (building ||= build()).then(() => { if (!open) return; group.visible = true; hole(true); this.theme(W.night); look(mode === 'flood' ? 'inn' : 'town', first ? 0 : ms); fetchAll(); set(t); state(); if (told) tell(n, first ? 0 : ms, true); else tale.edge().visible = false; }).catch(e => { console.error(e); failed = true; state(); });
     const [x, z] = at(.5, .5); light(x, z, 2000); look(spot, ms);
   },
-  hide() { open = false; playing = false; queue = []; root.classList.remove('rain'); tags.forEach(e => { e.style.visibility = 'hidden'; }); if (made) { group.visible = false; hole(false); } drop(); },
+  hide() { open = false; playing = false; queue = []; root.classList.remove('rain'); if (made) tale.edge().visible = false; tags.forEach(e => { e.style.visibility = 'hidden'; }); if (made) { group.visible = false; hole(false); } drop(); },
   text: draw,
   theme(night) {
     if (!made) return; const d = night ? .42 : 1; mat.color.setScalar(d); mat.toneMapped = false;
@@ -260,7 +275,7 @@ export default {
   frame(clock, dt) {
     follow(0); if (!made) return; if (++seen % 90 === 0) hole(true); // also what has been loaded meanwhile
     wmat.uniforms.clock.value = drops.material.uniforms.clock.value = clock; drops.material.uniforms.asp.value = cam.aspect;
-    if (playing && ready()) { set(t + dt * (mode === 'flood' ? 8 : 12)); if (t >= END) { playing = false; if (mode === 'rain') { top = true; if (step) blend = +plan; else queue = [[2.5, () => go(1, true)]]; set(t); } state(); } if (++tick % 4 === 0) clockText(); }
+    if (playing && ready()) { set(t + dt * (mode === 'flood' ? 8 : 12)); if (t >= END) { playing = false; if (how >= 0) set(END); else if (mode === 'rain') { top = true; if (step) blend = +plan; else queue = [[2.5, () => go(1, true)]]; set(t); } state(); } if (++tick % 4 === 0) clockText(); }
     if (fade && top) { blend = Math.max(0, Math.min(1, blend + fade * dt / 2.5)); if (blend === 0 || blend === 1) fade = 0; set(t); }
     if (queue.length && (step !== 2 || ready('m') && ready('c')) && (queue[0][0] -= dt) <= 0) queue.shift()[1]();
     drops.material.uniforms.o.value = top || step === 1 || !ready() ? 0 : Math.min(.75, rate() ? .18 + rate() * .035 : 0);
@@ -270,6 +285,6 @@ export default {
   },
   size(w, h) { if (!box) return; const p = box.getBoundingClientRect(), s = $('stage').getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
   about: () => { const l = W.lang, flood = mode === 'flood', p = flood ? [ABOUT.p[0], ...ABOUTFLOOD, ABOUT.p[1]] : ABOUT.p; return `<h2>${ABOUT.h[l]}</h2>${p.map(p => `<p>${p[l].replace(/\$(\w+)"/g, (_, k) => `${SRC[k][1]}" target="_blank" rel="noopener"`)}</p>`).join('')}<ul>${(flood ? ['mapterhorn', 'osm', 'cover', 'jungfern', 'bodetal'] : ['bkg', 'mapterhorn', 'osm', 'kostra', 'cover', 'roof', 'tr55', 'iksk', 'uba', 'bmu', 'saw22', 'vs22']).map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`; },
-  test: { set, go, look, show, ready, get ok() { return ready(); }, blend(v) { blend = v; top = true; plan = v > .5; fade = 0; queue = []; set(t); state(); }, play() { playing = true; t = 0; top = false; state(); }, get at() { return { step, t, top, blend, playing, q: queue.length }; } } // for the browser check
+  test: { set, tell, go, look, show, ready, get ok() { return ready(); }, blend(v) { blend = v; top = true; plan = v > .5; fade = 0; queue = []; set(t); state(); }, play() { playing = true; t = 0; top = false; state(); }, get at() { return { step, t, top, blend, playing, q: queue.length }; } } // for the browser check
 };
-if (still) setInterval(() => { if (open && playing && ready()) { set(t + STEP); if (t >= END) { playing = false; if (mode === 'rain' && !step) go(1); } state(); } }, 500); // reduced motion: step from picture to picture
+if (still) setInterval(() => { if (open && playing && ready()) { set(t + STEP); if (t >= END) { playing = false; if (mode === 'rain' && !step && how < 0) go(1); } state(); } }, 500); // reduced motion: step from picture to picture

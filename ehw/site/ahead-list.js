@@ -9,6 +9,6 @@ export default {
   'legends.js': ["legends.js","legends.css","legends-scenes.js","legends-cast.js","animals-shape.js","animals-kinds.js"],
   'myths.js': ["myths.js","myths.css"],
   'plants.js': ["plants.js","plants.css","plants-wild.js","plants-kinds.js"],
-  'rain/view.js': ["rain/view.js","rain/base.js","rain/cases.js","rain/measures.js"],
+  'rain/view.js': ["rain/view.js","rain/base.js","rain/cases.js","rain/measures.js","rain/how.js"],
   'trails.js': ["trails.js","trails.css","trails-data.js","trails-own.js","trails-line.js"]
 };

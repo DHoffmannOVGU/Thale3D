@@ -4,4 +4,4 @@ export const STEP = 5, TIMES = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60
 export const RAIN = [2.9, 4.8, 6.5, 18.7, 2.4, 2.1, 1.6, 1.4, 1.3, 1.2, 1.1, 1.1], FLOW = [...Array.from({ length: 25 }, (_, i) => Math.round(5 + 345 * i / 24)), ...Array(12).fill(350)];
 // Results, from rain/stats.py: kilometres of the 46 km of streets in town with this much water or more, at the highest level
 // (deep = 30 cm, the others 10 cm). soaked: the same rain on ground that takes in nothing
-export const ROADS = { today: 3.9, todayDeep: .8, measures: 2.4, measuresDeep: .2, basins: 3, soaked: 23.4 };
+export const ROADS = { today: 3.9, todayDeep: .8, measures: 2.4, measuresDeep: .2, basins: 3, basinsDeep: .3, soaked: 23.4 };
