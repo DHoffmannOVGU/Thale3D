@@ -6,7 +6,7 @@ The page has two grounds here. Until 2018 the yard is level, as the works of the
 2. `python parking.py PHOTOS` writes `ehw/site/yard-parking.js`: painted lines, bays and parked cars. It also writes `/tmp/parking.jpg`, the lines and cars drawn over the photo. Look at it after each run.
 3. Streets: `python ../street-bake/bake.py DATA yard`.
 
-`DATA` holds `surface/` (DGM1 and DOM1 of 2024 as `dgm1_32_E_N_2_st_2024.tif`), `ov/building.geojson` (see `../terrain-bake/ov.py`) and `line.npz`, the river's course from `../river-bake/`. `PHOTOS` holds the aerial images (DOP20) of 29 May 2026. Run `bake.py` again when `terrain-data.js` or `bode-data.js` change, since the edges are fitted to them.
+`DATA` holds `surface/` (DGM1 and DOM1 of 2024 as `dgm1_32_E_N_2_st_2024.tif`) and `ov/building.geojson` (see `../terrain-bake/ov.py`). The courses of the Bode and its side arm come from `bode-data.js`. `PHOTOS` holds the aerial images (DOP20) of 29 May 2026. Run `bake.py` again when `terrain-data.js` or `bode-data.js` change, since the edges are fitted to them.
 
 Needs numpy, scipy, shapely, pyproj, rasterio, Pillow, opencv.
 
