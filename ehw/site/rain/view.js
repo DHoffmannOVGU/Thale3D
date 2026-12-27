@@ -150,7 +150,7 @@ const CSS = `.rain :is(#home,#pins,#panel,#labels,#eras,#key,#cert,#lab,#harz,#t
 @media (max-width:760px),(max-height:500px) and (orientation:landscape){
 #rainbox{padding:10px 14px}#rainbox h2{font-size:23px;margin-bottom:4px}#rainbox p{margin-bottom:8px}#rainbox .rwarn{font-size:13px;line-height:1.3}.rbars{height:22px}#rainbox #rnow{flex:1 1 120px;font-size:14px;line-height:1.3;min-height:36px}.rrow{margin-bottom:8px}#rainbox .rrow button{min-height:40px;padding:0 10px;font-size:16px}#rplay{min-width:0}.rkey{gap:2px 8px;font-size:12px;margin-bottom:8px}.rkey span{gap:3px}.rkey i{width:11px;height:11px}.rcase{margin-bottom:8px}
 #rainbox .folder{display:grid;place-items:center;float:right;width:44px;height:40px;min-height:0;margin:-8px -12px -14px 4px;padding:0;background:none;color:var(--ink);text-shadow:none}.fold #rainbox>:is(h2,.rcase,.rtext,.rlook){display:none}.fold #rainbox .rkey{margin:0}}
-@media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:501px){#rainbox{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:50%}.rcase{grid-template-columns:repeat(3,1fr)}.rcase button{padding:5px 8px;justify-content:flex-start}.rcase b{font-size:14px;line-height:1.2}.rcase small{font-size:12px;line-height:1.2}}
+@media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:501px){#rainbox{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:50%}.rcase{grid-template-columns:1fr 1fr}.rcase button{padding:4px 8px;min-height:44px}#rainbox .rcase b{font-size:14px;line-height:1.2}.rcase small{display:none}}
 @media (max-height:500px) and (orientation:landscape){#rainbox{left:8px;top:8px;width:min(310px,42%);max-height:calc(100% - 16px)}}`;
 
 export default {
