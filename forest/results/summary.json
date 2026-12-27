@@ -1,0 +1,16 @@
+{
+ "rows": 71134,
+ "kind_status_interval": {
+  "broadleaf|standing|": 40236,
+  "conifer|standing|": 5099,
+  "unknown|unclear|": 196,
+  "conifer|dead standing|": 157,
+  "conifer|unclear|": 3793,
+  "conifer|gone|2014-2016": 230,
+  "conifer|gone|2016-2018": 486,
+  "conifer|gone|2018-2024": 20937
+ },
+ "cleared_ha": 44.5,
+ "of_this_1_to_5m_high_ha": 17.3,
+ "below_1m_ha": 26.7
+}

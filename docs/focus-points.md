@@ -18,7 +18,7 @@ The page opens on one live 3D world. The camera travels through it from one main
 | `sights-plan.js` | Where these buildings stand: `taken(x, z)` for plain houses, `clear(x, z)` for trees, `levelled(x, z, h)` for the land under the theatre |
 | `sights-places.js` | These buildings as places on the map |
 | `focus.js` | The list of focus points |
-| `thale.js` | The general view, and the panel for places in the landscape |
+| `forest.js` | Forest change tree by tree; its data comes from `forest/`, see the README there |
 | `menu.js`, `menu.css` | The header: items side by side on wide screens, a drop-down on phones and tablets. A new subject needs no change here |
 | `start.js`, `start.css` | The start page: the camera's journey, the names and cards over the world, and the subjects in the header |
 | `overlays.js` | Key graphics drawn into the landscape, such as the section across the gorge |
@@ -29,6 +29,8 @@ The page opens on one live 3D world. The camera travels through it from one main
 | `station.js` | The main station by year: building, platforms, signal box, turntable, today's young wood |
 | `railway.js` | The eight stops of the railway tour, with sources and a line on what is assumed |
 | `lift-tour.js` | The same for the history of the cable car and the chair lift (`#seilbahn-1` to `#seilbahn-8`) |
+| `theatre-tour.js`, `theatre-past.js` | The same for the Bergtheater (`#bergtheater-1` to `#bergtheater-7`), and the theatre in its earlier stages, fetched only for those years |
+| `rampart.js`, `rampart-data.js` | The Sachsenwall on the Hexentanzplatz; measured data for it and for the theatre baked by `ehw/tools/hexentanzplatz/bake.py` |
 
 ## Add a place in the landscape
 
@@ -61,7 +63,7 @@ The start has to be quick. `world.js` first builds the land, the river and the o
 
 ## Add a tour
 
-`app.js` shows three tours with the same panel: `tour.js`, `railway.js` and `lift-tour.js`. A stop names a year (`era`, or `y` for a year between the dates), a building (`b`) and a camera (`view`). `cue` lets the train arrive, wait, turn its engine or leave when the stop opens (see `train.js`), and `a` says what is assumed. `tall` is the camera for upright phones, `wide` the metres around the view that get shadows, and `prop` something that stands only at this stop, such as the building site of 1969. A further tour needs a list like `RAILWAY`, a line in `TRAILS` in `app.js`, its address in `route()`, and an entry in `focus.js`. If the place itself keeps its own address, as `#seilbahn` does, the tour goes on the list `TOURS` there, and the field `tour` puts a button on the panel of the place.
+`app.js` shows four tours with the same panel: `tour.js`, `railway.js`, `lift-tour.js` and `theatre-tour.js`. A stop names a year (`era`, or `y` for a year between the dates), a building (`b`) and a camera (`view`). `cue` lets the train arrive, wait, turn its engine or leave when the stop opens (see `train.js`), and `a` says what is assumed. `tall` is the camera for upright phones, `wide` the metres around the view that get shadows, and `prop` something that stands only at this stop, such as the building site of 1969. A further tour needs a list like `RAILWAY`, a line in `TRAILS` in `app.js`, its address in `route()`, and an entry in `focus.js`. If the place itself keeps its own address, as `#seilbahn` does, the tour goes on the list `TOURS` there, and the field `tour` puts a button on the panel of the place.
 
 ## Colours
 
