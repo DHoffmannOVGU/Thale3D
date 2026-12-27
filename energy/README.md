@@ -149,7 +149,7 @@ Within 200 m of a motorway a solar park needs no development plan (section 35 Ba
 Wind turbines may stand in landscape protection areas until the wind area targets are met, and in designated wind areas after that (section 26 BNatSchG). Wind speed, species protection, the regional plan and radar are not included yet.
 
 **Assumed:** 750 kWp a hectare and 1,000 kWh per kWp, as in the town's heat plan; slopes up to 15 degrees, no north slopes over 5 degrees for solar; 30 m from buildings, 20 m from water; patches of at least 2 ha (wind: 10 ha). For wind also 100 m from any building and 150 m from main roads and railways.
-The nature park, protected biotopes and soil quality are not included. Calculated by `tools/land.py`, result in `data/land.json`. The outlines of the protected areas are not in the repository, because their licence is stated in two ways.
+The nature park, protected biotopes and soil quality are not included. Calculated by `tools/land.py`, result in `data/land.json`; `tools/page.py land` writes the sums for the page. The outlines of the protected areas are not in the repository, because their licence is stated in two ways.
 
 ## Planned: finding places for wind turbines ourselves
 
