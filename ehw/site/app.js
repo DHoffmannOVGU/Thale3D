@@ -50,12 +50,13 @@ HOUSES.splice(0, HOUSES.length, ...HOUSES.filter(P => { const x = P.reduce((s, p
 const mid = HOUSES.map(P => [P.reduce((s, p) => s + p[0], 0) / P.length, P.reduce((s, p) => s + p[1], 0) / P.length]);
 const PLACES = B.filter(b => !b.park).map(b => [b.p[0], b.p[1], Math.max(b.wdh[0], b.wdh[1]) * .62]);
 const grove = (() => { const rn = rng(1930), l = []; for (let x = -75; x < 260; x += 10) for (let z = 88; z < 400; z += 10) { const X = x + rn() * 7, Z = z + rn() * 7, road = Math.abs(Z - (100 - (X + 40) * .06)) < 7; if (road || west(X, Z) || within(RIVER, X, Z) || within(RIVER, X - 9, Z) || Math.hypot((X + 2) / 50, (Z - 215) / 78) < 1 || Math.hypot(X - 41, Z - 298) < 30 || PLACES.some(p => Math.hypot(p[0] - X, p[1] - Z) < p[2]) || mid.some(p => Math.hypot(p[0] - X, p[1] - Z) < 14)) continue; l.push([X, Z, 9 + rn() * 5]); } return trees(l); })(); scene.add(grove);
+const large = HOUSES.filter(P => Math.max(...P.map(p => p[0])) - Math.min(...P.map(p => p[0])) > 22 || Math.max(...P.map(p => p[1])) - Math.min(...P.map(p => p[1])) > 22);
 let wild; // trees outside the works; those inside the park give way to the mapped ones
 { const rn = rng(77), n = 1700, keep = [], late = []; let i = 0, guard = 0;
   while (i < n && guard++ < 40000) {
     const w = rn() < .45, x = w ? -480 + rn() * 420 : -480 + rn() * 1700, z = w ? -500 + rn() * 1000 : -900 + rn() * 1500;
     if (west(x, z) || within(YARD, x, z) || within(RIVER, x, z) || within(RIVER, x + 7, z) || within(RIVER, x - 7, z) || Math.abs(z - 38) < 40 && x > 0 || B.some(b => !b.f && Math.hypot(b.p[0] - x, b.p[1] - z) < Math.max(b.wdh[0], b.wdh[1]) * .62) || mid.some(p => Math.abs(p[0] - x) < 13 && Math.abs(p[1] - z) < 13)) continue;
-    const v = rn(); if (!onStreet(x, z)) (within(PARK.lawn, x, z) ? late : keep).push([x, z, 7 + rn() * 9, v < .4 ? 'oak' : v < .7 ? 'beech' : v < .93 ? 'birch' : 'spruce']); i++;
+    const v = rn(); if (!onStreet(x, z) && !large.some(P => within(P, x, z))) (within(PARK.lawn, x, z) ? late : keep).push([x, z, 7 + rn() * 9, v < .4 ? 'oak' : v < .7 ? 'beech' : v < .93 ? 'birch' : 'spruce']); i++;
   } wild = new THREE.Group(); wild.add(forest(keep, ground), forest(late, ground)); scene.add(wild); }
 // the wooded slope west of the Bode, in every year; the houses there belong to today only
 const recent = town([...WESTSIDE, ...CENTRE], gm(0xe8dfcc), gm(0x9b5a45), ground); scene.add(recent);
@@ -68,11 +69,13 @@ const homes = bucket.map(l => { const g = town(l, mw, mr, ground); scene.add(g);
 // railways
 const main = RAILS.map((l, i) => [l.filter(p => p[0] < 1700), STILL.includes(i) ? 2026 : 2010]).filter(l => l[0].length > 1);
 const rails = [...main.map(([l, y]) => [1862, y, track(l)]), [1908, 1992, track([[-112,-60],[-92,-130],[-66,-198],[3,-279],[69,-395],[188,-540],[310,-675],[378,-785]])], [1874, 1992, track([[120,14],[20,22],[-28,8]])]];
+rails[main.length][2].traverse(o => { // north of the Bode the siding follows the lower ground
+  const a = o.isInstancedMesh ? o.instanceMatrix.array : o.geometry?.attributes.position.array, n = o.isInstancedMesh ? 16 : 3, k = n > 3 ? 12 : 0; if (a) for (let i = k; i < a.length; i += n) if (a[i] > 188) a[i + 1] += ground(a[i], a[i + 2]); });
 rails.forEach(r => scene.add(r[2]));
 
 // halls
 const halls = {}, pick = [];
-B.forEach(b => { const g = halls[b.id] = building(b); g.traverse(o => { if (o.isMesh) { o.userData.id = b.id; pick.push(o); } }); scene.add(g, g.userData.stacks); });
+B.forEach(b => { const g = halls[b.id] = building(b); g.traverse(o => { if (o.isMesh) { o.userData.id = b.id; pick.push(o); } }); scene.add(g, g.userData.stacks); g.userData.stacks.children.forEach(c => { c.position.y = ground(c.position.x, c.position.z); }); });
 land.solid.push(halls.zehn, halls.church, halls.chapel, halls.bodetal); land.leafy.push(halls.park.userData.trees);
 const { church: marks, tower: waterTower } = landmarks(); scene.add(marks, waterTower);
 const corner = corner1930(); scene.add(corner);
@@ -101,7 +104,7 @@ function mood() { if (!inside) return outside(); ctl.minDistance = 1.2; cam.laye
 // smoke, drifting towards the hills as in Fontane's "Cécile"
 const puffTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
 const smokeMat = Array.from({ length: 7 }, (_, i) => new THREE.SpriteMaterial({ map: puffTex, color: 0x8c8782, transparent: true, depthWrite: false, opacity: .75 * (1 - i / 7) })), smoke = new THREE.Group(); scene.add(smoke);
-B.forEach(b => (b.st || []).forEach((c, j) => { const [x, z, h] = c; for (let i = 0; i < 7; i++) { const s = new THREE.Sprite(smokeMat[i]); s.userData = { b, c, x, y: h, z, i, o: j * .31 + x * .01 }; smoke.add(s); } }));
+B.forEach(b => (b.st || []).forEach((c, j) => { const [x, z, h] = c; for (let i = 0; i < 7; i++) { const s = new THREE.Sprite(smokeMat[i]); s.userData = { b, c, x, y: h + ground(x, z), z, i, o: j * .31 + x * .01 }; smoke.add(s); } }));
 
 /* ---------- state ---------- */
 const year = () => shot ? shot.y : stop >= 0 && trail[stop].y || ERAS[era].y, alive = b => year() >= b.y[0] && year() <= b.y[1];
