@@ -11,9 +11,9 @@ python turbines.py best     energy/data/wind_steps.json: the land left after eac
    Turbines keep a distance of 5 rotors along the main wind and 3 across. Groups of fewer than three are dropped.
 
 Files in ENERGY_DATA: wide/*.geojson (Overture Maps, box 10.84 to 11.17 E, 51.62 to 51.88 N), protected/*.geojson,
-ov/division_area.geojson, dem/dgm_mid.npz, roofs.pkl, addresses.pkl, dwd/ (hourly wind of Harzgerode 02044 and Brocken 00722).
-The result is a study, no planning proposal: species, radar, low-flying military aircraft, noise, soil, access roads and
-the regional plan are not looked at.
+ov/division_area.geojson, dem/dgm_mid.npz, birds/kites.npz (kites.py), roofs.pkl, addresses.pkl, dwd/ (hourly wind of Harzgerode 02044 and Brocken 00722).
+The result is a study, no planning proposal: nests of protected birds, bats, low-flying military aircraft, noise, soil and
+access roads are not looked at. Radar: see energy/README.md.
 """
 import glob
 import json
@@ -105,6 +105,7 @@ def land():
     from rasterio.transform import from_origin
     from rasterio.warp import Resampling, reproject
 
+    from kites import kites
     from land import COVER, read, utm
     from roofs import ground
 
@@ -151,6 +152,7 @@ def land():
         "water 50 m": away(cells([g for g, _ in read("wide/water.geojson")])) > 50,
         "slope up to 10 degrees": np.degrees(np.arctan(np.hypot(gx, gy))) <= 10,
         "Natura 2000 and nature reserves with the rotor's reach": away(cells(strict)) > ROTOR / 2,
+        "outside the density centres of the red kite and the zone around them": kites(e, n) > 1,
     }
     base, steps = np.ones(size, bool), {}
     for k, m in fits.items():
@@ -361,6 +363,7 @@ def story(g):
         "built": f["inside the municipality"] & f["motorway 200 m, main roads and railways 150 m"] & f["power lines from 110 kV 200 m"] & f["water 50 m"] & f["slope up to 10 degrees"],
         "nature": f["Natura 2000 and nature reserves with the rotor's reach"],
         "forest": g["forest"] < 1,
+        "kites": f["outside the density centres of the red kite and the zone around them"],
     }
 
 
@@ -437,7 +440,7 @@ def best(seconds=45):
            "gwh_in_other_runs": sorted(round(r[1], 1) for r in runs), "gwh_cautious_wind": round(float(site.yields(at, lo).sum()), 1), "gwh_favourable_wind": round(float(site.yields(at, hi).sum()), 1),
            "best_first": [{"lon": round(p, 5), "lat": round(q, 5), "gwh": round(float(v), 1), "low": round(float(l), 1), "high": round(float(u), 1), "to_homes_m": int(d), "landscape_protection": bool(s)}
                           for p, q, v, l, u, d, s in zip(lon, lat, site.yields(at), site.yields(at, lo), site.yields(at, hi), g["homes"][left][at], g["landscape"][left][at] <= ROTOR / 2)],
-           # 0 outside, 1 falls away by the first rule ... 6 left after all rules
+           # 0 outside, 1 falls away by the first rule ... 7 left after all rules
            "squares_north_to_south": ["".join(map(str, row)) for row in squares]}
     with open(os.path.join(HERE, "..", "data", "wind_steps.json"), "w") as f:
         json.dump(out, f, indent=1)
