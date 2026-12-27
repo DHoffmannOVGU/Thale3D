@@ -46,6 +46,17 @@ export async function four(o) {
 // The upper outline of a triangle ear: base point, height, width; hollow inside
 export const ear = (on, h0, { t, u, z, up, back = 0, out = .3, r, tip, col, w = 1 }) => ({ b: 'head', a: on(t, h0 * u, h0 * z), c: [on(t)[0] - back * h0, on(t, h0 * u)[1] + up * h0, h0 * (z + out)], r: h0 * r, q: h0 * tip, w, k: h0 * .22, m: 1, col });
 
+// Red and fallow deer: the roe deer's body in another size. antler(at, h): beams as [points, radius, radius at the tip] in units of the head
+async function stags({ size: k, coat: o, neck, antler, spots = false }) {
+  const c = C({ ...o, foot: 0x1c1714, nose: 0x0e0c0c }), deer = extra => four({
+    H: .7, L: .6, chest: .16, belly: .148, hips: .14, w: .7, neck, head: [.2, .5, .06, .029], broad: .8, leg: [.066, .022, .016], paw: .024, cell: .0135, fine: 190, hock: .31, kneeF: .3, swing: .36, tail: { pts: [[-.03, -.05], [-.04, -.12]], r: [.03, .026, .014], col: [c.main, spots ? c.dark : c.main] }, col: c, nose: .1, eye: { t: .36, u: .26, z: .82, r: .19, c: 0x120b07 }, extra,
+    limbs: (on, h) => [{ b: 'head', a: on(0, h * .5, h * .6), c: [on(0)[0] - h * .9, on(0, h * .5)[1] + h, h * 1.9], r: h * .26, q: h * .38, w: .7, k: h * .2, m: 1, col: c.main }, { b: 'head', a: [on(0)[0] - h * .9, on(0, h * .5)[1] + h, h * 1.9], c: [on(0)[0] - h * 1.3, on(0, h * .5)[1] + h * 1.4, h * 2.6], r: h * .38, q: h * .1, w: .7, k: h * .2, m: 1, col: c.dark }],
+    paint: ({ x, y, z, c: q, t, h, n, face: [f, u] }) => { let r = mix(q, c.dark, soft(.6, 1, n) * .35 * (h < 1.05 ? 1 : 0)); if (!spots) r = mix(r, c.dark, soft(1.1, 1.5, t) * soft(1.35, 1.1, h) * .45); else r = mix(r, c.pale, soft(.68, .76, noise(x * 26 + 3, y * 26, z * 26)) * soft(.6, .7, h) * soft(1.15, 1, h) * (t < 1.1 ? .8 : 0)); r = mix(r, c.pale, soft(-1.12, -1.3, t) * soft(.62, .72, h) * soft(1, .93, h)); r = mix(r, c.pale, soft(-.5, -.95, n) * soft(.5, .6, h) * (t < .9 ? .6 : 0)); if (t > 1.5 && f > .86) r = mix(r, c.nose, soft(.86, .96, f) * soft(-.3, .1, u)); return h < .035 ? c.foot : r; }
+  });
+  const horn = (on, h) => [both(s => { const a = on(.06, h * .75, s * h * .42), at = (x, y, z) => [a[0] + x * h, a[1] + y * h, a[2] + s * z * h]; return join(antler(at, h).map(([p, r, q]) => rod(0x5a4632, p, h * r, h * q))); })];
+  const [stag, hind] = [await deer(horn), await deer()]; return (i = 0, s = 1) => i ? hind(i, s * k * .86) : stag(i, s * k);
+}
+
 const grey = v => [v, v, v];
 export const KINDS = {
   /* lynx: high legs, ruff, ear tufts, spots, short tail with a black tip */
@@ -73,6 +84,15 @@ export const KINDS = {
   });
     const horn = (on, h) => [both(s => { const a = on(.06, h * .75, s * h * .42), at = (x, y, z) => [a[0] + x * h, a[1] + y * h, a[2] + s * z * h]; return join([rod(0x4a3626, [a, at(-.15, 1.2, .2), at(-.25, 2.3, .45), at(-.1, 3.1, .55)], h * .24, h * .06), rod(0x4a3626, [at(-.17, 1.5, .25), at(.55, 2.25, .4)], h * .15, h * .05), rod(0x4a3626, [at(-.22, 2.4, .45), at(-.85, 3, .55)], h * .14, h * .05)]); })];
     const [buck, doe] = [await deer(horn), await deer()]; return (i, s) => i ? doe(i, s) : buck(i, s); },
+  /* red deer and fallow deer: built like the roe deer, larger, with antlers of their own; neck, rump and coat differ */
+  red: () => stags({ size: 1.72, coat: { main: 0x7a5236, pale: 0xc9a878, dark: 0x4a3222, leg: 0x6b4c36 }, neck: [.34, .92, .115, .062], antler: (at, h) => [[[at(0, 0, 0), at(-1.2, 2.2, 1.5), at(-1.3, 4.6, 2.2), at(-.4, 6.6, 1.9)], .26, .07], [[at(-.1, .3, .15), at(1.3, 1.2, .5)], .17, .05], [[at(-1.25, 2.6, 1.6), at(.1, 3.6, 1.9)], .16, .05], [[at(-1.2, 5, 2.2), at(-1.9, 6.4, 2.6)], .15, .05], [[at(-1, 5.6, 2.1), at(-.9, 7.1, 1.4)], .14, .05]] }),
+  fallow: () => stags({ size: 1.27, coat: { main: 0x9a6a42, pale: 0xeadfca, dark: 0x3a2a20, leg: 0xa98660 }, neck: [.32, .92, .1, .056], spots: true, antler: (at, h) => [[[at(0, 0, 0), at(-1.1, 1.7, 1.2), at(-1.5, 3.3, 1.8)], .24, .16], [[at(-.1, .3, .15), at(1.1, 1.1, .4)], .16, .05], ...[0, 1, 2, 3].map(i => [[at(-1.45, 3, 1.75), at(-2.7 + i * .75, 4.6 + (i > 0) * .8 - i * .1, 2)], .42 - i * .03, .12])] }),
+  /* red fox: a small, slender relative of the wolf with a long white-tipped brush */
+  fox: () => { const c = C({ main: 0xb0622c, pale: 0xeee4d4, dark: 0x6b3a1d, leg: 0x3a2a22, foot: 0x1f1916, nose: 0x0f0d0c }); return four({
+    H: .38, L: .38, chest: .078, belly: .066, hips: .07, w: .7, neck: [.13, .45, .062, .048], head: [.15, .2, .046, .014], leg: [.036, .016, .015], paw: .03, cell: .008, fine: 380, coat: coat(380, { deep: .65 }), hock: .3, swing: .42, col: c, nose: .25, tail: { pts: [[-.06, -.04], [-.14, -.09], [-.23, -.13], [-.31, -.15]], r: [.026, .042, .05, .042, .012], col: [c.main, c.main, c.main, c.pale] },
+    eye: { t: .36, u: .36, z: .54, r: .18, f: .5, c: 0xc48a2c, slit: 1 }, limbs: (on, h) => [ear(on, h, { t: .0, u: .55, z: .55, up: 1.35, r: .5, tip: .12, col: c.dark, w: .7 })],
+    paint: ({ x, y, z, c: q, t, h, n, face: [f, u] }) => { let k = mix(q, c.dark, soft(.4, .95, n) * soft(.7, .9, h) * .4 * noise(x * 30, y * 30, z * 50)); k = mix(k, c.pale, soft(-.2, -.85, n) * soft(.4, .55, h) * .9); if (f > .1 && t > 1.6) k = mix(k, c.pale, soft(-.05, -.45, u) * .95); return k; }
+  }); },
   /* sheep: a woolly lump on thin legs; every fifth has a dark head */
   sheep: async () => { const wool = coat(110, { long: 1, deep: .42, rim: .2, rough: 1 }), sheep = c => four({
     H: .68, L: .56, chest: .205, belly: .225, hips: .2, w: .86, neck: [.2, .6, .125, .085], head: [.2, .62, .07, .038], leg: [.075, .026, .024], paw: .02, cell: .021, coat: wool, kneeF: .3, swing: .34, stance: .9, col: c, nose: .1, tail: { pts: [[-.02, -.09], [-.02, -.2]], r: [.05, .045, .03] }, eye: { t: .4, u: .3, z: .8, r: .16, c: 0x3a2c18 },
