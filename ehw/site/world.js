@@ -6,6 +6,7 @@ import { landscape } from './terrain.js';
 import { plant, around } from './trees.js';
 import { motion } from './motion.js';
 import { areas } from './areas.js';
+import { sights } from './sights-plan.js';
 import { small } from './phone.js';
 
 export const $ = id => document.getElementById(id), root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,7 +21,8 @@ export function light(x, z, r, dx = .55, dz = .75) { sun.position.set(x + r * dx
 plant(ren); ren.domElement.addEventListener('webglcontextrestored', () => { plant(ren); W.dirty = true; }); // pictures for the far trees
 export const land = landscape(small()); scene.add(land.g); // terrain.js: hills, river, woods, outer town
 export const moving = motion(); scene.add(moving.g); land.solid.push(moving.g); // lifts, train and the flowing river
-export const wide = areas(land, ren); scene.add(wide.g); land.also = (y, open) => { moving.year(y, open); wide.year(y, open); }; // the villages of the town
+export const wide = areas(land, ren); scene.add(wide.g); const famous = new THREE.Group(), known = sights(famous, () => { ren.shadowMap.needsUpdate = W.dirty = true; }); scene.add(famous); land.solid.push(famous); // the best-known buildings
+land.also = (y, open) => { moving.year(y, open); wide.year(y, open); known.year(y, open); }; // wide: the villages of the town
 
 // Shared state. dirty: draw a new picture. fly: the running camera flight. view: the open view.
 export const W = { dirty: true, fly: null, view: null, lang: store.get('ehw-lang') === 'de' ? 1 : 0, sky: null, fog: null };
