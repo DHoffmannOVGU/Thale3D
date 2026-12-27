@@ -13,7 +13,7 @@ const T = {
   h: ['Thale in the Harz', 'Thale im Harz'], p: ['Choose a place to look closer.', 'Wählen Sie einen Ort zum Näherkommen.'],
   hint: ['Drag to turn, scroll or pinch to zoom.', 'Ziehen zum Drehen, Scrollen oder Spreizen zum Zoomen.'],
   own: ['An independent project, not a page of the town of Thale.', 'Ein unabhängiges Projekt, keine Seite der Stadt Thale.'],
-  colours: ['The colours are those of the town’s website. The project is independent and does not speak for the town.', 'Die Farben sind die der städtischen Website. Das Projekt ist unabhängig und spricht nicht für die Stadt.'],
+  colours: ['The colours are based on the town’s website. The project is independent and does not speak for the town.', 'Die Farben orientieren sich an der städtischen Website. Das Projekt ist unabhängig und spricht nicht für die Stadt.'],
   all: ['All places', 'Alle Orte'], prev: ['Previous place', 'Voriger Ort'], next: ['Next place', 'Nächster Ort'],
   aboutH: ['About this model', 'Über dieses Modell'],
   about: ['The general view shows Thale today. Heights come from laser scans, and houses, roads, river and railway follow mapped outlines. The height, colour and roof shape of the houses are assumed, and trees stand where woods are mapped, not one by one. The ironworks opens with its own notes on what is known and what is guessed.',

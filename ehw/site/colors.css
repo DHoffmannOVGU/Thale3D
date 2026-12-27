@@ -1,29 +1,31 @@
-/* Colours of the page, in one place. Use these names everywhere: CSS var(--brand), in 3D code getComputedStyle(document.documentElement).getPropertyValue('--thale-green').
-   The thale-* values are the ones the town of Thale uses on stadt.bodetal.de (custom properties color-1 to color-12 of its
-   stylesheet, theme-color of its pages), read on 27 December 2026. No published style guide was found.
+/* Colours of the page, in one place: green and white. Use these names everywhere: CSS var(--brand), in 3D code
+   getComputedStyle(document.documentElement).getPropertyValue('--thale-green').
+   The thale-* values are the ones the town of Thale uses on stadt.bodetal.de (custom properties of its stylesheets,
+   theme-color of its pages), read on 27 December 2026. No published style guide was found.
    Only colours are taken over, not the coat of arms, logo or typeface: this is not a page of the town.
-   The town sets white text on its green. That is hard to read (2:1), so text on green is the town's dark tone here (7:1). */
+   The town sets white text on its green, which is hard to read (contrast 2:1). So white text stands on --green here:
+   a darker shade of it (5:1). The town's own green is used for bands and outlines without text. */
 :root {
   color-scheme: light dark;
   --thale-white: #f7f7f7;      /* color-1 */
-  --thale-grey: #6f656f;       /* color-2 */
-  --thale-dark: #332433;       /* color-3 */
   --thale-light: #d1e17b;      /* color-5 */
   --thale-green: #a5c400;      /* color-6 and theme-color */
-  --thale-olive: #768b03;      /* color-7 */
+  --thale-forest: #163104;     /* bg-color-default, text-color-default */
   --thale-orange: #ff8019;     /* color-10 */
   --thale-red: #ff4d19;        /* color-11 */
 
-  --brand: var(--thale-green); --on-brand: var(--thale-dark);      /* header, buttons, labels */
-  --strong: var(--thale-dark); --on-strong: var(--thale-white);    /* the chosen button in the header */
-  --accent: var(--thale-red); --on-accent: #1f121f;                /* the selected thing on the map; text darker than the town's for contrast */
-  --bg: light-dark(var(--thale-white), var(--thale-dark));
-  --card: light-dark(#ffffff, var(--thale-dark));
-  --ink: light-dark(var(--thale-dark), var(--thale-white));
-  --soft: light-dark(var(--thale-grey), var(--thale-light));
-  --line: light-dark(#d9d5d9, var(--thale-grey));                  /* light value: a tint of the grey */
-  --mark: light-dark(var(--thale-olive), var(--thale-light));      /* underline of links */
-  --figure: light-dark(#c93200, var(--thale-orange));              /* large figures; light value: the town's red, darkened for contrast */
+  --green: #4a7a00;                                                /* the town's green, darkened; a little less yellow, or it turns olive brown */
+  --brand: var(--green); --on-brand: #ffffff;                      /* header, buttons, labels */
+  --band: var(--thale-green);                                      /* line under the header */
+  --strong: #ffffff; --on-strong: var(--green);                    /* the chosen button in the header; outline and stem of labels */
+  --accent: #c93200; --on-accent: #ffffff;                         /* the selected thing on the map: the town's red, darkened */
+  --bg: light-dark(var(--thale-white), var(--thale-forest));
+  --card: light-dark(#ffffff, var(--thale-forest));
+  --ink: light-dark(var(--thale-forest), var(--thale-white));
+  --soft: light-dark(#566049, var(--thale-light));                 /* light value: a grey towards the green */
+  --line: light-dark(#d5dbc8, #4d6638);                            /* tints of the green */
+  --mark: var(--thale-green);                                       /* underline of links */
+  --figure: light-dark(var(--green), var(--thale-green));          /* large figures */
 }
 :root[data-theme=light] { color-scheme: light; }
 :root[data-theme=dark] { color-scheme: dark; }
