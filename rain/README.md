@@ -1,6 +1,6 @@
-# Heavy rain in Thale
+# Heavy rain and flood in Thale
 
-Calculates where water runs and collects in Thale during a cloudburst, and makes the files for the focus point "Heavy rain" (`ehw/site/rain/`). It is an illustration, not an official hazard map, and says nothing reliable about a single house.
+Calculates where water runs and collects in Thale during a cloudburst, and makes the files for the focus point "Rain and flood" (`ehw/site/rain/`). It is an illustration, not an official hazard map, and says nothing reliable about a single house.
 
 ## Run it
 
@@ -19,6 +19,7 @@ python simulate.py ../data/rain/in2.npz extreme 0 10800 B # 100 mm, nothing seep
 python official.py                                        # federal map for the comparison
 python stats.py                                           # figures for the texts in ehw/site/rain/cases.js, and the comparison
 python export.py base; python export.py case A a; python export.py case C c; python export.py case B b
+python flood.py; python flood_stats.py; python export.py case F f   # flood of the Bode, December 1925
 ```
 
 A case takes about an hour on four cores.
@@ -39,4 +40,14 @@ A case takes about an hour on four cores.
 | Assumed | Width of the passages under bridges: 4 m for a stream, 2.5 to 8 m for a road or path. Culvert diameters: 1.2 m for the Steinbach, 1.0 m for Silberbach, Kottbach and Reinickenbach, 0.8 m for other long ones, 0.6 m for the rest, none blocked. Roughness by land cover (Manning 0.018 for roads to 0.12 for forest). Losses with "normal soil": curve numbers 70 (forest) to 98 (sealed), medium moisture, a soil that takes in water slowly |
 | Left out | Sewers, mud and debris, cellars, kerbs and walls smaller than the grid, culverts not on the map |
 
-OFFICIAL
+## Compared with the federal map
+
+`official.py` fetches the [Hinweiskarte Starkregengefahren](https://gdz.bkg.bund.de/) of the BKG (1 m cells). It uses the same rainfall amounts, and no seepage or sewers either. `stats.py` compares the highest levels of the first two hours in the town (3.5 x 2.3 km), without buildings and rivers. "Within 6 m" is the share of one flooded area that has the other one within 6 m.
+
+TABLE
+
+Ours is larger mainly because of the Silberbach. The federal map is calculated in separate blocks, and one ends on this stream west of the town (UTM 32N 638700, 5736250), so its water does not reach the town there. Ours follows it through. This has not been checked with the BKG.
+
+## The flood of 30 December 1925
+
+`flood.py` lets the Bode rise evenly to 350 m³/s in two hours and stay there for one, starting about 1 km above the inn Königsruhe. The peak comes from [Wikipedia](https://de.wikipedia.org/wiki/Bodetal), which gives no gauge; the records of the state's water agency could not be reached. Reported is also a rise of [4.5 m above normal](https://de.wikipedia.org/wiki/Jungfernbr%C3%BCcke_(Thale)) in the gorge. In the calculation the water within 100 m of the inn is 2.5 to 4.8 m deep at the peak with a rough bed (Manning 0.06), and 2.0 to 4.7 m with a smoother one (0.04). That is the same order, not a proof. The pace is assumed, and ground, houses and bed are those of today. Ice, driftwood and jams at bridges are left out, and the laser scan does not see the bed below the water. The Rappbode dam was built later.

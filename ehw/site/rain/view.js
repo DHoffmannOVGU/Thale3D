@@ -4,10 +4,10 @@
 import * as THREE from '../vendor/three.js';
 import { SRC } from '../data.js';
 import { toWorld } from '../terrain.js';
-import { $, scene, land, light, W, goto, follow, outside, size, cam, ctl, root, still } from '../world.js';
+import { $, scene, land, wide, light, W, goto, follow, outside, size, cam, ctl, root, still } from '../world.js';
 import { folding, folded, side } from '../phone.js';
 import { CORNERS, NX, NZ, SX, SZ, HEIGHTS, HOUSES } from './base.js';
-import { CASES, STEP, TIMES, RAIN_END, CHECK } from './cases.js';
+import { CASES, STEP, TIMES, RAIN_END } from './cases.js';
 
 Object.assign(SRC, {
   kostra: ['Deutscher Wetterdienst: KOSTRA-DWD-2020, grid cell 123158', 'https://opendata.dwd.de/climate_environment/CDC/help/landing_pages/doi_landingpage_KOSTRA_DWD_2020-en.html'],
@@ -16,19 +16,21 @@ Object.assign(SRC, {
   mapterhorn: ['Mapterhorn: laser-scan heights of LVermGeo Sachsen-Anhalt', 'https://mapterhorn.com/attribution'],
   saw22: ['radio SAW on the storm of 7 September 2022', 'https://www.radiosaw.de/keine-herbstwanderung-mehr-im-bodetal'],
   vs22: ['Volksstimme: Straßen und Keller in Thale überflutet, 2022', 'https://www.volksstimme.de/lokal/halberstadt/unwetter-video-schlammlawine-im-harz-strassen-und-keller-in-thale-ueberflutet-3440639'],
+  jungfern: ['Wikipedia: Jungfernbrücke, flood of 30 December 1925', 'https://de.wikipedia.org/wiki/Jungfernbr%C3%BCcke_(Thale)'],
+  bodetal: ['Wikipedia: Bodetal, peak of the flood', 'https://de.wikipedia.org/wiki/Bodetal'],
   iksk: ['Town of Thale: climate concept 2025, short version (PDF)', 'https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/iKSK_Thale_2025_-_Kurzversion.pdf']
 });
 
 const T = {
-  h: ['Heavy rain', 'Starkregen'],
+  h: ['Heavy rain and flood', 'Starkregen und Hochwasser'],
   warn: ['An illustration, not an official hazard map. It says nothing reliable about a single house.', 'Eine Veranschaulichung, keine amtliche Gefahrenkarte. Über ein einzelnes Haus sagt sie nichts Verlässliches.'],
-  case: ['Rain and ground', 'Regen und Boden'], play: ['Play', 'Abspielen'], pause: ['Pause', 'Anhalten'], max: ['Highest level', 'Höchststand'], time: ['Time since the rain began', 'Zeit seit Regenbeginn'],
+  case: ['What happens', 'Was passiert'], play: ['Play', 'Abspielen'], pause: ['Pause', 'Anhalten'], max: ['Highest level', 'Höchststand'], time: ['Time since the start', 'Zeit seit Beginn'], flow: [q => `the Bode brings ${q} m³ a second`, q => `die Bode bringt ${q} m³ pro Sekunde`],
   at: [m => `${m} min after the start`, m => `${m} min nach Beginn`], rain: [r => `raining, ${r} mm in 5 min`, r => `Regen, ${r} mm in 5 min`], dry: ['the rain has stopped', 'der Regen hat aufgehört'], peak: ['Highest level at each spot in three hours', 'Höchster Stand an jeder Stelle in drei Stunden'],
   depth: ['Water depth', 'Wassertiefe'], load: ['Loading water …', 'Wasser wird geladen …'], fail: ['The water could not be loaded. Check the connection and choose the case again.', 'Das Wasser ließ sich nicht laden. Bitte Verbindung prüfen und den Fall noch einmal wählen.'],
-  views: [['Whole town', 'Steinbach', 'Silberbach'], ['Ganze Stadt', 'Steinbach', 'Silberbach']], look: ['Look at', 'Ansehen']
+  views: [['Whole town', 'Steinbach', 'Silberbach', 'Königsruhe'], ['Ganze Stadt', 'Steinbach', 'Silberbach', 'Königsruhe']], look: ['Look at', 'Ansehen']
 };
 const ABOUT = {
-  h: ['How the heavy rain was calculated', 'So wurde der Starkregen berechnet'],
+  h: ['How the water was calculated', 'So wurde das Wasser berechnet'],
   p: [
     ['<b>This is an illustration, not an official hazard map.</b> It shows how water could run over the ground. It cannot tell whether a particular house is safe or at risk. For planning, use the federal heavy rain map and ask the town.',
      '<b>Dies ist eine Veranschaulichung, keine amtliche Gefahrenkarte.</b> Sie zeigt, wie Wasser über das Gelände laufen könnte. Ob ein bestimmtes Haus sicher oder gefährdet ist, sagt sie nicht. Für Planungen gelten die Hinweiskarte des Bundes und die Auskunft der Stadt.'],
@@ -36,11 +38,14 @@ const ABOUT = {
      '<b>Gemessen oder amtlich:</b> Geländehöhen aus dem Laserscan des Landes (1 m, auf 2 m gemittelt), Umrisse der Häuser, Bäche und Durchlässe aus OpenStreetMap, Regenmengen aus der Statistik KOSTRA-DWD-2020 des Wetterdienstes für Thale. 45 mm in einer Stunde werden dort etwa alle 100 Jahre erreicht. Der Wetterdienst nennt eine Unsicherheit von 24 %.'],
     ['<b>Calculated:</b> the shallow water equations on 9.6 million cells of 2 × 2 m, for 39 km² that drain towards the town, from the first drop until three hours later. Houses block the water, and rain from roofs reaches the ground next to them.',
      '<b>Berechnet:</b> die Flachwassergleichungen auf 9,6 Millionen Zellen von 2 × 2 m, für 39 km², die zur Stadt hin entwässern, vom ersten Tropfen bis drei Stunden danach. Häuser halten das Wasser auf, Regen von Dächern landet neben ihnen auf dem Boden.'],
-    ['<b>Assumed:</b> the diameters of the culverts (0.6 to 1.2 m, none blocked), how rough the ground is, and the course of the rain within the hour. With “normal soil” the share that seeps in follows a standard method (curve numbers) with typical values, not measurements from Thale.',
-     '<b>Angenommen:</b> die Durchmesser der Durchlässe (0,6 bis 1,2 m, keiner verstopft), die Rauheit des Bodens und der Verlauf des Regens innerhalb der Stunde. Bei „normalem Boden“ folgt der versickernde Anteil einem Standardverfahren (Curve Numbers) mit üblichen Werten, nicht Messungen aus Thale.'],
-    ['<b>Left out:</b> the sewers, mud and debris, cellars, walls and kerbs too small for the grid, and high water that the Bode brings from further up in the Harz. The river starts at the level of the day it was scanned.',
-     '<b>Nicht enthalten:</b> die Kanalisation, Schlamm und Treibgut, Keller, Mauern und Bordsteine, die für das Raster zu klein sind, und Hochwasser, das die Bode von weiter oben aus dem Harz mitbringt. Der Fluss beginnt mit dem Wasserstand am Tag der Vermessung.'],
-    CHECK
+    ['<b>Assumed:</b> the diameters of the culverts (0.6 to 1.2 m, none blocked), the width of the passages under bridges (2.5 to 8 m), how rough the ground is, and the course of the rain within the hour. With “normal soil” the share that seeps in follows a standard method (curve numbers) with typical values, not measurements from Thale.',
+     '<b>Angenommen:</b> die Durchmesser der Durchlässe (0,6 bis 1,2 m, keiner verstopft), die Breite der Durchgänge unter Brücken (2,5 bis 8 m), die Rauheit des Bodens und der Verlauf des Regens innerhalb der Stunde. Bei „normalem Boden“ folgt der versickernde Anteil einem Standardverfahren (Curve Numbers) mit üblichen Werten, nicht Messungen aus Thale.'],
+    ['<b>Left out:</b> the sewers, mud and debris, cellars, walls and kerbs too small for the grid, and, in the three rain cases, high water that the Bode brings from further up in the Harz. There the river starts at the level of the day it was scanned.',
+     '<b>Nicht enthalten:</b> die Kanalisation, Schlamm und Treibgut, Keller, Mauern und Bordsteine, die für das Raster zu klein sind, und bei den drei Regenfällen Hochwasser, das die Bode von weiter oben aus dem Harz mitbringt. Der Fluss beginnt dort mit dem Wasserstand am Tag der Vermessung.'],
+    ['<b>Compared:</b> the federal heavy rain map, calculated by others, assumes the same two amounts of rain and no seepage either. For 45 mm, XX % of our area with 10 cm or more lies within 6 m of theirs, and YY % of theirs within 6 m of ours. The largest difference is the north-west: the federal map is calculated in separate blocks, and one ends on the Silberbach west of the town, so its water does not arrive there. Ours follows it through.',
+     '<b>Verglichen:</b> Die Hinweiskarte des Bundes, von anderen berechnet, nimmt dieselben beiden Regenmengen und ebenfalls keine Versickerung an. Bei 45 mm liegen XX % unserer Flächen ab 10 cm höchstens 6 m neben ihren und YY % ihrer Flächen höchstens 6 m neben unseren. Der größte Unterschied liegt im Nordwesten: Die Karte des Bundes ist in getrennten Blöcken berechnet, und einer endet westlich der Stadt am Silberbach, sodass dessen Wasser dort nicht ankommt. Unsere Rechnung verfolgt es weiter.'],
+    ['<b>The flood of December 1925:</b> on 30 December 1925 a sudden thaw and rain on deep snow made the Bode rise 4.5 m above normal in the gorge, and it swept away the wooden Jungfernbrücke. The peak is given as 350 m³ a second. We let that much water enter above Königsruhe, over the ground, the houses and the river bed of today. Around Königsruhe it then stands 2 to 5 m deep, the same order as the reported 4.5 m; a smoother or rougher bed changes that by at most 0.6 m. How fast the river rose is assumed. The Rappbode dam and its reservoirs were built later to hold back such water, so this is a look at history, not a forecast.',
+     '<b>Das Hochwasser vom Dezember 1925:</b> Am 30. Dezember 1925 ließen plötzliches Tauwetter und Regen auf hohem Schnee die Bode in der Schlucht 4,5 m über normal steigen, und sie riss die hölzerne Jungfernbrücke weg. Als Spitze werden 350 m³ pro Sekunde genannt. So viel Wasser lassen wir oberhalb der Königsruhe einströmen, über Gelände, Häuser und Flussbett von heute. Rund um die Königsruhe steht es dann 2 bis 5 m tief, in derselben Größenordnung wie die berichteten 4,5 m; ein glatteres oder raueres Bett ändert das um höchstens 0,6 m. Wie schnell der Fluss stieg, ist angenommen. Die Rappbodetalsperre und ihre Stauseen wurden später gebaut, um solches Wasser zurückzuhalten. Dies ist also ein Blick in die Geschichte, keine Vorhersage.']
   ]
 };
 const L = k => T[k][W.lang], esc = s => s.replace(/&/g, '&amp;');
@@ -54,7 +59,7 @@ const D = new Int16Array(await bytes(HEIGHTS)), H = new Float32Array(NX * NZ), h
 const height = (u, v) => H[Math.round(v * (NZ - 1)) * NX + Math.round(u * (NX - 1))];
 
 const END = TIMES.at(-1);
-let made = false, building = null, group = null, water, drops, mat, wmat, open = false, cur = 0, t = 15, playing = false, top = false, box, cut = [], tick = 0, frames = [], used = [], ask = 0, ready = false;
+let made = false, building = null, group = null, water, drops, mat, wmat, open = false, cur = 0, t = 15, playing = false, top = false, box, cut = [], tick = 0, seen = 0, frames = [], used = [], ask = 0, ready = false;
 const loader = new THREE.TextureLoader(), here = new URL('.', import.meta.url).href;
 const tex = (name, col) => new Promise((ok, no) => loader.load(here + name, x => { x.flipY = false; x.generateMipmaps = !!col; x.minFilter = col ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; x.magFilter = THREE.LinearFilter; if (col) { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; } ok(x); }, undefined, no));
 const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1); blank.needsUpdate = true;
@@ -100,7 +105,7 @@ c*=dim;c+=smoothstep(.62,.9,n)*min(1.,s*2.2)*.33*dim;gl_FragColor=vec4(haze(c),s
   const mid = at(.5, .5); cut = [[0, 1], [1, 3], [3, 2], [2, 0]].map(([a, b]) => { const n = new THREE.Vector3(Q[b][1] - Q[a][1], 0, Q[a][0] - Q[b][0]).normalize(), p = new THREE.Vector3(Q[a][0], 0, Q[a][1]); if (n.x * (mid[0] - p.x) + n.z * (mid[1] - p.z) > 0) n.negate(); return new THREE.Plane().setFromNormalAndCoplanarPoint(n, p); });
   group.visible = false; scene.add(group); made = true;
 }
-const hole = on => land.g.traverse(m => { if (!m.isMesh && !m.isLine || m.material.isShaderMaterial) return; m.material.clippingPlanes = on ? cut : null; m.material.clipIntersection = on; });
+const hole = on => [land.g, wide.g, ...land.solid.filter(o => o.isGroup)].forEach(g => g.traverse(m => { if (!m.isMesh && !m.isLine) return; for (const q of [m.material].flat()) if (!q.isShaderMaterial) { q.clippingPlanes = on ? cut : null; q.clipIntersection = on; } }));
 
 // ---- water frames. Only a few stay on the graphics card at a time, to suit phones
 async function fetchCase() {
@@ -115,19 +120,20 @@ function set(m) {
     for (const x of [u.ta.value, u.tb.value]) { used = [x, ...used.filter(y => y !== x)]; } while (used.length > 4) used.pop().dispose(); }
   W.dirty = true;
 }
-const rate = () => t < RAIN_END ? CASES[cur].rain[Math.min(CASES[cur].rain.length - 1, Math.floor(t / STEP))] : 0, num = v => W.lang ? v.toFixed(1).replace('.', ',') : v.toFixed(1);
-function clockText() { const s = $('rnow'); if (!s) return; const r = rate(); s.innerHTML = top ? L('peak') : `<b>${L('at')(Math.round(t))}</b><br>${r ? L('rain')(num(r)) : L('dry')}`; $('rt').value = t; $('rt').setAttribute('aria-valuetext', L('at')(Math.round(t))); }
+const river = () => { const f = CASES[cur].flow, k = Math.min(END, t) / STEP, i = Math.min(f.length - 2, Math.floor(k)); return f[i] + (f[i + 1] - f[i]) * (k - i); }; // of the flood, m³ a second
+const rate = () => t < RAIN_END && !CASES[cur].flow ? CASES[cur].rain[Math.min(CASES[cur].rain.length - 1, Math.floor(t / STEP))] : 0, num = v => W.lang ? v.toFixed(1).replace('.', ',') : v.toFixed(1);
+function clockText() { const s = $('rnow'); if (!s) return; const r = rate(); s.innerHTML = top ? L('peak') : `<b>${L('at')(Math.round(t))}</b><br>${CASES[cur].flow ? L('flow')(Math.round(river() / 5) * 5) : r ? L('rain')(num(r)) : L('dry')}`; $('rt').value = t; $('rt').setAttribute('aria-valuetext', L('at')(Math.round(t))); }
 function state(fail) { const b = $('rplay'); if (!b) return; b.textContent = playing ? L('pause') : L('play'); b.disabled = !ready; $('rmax').setAttribute('aria-pressed', top); $('rt').disabled = !ready; if (ready) clockText(); else $('rnow').textContent = fail ? L('fail') : L('load'); }
-const VIEWS = [[.5, .53, [-.25, .75, .85], 2900], [.46, .72, [.1, .62, .9], 1250], [.5, .27, [-.1, .62, .9], 1500]];
+const VIEWS = [[.54, .424, [-.25, .75, .85], 2900], [.5, .575, [.1, .62, .9], 1250], [.54, .216, [-.1, .62, .9], 1500], [.155, .895, [-.75, .8, .3], 700]];
 function look(i, ms = 1500) { const [u, v, d, r] = VIEWS[i], [x, z] = at(u, v), a = at(u, v + .1), n = Math.hypot(a[0] - x, a[1] - z), s = [(a[0] - x) / n, (a[1] - z) / n]; goto(x, height(u, v), z, [s[0] * d[2] - s[1] * d[0], d[1], s[1] * d[2] + s[0] * d[0]], r, ms); }
 
 function draw() {
   if (!box) { box = document.createElement('section'); box.id = 'rainbox'; box.tabIndex = -1; $('stage').append(box); folding(['rainbox'], size); const css = document.createElement('style'); css.textContent = CSS; document.head.append(css);
-    box.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.c) { cur = +b.dataset.c; draw(); fetchCase(); } else if (b.dataset.v) look(+b.dataset.v); else if (b.id === 'rplay') { playing = !playing; if (playing) { top = false; if (t >= END) t = 0; } set(t); state(); } else if (b.id === 'rmax') { top = !top; playing = false; set(t); state(); } };
+    box.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.c) { const was = CASES[cur].flow; cur = +b.dataset.c; draw(); fetchCase(); if (CASES[cur].flow && !was) look(3); } else if (b.dataset.v) look(+b.dataset.v); else if (b.id === 'rplay') { playing = !playing; if (playing) { top = false; if (t >= END) t = 0; } set(t); state(); } else if (b.id === 'rmax') { top = !top; playing = false; set(t); state(); } };
     box.oninput = e => { if (e.target.id === 'rt') { playing = false; top = false; set(+e.target.value); state(); } }; }
-  const l = W.lang, c = CASES[cur], big = Math.max(...c.rain);
+  const l = W.lang, c = CASES[cur], bars = c.flow || c.rain, big = Math.max(...bars, c.flow ? 0 : 18.7);
   box.innerHTML = `<h2>${L('h')}</h2><p class="rwarn">${L('warn')}</p><div class="rcase" role="group" aria-label="${L('case')}">${CASES.map((q, i) => `<button data-c="${i}" aria-pressed="${i === cur}"><b>${q.n[l]}</b><small>${q.sub[l]}</small></button>`).join('')}</div>
-<div class="rtime"><div class="rbars" aria-hidden="true">${Array.from({ length: END / STEP }, (_, i) => `<i style="height:${Math.round((c.rain[i] || 0) / Math.max(18.7, big) * 100)}%"></i>`).join('')}</div><input id="rt" type="range" min="0" max="${END}" step="1" aria-label="${L('time')}"></div>
+<div class="rtime"><div class="rbars" aria-hidden="true">${Array.from({ length: END / STEP }, (_, i) => `<i style="height:${Math.round((bars[i] || 0) / big * 100)}%"></i>`).join('')}</div><input id="rt" type="range" min="0" max="${END}" step="1" aria-label="${L('time')}"></div>
 <div class="rrow"><button id="rplay"></button><button id="rmax" class="ralt"></button><p id="rnow"></p></div>
 <div class="rkey" role="img" aria-label="${L('depth')}: ${BAND[l].join(', ')}">${COL.map((x, i) => `<span><i style="background:${x[1]}"></i>${BAND[l][i]}</span>`).join('')}</div>
 <p class="rtext">${c.t[l]}</p><div class="rrow rlook"><span>${L('look')}</span>${L('views').map((n, i) => `<button class="ralt" data-v="${i}">${n}</button>`).join('')}</div>`;
@@ -158,12 +164,13 @@ export default {
   text: draw,
   theme(night) { if (!made) return; const d = night ? .42 : 1; mat.color.setScalar(d); mat.toneMapped = false; group.children.forEach(m => { if (m.material !== mat && m.material.isMeshBasicMaterial) { m.material.toneMapped = false; m.material.color.set(m.name ? 0xffffff : 0x8b9468).multiplyScalar(d); } }); wmat.toneMapped = false; wmat.uniforms.dim.value = night ? .72 : 1; wmat.uniforms.fogCol.value.copy(W.fog.color); wmat.uniforms.fogDen.value = W.fog.density; drops.material.uniforms.col.value.set(night ? 0xb9cde6 : 0x51708c); },
   frame(clock, dt) {
-    follow(0); if (!made) return; wmat.uniforms.clock.value = drops.material.uniforms.clock.value = clock; drops.material.uniforms.asp.value = cam.aspect;
+    follow(0); if (!made) return; if (++seen % 90 === 0) hole(true); // also what has been loaded meanwhile
+    wmat.uniforms.clock.value = drops.material.uniforms.clock.value = clock; drops.material.uniforms.asp.value = cam.aspect;
     if (playing && ready) { set(t + dt * 4); if (t >= END) { playing = false; state(); } if (++tick % 4 === 0) clockText(); }
     drops.material.uniforms.o.value = top || !ready ? 0 : Math.min(.75, rate() ? .18 + rate() * .035 : 0);
   },
   size(w, h) { if (!box) return; const p = box.getBoundingClientRect(), s = $('stage').getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
-  about: () => { const l = W.lang; return `<h2>${ABOUT.h[l]}</h2>${ABOUT.p.map(p => `<p>${p[l]}</p>`).join('')}<ul>${['bkg', 'mapterhorn', 'osm', 'kostra', 'cover', 'saw22', 'vs22', 'iksk'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`; },
+  about: () => { const l = W.lang; return `<h2>${ABOUT.h[l]}</h2>${ABOUT.p.map(p => `<p>${p[l]}</p>`).join('')}<ul>${['bkg', 'mapterhorn', 'osm', 'kostra', 'cover', 'saw22', 'vs22', 'iksk', 'jungfern', 'bodetal'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`; },
   test: { set, get ready() { return ready; }, max(v) { top = v; set(t); state(); }, pick(i) { cur = i; draw(); return fetchCase(); }, look } // for the browser check
 };
 if (still) setInterval(() => { if (open && playing && ready) { set(t + STEP); if (t >= END) playing = false; state(); } }, 900); // reduced motion: step from picture to picture

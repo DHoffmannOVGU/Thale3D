@@ -4,8 +4,8 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt,gaussian_filter,uniform_filter
 from shapely.geometry import shape
 from shapely import transform as tr
-import os; D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../data/rain/'); OUT=os.path.join(D,'../../ehw/site/rain/'); os.makedirs(OUT,exist_ok=True)
-f=np.load(D+'in2.npz'); R=2; X0,Y1=int(f['x0']),int(f['y1']); W,H=2048,1400; E0,N1=638804,5736500; j0,i0=(Y1-N1)//R,(E0-X0)//R; S=(slice(j0,j0+H),slice(i0,i0+W)); shp=f['z'].shape
+import os; D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../data/rain/'); OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../ehw/site/rain/'); os.makedirs(OUT,exist_ok=True)
+f=np.load(D+'in2.npz'); R=2; X0,Y1=int(f['x0']),int(f['y1']); W,H=2048,1752; E0,N1=638650,5736500; j0,i0=(Y1-N1)//R,(E0-X0)//R; S=(slice(j0,j0+H),slice(i0,i0+W)); shp=f['z'].shape
 z=f['z'][S]; solid=f['solid'][S]; mask=f['mask'][S]; cls=f['cls'][S]
 near=distance_transform_edt(solid,return_distances=False,return_indices=True)   # nearest open cell, so that water reaches the walls
 DMAX=6.
@@ -40,6 +40,8 @@ def base():
     open(OUT+'base.js','w').write(src+f"export const CORNERS = {json.dumps(cor)}, NX = {q.shape[1]}, NZ = {q.shape[0]}, SX = {W*R}, SZ = {H*R};\nexport const HEIGHTS = '{pack(pd)}';\nexport const HOUSES = '{pack(B)}';\n"); print('base.js',os.path.getsize(OUT+'base.js')//1000,'kB',q.shape,q.min()/20,q.max()/20)
 TIMES=[*range(0,61,5),*range(70,181,10)]   # minutes; the results hold one frame every five
 def case(tag,name):
+    S,shp=globals()['S'],globals()['shp']
+    if os.path.exists(D+f'{tag}.npz') and 'x0' in (q:=np.load(D+f'{tag}.npz')).files: shp=q['h'].shape; a,b=(int(q['y1'])-N1)//R,(E0-int(q['x0']))//R; S=(slice(a,a+H),slice(b,b+W))   # the flood has a grid of its own
     n=shp[0]*shp[1]; K=os.path.getsize(D+f'{tag}.bin')//(4*n); M=np.memmap(D+f'{tag}.bin','f4','r',shape=(K,*shp)); fr=[enc(np.array(M[k][S])[near[0],near[1]]*1.) for k in (m//5 for m in TIMES) if k<K]
     fr+=[fr[-1]]*(-len(fr)%3)
     for k in range(0,len(fr),3): webp(np.dstack(fr[k:k+3]),f'{name}{k//3}.webp',lossless=True,quality=60,method=4)
