@@ -1,7 +1,7 @@
 exec(open('refit2.py').read().split("def fit30")[0])
 NEW={1930:[-152.293,147.9,640.131,-1.22,-.146,.01,1.657]}
 _r=open('refit.py').read(); exec(_r[_r.index('def fit(y,C'):_r.index('for y in (1930,1985,1994):')])
-for y in (1985,1994): NEW[y]=fit(y,CP[y],True,True)[0].tolist()
+NEW[1985]=[-595.1596,189.6681,242.1931,-0.5358,-0.2208,-0.0086,1.7394]; NEW[1994]=[-625.2027,198.6826,93.6279,-0.3123,-0.2553,0.0326,2.1155] # refit.py, refit94.py
 def un(p,q,S):
     o,d,r,u,f=cam(p); v=d+r*(q[0]-S[0]/2)/f-u*(q[1]-S[1]/2)/f; h=0
     for _ in range(12): t=(h-o[1])/v[1]; w=o+v*t; h=.5*h+.5*G(w[0],w[2])
