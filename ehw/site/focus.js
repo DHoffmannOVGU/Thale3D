@@ -45,7 +45,7 @@ export const FOCUS = [
   { id: 'companies', at: [900, -160], up: 60, n: ['Companies', 'Unternehmen'], sub: ['Map with filters', 'Karte mit Filtern'],
     slide: { g: 'firms', k: ['686', '686'], kl: ['businesses and holiday lets on the map', 'Betriebe und Ferienwohnungen auf der Karte'], t: ['Find businesses by industry and part of town, from industry to holiday lets.', 'Finden Sie Betriebe nach Branche und Ortsteil, von Industrie bis Ferienwohnung.'], view: [[-.42, .8, .72], 1900], wide: 1500 },
     load: () => import('./companies.js'), routes: /^companies(-[a-z]+)?$/, title: 'Thale in 3D' },
-  { id: 'energy', at: [430, -330], up: 60, n: ['Solar and wind', 'Sonne und Wind'], sub: ['Roofs, need and supply', 'Dächer, Bedarf und Angebot'],
+  { id: 'energy', at: [430, -330], up: 60, n: ['Solar and wind', 'Sonne und Wind'], sub: ['Roofs and wind', 'Dächer und Wind'],
     slide: { g: 'sun', k: ['94 GWh', '94 GWh'], kl: ['a year could come from roofs (estimate). The town uses 78 GWh', 'im Jahr könnten Dächer liefern (Schätzung). Die Stadt braucht 78 GWh'], t: ['See what each roof could yield, and why summer sun alone is not enough.', 'Sehen Sie, was jedes Dach liefern könnte und warum Sommersonne allein nicht reicht.'], view: [[-.35, .7, .8], 900], wide: 1000 },
     load: () => import('./energy.js'), routes: /^energy(-mix|-panels)?$/, title: 'Thale in 3D' },
   { id: 'rosstrappe', tag: 'Roßtrappe', at: toWorld(11.0187, 51.7352), up: 40, view: [[.86, .42, .1], 850], n: ['Roßtrappe', 'Roßtrappe'], sub: ['Granite crag, 403 m', 'Granitfelsen, 403 m'], k: ['403 m', '403 m'],
