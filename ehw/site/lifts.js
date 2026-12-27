@@ -53,7 +53,9 @@ function cabin({ len, wide, high, drop, floor }) {
   fix.box(0x8d979c, .62, .14, .16, 0, .02, .04).box(0x8d979c, .2, .2, .3, 0, .08, .14).box(0x9aa3a8, .7, .16, .4, 0, -drop + .13, 0);
   for (const s of [-1, 1]) fix.box(0x9aa3a8, .1, .1, wide * .6, s * len * .28, -drop + .1, 0);
   const plate = kit().box(0x6a6f72, len * .7, .05, wide * .7, 0, y(.01), 0);
-  return { paint: body.done(), fix: fix.done(), glass: glass.done(), ...(floor && { floor: plate.done() }) };
+  // two passengers in every second cabin, invented
+  const guests = kit(); [[-1, .18, 0xd8402f, 0x3b2a1e], [1, -.2, 0x3f7fc9, 0xb98a4a]].forEach(([s, z, c, hair]) => { const x = s * len * .22; guests.box(c, .26, .5, .4, x, y(.22) + .3, z).box(0x39424d, .42, .14, .34, x - s * .2, y(.22) + .08, z); const g = new THREE.SphereGeometry(.125, 10, 8), q = new THREE.SphereGeometry(.135, 10, 6, 0, 7, 0, 1.6); guests.add(g, 0xd9a888, new THREE.Matrix4().makeTranslation(x, y(.22) + .7, z)).add(q, hair, new THREE.Matrix4().makeTranslation(x + s * .02, y(.22) + .73, z)); });
+  return { paint: body.done(), fix: fix.done(), glass: glass.done(), guests: guests.done(), ...(floor && { floor: plate.done() }) };
 }
 // Double chair of 2005: a rounded steel frame, black cushions, dark red back, a bar that folds down with a foot rest in the middle.
 // Every second chair has a shell with a smoked hood
@@ -212,8 +214,8 @@ function build(S) {
   const rope = new THREE.LineBasicMaterial({ color: 0x2f363a, transparent: true, opacity: .75 }); for (const s of [-1, 1]) for (let n = 0; n < S.ropes; n++) g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.pts.map(p => p.clone().addScaledVector(c.side, s * S.gauge / 2).add(V(0, n * .32, 0)))), rope));
   // cabins or chairs: one set of positions, shared by the paint, the fittings and the glass
   const n = S.chairs || Math.round(way.total / S.every), shapes = S.chair ? S.chair() : S.cab.old ? cabin70() : cabin(S.cab), all = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16), some = new THREE.InstancedBufferAttribute(new Float32Array(Math.ceil(n / 2) * 16), 16); all.setUsage(THREE.DynamicDrawUsage); some.setUsage(THREE.DynamicDrawUsage);
-  const mats = { paint: paint({ roughness: .35, side: THREE.DoubleSide }), fix: paint({ roughness: .5, side: THREE.DoubleSide }), glass: glassy(0x2a3a42, .5), floor: paint({ roughness: .8 }), shell: paint({ roughness: .4, side: THREE.DoubleSide }), hood: glassy(0x4a3a44, .5) }, ball = new THREE.Sphere().setFromPoints(way.Q); ball.radius += 5;
-  for (const part in shapes) { const half = ['hood', 'shell', 'floor'].includes(part), o = new THREE.InstancedMesh(shapes[part], mats[part], half ? some.count : n); o.instanceMatrix = half ? some : all; o.boundingSphere = ball; o.renderOrder = part === 'glass' || part === 'hood' ? 2 : 0; if (part === 'paint') for (let i = 0; i < n; i++) o.setColorAt(i, col.set(S.colours[i % S.colours.length])); g.add(o); }
+  const mats = { paint: paint({ roughness: .35, side: THREE.DoubleSide }), fix: paint({ roughness: .5, side: THREE.DoubleSide }), glass: glassy(0x2a3a42, .5), floor: paint({ roughness: .8 }), guests: paint({ roughness: .8 }), shell: paint({ roughness: .4, side: THREE.DoubleSide }), hood: glassy(0x4a3a44, .5) }, ball = new THREE.Sphere().setFromPoints(way.Q); ball.radius += 5;
+  for (const part in shapes) { const half = ['hood', 'shell', 'floor', 'guests'].includes(part), o = new THREE.InstancedMesh(shapes[part], mats[part], half ? some.count : n); o.instanceMatrix = half ? some : all; o.boundingSphere = ball; o.renderOrder = part === 'glass' || part === 'hood' ? 2 : 0; if (part === 'paint') for (let i = 0; i < n; i++) o.setColorAt(i, col.set(S.colours[i % S.colours.length])); g.add(o); }
   const p = V(), d = V(), M = new THREE.Matrix4(), a = all.array, b = some.array;
   const move = t => { for (let i = 0; i < n; i++) { way.at(t + i / n * way.total, p, d); const l = Math.hypot(d.x, d.z) || 1, x = d.x / l, z = d.z / l, sway = S.chairs ? 0 : .012 * Math.sin(t * 1.1 + i * 2.4); M.set(x, 0, -z, p.x, 0, 1, sway, p.y, z, 0, x, p.z, 0, 0, 0, 1); M.toArray(a, i * 16); if (!(i % 2)) M.toArray(b, i * 8); } all.needsUpdate = some.needsUpdate = true; };
   move(0); g.userData = { S, ball, move, n, way, reach: 2600 }; return g;

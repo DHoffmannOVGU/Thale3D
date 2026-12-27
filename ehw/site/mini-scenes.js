@@ -22,8 +22,9 @@ export const stall = (k, x, y, z, a, c) => { const C = cos(a), S = sin(a), p = (
 
 export const SCENES = {
   /* ---------- the wedding: guests look along the rock to the arch at its end ---------- */
-  'mini-wedding'(o) {
-    const r = rng(77), AX = -1175, Z = 638, y = (x, z) => ground(x, z) + .04, list = { man: [], suit: [], lady: [], woman: [] }, seats = [], still = new THREE.Group(); let things = [];
+  'mini-wedding'(o) { // built along x, then turned by a quarter onto the forecourt of the hotel
+    const X0 = -835.4, Z0 = 222.4; o.position.set(X0, 0, Z0); o.rotation.y = -PI / 2;
+    const r = rng(77), AX = 0, Z = 0, y = (x, z) => ground(X0 - z, Z0 + x) + .04, list = { man: [], suit: [], lady: [], woman: [] }, seats = [], still = new THREE.Group(); let things = [];
     const guest = (k, x, z, h, pose) => list[k].push([x, z, h, pick(k === 'lady' ? [0xd987a5, 0x9fc3d9, 0xe6c56a, 0xa8c49a, 0xc9a6d6, 0xd9735a] : CLOTHES, r), pose]);
     for (let i = 0; i < 6; i++) for (const s of [-1, 1]) for (let j = 0; j < 3; j++) { const x = AX + 6 + i * 1.35, z = Z + s * (1.25 + j * .75); seats.push([x, z]); guest(pick(['suit', 'lady', 'lady', 'man', 'suit'], r), x, z, PI, { ...seated, speed: 5, at: r() * 6 }); }
     guest('suit', AX - .9, Z, 0, { arms: .5, wave: .15, speed: 2 }); for (const [z, k] of [[-1.7, 'lady'], [-2.4, 'lady'], [1.7, 'suit'], [2.4, 'suit']]) guest(k, AX + .4, Z + z, z > 0 ? -.9 : .9, { speed: 1.5, wave: .1 }); // witnesses
