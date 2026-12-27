@@ -26,7 +26,7 @@ const DEF = [
   { id: 'energy', n: ['Energy', 'Energie'], list: ['energy'], top: ['energy'],
     slide: { at: [430, -330], g: 'sun', k: ['94 GWh', '94 GWh'], kl: ['a year possible from roofs (estimate)', 'im Jahr von Dächern möglich (Schätzung)'], view: [[-.35, .7, .8], 950], wide: 1000 } },
   { id: 'nature', n: ['Nature', 'Natur'], p: ['A deep granite gorge and Germany’s Natural Wonder of 2026 lie right outside the town.', 'Eine tiefe Granitschlucht und Deutschlands Naturwunder 2026 liegen direkt vor der Stadt.'], at: [1300, 700], view: [[.55, .45, -.75], 5200], tall: [[.92, .5, -.34], 7000], 
-    list: ['bodetal', 'teufelsmauer', 'rosstrappe', 'hexentanzplatz', 'forest', 'rain'], top: ['bodetal', 'teufelsmauer'],
+    list: ['bodetal', 'teufelsmauer', 'rosstrappe', 'hexentanzplatz', 'plants', 'forest', 'rain'], top: ['bodetal', 'teufelsmauer'],
     slide: { at: FOCUS.find(f => f.id === 'bodetal').at, g: 'gorge', k: ['280 m', '280 m'], kl: ['deep, roughly: the Bode gorge', 'tief, ungefähr: das Bodetal'], view: [[.72, .52, -.5], 1400], wide: 900 } }, // what is worth seeing comes first, then losses and risks, told just as honestly
   { id: 'wildlife', n: ['Animals', 'Tiere'], list: ['animals'], top: ['animals'],
     slide: { at: [-1530, 4280], k: ['12', '12'], kl: ['animals to walk, swim and fly along with', 'Tiere, die Sie begleiten können'], view: [[.6, .2, .9], 17], tall: [[.6, .24, .9], 15], wide: 60 } }, // at: the roe deer of animals-wild.js, which appear when the camera comes near; k: the list in animals.js

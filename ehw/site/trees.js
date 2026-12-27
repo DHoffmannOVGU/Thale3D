@@ -35,12 +35,13 @@ function sheet() {
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4; t.premultiplyAlpha = true; return t;
 }
 
-// One tree, one unit high, foot at 0. Vertex colour = leaf or bark colour, darker inside and low in the crown.
-function shape(kind, seed) {
-  const K = KINDS[kind], rn = rng(seed), P = [], N = [], T = [], C = [], I = [], leaf = new THREE.Color(K.leaf), bark = new THREE.Color(K.bark), V = (...a) => new THREE.Vector3(...a), R = K.wide / 2;
+// One tree, one unit high, foot at 0. K: an entry of KINDS, or one of plants-kinds.js (also: puff = size of the leaf masses, cards = leaf clusters on each, card = size of a cluster, thick = trunk).
+// Vertex colour = leaf or bark colour, darker inside and low in the crown.
+export function shape(K, seed) {
+  const rn = rng(seed), P = [], N = [], T = [], C = [], I = [], leaf = new THREE.Color(K.leaf), bark = new THREE.Color(K.bark), V = (...a) => new THREE.Vector3(...a), R = K.wide / 2;
   const put = (p, n, u, v, c, k) => { P.push(p.x, p.y, p.z); N.push(n.x, n.y, n.z); T.push(u / 3, v / 2); C.push(c.r * k, c.g * k, c.b * k); return P.length / 3 - 1; };
-  const pole = (a, b, r0, r1, n) => { const d = b.clone().sub(a).normalize(), s = V(d.y, -d.x, .01).normalize(), t = d.clone().cross(s), base = P.length / 3, col = kind === 'birch' ? 2 : 1; for (let e = 0; e < 2; e++) for (let i = 0; i <= n; i++) { const w = i / n * 6.283, o = s.clone().multiplyScalar(Math.cos(w)).addScaledVector(t, Math.sin(w)); put((e ? b : a).clone().addScaledVector(o, e ? r1 : r0), o, col + .05 + .9 * i / n, .04 + .92 * e, bark, .85); } for (let i = 0; i < n; i++) I.push(base + i, base + i + 1, base + n + 1 + i, base + i + 1, base + n + 2 + i, base + n + 1 + i); };
-  if (kind === 'spruce') {
+  const pole = (a, b, r0, r1, n) => { const d = b.clone().sub(a).normalize(), s = V(d.y, -d.x, .01).normalize(), t = d.clone().cross(s), base = P.length / 3, col = K === KINDS.birch ? 2 : 1; for (let e = 0; e < 2; e++) for (let i = 0; i <= n; i++) { const w = i / n * 6.283, o = s.clone().multiplyScalar(Math.cos(w)).addScaledVector(t, Math.sin(w)); put((e ? b : a).clone().addScaledVector(o, e ? r1 : r0), o, col + .05 + .9 * i / n, .04 + .92 * e, bark, .85); } for (let i = 0; i < n; i++) I.push(base + i, base + i + 1, base + n + 1 + i, base + i + 1, base + n + 2 + i, base + n + 1 + i); };
+  if (K.tile === 3) {
     pole(V(0, -.03, 0), V(0, .97, 0), .014, .002, 5); const rows = 15;
     for (let j = 0; j < rows; j++) {
       const t = j / (rows - 1), y = K.base + .03 + (1 - K.base - .07) * t ** .92, len = R * (1.06 - t) ** .85 * (.9 + rn() * .2) + .012, n = t > .85 ? 4 : t > .5 ? 5 : 7, turn = rn() * 6.283, drop = (.42 - .75 * t) * len + .012;
@@ -51,15 +52,15 @@ function shape(kind, seed) {
     }
     { const y = .86; for (let i = 0; i < 3; i++) { const a = i * 1.047, s = V(Math.cos(a), 0, Math.sin(a)).multiplyScalar(.022); const id = [[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([u, v]) => put(V(s.x * u * (1 - v * .8), y + v * .14, s.z * u * (1 - v * .8)), V(0, 1, 0), .3 + u * .15, .1 + v * .3, leaf, 1)); I.push(id[0], id[1], id[2], id[0], id[2], id[3]); } }
   } else {
-    const mid = K.base + (1 - K.base) * .52, H = (1 - K.base) / 2, bend = V((rn() - .5) * .05, 0, (rn() - .5) * .05), fork = V(bend.x, K.base + H * .55, bend.z), thick = kind === 'oak' ? .024 : kind === 'birch' ? .011 : .017;
+    const mid = K.base + (1 - K.base) * .52, H = (1 - K.base) / 2, bend = V((rn() - .5) * .05, 0, (rn() - .5) * .05), fork = V(bend.x, K.base + H * .55, bend.z), thick = K.thick || (K === KINDS.oak ? .024 : K === KINDS.birch ? .011 : .017);
     pole(V(0, -.03, 0), fork, thick * 1.25, thick * .75, 7); pole(fork, V(bend.x * 1.6, mid + H * .55, bend.z), thick * .75, thick * .2, 5);
     // leaf masses on a golden spiral over the crown, then clusters on the outside of each
-    const puffs = []; for (let i = 0; i < K.puffs; i++) { const v = 1 - 2 * (i + .5) / K.puffs, a = i * 2.4 + rn() * .7, f = Math.sqrt(1 - v * v), low = v < 0 ? 1 - v * v * .35 * K.egg : 1, r = R * (.4 + rn() * .16), k = .62 + rn() * .16; puffs.push([V(bend.x + Math.cos(a) * f * R * k * low, mid + v * (H - r * .72) + (rn() - .5) * .04, bend.z + Math.sin(a) * f * R * k * low), r]); }
+    const puffs = []; for (let i = 0; i < K.puffs; i++) { const v = 1 - 2 * (i + .5) / K.puffs, a = i * 2.4 + rn() * .7, f = Math.sqrt(1 - v * v), low = v < 0 ? 1 - v * v * .35 * K.egg : 1, r = R * (.4 + rn() * .16) * (K.puff || 1), k = .62 + rn() * .16; puffs.push([V(bend.x + Math.cos(a) * f * R * k * low, mid + v * (H - r * .72) + (rn() - .5) * .04, bend.z + Math.sin(a) * f * R * k * low), r]); }
     puffs.push([V(bend.x, mid + H * .1, bend.z), R * .62]);
     puffs.forEach(([c, r], i) => {
-      if (i < 9 && c.y < mid + H * .5) pole(V(fork.x * .8, Math.min(fork.y, c.y - .06), fork.z * .8), c, thick * .42, thick * .12, 3);
-      const n = 9; for (let j = 0; j < n; j++) {
-        const v = 1 - 2 * (j + .5) / n, a = j * 2.4 + rn(), f = Math.sqrt(1 - v * v), d = V(Math.cos(a) * f, v, Math.sin(a) * f), p = c.clone().addScaledVector(d, r * .62), face = d.clone().add(V(rn() - .5, rn() - .5, rn() - .5).multiplyScalar(1.3)).normalize(), s = V(face.z, 0, -face.x).normalize(), t = face.clone().cross(s), z = r * (.72 + rn() * .25), w = rn() * 6.283;
+      if (i < (K.limbs || 9) && c.y < mid + H * .5) pole(V(fork.x * .8, Math.min(fork.y, c.y - .06), fork.z * .8), c, thick * .42, thick * .12, 3);
+      const n = K.cards || 9; for (let j = 0; j < n; j++) {
+        const v = 1 - 2 * (j + .5) / n, a = j * 2.4 + rn(), f = Math.sqrt(1 - v * v), d = V(Math.cos(a) * f, v, Math.sin(a) * f), p = c.clone().addScaledVector(d, r * .62), face = d.clone().add(V(rn() - .5, rn() - .5, rn() - .5).multiplyScalar(1.3)).normalize(), s = V(face.z, 0, -face.x).normalize(), t = face.clone().cross(s), z = r * (.72 + rn() * .25) * (K.card || 1), w = rn() * 6.283;
         const id = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => {
           const q = p.clone().addScaledVector(s, (x * Math.cos(w) - y * Math.sin(w)) * z).addScaledVector(t, (x * Math.sin(w) + y * Math.cos(w)) * z), out = V((q.x - bend.x) / R, (q.y - mid) / H, (q.z - bend.z) / R), far = Math.min(1, out.length()), up = (q.y - K.base) / (1 - K.base), nr = out.normalize().multiplyScalar(.75).addScaledVector(q.clone().sub(c).normalize(), .7).normalize();
           return put(q, nr, K.tile + .5 + x * .49, 1.5 + y * .49, leaf, (.42 + .58 * far ** 2.2) * (.7 + .34 * Math.max(0, Math.min(1, up))) * (.92 + .16 * (i % 3) / 2));
@@ -79,13 +80,14 @@ const leaves = sheet(), eye = { value: new THREE.Vector4(0, 0, 0, 0) }, looks = 
 // Coverage smooths the edges, but the canvas itself must stay opaque, or the page behind it shines through.
 const edges = { alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 // near trees
-const nearMat = new THREE.MeshLambertMaterial({ map: leaves, vertexColors: true, side: THREE.DoubleSide, ...edges });
-nearMat.onBeforeCompile = s => {
+export { leaves };
+export const leafy = map => { const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, ...edges }); m.onBeforeCompile = s => {
   s.fragmentShader = swap(s.fragmentShader, '#include <map_fragment>', 'vec4 leaf=texture2D(map,vMapUv);diffuseColor.rgb*=leaf.rgb/max(leaf.a,.05);diffuseColor.a=leaf.a;');
   s.fragmentShader = swap(s.fragmentShader, '#include <alphatest_fragment>', COVER);
   s.fragmentShader = swap(s.fragmentShader, '#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(normalize(vNormal)+(viewMatrix*vec4(0.,.45,0.,0.)).xyz);vec3 nonPerturbedNormal=normal;');
   s.fragmentShader = swap(s.fragmentShader, '#include <opaque_fragment>', THROUGH);
-};
+}; return m; };
+const nearMat = leafy(leaves);
 
 // far trees: aP = foot and height, aK = width factor, column, mirrored; aC = tint
 const TURN = near => `
@@ -118,7 +120,7 @@ shadeMat.onBeforeCompile = s => { tie(s); s.vertexShader = swap(HEAD + s.vertexS
 // Takes the pictures for the far trees: colour (as square root) and surface direction, each kind from TILTS camera heights
 const shapes = []; let near = null;
 export function plant(ren) {
-  if (!shapes.length) NAMES.forEach((k, i) => { for (let j = 0; j < SHAPES; j++) shapes.push(shape(k, 1000 + i * 97 + j * 13)); });
+  if (!shapes.length) NAMES.forEach((k, i) => { for (let j = 0; j < SHAPES; j++) shapes.push(shape(KINDS[k], 1000 + i * 97 + j * 13)); });
   const target = () => new THREE.WebGLRenderTarget(COLS * CELL, TILTS * CELL, { samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 2 });
   const mat = out => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { map: { value: leaves } }, vertexShader: 'attribute vec3 color;varying vec3 c,n;varying vec2 t;void main(){c=color;n=normalMatrix*normal;t=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform sampler2D map;varying vec3 c,n;varying vec2 t;void main(){vec4 l=texture2D(map,t);if(l.a<.42)discard;l.rgb/=l.a;gl_FragColor=vec4(${out},1.);}` });
   const scene = new THREE.Scene(), one = new THREE.Mesh(shapes[0]), cam = new THREE.OrthographicCamera(-HALF, HALF, HALF, -HALF, .1, 10), old = ren.getRenderTarget(), auto = ren.autoClear, col = new THREE.Color(), a = ren.getClearAlpha(); ren.getClearColor(col); scene.add(one); ren.autoClear = false; ren.setClearColor(0, 0);
