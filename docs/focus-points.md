@@ -95,6 +95,16 @@ Only list a focus point once it has real content.
 
 `motion.js` drives the lifts (`lifts.js`), the train (`train.js`) and the river (`river.js`). They move only while they are near and in the picture, and not when the device asks for reduced motion. To add one, write a module that returns `{ g, year(y, open), movers() }` and list it there; the comment at the top of `motion.js` says what a mover needs. Do not set `live` for it.
 
+## Add a little scene
+
+The miniature life (cars, people, the wedding, the shows) belongs to today's town only and is invented. `mini.js` runs it and holds the on and off switch, `mini-traffic.js` the streets, `mini-folk.js` the figures and vehicles. It is hidden in every historical view and while a legend is open.
+
+1. Add an entry to `mini-places.js`: id beginning with `mini-`, place, size, distance from which it is there, camera and both languages. It then appears on `#mini` by itself. `secret: true` leaves it off the list.
+2. Add a function with the same id to `SCENES` in `mini-scenes.js`. It gets an empty group and returns `{ seat, move }`: `seat()` puts things on the ground and runs again if the ground changes, `move(t)` moves them, `t` in seconds.
+3. Say what is real and what is invented (`real`). Do not stage a real person, a real company or a real event.
+
+A scene is built only when the camera comes near. Draw many figures with `crowd()`, which needs one draw call per kind.
+
 ## Add a place on the Bode
 
 Add it to `STOPS` in `bode.js`: `s` is the distance in metres down the river, `view` is camera distance down the river, height above the water, metres to the side, then the point looked at and its height. Every place has an address such as `#bodetal-kessel`.
