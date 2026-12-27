@@ -16,7 +16,10 @@ Object.assign(SRC, {
   wross: ['Wikipedia: Roßtrappe', 'https://en.wikipedia.org/wiki/Ro%C3%9Ftrappe'],
   wbode: ['Wikipedia: Bode Gorge', 'https://en.wikipedia.org/wiki/Bode_Gorge'],
   natura: ['Regionalverband Harz: Natura-Tipp 4, Bodetal (PDF)', 'https://harzregion.de/files/rvh/content/download/natur_erleben/natura-tipp/NATURA_Tipp_4_Bodetal_und_Laubwaelder_des_Harzrandes_bei_Thale.pdf'],
-  wmauer: ['Wikipedia: Teufelsmauer', 'https://en.wikipedia.org/wiki/Teufelsmauer']
+  wmauer: ['Wikipedia: Teufelsmauer', 'https://en.wikipedia.org/wiki/Teufelsmauer'],
+  wunder: ['Heinz Sielmann Stiftung: Naturwunder des Jahres 2026', 'https://www.sielmann-stiftung.de/ueber-uns/presse-und-news/detail/teufelsmauer-ist-deutschlands-naturwunder-des-jahres-2026'],
+  digeo: ['Digital Geology: Teufelsmauer', 'https://digitalgeology.de/en/the-devils-wall'],
+  lvgeo: ['LVermGeo Sachsen-Anhalt: laser ground model, surface model of 2024, aerial image of 2026', 'https://www.lvermgeo.sachsen-anhalt.de/']
 });
 
 // at = [x, z] on the ground and up = height of the label above it; view = [direction to the camera, distance]; tag = start of its name in terrain.js
@@ -50,10 +53,10 @@ export const FOCUS = [
     t: ['A granite crag opposite the Hexentanzplatz. In the legend a king’s daughter flees from the giant Bodo. Her horse leaps across the gorge and leaves a hoofprint in the rock, while Bodo falls into the depths. A chair lift with 50 double chairs goes up from Thale in a good seven minutes.',
         'Ein Granitfelsen gegenüber dem Hexentanzplatz. In der Sage flieht eine Königstochter vor dem Riesen Bodo. Ihr Pferd springt über die Schlucht und hinterlässt einen Hufabdruck im Fels, Bodo stürzt in die Tiefe. Von Thale fährt ein Sessellift mit 50 Doppelsesseln in gut sieben Minuten hinauf.'], s: ['wross', 'sessel', 'lod2', 'osm'],
     real: ['Heights are measured, and the chair lift follows its mapped line at its real speed. The hotel at the top has its surveyed outline and roof; windows and colours follow photos by eye.', 'Die Höhen sind gemessen, der Sessellift folgt seiner kartierten Linie mit echter Geschwindigkeit. Das Berghotel hat seinen vermessenen Umriss und sein vermessenes Dach, Fenster und Farben sind nach Fotos geschätzt.'] },
-  { id: 'teufelsmauer', tag: 'Teufelsmauer', at: toWorld(11.0835, 51.7577), up: 45, view: [[.82, .3, -.5], 620], n: ['Teufelsmauer', 'Teufelsmauer'], sub: ['Sandstone ribs', 'Sandsteinrippen'], k: ['protected in 1852', '1852 geschützt'],
-    t: ['Hard sandstone from the Late Cretaceous, tilted upright when the Harz rose. The softer rock around it wore away and left ribs up to 20 m high. In 1852 the district administrator protected them from quarrying. The part near Weddersleben has been a nature reserve since 1935, one of the oldest in Germany.',
-        'Harter Sandstein aus der Oberkreide, steil gestellt, als sich der Harz hob. Das weichere Gestein ringsum wurde abgetragen, übrig blieben Rippen bis 20 m Höhe. 1852 schützte der Landrat sie vor dem Abbau. Der Abschnitt bei Weddersleben ist seit 1935 Naturschutzgebiet, eines der ältesten in Deutschland.'], s: ['wmauer', 'osm'],
-    real: ['The outlines of the rocks are mapped, their heights in the model are assumed.', 'Die Umrisse der Felsen sind kartiert, ihre Höhen im Modell sind angenommen.'] },
+  { id: 'teufelsmauer', tag: 'Teufelsmauer', at: [3965, 694], up: 36, view: [[.74, .2, -.66], 225], n: ['Teufelsmauer', 'Teufelsmauer'], sub: ['Natural Wonder 2026', 'Naturwunder 2026'], k: ['Germany’s Natural Wonder 2026', 'Deutschlands Naturwunder 2026'],
+    t: ['Hard sandstone, about 80 million years old, tilted upright when the Harz rose. The softer rock around it wore away and left ribs up to 20 m high. Quarrying was banned in 1833, and in 1852 the district administrator protected the rocks. The part near Weddersleben has been a nature reserve since 1935. In September 2026 a public vote made the Teufelsmauer Germany’s Natural Wonder of the Year, with 9,666 of more than 31,700 votes.',
+        'Harter Sandstein, rund 80 Millionen Jahre alt, steil gestellt, als sich der Harz hob. Das weichere Gestein ringsum wurde abgetragen, übrig blieben Rippen bis 20 m Höhe. 1833 wurde der Abbau verboten, 1852 stellte der Landrat die Felsen unter Schutz. Der Abschnitt bei Weddersleben ist seit 1935 Naturschutzgebiet. Im September 2026 wurde die Teufelsmauer per Abstimmung Deutschlands Naturwunder des Jahres, mit 9.666 von über 31.700 Stimmen.'], s: ['wunder', 'wmauer', 'digeo', 'lvgeo'],
+    real: ['Position, outline and height of the rocks, the ground, paths and single trees come from survey data, seen from above. Ledges, joints and overhangs in the rock faces are made up after photos, and so are the colours of the stone and the kinds of trees.', 'Lage, Umriss und Höhe der Felsen, Gelände, Wege und einzelne Bäume stammen aus Vermessungsdaten, von oben gesehen. Bänke, Klüfte und Überhänge in den Felswänden sind nach Fotos frei gestaltet, ebenso die Farben des Gesteins und die Baumarten.'] },
   ...BUILDINGS, ...VILLAGES
 ];
 
