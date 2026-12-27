@@ -97,6 +97,7 @@ The project's own code, texts and 3D models: © 2026 Thale 3D contributors, [CC 
 | Emissions and waste reports within 10 km, summed up by year | `sources/results/emissions-register.json` | Umweltbundesamt, PRTR 2007 to 2024, thru.de | No licence named on the pages read |
 | Single trees and cleared ground, worked out from aerial images of 2014 to 2026, a surface model and a ground model; pictures with parts of the images | `ehw/site/forest-data.js`, `ehw/site/forest/`, `ehw/site/clearings.js`, `forest/results/` | © GeoBasis-DE / LVermGeo ST, edited | [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) |
 | Height curves of spruce, beech and oak for the projection to 2050 | `ehw/site/forest-future.js` | Albert, Nagel, Schmidt, Nagel, Spellmann 2021 (NW-FVA), [doi:10.5281/zenodo.6343906](https://doi.org/10.5281/zenodo.6343906); functions as in the R package et.nwfva (MIT); used for a calculation | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Level crossings: which streets cross the line and where it runs over bridges; barriers at the Musestieg | `ehw/site/gates.js` | Overture Maps (© OpenStreetMap contributors); Mitteldeutsche Zeitung, [headline on the barriers at the Musestieg](https://www.mz-web.de/quedlinburg/thale-bahnschranken-am--musestieg--sorgen-fuer-aerger-3361740) | Positions ODbL; fact only |
 | three.js r160 with OrbitControls and BufferGeometryUtils | `ehw/site/vendor/` | © three.js authors | MIT, see `three-LICENSE.txt` |
 
 The photo files carry their credit inside the image file as well. Keep it there.
