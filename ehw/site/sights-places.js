@@ -6,6 +6,9 @@ Object.assign(SRC, {
   lod2: ['LVermGeo Sachsen-Anhalt: 3D buildings LoD2 (© GeoBasis-DE / LVermGeo ST, dl-de/by-2-0)', 'https://www.lvermgeo.sachsen-anhalt.de/'],
   dop: ['LVermGeo Sachsen-Anhalt: aerial photo of 29 May 2026 and heights of 2024 (© GeoBasis-DE / LVermGeo ST, dl-de/by-2-0)', 'https://www.lvermgeo.sachsen-anhalt.de/'],
   dberg: ['dewiki.de: Harzer Bergtheater (copy of the German Wikipedia article)', 'https://dewiki.de/Lexikon/Harzer_Bergtheater'],
+  whomb: ['Wikipedia: Homburgswarte (German)', 'https://de.wikipedia.org/wiki/Homburgswarte'],
+  hlwall: ['Harzlife: Sachsenwall', 'https://www.harzlife.de/top/sachsenwall.html'],
+  wsax: ['Wikipedia: Saxons', 'https://en.wikipedia.org/wiki/Saxons'],
   mrat: ['Mitteldeutsche Medienförderung: Rathaus Thale', 'https://www.mdm-online.de/film-commission/location-guide/rathaus-thale'],
   mklub: ['Mitteldeutsche Medienförderung: Klubhaus Thale', 'http://www.mdm-online.de/LGSuche_load.do?pk=%23QNuxfakDODs%3D'],
   hwend: ['Harzinfo: Wendhusen Abbey', 'https://en.harzinfo.de/poi/wendhusen-abbey'],
@@ -19,12 +22,16 @@ Object.assign(SRC, {
 });
 
 const REAL = ['Outline, height and roof are surveyed. Windows, colours and details follow photos by eye, and sides without a photo are assumed.', 'Umriss, Höhe und Dach sind vermessen. Fenster, Farben und Details sind nach Fotos geschätzt, Seiten ohne Foto sind angenommen.'];
-const place = (id, at, up, view, n, sub, k, t, s, real = REAL) => ({ id, building: true, at, up, view, n, sub, k, t, s, real });
+const place = (id, at, up, view, n, sub, k, t, s, real = REAL, tour) => ({ id, building: true, at, up, view, n, sub, k, t, s, real, tour });
 export const BUILDINGS = [
   place('bergtheater', [-343, 994], 24, [[1, .55, .12], 125], ['Bergtheater', 'Bergtheater'], ['Open-air theatre', 'Freilichtbühne'], ['1,903 seats', '1.903 Plätze'],
-    ['Ernst Wachler opened this open-air theatre on 8 July 1903. It was rebuilt from April 2022 and reopened on 31 May 2025 with the musical “Walpurga”. It grew from 1,350 to 1,903 seats, and behind the stage the view goes far out over the land.',
-     'Ernst Wachler eröffnete die Freilichtbühne am 8. Juli 1903. Ab April 2022 wurde sie umgebaut und am 31. Mai 2025 mit dem Musical „Walpurga“ wieder eröffnet. Aus 1.350 Plätzen wurden 1.903, und hinter der Bühne geht der Blick weit übers Land.'], ['dberg', 'dop'],
-    ['Stand, stage and buildings are traced from the aerial photo of May 2026. Heights of the rows are fitted to the slope measured before the rebuilding, and the shapes of the scenery follow photos by eye.', 'Ränge, Bühne und Gebäude sind vom Luftbild vom Mai 2026 abgezeichnet. Die Höhen der Reihen sind an den vor dem Umbau gemessenen Hang angepasst, die Kulissen nach Fotos geschätzt.']),
+    ['Ernst Wachler opened this open-air theatre on 8 July 1903. It was rebuilt from the end of 2020 and reopened in May 2025. It now has 1,903 seats, up from about 1,300, and behind the stage the view goes far out over the land.',
+     'Ernst Wachler eröffnete die Freilichtbühne am 8. Juli 1903. Ab Ende 2020 wurde sie umgebaut und im Mai 2025 wieder eröffnet. Aus rund 1.300 Plätzen wurden 1.903, und hinter der Bühne geht der Blick weit übers Land.'], ['dberg', 'dop'],
+    ['Stand, stage and buildings are traced from the aerial photo of May 2026. Heights of the rows are fitted to the slope measured before the rebuilding, and the shapes of the scenery follow photos by eye.', 'Ränge, Bühne und Gebäude sind vom Luftbild vom Mai 2026 abgezeichnet. Die Höhen der Reihen sind an den vor dem Umbau gemessenen Hang angepasst, die Kulissen nach Fotos geschätzt.'], ['bergtheater-1', ['See its history', 'Geschichte ansehen']]),
+  place('sachsenwall', [-456, 1014], 5, [[.93, .36, .36], 30], ['Sachsenwall', 'Sachsenwall'], ['Old rampart', 'Alter Wall'], ['about 140 m long', 'rund 140 m lang'],
+    ['A low bank of tumbled granite blocks runs through the wood from the edge of the gorge. It closed off the plateau and is counted as part of a refuge fort, the Homburg. Local guides date it to 750 to 450 BC, others only say more than 1,500 years. The name helps little: written sources mention the Saxons for certain only from the 4th century AD, much later than the earlier date.',
+     'Ein niedriger Wall aus durcheinanderliegenden Granitblöcken zieht sich vom Rand der Schlucht durch den Wald. Er riegelte das Plateau ab und wird zu einer Fluchtburg gezählt, der Homburg. Regionale Führer datieren ihn auf 750 bis 450 v. Chr., andere sagen nur: über 1.500 Jahre alt. Der Name hilft kaum weiter, denn sicher erwähnt werden die Sachsen erst im 4. Jahrhundert n. Chr., also lange nach der frühen Datierung.'], ['hlwall', 'whomb', 'wsax', 'lvgeo'],
+    ['Course, width and height are measured by laser scan: the bank is about 6 m wide and at most 2.3 m high today. The single blocks are placed by eye, and trees right beside it are left out so that it can be seen. Nothing is reconstructed, because no source found says how high the wall once was or what it looked like.', 'Verlauf, Breite und Höhe sind per Laserscan gemessen: Der Wall ist heute etwa 6 m breit und höchstens 2,3 m hoch. Die einzelnen Blöcke sind nach Augenmaß gelegt, und Bäume direkt daneben fehlen, damit man ihn sieht. Rekonstruiert ist nichts, denn keine gefundene Quelle sagt, wie hoch die Mauer einmal war oder wie sie aussah.']),
   place('rathaus', [872, -174], 24, [[-.85, .42, .5], 95], ['Town hall', 'Rathaus'], ['Round front', 'Runde Front'], ['Wotan since 2004', 'Wotan seit 2004'],
     ['The town administration sits in a modern building with a round, brick-red front. Before it stands Wotan, put up in July 2004 as part of the path of myths through the town.', 'Die Stadtverwaltung sitzt in einem modernen Bau mit runder, ziegelroter Front. Davor steht Wotan, aufgestellt im Juli 2004 als Teil des Mythenwegs durch die Stadt.'], ['mrat', 'lod2'],
     [REAL[0] + ' The figure of Wotan is only hinted at.', REAL[1] + ' Die Wotan-Figur ist nur angedeutet.']),

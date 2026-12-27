@@ -20,7 +20,7 @@ const near = (x, z) => { if (x < -520 || x > -380 || z < 955 || z > 1050) return
 // a plain house with its centre here is replaced by a model
 export const taken = (x, z) => [...HOUSES, ...SITES, PARK].some(P => hold(P, x, z));
 // no trees here
-export const clear = (x, z) => Math.abs(near(x, z)?.d ?? 9) < 4.6 || ROOM.some(([P, a, b, c, d]) => x > a && x < b && z > c && z < d && hold(P, x, z));
+export const clear = (x, z) => Math.abs(near(x, z)?.d ?? 9) < 7.5 || ROOM.some(([P, a, b, c, d]) => x > a && x < b && z > c && z < d && hold(P, x, z));
 
 // The measured land under the theatre is older than its rebuilding of 2025: the stage lies level now and the slope follows the rows.
 // Under the Sachsenwall the coarse land is laid flat, since rampart.js draws the bank itself, metre by metre.
