@@ -28,4 +28,4 @@ This is a reconstruction, not a survey. The page has a "Show certainty" button f
 
 ## Credits and licences
 
-See [CREDITS.md](CREDITS.md). The works photos may only be used non-commercially. No licence has been chosen yet for the project's own code, texts and models.
+See [CREDITS.md](CREDITS.md). The works photos may only be used non-commercially. The project's own code, texts and 3D models are under [CC BY-NC-SA 4.0](LICENSE): use and change them with credit, non-commercially, and share changes under the same terms. Material from others keeps its own licence.
