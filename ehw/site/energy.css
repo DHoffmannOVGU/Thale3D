@@ -54,3 +54,5 @@
 .et{gap:4px}#energy .et button{padding:0 5px}.wlist{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:5px}#energy .wlist :is(button,div){display:block;width:100%;min-height:48px;padding:6px 10px;text-align:left;border-radius:8px;background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);box-sizing:border-box}
 #energy .wlist button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--brand)}.wlist :is(b,small){display:block;font-size:14px}.wlist b{font-weight:600}.wlist small{color:var(--soft);font-weight:500;font-variant-numeric:tabular-nums}#energy .wcard p{margin:0 0 8px}
 @media (max-width:385px){#energy .et{gap:3px}#energy .et button{padding:0 2px}}
+/* scale of the simulation: colour of the roof panels, with a mark at the output of the hour */
+#energy .scale{display:flex;flex-wrap:wrap;justify-content:space-between;margin:0 6px 12px;font-size:14px}#energy .scale span{position:relative;flex:0 0 100%;height:12px;border-radius:6px;margin:4px 0 6px}#energy .scale b{position:absolute;top:-4px;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
