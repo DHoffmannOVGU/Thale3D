@@ -54,7 +54,7 @@ const recent = town([...WESTSIDE, ...CENTRE], gm(0xe8dfcc), gm(0x9b5a45), ground
 const share = [.04, .09, .3, .7, .9, 1], mw = gm(0xe8dfcc), mr = gm(0x9b5a45), bucket = share.map(() => []);
 const estate = []; // the 1930 photo shows open fields north of the Bode, so houses there appear after the war
 { const rn = rng(1862); HOUSES.forEach((P, i) => { const v = rn(); if (mid[i][0] < 600 && mid[i][1] < -430) return estate.push(P); bucket[share.findIndex(s => v <= s)].push(P); }); }
-const homes = bucket.map(l => { const g = town(l, mw, mr, ground); scene.add(g); return g; }), fresh = town(NEW, mw, gm(0x7c858a)), north = town(estate, mw, mr, ground); scene.add(fresh, north); land.solid.push(...homes, fresh, north, wild);
+const homes = bucket.map(l => { const g = town(l, mw, mr, ground); scene.add(g); return g; }), fresh = town(NEW, mw, gm(0x7c858a), ground), north = town(estate, mw, mr, ground); scene.add(fresh, north); land.solid.push(...homes, fresh, north); land.leafy.push(grove, wild);
 
 // railways
 const main = RAILS.map(l => l.filter(p => p[0] < 1700)).filter(l => l.length > 1);
@@ -62,9 +62,11 @@ const rails = [...main.map(l => [1862, 2026, track(l)]), [1908, 1992, track([[-1
 rails.forEach(r => scene.add(r[2]));
 
 // halls
-const halls = {}, pick = [];
-B.forEach(b => { const g = b.park ? park(b) : b.id === 'forge' ? hammerworks(b) : b.id === 'enamel0' ? enamelworks(b) : detailed(b.id) ? house(b) : skinned(b.id) ? dress(hall(b), b.id) : hall(b); halls[b.id] = g; g.traverse(o => { if (o.isMesh) { o.userData.id = b.id; pick.push(o); } }); scene.add(g, g.userData.stacks); });
-const { church: marks, tower: waterTower } = landmarks(); scene.add(marks, waterTower);
+const halls = {}, pick = [], footing = gm(0xa79c88);
+function seat(g, w, d, parts = [[w - .4, d - .4, 0, 0]]) { const c = Math.cos(g.rotation.y), s = Math.sin(g.rotation.y), H = [[0,0],[1,1],[1,-1],[-1,1],[-1,-1]].map(([a, b]) => ground(g.position.x + a * w / 2 * c + b * d / 2 * s, g.position.z - a * w / 2 * s + b * d / 2 * c)), lo = Math.min(...H), hi = Math.max(...H); if (hi < .05) return; const y = lo + (hi - lo) * .6, h = y - lo + 1; g.position.y = y; parts.forEach(([a, b, x, z]) => { const f = new THREE.Mesh(new THREE.BoxGeometry(a, h, b), footing); f.position.set(x, .06 - h / 2, z); f.castShadow = f.receiveShadow = true; g.add(f); }); }
+B.forEach(b => { const g = b.park ? park(b) : b.id === 'forge' ? hammerworks(b) : b.id === 'enamel0' ? enamelworks(b) : detailed(b.id) ? house(b) : skinned(b.id) ? dress(hall(b), b.id) : hall(b); halls[b.id] = g; if (!b.park && !b.f) seat(g, b.wdh[0], b.wdh[1]); g.traverse(o => { if (o.isMesh) { o.userData.id = b.id; pick.push(o); } }); scene.add(g, g.userData.stacks); });
+land.solid.push(halls.zehn, halls.church, halls.chapel, halls.bodetal); land.leafy.push(halls.park.userData.trees);
+const { church: marks, tower: waterTower } = landmarks(); scene.add(marks, waterTower); seat(marks.children[0], 26, 32, [[27, 10.4, 0, 0], [11, 32.4, .6, .8]]); seat(waterTower.children[0], 11, 11);
 const corner = corner1930(); scene.add(corner);
 // the sheet mill's dark cross hall at its east end, and the white west gables with RST's name of about 1994
 const front = new THREE.Group(); { const cut = halls.sheet.userData.cut, dark = gm(0x3c4246), white = gm(0xf0efea), s = new THREE.Shape([[-22, 0], [-22, 11], [-11, 16.4], [0, 11], [11, 16.4], [22, 11], [22, 0]].map(p => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(s, { depth: .5, bevelEnabled: false }); g.rotateY(-Math.PI / 2); const f = new THREE.Mesh(g, white); f.position.x = -61; const x = new THREE.Mesh(new THREE.BoxGeometry(36, 14.5, 45), gm(0x5f4a3f)), t = new THREE.Mesh(new THREE.BoxGeometry(37, .8, 46), dark); x.position.set(43.6, 7.25, 0); t.position.set(43.6, 14.8, 0); for (const o of [x, t, f]) o.castShadow = o.receiveShadow = true;
@@ -72,8 +74,8 @@ const front = new THREE.Group(); { const cut = halls.sheet.userData.cut, dark = 
 const wall = mural(); wall.rotation.y = Math.PI / 2; wall.scale.set(.8, .8, 1); wall.position.set(11.1, 4.2, 0); halls.engine.userData.shell.add(wall);
 const kuh = loco(); kuh.position.set(9.5, 0, 9); halls.museum.add(kuh);
 // filler sheds between the documented halls
-const SKIN = { '-38': 'patch', 104: 'darkbox', 258: 'smart', '-164': 'river', '-9': 'steelS', '-83': 'cream', 212: 'cube', 497: 'block' }, bridge = pipes(); scene.add(bridge);
-const sheds = [[-38,-42,68,80,9,3,'b',1950,1991],[-164,-88,92,18,7,-116,'a',1970,2026],[104,-222,28,30,9,-100,'b',1912,2006],[-6,14,60,16,13,-126,'b',1950,1991],[258,-380,80,50,10,-96,'a',1970,2026],[132,-292,40,18,7,-20,'c',1912,1992],[60,-300,30,14,7,-50,'c',1912,1992],[84,-262,26,16,6,-20,'c',1912,1992],[272,-160,26,18,7,-100,'c',1912,1992],[210,-128,22,16,6,-100,'c',1912,1969],[300,-300,44,16,7,-10,'c',1912,1992],[250,-300,30,18,7,0,'c',1950,1992],[-100,-104,22,12,7,-102,'c',1912,1949],[-9,-55,70,36,16,-104,'b',1901,1949],[-83,-101,27,16,11.6,-105,'b',1950,1991],[212,-137,20,18,13,-100,'b',1970,2006],[497,-195,78,14,10,-115,'b',1970,2006]].map(s => { const g = hall({ id: 'shed', p: [s[0], s[1]], wdh: s.slice(2, 5), rot: s[5], roof: s[1] < -370 ? 'saw' : s[2] === 68 ? 'gable3' : s[2] === 60 ? 'slate' : 'mon', wall: s[1] < -370 ? 'concrete' : s[2] === 60 ? 'plaster' : 'brick', cert: s[6], floors: s[2] === 60 && s[1] > 0 ? 4 : 1 }); if (SKIN[s[0]]) dress(g, SKIN[s[0]]); g.userData.y = s.slice(7); scene.add(g); return g; });
+const SKIN = { '-38': 'patch', 104: 'darkbox', 258: 'smart', '-164': 'river', '-9': 'steelS', '-83': 'cream', 212: 'cube', 524: 'block' }, bridge = pipes(); scene.add(bridge);
+const sheds = [[-38,-42,68,80,9,3,'b',1950,1991],[-164,-88,92,18,7,-116,'a',1970,2026],[104,-222,28,30,9,-100,'b',1912,2006],[-6,14,60,16,13,-126,'b',1950,1991],[258,-380,80,50,10,-96,'a',1970,2026],[132,-292,40,18,7,-20,'c',1912,1992],[60,-300,30,14,7,-50,'c',1912,1992],[84,-262,26,16,6,-20,'c',1912,1992],[272,-160,26,18,7,-100,'c',1912,1992],[210,-128,22,16,6,-100,'c',1912,1969],[300,-300,44,16,7,-10,'c',1912,1992],[250,-300,30,18,7,0,'c',1950,1992],[-100,-104,22,12,7,-102,'c',1912,1949],[-9,-55,70,36,16,-104,'b',1901,1949],[-83,-101,27,16,11.6,-105,'b',1950,1991],[212,-137,20,18,13,-100,'b',1970,2006],[524,-204,78,14,10,-115,'b',1970,2006]].map(s => { const g = hall({ id: 'shed', p: [s[0], s[1]], wdh: s.slice(2, 5), rot: s[5], roof: s[1] < -370 ? 'saw' : s[2] === 68 ? 'gable3' : s[2] === 60 ? 'slate' : 'mon', wall: s[1] < -370 ? 'concrete' : s[2] === 60 ? 'plaster' : 'brick', cert: s[6], floors: s[2] === 60 && s[1] > 0 ? 4 : 1 }); if (SKIN[s[0]]) dress(g, SKIN[s[0]]); g.userData.y = s.slice(7); scene.add(g); return g; });
 // roads, vehicles, stock and people; the early works
 const life = makeLife([...B.filter(b => !b.park).map(b => [halls[b.id], b.y]), ...sheds.map(g => [g, g.userData.y])]), dawn = makeEarly(); scene.add(life.root, dawn.root);
 
@@ -108,8 +110,10 @@ function apply() {
   if (inside) interior(inside); for (const k in inner) inner[k].g.visible = inside === k; mood();
   smoke.visible = !inside && !certain; smoke.children.forEach(s => { const { b, c } = s.userData; s.visible = alive(b) && y >= c[3] && y <= Math.min(1991, c[4]); });
   const paint = (g, c) => g.traverse(o => { if (!o.isMesh || o.userData.keep || o.material === M.glass && !o.userData.m) return; o.userData.m ||= o.material; o.material = certain ? M['cert' + c.toUpperCase()] : o.userData.m; });
-  B.forEach(b => { paint(halls[b.id], b.cert); paint(halls[b.id].userData.stacks, 'b'); }); sheds.forEach(g => paint(g, g.userData.b.cert)); life.parts.forEach(g => paint(g, g.userData.c)); paint(dawn.root, 'c'); ren.shadowMap.needsUpdate = true; W.dirty = true;
+  B.forEach(b => { paint(halls[b.id], b.cert); halls[b.id].userData.stacks.children.forEach(c => paint(c, only30(c.userData.s) ? 'd' : 'b')); }); sheds.forEach(g => paint(g, g.userData.b.cert)); life.parts.forEach(g => paint(g, g.userData.c)); paint(dawn.root, 'c'); ren.shadowMap.needsUpdate = true; W.dirty = true;
 }
+// matched on 1985 or 1994 as well: the chimneys at the patched halls, of the arc furnaces, the central boiler house and the powder hall
+function only30([x, z]) { return ![[-37, -76], [69, -224], [195, -359], [328, -629]].some(p => p[0] === x && p[1] === z); }
 const overview = ms => { era > 3 ? light(190, -270, 620) : light(150, -150, 470); era < 1 ? goto(-92, 2, -66, [.85, .42, .62], 104, ms) : era < 2 ? goto(-62, 0, -44, [.5, .5, 1], 190, ms) : era < 4 ? goto(150, 0, -150, [-.55, .5, .9], 760, ms) : era < 6 ? goto(170, 0, -220, [-.5, .56, .9], 880, ms) : innerWidth > 760 ? goto(150, 0, -75, [-.5, .8, .9], 1080, ms) : goto(130, 0, -85, [-.5, 1, .9], 880, ms); };
 // Photo view: the camera takes the fitted position, turn, tilt and focal length, and the photo lies exactly over the frame.
 const img = $('pic');
@@ -143,7 +147,7 @@ function ui() {
   const guided = step >= 0 || stop >= 0; $('tTour').textContent = TT.tour[lang]; $('tTour').setAttribute('aria-pressed', stop >= 0);
   root.classList.toggle('tour', guided); $('tWorks').setAttribute('aria-pressed', !guided && !shot); $('tProd').setAttribute('aria-pressed', step >= 0);
   $('eras').hidden = guided || !!shot; $('lab').hidden = guided; $('cert').hidden = guided || !!shot; $('eras').innerHTML = ERAS.map((e, i) => `<button id="era${i}" data-i="${i}" aria-pressed="${i === era}">${e.y}</button>`).join('');
-  $('key').hidden = !certain; $('key').innerHTML = ['a', 'b', 'c'].map(k => `<span><i class="k${k}"></i>${T(k)}</span>`).join('');
+  $('key').hidden = !certain; $('key').innerHTML = ['a', 'b', 'd', 'c'].map(k => `<span><i class="k${k}"></i>${T(k)}</span>`).join('');
   const p = $('panel'); let h;
   if (shot) h = `<div class="row">${PHOTOS.map(q => `<button class="alt" data-y="${q.y}" aria-pressed="${q === shot}">${q.y}</button>`).join('')}<span class="gap"></span><button class="alt" id="mFade" aria-pressed="${!wipe}">${T('fade')}</button><button class="alt" id="mWipe" aria-pressed="${wipe}">${T('wipe')}</button></div><label class="mix"><span>${T('model')}</span><input id="mix" type="range" min="0" max="100" value="${mix}" aria-label="${T('model')} / ${T('pic')}"><span>${T('pic')}</span></label><p>${shot.t[lang]}</p><p class="src"><a href="${SRC[shot.s][1]}" target="_blank" rel="noopener">${T('credit')}</a></p>`;
   else if (stop >= 0) h = stopHTML(stop, lang, year(), B.find(b => b.id === TOUR[stop].b)?.cert === 'c', links);
@@ -166,7 +170,7 @@ function setStop(i, ms = 1800) {
   if (s.step) enter(s.step, s.step === 'vessel' ? 3 : 0); else { const [x, y, z, dir, dist] = s.view; era > 3 ? light(190, -270, 620) : light(150, -150, 470); goto(x, y, z, dir, dist, ms); }
   apply(); ui(); hash('tour-' + (i + 1)); if (!ms) arrive();
 }
-function select(id) { sel = id; ui(); if (id) { const b = B.find(b => b.id === id); const c = halls[id].position; goto(c.x, b.wdh[2] / 2, c.z, [-.5, .6, .9], Math.max(110, b.wdh[0] * 1.9)); } }
+function select(id) { sel = id; ui(); if (id) { const b = B.find(b => b.id === id); const c = halls[id].position; goto(c.x, c.y + (b.lift || 0) + b.wdh[2] / 2, c.z, [-.5, .6, .9], Math.max(110, b.wdh[0] * 1.9)); } }
 function route(ms) { if (location.hash === '#harz') { setEra(6, 0); harz(ms); return; } const h = location.hash.slice(1), e = ERAS.findIndex(e => 'y' + e.y === h), s = /^step-([1-9])$/.exec(h), p = PHOTOS.find(p => 'photo-' + p.y === h), g = /^tour-(\d+)$/.exec(h); if (g && TOUR[g[1] - 1]) setStop(g[1] - 1, ms); else if (p) setShot(p); else if (s && STEPS[s[1] - 1]) setStep(s[1] - 1, ms); else setEra(e < 0 ? 5 : e, ms); }
 
 $('eras').onclick = e => { const i = e.target.dataset.i; if (i !== undefined) { const small = +i < 2 || era < 2; setEra(+i, small || inside ? 1200 : undefined); $('era' + i).focus(); } };
@@ -192,7 +196,7 @@ function fit(w, h) { if (shot) { aim(); return; } const p = $('panel').getBoundi
 const v = new THREE.Vector3();
 function place() {
   const w = stage.clientWidth, h = stage.clientHeight, sr = stage.getBoundingClientRect(), used = ['panel', 'eras', 'tools', 'key'].map(k => $(k).getBoundingClientRect()).filter(q => q.width).map(q => [q.left - sr.left, q.top - sr.top, q.right - sr.left, q.bottom - sr.top]), hide = !labelsOn || inside; $('labels').hidden = !!hide; if (!hide) {
-    tags.forEach(t => { v.copy(halls[t.b.id].position).setY(t.b.wdh[2] + 9); t.d = v.distanceTo(cam.position) - (t.b.id === sel ? 1e4 : 0) - (year() === 2026 && t.b.pri ? 5e3 : 0) - t.b.wdh[0]; v.project(cam); t.x = (v.x + 1) / 2 * w; t.y = (1 - v.y) / 2 * h; t.ok = v.z < 1; });
+    tags.forEach(t => { v.copy(halls[t.b.id].position); v.y += t.b.wdh[2] + 9 + (t.b.lift || 0); t.d = v.distanceTo(cam.position) - (t.b.id === sel ? 1e4 : 0) - (year() === 2026 && t.b.pri ? 5e3 : 0) - t.b.wdh[0]; v.project(cam); t.x = (v.x + 1) / 2 * w; t.y = (1 - v.y) / 2 * h; t.ok = v.z < 1; });
     [...tags].sort((a, b) => a.d - b.d).forEach(t => { let ok = false, r, up = 0, dx = 0;
       for (const [sx, sy] of year() === 2026 && t.b.pri ? [[0,0],[0,30],[0,60],[.4,0],[-.4,0],[.4,30],[-.4,30],[.4,60],[-.4,60],[0,90],[.4,90],[-.4,90],[0,-44],[-.4,-44],[0,-74]] : [[0,0]]) { up = sy; dx = sx * t.w; r = [t.x + dx - t.w / 2 - 3, t.y - 32 - up, t.x + dx + t.w / 2 + 3, t.y - up]; ok = t.ok && r[0] > 0 && r[2] < w && r[1] > 0 && r[3] < h && (stop >= 0 && innerWidth > 760 || t.y < used[innerWidth > 760 ? 1 : 0][1]) && !used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1]); if (ok) break; }
       t.el.style.visibility = ok ? '' : 'hidden'; if (ok) { used.push(r); t.el.style.setProperty('--stem', Math.max(0, up + 8) + 'px'); t.el.style.zIndex = Math.max(1, Math.round(t.y - up)); t.el.style.setProperty('--sx', `calc(50% - ${Math.round(dx)}px)`); t.el.style.transform = `translate(${Math.round(t.x + dx - t.w / 2)}px,${Math.round(t.y - 30 - up)}px)`; } }); }
