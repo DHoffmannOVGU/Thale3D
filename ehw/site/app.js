@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.js';
 import { SRC, ERAS, B, STEPS, UI, PHOTOS } from './data.js';
 import { HOUSES, NEW, RIVER, RAILS, PARKING, PARK, WESTSIDE, CENTRE, west } from './geo.js';
-import { ground } from './terrain.js';
+import { ground, onStreet } from './terrain.js';
 import { $, root, still, stage, cam, ren, ctl, land, light, moving, W, goto, arrive, follow, outside, size, frame, scene as space } from './world.js';
 import { small, side, folded } from './phone.js';
 import { trees } from './park.js';
@@ -19,8 +19,9 @@ import { VIEWS } from './prod-views.js';
 import { TOUR, TT, stopHTML } from './tour.js';
 import { RAILWAY } from './railway.js';
 import { LIFTS, prop } from './lift-tour.js';
+import { THEATRE } from './theatre-tour.js';
 
-const TRAILS = { tour: TOUR, railway: RAILWAY, seilbahn: LIFTS };
+const TRAILS = { tour: TOUR, railway: RAILWAY, seilbahn: LIFTS, bergtheater: THEATRE };
 let trail = TOUR; // the tour that is running: the works, the railway or the lifts
 let view = 0, lang = W.lang, era = 5, sel = null, step = -1, stop = -1, inside = null, certain = false, labelsOn = true, shot = null, mix = 50, wipe = false, hadLabels = true;
 const T = k => UI[k][lang];
@@ -54,7 +55,7 @@ let wild; // trees outside the works; those inside the park give way to the mapp
   while (i < n && guard++ < 40000) {
     const w = rn() < .45, x = w ? -480 + rn() * 420 : -480 + rn() * 1700, z = w ? -500 + rn() * 1000 : -900 + rn() * 1500;
     if (west(x, z) || within(YARD, x, z) || within(RIVER, x, z) || within(RIVER, x + 7, z) || within(RIVER, x - 7, z) || Math.abs(z - 38) < 40 && x > 0 || B.some(b => !b.f && Math.hypot(b.p[0] - x, b.p[1] - z) < Math.max(b.wdh[0], b.wdh[1]) * .62) || mid.some(p => Math.abs(p[0] - x) < 13 && Math.abs(p[1] - z) < 13)) continue;
-    const v = rn(); (within(PARK.lawn, x, z) ? late : keep).push([x, z, 7 + rn() * 9, v < .4 ? 'oak' : v < .7 ? 'beech' : v < .93 ? 'birch' : 'spruce']); i++;
+    const v = rn(); if (!onStreet(x, z)) (within(PARK.lawn, x, z) ? late : keep).push([x, z, 7 + rn() * 9, v < .4 ? 'oak' : v < .7 ? 'beech' : v < .93 ? 'birch' : 'spruce']); i++;
   } wild = new THREE.Group(); wild.add(forest(keep, ground), forest(late, ground)); scene.add(wild); }
 // the wooded slope west of the Bode, in every year; the houses there belong to today only
 const recent = town([...WESTSIDE, ...CENTRE], gm(0xe8dfcc), gm(0x9b5a45), ground); scene.add(recent);
@@ -167,8 +168,8 @@ let tags = [];
 const hash = h => { try { history.replaceState(null, '', '#' + h); } catch {} dispatchEvent(new Event('subject')); };
 function setEra(i, ms) { if (endShot()) ms = 0; if (stop >= 0) sel = null; era = i; step = stop = -1; inside = null; if (sel && !alive(B.find(b => b.id === sel))) sel = null; apply(); ui(); hash('y' + year()); if (ms !== undefined) overview(ms); }
 function setStep(i, ms) { if (endShot()) ms = 0; sel = null; stop = -1; if (i < 0 || i >= STEPS.length) { setEra(5, 1200); return; } era = 5; step = i; view = 0; enter(STEPS[i].id); apply(); ui(); hash('step-' + (i + 1)); if (ms === 0) arrive(); }
-// Guided tours (tour.js, railway.js, lift-tour.js): a stop shows a year and either a view of the site or the inside of a hall.
-const leave = () => { if (trail === LIFTS) location.hash = 'seilbahn'; else setEra(trail[Math.min(stop, trail.length - 1)].era, 1200); }; // the lifts lead back to the cable car of today
+// Guided tours (tour.js, railway.js, lift-tour.js, theatre-tour.js): a stop shows a year and either a view of the site or the inside of a hall.
+const leave = () => { if (trail === LIFTS) location.hash = 'seilbahn'; else if (trail === THEATRE) location.hash = 'bergtheater'; else setEra(trail[Math.min(stop, trail.length - 1)].era, 1200); }; // the lifts and the theatre lead back to their place today
 function setStop(i, ms = 1800) {
   if (endShot()) ms = 0; if (i >= trail.length) { leave(); return; }
   const s = trail[i]; stop = i; era = s.era; step = -1; sel = s.b || null; certain = false; inside = null;
@@ -176,7 +177,7 @@ function setStop(i, ms = 1800) {
   apply(); ui(); if (s.cue) moving.cue(s.cue); hash(Object.keys(TRAILS).find(k => TRAILS[k] === trail) + '-' + (i + 1)); if (!ms) arrive();
 }
 function select(id) { sel = id; ui(); if (id) { const b = B.find(b => b.id === id); const c = halls[id].position; goto(c.x, c.y + (b.lift || 0) + b.wdh[2] / 2, c.z, [-.5, .6, .9], Math.max(110, b.wdh[0] * 1.9)); } }
-function route(ms) { if (location.hash === '#harz') { setEra(6, 0); harz(ms); return; } const h = location.hash.slice(1), e = ERAS.findIndex(e => 'y' + e.y === h), s = /^step-([1-9])$/.exec(h), p = PHOTOS.find(p => 'photo-' + p.y === h), g = /^(tour|railway|seilbahn)-?(\d*)$/.exec(h), n = g ? (g[2] || 1) - 1 : 0; trail = TRAILS[g?.[1]] || TOUR; if (g && trail[n]) setStop(n, ms); else if (p) setShot(p); else if (s && STEPS[s[1] - 1]) setStep(s[1] - 1, ms); else setEra(e < 0 ? 5 : e, ms); }
+function route(ms) { if (location.hash === '#harz') { setEra(6, 0); harz(ms); return; } const h = location.hash.slice(1), e = ERAS.findIndex(e => 'y' + e.y === h), s = /^step-([1-9])$/.exec(h), p = PHOTOS.find(p => 'photo-' + p.y === h), g = /^(tour|railway|seilbahn|bergtheater)-?(\d*)$/.exec(h), n = g ? (g[2] || 1) - 1 : 0; trail = TRAILS[g?.[1]] || TOUR; if (g && trail[n]) setStop(n, ms); else if (p) setShot(p); else if (s && STEPS[s[1] - 1]) setStep(s[1] - 1, ms); else setEra(e < 0 ? 5 : e, ms); }
 
 $('eras').onclick = e => { const i = e.target.dataset.i; if (i !== undefined) { const small = +i < 2 || era < 2; setEra(+i, small || inside ? 1200 : undefined); $('era' + i).focus(); } };
 $('tWorks').onclick = () => { sel = null; setEra(era, 1000); }; $('tProd').onclick = () => setStep(0); $('tTour').onclick = () => { trail = TOUR; setStop(0); };

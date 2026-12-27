@@ -1,0 +1,542 @@
+[
+{
+"id": "L1",
+"group": "lost conifers",
+"use": "test",
+"row": 7875,
+"col": 1500,
+"E": 638312.6,
+"N": 5732412.4
+},
+{
+"id": "L2",
+"group": "lost conifers",
+"use": "test",
+"row": 7250,
+"col": 2500,
+"E": 638512.6,
+"N": 5732537.4
+},
+{
+"id": "L3",
+"group": "lost conifers",
+"use": "test",
+"row": 8125,
+"col": 5500,
+"E": 639112.6,
+"N": 5732362.4
+},
+{
+"id": "L4",
+"group": "lost conifers",
+"use": "test",
+"row": 7625,
+"col": 1625,
+"E": 638337.6,
+"N": 5732462.4
+},
+{
+"id": "L5",
+"group": "lost conifers",
+"use": "test",
+"row": 8125,
+"col": 8000,
+"E": 639612.6,
+"N": 5732362.4
+},
+{
+"id": "L6",
+"group": "lost conifers",
+"use": "test",
+"row": 9125,
+"col": 6750,
+"E": 639362.6,
+"N": 5732162.4
+},
+{
+"id": "L7",
+"group": "lost conifers",
+"use": "test",
+"row": 6250,
+"col": 8000,
+"E": 639612.6,
+"N": 5732737.4
+},
+{
+"id": "L8",
+"group": "lost conifers",
+"use": "test",
+"row": 5875,
+"col": 9375,
+"E": 639887.6,
+"N": 5732812.4
+},
+{
+"id": "L9",
+"group": "lost conifers",
+"use": "test",
+"row": 5625,
+"col": 4875,
+"E": 638987.6,
+"N": 5732862.4
+},
+{
+"id": "L10",
+"group": "lost conifers",
+"use": "test",
+"row": 7375,
+"col": 6750,
+"E": 639362.6,
+"N": 5732512.4
+},
+{
+"id": "L11",
+"group": "lost conifers",
+"use": "test",
+"row": 5000,
+"col": 3125,
+"E": 638637.6,
+"N": 5732987.4
+},
+{
+"id": "L12",
+"group": "lost conifers",
+"use": "test",
+"row": 9250,
+"col": 8000,
+"E": 639612.6,
+"N": 5732137.4
+},
+{
+"id": "L13",
+"group": "lost conifers",
+"use": "test",
+"row": 8125,
+"col": 4375,
+"E": 638887.6,
+"N": 5732362.4
+},
+{
+"id": "L14",
+"group": "lost conifers",
+"use": "test",
+"row": 8250,
+"col": 2125,
+"E": 638437.6,
+"N": 5732337.4
+},
+{
+"id": "L15",
+"group": "lost conifers",
+"use": "tuning",
+"row": 7625,
+"col": 5250,
+"E": 639062.6,
+"N": 5732462.4
+},
+{
+"id": "L16",
+"group": "lost conifers",
+"use": "tuning",
+"row": 6875,
+"col": 1125,
+"E": 638237.6,
+"N": 5732612.4
+},
+{
+"id": "L17",
+"group": "lost conifers",
+"use": "tuning",
+"row": 7875,
+"col": 5125,
+"E": 639037.6,
+"N": 5732412.4
+},
+{
+"id": "C1",
+"group": "conifers in 2024",
+"use": "test",
+"row": 9250,
+"col": 1625,
+"E": 638337.6,
+"N": 5732137.4
+},
+{
+"id": "C2",
+"group": "conifers in 2024",
+"use": "test",
+"row": 6000,
+"col": 3875,
+"E": 638787.6,
+"N": 5732787.4
+},
+{
+"id": "C3",
+"group": "conifers in 2024",
+"use": "test",
+"row": 8750,
+"col": 6500,
+"E": 639312.6,
+"N": 5732237.4
+},
+{
+"id": "C4",
+"group": "conifers in 2024",
+"use": "test",
+"row": 7625,
+"col": 7750,
+"E": 639562.6,
+"N": 5732462.4
+},
+{
+"id": "C5",
+"group": "conifers in 2024",
+"use": "test",
+"row": 7750,
+"col": 7250,
+"E": 639462.6,
+"N": 5732437.4
+},
+{
+"id": "C6",
+"group": "conifers in 2024",
+"use": "test",
+"row": 6000,
+"col": 4000,
+"E": 638812.6,
+"N": 5732787.4
+},
+{
+"id": "C7",
+"group": "conifers in 2024",
+"use": "test",
+"row": 7625,
+"col": 7875,
+"E": 639587.6,
+"N": 5732462.4
+},
+{
+"id": "C8",
+"group": "conifers in 2024",
+"use": "test",
+"row": 8375,
+"col": 6625,
+"E": 639337.6,
+"N": 5732312.4
+},
+{
+"id": "C9",
+"group": "conifers in 2024",
+"use": "test",
+"row": 9250,
+"col": 7125,
+"E": 639437.6,
+"N": 5732137.4
+},
+{
+"id": "C10",
+"group": "conifers in 2024",
+"use": "test",
+"row": 7500,
+"col": 6375,
+"E": 639287.6,
+"N": 5732487.4
+},
+{
+"id": "C11",
+"group": "conifers in 2024",
+"use": "tuning",
+"row": 6500,
+"col": 250,
+"E": 638062.6,
+"N": 5732687.4
+},
+{
+"id": "C12",
+"group": "conifers in 2024",
+"use": "tuning",
+"row": 5875,
+"col": 3500,
+"E": 638712.6,
+"N": 5732812.4
+},
+{
+"id": "C13",
+"group": "conifers in 2024",
+"use": "tuning",
+"row": 9125,
+"col": 250,
+"E": 638062.6,
+"N": 5732162.4
+},
+{
+"id": "B1",
+"group": "broadleaf",
+"use": "test",
+"row": 6750,
+"col": 375,
+"E": 638087.6,
+"N": 5732637.4
+},
+{
+"id": "B2",
+"group": "broadleaf",
+"use": "test",
+"row": 5375,
+"col": 2875,
+"E": 638587.6,
+"N": 5732912.4
+},
+{
+"id": "B3",
+"group": "broadleaf",
+"use": "test",
+"row": 6500,
+"col": 3000,
+"E": 638612.6,
+"N": 5732687.4
+},
+{
+"id": "B4",
+"group": "broadleaf",
+"use": "test",
+"row": 5500,
+"col": 7375,
+"E": 639487.6,
+"N": 5732887.4
+},
+{
+"id": "B5",
+"group": "broadleaf",
+"use": "test",
+"row": 6375,
+"col": 3125,
+"E": 638637.6,
+"N": 5732712.4
+},
+{
+"id": "B6",
+"group": "broadleaf",
+"use": "test",
+"row": 6750,
+"col": 3125,
+"E": 638637.6,
+"N": 5732637.4
+},
+{
+"id": "B7",
+"group": "broadleaf",
+"use": "test",
+"row": 3250,
+"col": 3125,
+"E": 638637.6,
+"N": 5733337.4
+},
+{
+"id": "B8",
+"group": "broadleaf",
+"use": "test",
+"row": 9625,
+"col": 6000,
+"E": 639212.6,
+"N": 5732062.4
+},
+{
+"id": "B9",
+"group": "broadleaf",
+"use": "test",
+"row": 6500,
+"col": 4125,
+"E": 638837.6,
+"N": 5732687.4
+},
+{
+"id": "B10",
+"group": "broadleaf",
+"use": "test",
+"row": 7875,
+"col": 8500,
+"E": 639712.6,
+"N": 5732412.4
+},
+{
+"id": "B11",
+"group": "broadleaf",
+"use": "test",
+"row": 9625,
+"col": 2500,
+"E": 638512.6,
+"N": 5732062.4
+},
+{
+"id": "B12",
+"group": "broadleaf",
+"use": "test",
+"row": 9375,
+"col": 1750,
+"E": 638362.6,
+"N": 5732112.4
+},
+{
+"id": "B13",
+"group": "broadleaf",
+"use": "tuning",
+"row": 5250,
+"col": 7250,
+"E": 639462.6,
+"N": 5732937.4
+},
+{
+"id": "B14",
+"group": "broadleaf",
+"use": "tuning",
+"row": 8875,
+"col": 4375,
+"E": 638887.6,
+"N": 5732212.4
+},
+{
+"id": "B15",
+"group": "broadleaf",
+"use": "tuning",
+"row": 6875,
+"col": 4250,
+"E": 638862.6,
+"N": 5732612.4
+},
+{
+"id": "S1",
+"group": "steep gorge",
+"use": "test",
+"row": 1625,
+"col": 7125,
+"E": 639437.6,
+"N": 5733662.4
+},
+{
+"id": "S2",
+"group": "steep gorge",
+"use": "test",
+"row": 3875,
+"col": 125,
+"E": 638037.6,
+"N": 5733212.4
+},
+{
+"id": "S3",
+"group": "steep gorge",
+"use": "test",
+"row": 875,
+"col": 4625,
+"E": 638937.6,
+"N": 5733812.4
+},
+{
+"id": "S4",
+"group": "steep gorge",
+"use": "test",
+"row": 2000,
+"col": 2875,
+"E": 638587.6,
+"N": 5733587.4
+},
+{
+"id": "S5",
+"group": "steep gorge",
+"use": "test",
+"row": 1250,
+"col": 2625,
+"E": 638537.6,
+"N": 5733737.4
+},
+{
+"id": "S6",
+"group": "steep gorge",
+"use": "test",
+"row": 2750,
+"col": 3750,
+"E": 638762.6,
+"N": 5733437.4
+},
+{
+"id": "S7",
+"group": "steep gorge",
+"use": "test",
+"row": 2250,
+"col": 4375,
+"E": 638887.6,
+"N": 5733537.4
+},
+{
+"id": "S8",
+"group": "steep gorge",
+"use": "test",
+"row": 4000,
+"col": 3125,
+"E": 638637.6,
+"N": 5733187.4
+},
+{
+"id": "S9",
+"group": "steep gorge",
+"use": "test",
+"row": 1250,
+"col": 2250,
+"E": 638462.6,
+"N": 5733737.4
+},
+{
+"id": "S10",
+"group": "steep gorge",
+"use": "test",
+"row": 2250,
+"col": 8125,
+"E": 639637.6,
+"N": 5733537.4
+},
+{
+"id": "S11",
+"group": "steep gorge",
+"use": "test",
+"row": 4125,
+"col": 1625,
+"E": 638337.6,
+"N": 5733162.4
+},
+{
+"id": "S12",
+"group": "steep gorge",
+"use": "test",
+"row": 4625,
+"col": 5375,
+"E": 639087.6,
+"N": 5733062.4
+},
+{
+"id": "S13",
+"group": "steep gorge",
+"use": "tuning",
+"row": 2375,
+"col": 4750,
+"E": 638962.6,
+"N": 5733512.4
+},
+{
+"id": "S14",
+"group": "steep gorge",
+"use": "tuning",
+"row": 750,
+"col": 2875,
+"E": 638587.6,
+"N": 5733837.4
+},
+{
+"id": "S15",
+"group": "steep gorge",
+"use": "tuning",
+"row": 3375,
+"col": 625,
+"E": 638137.6,
+"N": 5733312.4
+}
+]

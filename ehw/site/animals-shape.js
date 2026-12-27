@@ -64,6 +64,7 @@ export function body(model, coat, extras = {}, size = 1) {
   const { geo, names, joint } = model, list = names.map(n => { const b = new THREE.Bone(); b.name = n; return b; }), J = Object.fromEntries(names.map((n, i) => [n, list[i]]));
   names.forEach((n, i) => { const [x, y, z, up] = joint[i], p = up ? joint[names.indexOf(up)] : [0, 0, 0]; list[i].position.set(x - p[0], y - p[1], z - p[2]); if (up) J[up].add(list[i]); });
   const o = new THREE.SkinnedMesh(geo, coat), g = new THREE.Group(); names.forEach((n, i) => { if (!joint[i][3]) o.add(list[i]); }); o.updateMatrixWorld(true); o.bind(new THREE.Skeleton(list)); o.frustumCulled = false; g.add(o); g.scale.setScalar(size);
+  o.onBeforeRender = () => o.skeleton.update(); // three.js skips this after a picture with new shadows, and the skin would trail behind eyes and ears
   for (const [n, parts] of Object.entries(extras)) { const [x, y, z] = joint[names.indexOf(n)], m = new THREE.Mesh(parts, hard); m.position.set(-x, -y, -z); J[n].add(m); }
   g.userData.J = J; return g;
 }
