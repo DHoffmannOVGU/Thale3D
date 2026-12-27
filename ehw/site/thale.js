@@ -8,6 +8,7 @@ import { town, track } from './build.js';
 import { building, marks, SHEDS, shed } from './buildings.js';
 import { $, scene, cam, land, light, W, goto, follow, outside, ren, size } from './world.js';
 import { FOCUS } from './focus.js';
+import { small, side, folded } from './phone.js';
 
 const T = {
   h: ['Thale in the Harz', 'Thale im Harz'], p: ['Choose a place to look closer.', 'Wählen Sie einen Ort zum Näherkommen.'],
@@ -47,16 +48,16 @@ const v = new THREE.Vector3();
 export default {
   show(h, ms) {
     open = places.find(f => f.id === h) || null; if (!base) build(); base.visible = true; outside(); land.year(2026, true, true); land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); });
-    draw(); if (open) { const [x, z] = open.at; light(x, z, 900); goto(x, ground(x, z), z, ...open.view, ms); } else { light(-250, 150, 1500); goto(...(innerWidth > 760 ? [-420, 60, 420, [.62, .42, -.72], 3600] : [-520, 60, 620, [.62, .5, -.72], 3300]), ms); }
+    draw(); if (open) { const [x, z] = open.at; light(x, z, 900); goto(x, ground(x, z), z, ...open.view, ms); } else { light(-250, 150, 1500); goto(...(side() ? [-420, 60, 420, [.62, .42, -.72], 3600] : [-520, 60, 620, [.62, .5, -.72], 3300]), ms); }
   },
   hide() { base.visible = false; land.tags.children.forEach(s => { s.visible = true; }); },
   text: draw, frame: () => follow(0),
   about: () => `<h2>${L('aboutH')}</h2><p>${L('about')}</p><p>${L('colours')}</p><p>${UI.aboutP[W.lang].at(-1)}</p><ul>${[...new Set(['osm', 'stadt', ...places.flatMap(f => f.s)])].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`,
-  size(w, h) { const p = $('home').getBoundingClientRect(), s = $('stage').getBoundingClientRect(); if (innerWidth > 760) cam.setViewOffset(w, h, -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
+  size(w, h) { const p = $('home').getBoundingClientRect(), s = $('stage').getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
   place() { // labels: nearest first, moved up where two would overlap
-    const w = ren.domElement.clientWidth, h = ren.domElement.clientHeight, s = $('stage').getBoundingClientRect(), box = id => { const q = $(id).getBoundingClientRect(); return [q.left - s.left, q.top - s.top, q.right - s.left, q.bottom - s.top]; }, used = [box('home'), box('tools')];
+    const w = ren.domElement.clientWidth, h = ren.domElement.clientHeight, s = $('stage').getBoundingClientRect(), box = id => { const q = $(id).getBoundingClientRect(); return [q.left - s.left, q.top - s.top, q.right - s.left, q.bottom - s.top]; }, used = [box('home'), box('tools')], gap = small() ? 9 : 3;
     for (const t of tags) { const [x, z] = t.f.at; v.set(x, ground(x, z) + t.f.up, z); t.d = v.distanceTo(cam.position); v.project(cam); t.x = (v.x + 1) / 2 * w; t.y = (1 - v.y) / 2 * h; t.ok = v.z < 1; }
-    for (const t of [...tags].sort((a, b) => (b.f === open) - (a.f === open) || a.d - b.d)) { let r, up, dx, ok = false; for (let i = 0; i < 48 && !ok; i++) { up = 8 + Math.floor(i / 3) * 12; dx = [0, -.4, .4][i % 3] * t.w; r = [t.x + dx - t.w / 2 - 3, t.y - t.h - up, t.x + dx + t.w / 2 + 3, t.y - up]; ok = t.ok && r[0] > 0 && r[2] < w && r[1] > 0 && t.y < h && !used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] + 3 && r[3] > u[1] - 3); }
+    for (const t of [...tags].sort((a, b) => (b.f === open) - (a.f === open) || a.d - b.d)) { let r, up, dx, ok = false; for (let i = 0; i < 48 && !ok; i++) { up = 8 + Math.floor(i / 3) * 12; dx = [0, -.4, .4][i % 3] * t.w; r = [t.x + dx - t.w / 2 - 3, t.y - t.h - up, t.x + dx + t.w / 2 + 3, t.y - up]; ok = t.ok && r[0] > 0 && r[2] < w && r[1] > 0 && t.y < h && !used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] + gap && r[3] > u[1] - gap); }
       t.el.style.visibility = ok ? '' : 'hidden'; if (ok) { used.push(r); t.el.style.setProperty('--stem', up + 'px'); t.el.style.setProperty('--sx', `calc(50% - ${Math.round(dx)}px)`); t.el.style.transform = `translate(${Math.round(t.x + dx - t.w / 2)}px,${Math.round(t.y - t.h - up)}px)`; } }
   }
 };
