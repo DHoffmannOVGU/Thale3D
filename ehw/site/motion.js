@@ -8,9 +8,10 @@ import { train } from './train.js';
 import { river } from './river.js';
 import { wild } from './animals-wild.js';
 import { mini } from './mini.js';
+import { myths } from './myths-places.js';
 
-export function motion(land) {
-  const small = mini(), parts = [lifts(), train(), wild(), small], g = new THREE.Group(), frustum = new THREE.Frustum(), m = new THREE.Matrix4(); parts.forEach(p => g.add(p.g)); let time = 0;
+export function motion(land, changed) {
+  const small = mini(), figures = myths(changed), parts = [lifts(), train(), wild(), small, figures], g = new THREE.Group(), frustum = new THREE.Frustum(), m = new THREE.Matrix4(); parts.forEach(p => g.add(p.g)); let time = 0;
   const seen = (cam, u) => (u.balls || [u.ball]).some(b => b.center.distanceTo(cam.position) - b.radius < u.reach && frustum.intersectsSphere(b)), look = cam => { cam.updateMatrixWorld(); frustum.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); };
   const rest = [() => { const p = river(land); parts.push(p); g.add(p.g); p.year(...last); }]; let last = [2026, true]; // the river takes long to build, so world.js does it after the first picture
   return { g, rest, small, cue: k => parts.forEach(p => p.cue?.(k)), year: (y, open) => { last = [y, open]; parts.forEach(p => p.year(y, open)); },

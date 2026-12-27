@@ -15,11 +15,15 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `animals-wild.js` | Where each animal lives in the landscape and how it moves; built only when the camera comes near |
 | `animals-kinds.js`, `animals-shape.js` | The animals themselves: `KINDS` holds body, bones, coat and movement of each kind; `animals-shape.js` turns rounded limbs into one smooth skin with fur or feathers |
 | `plants.js`, `plants.css` | The trees, flowers and grasses as a subject: list, texts, months in bloom, sources |
+| `plants-list.js`, `plants-list-data.js` | The searchable list of all recorded plants at `#plants-list`, loaded only when opened; made by `ehw/tools/plants-list/` from totals of GBIF.org |
 | `plants-wild.js`, `plants-kinds.js` | Where each plant stands and what it grows on, built only when its page is open; the shapes, `TREES` with leaves of their own and `FLOWERS` made of blades, stalks and balls |
 | `legends.js`, `legends.css` | The legends as a subject: list, texts, sources, and the player for the films |
 | `tales.js` | Which legend belongs to which place; both sides link to each other |
 | `legends-scenes.js` | One film for each legend at its real place: figures, light and camera, all worked out from the time in the film |
 | `legends-cast.js` | The figures and things in the films: `person(name)` with walk, ride, arms and head, `horse`, `stag`, `hound`, `raven`, cloth, fire, castle |
+| `myths.js`, `myths.css` | The Mythenweg as a subject: list, texts, sources (`#myths`, `#myths-<id>`) |
+| `myths-places.js` | Where each sculpture and carved bench stands, how sure that is, its camera; builds a figure only when the camera comes near |
+| `myths-figures.js` | The shapes of the figures, our own after the same myths |
 | `trails.js`, `trails.css` | The hiking trails as a subject: list, texts, height profile, walk along a trail |
 | `trails-line.js` | Lines on the land that stay equally wide on the screen: `ribbon(courses, look)`, also for other routes |
 | `trails-data.js` | Courses, heights, signs and places of the trails, baked by `ehw/tools/trail-bake` |
@@ -28,7 +32,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `villages.js` | The villages as places on the map |
 | `sights.js`, `sights-heights.js`, `sights-park.js`, `eisalm.js` | The best-known buildings one by one, fetched after the first picture. `sights-kit.js` draws walls, roofs and windows on the surveyed planes in `sights-data.js` (baked by `ehw/tools/survey-buildings/bake.py`) |
 | `sights-plan.js` | Where these buildings stand: `taken(x, z)` for plain houses, `clear(x, z)` for trees, `levelled(x, z, h)` for the land under the theatre |
-| `zoo.js`, `zoo-data.js`, `zoo-land.js` | The Tierpark Hexentanzplatz: enclosures, aviaries, huts and paths; measured trees and the finer ground of the bear forest, baked by `ehw/tools/zoo-bake/bake.py`. Its animals are the entries `zoo…` and `bears` in `animals-wild.js` |
+| `zoo.js`, `zoo-data.js`, `zoo-land.js` | The Tierpark Hexentanzplatz: enclosures, aviaries, huts and paths; measured trees and the finer ground of the bear forest, baked by `ehw/tools/zoo-bake/bake.py`. Its animals are the entries from `zoo` on in `animals-wild.js`; kinds that only live there are in `animals-zoo.js` |
 | `sights-places.js` | These buildings as places on the map |
 | `focus.js` | The list of focus points: subjects, places and tours |
 | `groups.js`, `groups.css` | The use cases: what belongs to each, its page, its teaser on the start page |
@@ -150,3 +154,11 @@ Only add plants with a source for this area. Mark rare or protected ones with `s
 5. Add it to `TALES` in `tales.js` with its name and its places. The pages of those places then link to the legend, the legend links back, and its name stands on the map.
 
 The films only stand in the landscape while a legend is open. The page then has the class `legends`.
+
+## Add a figure to the Mythenweg
+
+1. Add its place to `PLACES` in `myths-places.js`; `sure` says whether the place is mapped, inferred or approximate.
+2. Add a function with the same id to `FIGURES` in `myths-figures.js`. It returns a group with the feet at y = 0 that looks along +x.
+3. Add its texts and sources to `FIGS_TEXT` in `myths.js`.
+
+The sculptures in town are works by living artists. German law allows pictures of them, but whether it allows 3D copies is not clear. So model your own shape after the same myth, with the same material and rough posture, and do not trace a photo or copy the details. A true copy needs the artist's consent.
