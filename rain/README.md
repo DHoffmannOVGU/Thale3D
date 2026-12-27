@@ -35,8 +35,8 @@ A case takes about 45 minutes on four cores.
 
 | | |
 |---|---|
-| Included | Ground, buildings, open bridges (the laser scan's ground model has no bridge decks), 77 culverts mapped in OpenStreetMap |
-| Assumed | Culvert diameters: 1.2 m for the Steinbach, 1.0 m for Silberbach, Kottbach and Reinickenbach, 0.8 m for other long ones, 0.6 m for the rest, none blocked. Roughness by land cover (Manning 0.018 for roads to 0.12 for forest). Losses with "normal soil": curve numbers 70 (forest) to 98 (sealed), medium moisture, a soil that takes in water slowly |
+| Included | Ground, buildings, 77 culverts mapped in OpenStreetMap, and the openings under mapped bridges. The ground model squeezes narrow openings in dams, so 93 of them are widened (`bridges.py`): the mapped railway bridge over the Silberbach, for example, would otherwise act as a dam |
+| Assumed | Width of the passages under bridges: 4 m for a stream, 2.5 to 8 m for a road or path. Culvert diameters: 1.2 m for the Steinbach, 1.0 m for Silberbach, Kottbach and Reinickenbach, 0.8 m for other long ones, 0.6 m for the rest, none blocked. Roughness by land cover (Manning 0.018 for roads to 0.12 for forest). Losses with "normal soil": curve numbers 70 (forest) to 98 (sealed), medium moisture, a soil that takes in water slowly |
 | Left out | Sewers, mud and debris, cellars, kerbs and walls smaller than the grid, culverts not on the map |
 
 OFFICIAL

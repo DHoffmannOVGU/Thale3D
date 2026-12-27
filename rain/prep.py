@@ -14,6 +14,8 @@ z=f['h'][N0+H1-Y1:N0+H1-Y0,X0-E0:X1-E0].reshape(H,R,W,R).mean((1,3))
 P=pyproj.Transformer.from_crs(4326,25832,always_xy=True); 
 def load(n): return [(tr(shape(q['geometry']),lambda c:np.column_stack(P.transform(c[:,0],c[:,1]))),q['properties']) for q in json.load(open(D+n+'.geojson'))['features']]
 ras=lambda L,at=False:rasterize([(g,v) for g,v in L],(H,W),transform=T,all_touched=at,dtype='uint8',fill=255) if L else np.full((H,W),255,'u1')
+from bridges import burn
+z=burn(z,X0,Y1,R,D,(X0,X1,Y0,Y1))
 # land cover: WorldCover, then OSM on top
 wc=rasterio.open(D+'wc.tif'); a=np.zeros((H,W),'u1'); reproject(rasterio.band(wc,1),a,dst_transform=T,dst_crs='EPSG:25832',resampling=Resampling.nearest)
 cls=np.full((H,W),3,'u1')

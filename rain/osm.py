@@ -19,4 +19,4 @@ def run(th,ty,cols):
     fl=[i.path for i in s3.get_file_info(fs.FileSelector(base)) if i.path.endswith('.parquet')]
     with cf.ThreadPoolExecutor(24) as e: res=[x for r in e.map(one,fl) for x in r]
     json.dump({'type':'FeatureCollection','features':res},open(D+ty+'.geojson','w'),default=str); print(ty,len(res)); return res
-for th,ty,cols in (('base','water',['names','subtype','class','level','source_tags']),('transportation','segment',['names','subtype','class','road_flags']),('base','land_use',['names','subtype','class']),('base','land',['names','subtype','class']),('buildings','building',['names','class','height','num_floors'])): run(th,ty,cols)
+for th,ty,cols in (('base','water',['names','subtype','class','level','source_tags']),('transportation','segment',['names','subtype','class','road_flags','rail_flags']),('base','land_use',['names','subtype','class']),('base','land',['names','subtype','class']),('buildings','building',['names','class','height','num_floors'])): run(th,ty,cols)
