@@ -32,7 +32,7 @@ export const levelled = (x, z, h) => { const w = near(x, z); if (w && w.i > 4) {
 // Fetches the models after the first picture and shows each from its first year on, and the earlier theatres until their last year.
 // Those are fetched only when one of their years is shown
 export function sights(scene, done) {
-  let year = 2026, wide = true; const show = () => scene.children.forEach(g => { g.visible = wide && year >= g.userData.y && year <= (g.userData.to ?? 1e4); }), past = () => { if (wide && year >= 1903 && year < 2026) import('./theatre-past.js').then(m => { if (m.past(scene, year)) { show(); done(); } }).catch(e => console.error(e)); };
+  let year = 2026, wide = true; const show = () => scene.children.forEach(g => { g.visible = wide && year >= g.userData.y && year <= (g.userData.to ?? 1e4); }), past = () => { if (wide && year < 0) import('./rampart-past.js').then(m => { if (m.past(scene)) { show(); done(); } }).catch(e => console.error(e)); if (wide && year >= 1903 && year < 2026) import('./theatre-past.js').then(m => { if (m.past(scene, year)) { show(); done(); } }).catch(e => console.error(e)); };
   const idle = () => new Promise(r => setTimeout(r, 30)); setTimeout(() => import('./sights.js').then(m => m.sights(scene, () => { show(); done(); return idle(); })).catch(e => console.error(e)), 400);
   return { year(y, open) { year = y; wide = open; show(); past(); } };
 }
