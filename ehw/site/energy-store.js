@@ -36,29 +36,34 @@ const T = {
   real: ['Place and outline of the basin are measured. The pipes are drawn thicker than they are, and the changing level is only a picture of the day.', 'Lage und Umriss des Beckens sind gemessen. Die Rohre sind dicker gezeichnet, und der wechselnde Wasserstand ist nur ein Bild des Tages.']
 };
 const L = k => T[k][W.lang], num = (v, d = 0) => v.toLocaleString(W.lang ? 'de' : 'en', { minimumFractionDigits: d, maximumFractionDigits: d });
-const YEARS = ['2016', '2025'], SEASONS = ['summer', 'winter']; let y = 1, s = 0, clock = 12, group = null, water, dots = [], path, day;
+const YEARS = ['2016', '2025'], SEASONS = ['summer', 'winter']; let y = 1, s = 0, clock = 12, group = null, water, pipes, day;
 function pick() { const [g, p] = D.hours[YEARS[y]][SEASONS[s]], a = g.reduce((u, v) => u + v), b = p.reduce((u, v) => u + v), out = g.map(v => v / a * 100), inn = p.map(v => v / b * 100); let l = 0; const level = [0, ...out.map((v, i) => l += inn[i] - v)], lo = Math.min(...level), hi = Math.max(...level); day = { out, inn, level: level.map(v => (v - lo) / (hi - lo)) }; }
 pick();
 
 // ---- in the landscape
 const BASIN = [[-8553, -2941], [-8541, -3015], [-8439, -3329], [-8026, -3464], [-7942, -3405], [-7909, -3333], [-7975, -3078], [-8138, -3039], [-8356, -2940]], TOP = 464.1 - SEA; // outline and level in the laser scan; drawn a little higher, since the ground of the model is coarser
+// Two pipes over the land between a and b (never lower than low), with water moving down when plants deliver and up when they pump
+export function tubes(a, b, low) {
+  const P = [], g = new THREE.Group(), dots = []; for (let i = 0; i <= 24; i++) { const k = i / 24, x = a[0] + (b[0] - a[0]) * k, z = a[1] + (b[1] - a[1]) * k; P.push(new THREE.Vector3(x, Math.max(ground(x, z), low) + 5, z)); }
+  const path = new THREE.CatmullRomCurve3(P), pipe = new THREE.MeshStandardMaterial({ color: 0xe6e9e2, roughness: .6, transparent: true, opacity: .55 }), side = new THREE.Vector3(b[1] - a[1], 0, a[0] - b[0]).setLength(9), ball = new THREE.SphereGeometry(6.5, 10, 8), blue = new THREE.MeshBasicMaterial({ color: OUT });
+  for (const o of [-1, 1]) { const m = new THREE.Mesh(new THREE.TubeGeometry(path, 40, 5, 8), pipe); m.position.copy(side).multiplyScalar(o); g.add(m); for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(ball, blue); m.userData = { o, k: i / 14 }; g.add(m); dots.push(m); } }
+  const run = (dt, net) => { for (const m of dots) { m.userData.k = (m.userData.k + dt * net * .035 + 1) % 1; path.getPointAt(m.userData.k, m.position); m.position.addScaledVector(side, m.userData.o); m.visible = Math.abs(net) > .6; } }; run(0, 9);
+  return { g, run, step(dt) { const [, net] = hour(dt); run(dt, net); } };
+}
+const hour = dt => { clock = (clock + dt * 1.2) % 24; const h = Math.floor(clock) % 24; return [h, day.out[h] - day.inn[h]]; };
 export function open(scene) {
   if (group) return; group = new THREE.Group(); scene.add(group);
   const shape = new THREE.Shape(BASIN.map(([x, z]) => new THREE.Vector2(x, -z))), g = new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2); water = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: OUT, roughness: .25, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40 })); group.add(water);
-  const a = [-7935, -3410], b = [-7600, -3500], P = []; for (let i = 0; i <= 24; i++) { const k = i / 24, x = a[0] + (b[0] - a[0]) * k, z = a[1] + (b[1] - a[1]) * k; P.push(new THREE.Vector3(x, Math.max(ground(x, z), 351.9 - SEA) + 5, z)); }
-  path = new THREE.CatmullRomCurve3(P); const pipe = new THREE.MeshStandardMaterial({ color: 0xe6e9e2, roughness: .6, transparent: true, opacity: .55 });
-  for (const o of [-9, 9]) { const m = new THREE.Mesh(new THREE.TubeGeometry(path, 40, 5, 8), pipe); m.position.z = o; group.add(m); }
-  const ball = new THREE.SphereGeometry(6.5, 10, 8), blue = new THREE.MeshBasicMaterial({ color: OUT }); dots = []; for (const o of [-9, 9]) for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(ball, blue); m.userData = { o, k: i / 14 }; group.add(m); dots.push(m); }
+  pipes = tubes([-7935, -3410], [-7600, -3500], 351.9 - SEA); group.add(pipes.g);
   set(0); W.dirty = true;
 }
-export function close() { if (!group) return; group.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); group.removeFromParent(); group = null; dots = []; W.dirty = true; }
+export function close() { if (!group) return; group.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); group.removeFromParent(); group = null; W.dirty = true; }
 export const moving = () => !!group && !still;
 function set(dt) {
-  const h = Math.floor(clock) % 24, f = clock % 1, net = day.out[h] - day.inn[h], lv = day.level[h] + (day.level[h + 1] - day.level[h]) * f; water.position.y = TOP + 3 + lv * 4.5;
-  for (const m of dots) { m.userData.k = (m.userData.k + dt * net * .035 + 1) % 1; path.getPointAt(m.userData.k, m.position); m.position.z += m.userData.o; m.visible = Math.abs(net) > .6; } // down when it delivers, up when it pumps
+  const [h, net] = hour(dt), lv = day.level[h] + (day.level[h + 1] - day.level[h]) * (clock % 1); water.position.y = TOP + 3 + lv * 4.5; pipes.run(dt, net);
   const c = document.querySelector('#energy .cur'); if (c) { c.setAttribute('transform', `translate(${X(clock)})`); const t = document.querySelector('#energy .clock'); if (t) t.textContent = `${h}:00 ${L(net > 0 ? 'out' : 'in')}`; }
 }
-export function step(dt) { if (!group || still) return; clock = (clock + Math.min(dt, .1) * 1.2) % 24; set(Math.min(dt, .1)); W.dirty = true; }
+export function step(dt) { if (!group || still) return; set(Math.min(dt, .1)); W.dirty = true; }
 export const fly = ms => goto(-7780, 255, -3380, [.95, .7, -.75], small() ? 1050 : 1150, ms);
 
 // ---- panel
