@@ -14,7 +14,7 @@ const T = {
   big: ['%a GWh in 2024, %b GWh in 2025', '%a GWh in 2024, %b GWh in 2025'],
   p: ['of electricity were fed in from the water in Thale, %c and %d of what the town uses. In 2024 that was more than all roofs with solar panels yield today, about %r GWh.', 'Strom wurden in Thale aus Wasser eingespeist, %c und %d des Verbrauchs der Stadt. 2024 war das mehr, als alle heutigen Solardächer liefern, rund %r GWh.'],
   why: ['How much there is depends on the rain, and on how much water the dams let through.', 'Wie viel es ist, hängt vom Regen ab und davon, wie viel Wasser die Talsperren abgeben.'],
-  list: ['The plants, fed in 2024 and 2025', 'Die Anlagen, Einspeisung 2024 und 2025'], none: ['not listed', 'nicht aufgeführt'], tap: ['Tap a plant to fly there.', 'Tippen Sie auf eine Anlage, um hinzufliegen.'],
+  list: ['The plants by power, fed in 2024 and 2025', 'Die Anlagen nach Leistung, Einspeisung 2024 und 2025'], none: ['not listed', 'nicht aufgeführt'], tap: ['Tap a plant to fly there.', 'Tippen Sie auf eine Anlage, um hinzufliegen.'],
   chart: ['Large turbine at the Rappbode dam by month, in GWh', 'Große Turbine der Rappbodetalsperre je Monat, in GWh'],
   chartP: ['Most came in winter, just when solar panels bring little. It is the only plant with figures for each month.', 'Das meiste kam im Winter, gerade dann, wenn Solarmodule wenig bringen. Nur für diese Anlage gibt es Zahlen je Monat.'],
   not: ['Not counted: the pumped-storage plant in Wendefurth', 'Nicht mitgezählt: das Pumpspeicherwerk Wendefurth'],
@@ -40,21 +40,22 @@ const PLANTS = [
   { k: 'wendefurth', at: [-6687, null, -3460], view: [[.8, .52, .3], 780], n: ['Wendefurth dam', 'Talsperre Wendefurth'],
     t: [['A Kaplan turbine in the dam, added from 2007 to 2009. It uses the water that the dam lets out into the Bode.'], ['Eine Kaplan-Turbine in der Staumauer, eingebaut 2007 bis 2009. Sie nutzt das Wasser, das die Talsperre in die Bode abgibt.']] },
   { k: 'private', n: ['Two small private plants', 'Zwei kleine private Anlagen'] }
-];
+].sort((a, b) => D.kw[b.k] - D.kw[a.k]); // the most powerful first
+const HOME = PLANTS.findIndex(p => p.k === 'therme'); // open at the start
 const L = k => T[k][W.lang], num = (v, d = 0) => v.toLocaleString(W.lang ? 'de' : 'en', { minimumFractionDigits: d, maximumFractionDigits: d }), pct = v => num(v) + (W.lang ? ' %' : '%');
 const gwh = v => v === null ? L('none') : v < 1e6 ? num(v / 1000) + ' MWh' : num(v / 1e6, 1) + ' GWh', high = p => p.at[1] ?? ground(p.at[0], p.at[2]);
-let now = 0, group = null, flags = [];
+let now = HOME, group = null, flags = [];
 
 // ---- in the landscape: a pin above each plant, and the way of the water from the weir to the plant by the Therme
 export function open(scene) {
   if (group) return; group = new THREE.Group(); scene.add(group); inside(true); flags = [];
-  PLANTS.forEach((p, i) => { if (!p.at) return; const f = pin(i + 1); f.position.set(p.at[0], high(p) + (i ? 45 : 8), p.at[2]); group.add(f); flags.push(f); });
+  PLANTS.forEach((p, i) => { if (!p.at) return; const f = pin(i + 1); f.position.set(p.at[0], high(p) + (i === HOME ? 8 : 45), p.at[2]); group.add(f); flags.push(f); });
   const a = new THREE.Vector3(WEIR[0] + 10, 0, WEIR[1] + 2), b = new THREE.Vector3(BASIN[3][0], 0, BASIN[3][1]), n = 40, v = []; for (let i = 0; i <= n; i++) { const p = a.clone().lerp(b, i / n); v.push(p.setY(Math.max(ground(p.x, p.z), 3.2) + .8)); }
   const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(v), new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 4, gapSize: 2.5, depthTest: false })); line.computeLineDistances(); line.renderOrder = 7; group.add(line); step(); W.dirty = true;
 }
 export function close() { if (!group) return; inside(false); group.removeFromParent(); group = null; flags = []; W.dirty = true; }
 export function step() { const k = 34 / (innerHeight - 60) * 2 * Math.tan(cam.fov * Math.PI / 360); for (const f of flags) f.scale.set(k * .76, k, 1); }
-export function fly(ms) { const p = PLANTS[now]; if (p.at) goto(p.at[0], high(p), p.at[2], p.view[0], p.view[1] * (small() && !now ? .85 : 1), ms); }
+export function fly(ms) { const p = PLANTS[now]; if (p.at) goto(p.at[0], high(p), p.at[2], p.view[0], p.view[1] * (small() && now === HOME ? .85 : 1), ms); }
 
 // ---- panel
 export function press(d, draw, box) { now = +d.water; fly(); draw(); box.querySelector('.wcard').scrollIntoView({ block: 'nearest' }); box.querySelector(`[data-water="${now}"]`).focus({ preventScroll: true }); }
