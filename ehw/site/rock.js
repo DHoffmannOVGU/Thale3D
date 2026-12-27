@@ -3,7 +3,7 @@
 import * as THREE from './vendor/three.js';
 
 let picture = null; // red: brightness, green and blue: slope of the surface, alpha: moss
-function granite() {
+export function granite() {
   if (picture) return picture; let s = 91; const n = 256, rn = () => (s = s * 16807 % 2147483647) / 2147483647, h = new Float32Array(n * n), P = Array.from({ length: 15 }, () => [rn() * n, rn() * n, rn()]), waves = Array.from({ length: 40 }, (_, i) => { const a = Math.round((rn() - .5) * (4 + i * 1.3)), b = Math.round((rn() - .5) * (4 + i * 1.3)); return [a, b, rn() * 6.283, 1 / (1.5 + Math.hypot(a, b))]; }), sum = new Float32Array(n * n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     let v = 0; for (const [a, b, p, k] of waves) v += Math.sin((a * i + b * j) / n * 6.2832 + p) * k;
