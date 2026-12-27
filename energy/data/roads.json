@@ -1,0 +1,265 @@
+{
+ "A 36, Blankenburg, Hasselfelde": {
+  "km": 34.3,
+  "steepest_percent_over_200_m": 12.2,
+  "share_with_heights": 1.0,
+  "bends_under_60_m": 18,
+  "bends_under_20_m": 1,
+  "tightest_m": 18,
+  "bridges": [
+   {
+    "km": 2.3,
+    "road": "B 81",
+    "length_m": 15
+   },
+   {
+    "km": 3.7,
+    "road": "B 81",
+    "length_m": 81
+   },
+   {
+    "km": 4.1,
+    "road": "B 81",
+    "length_m": 31
+   },
+   {
+    "km": 8.3,
+    "road": "B 81",
+    "length_m": 10
+   },
+   {
+    "km": 13.9,
+    "road": "B 81",
+    "length_m": 49
+   },
+   {
+    "km": 23.9,
+    "road": "B 242",
+    "length_m": 8
+   },
+   {
+    "km": 31.3,
+    "road": "L 95",
+    "length_m": 20
+   }
+  ],
+  "limits": [],
+  "hits_houses_at_km": {
+   "flat": [
+    6.2,
+    8.3,
+    21.9,
+    32.3
+   ],
+   "raised": [
+    1.4,
+    6.2,
+    21.9
+   ]
+  }
+ },
+ "A 36, Thale, Friedrichsbrunn": {
+  "km": 21.5,
+  "steepest_percent_over_200_m": 10.0,
+  "share_with_heights": 1.0,
+  "bends_under_60_m": 16,
+  "bends_under_20_m": 2,
+  "tightest_m": 14,
+  "bridges": [
+   {
+    "km": 1.7,
+    "road": "L 240",
+    "length_m": 7
+   },
+   {
+    "km": 5.3,
+    "road": "L 240/L 92",
+    "length_m": 77
+   }
+  ],
+  "limits": [],
+  "hits_houses_at_km": {
+   "flat": [
+    5.0,
+    6.9
+   ],
+   "raised": []
+  }
+ },
+ "A 38, Nordhausen, Hasselfelde": {
+  "km": 45.3,
+  "steepest_percent_over_200_m": 7.2,
+  "share_with_heights": 0.7,
+  "bends_under_60_m": 26,
+  "bends_under_20_m": 1,
+  "tightest_m": 18,
+  "bridges": [
+   {
+    "km": 1.5,
+    "road": "B 4",
+    "length_m": 68
+   },
+   {
+    "km": 5.4,
+    "road": "B 4/L 3080",
+    "length_m": 41
+   },
+   {
+    "km": 9.1,
+    "road": "B 4",
+    "length_m": 11
+   },
+   {
+    "km": 9.6,
+    "road": "B 4",
+    "length_m": 17
+   },
+   {
+    "km": 14.2,
+    "road": "B 4",
+    "length_m": 30
+   },
+   {
+    "km": 16.6,
+    "road": "B 4",
+    "length_m": 31
+   },
+   {
+    "km": 18.1,
+    "road": "B 4",
+    "length_m": 20
+   },
+   {
+    "km": 18.9,
+    "road": "B 81",
+    "length_m": 10
+   },
+   {
+    "km": 22.8,
+    "road": "B 81",
+    "length_m": 11
+   },
+   {
+    "km": 22.9,
+    "road": "B 81",
+    "length_m": 29
+   },
+   {
+    "km": 24.8,
+    "road": "B 81",
+    "length_m": 8
+   },
+   {
+    "km": 31.7,
+    "road": "B 81",
+    "length_m": 10
+   },
+   {
+    "km": 34.9,
+    "road": "B 242",
+    "length_m": 8
+   },
+   {
+    "km": 42.3,
+    "road": "L 95",
+    "length_m": 20
+   }
+  ],
+  "limits": [
+   {
+    "km": 4.0,
+    "road": "B 4",
+    "height": 4.0
+   }
+  ],
+  "hits_houses_at_km": {
+   "flat": [
+    4.3,
+    10.4,
+    12.3,
+    16.0,
+    16.6,
+    20.0,
+    33.0,
+    43.2
+   ],
+   "raised": [
+    20.0
+   ]
+  }
+ },
+ "A 36, Quedlinburg, Harzgerode, Güntersberge": {
+  "km": 62.7,
+  "steepest_percent_over_200_m": 8.2,
+  "share_with_heights": 1.0,
+  "bends_under_60_m": 58,
+  "bends_under_20_m": 7,
+  "tightest_m": 16,
+  "bridges": [
+   {
+    "km": 4.6,
+    "road": "L 85",
+    "length_m": 14
+   },
+   {
+    "km": 5.7,
+    "road": "L 85",
+    "length_m": 29
+   },
+   {
+    "km": 30.5,
+    "road": "B 185",
+    "length_m": 11
+   },
+   {
+    "km": 31.0,
+    "road": "B 185",
+    "length_m": 31
+   },
+   {
+    "km": 31.5,
+    "road": "B 185",
+    "length_m": 45
+   },
+   {
+    "km": 33.8,
+    "road": "B 185",
+    "length_m": 21
+   },
+   {
+    "km": 35.2,
+    "road": "B 242",
+    "length_m": 20
+   },
+   {
+    "km": 52.1,
+    "road": "B 242",
+    "length_m": 8
+   }
+  ],
+  "limits": [
+   {
+    "km": 15.9,
+    "road": "L 242",
+    "weight": 70.0
+   }
+  ],
+  "hits_houses_at_km": {
+   "flat": [
+    3.8,
+    4.2,
+    4.4,
+    5.4,
+    7.2,
+    19.5,
+    19.8,
+    30.6,
+    40.5,
+    58.6,
+    58.8,
+    59.5
+   ],
+   "raised": []
+  }
+ }
+}
