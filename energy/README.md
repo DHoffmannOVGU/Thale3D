@@ -74,38 +74,57 @@ The simulation on the page (`ehw/site/energy-sim.js`) plays the measured year 20
 
 ## Existing solar panels in the aerial images
 
-Searched in the state survey's aerial images (20 cm a pixel) of the two by two kilometres in the town centre, tile 326405734.
+Searched in the state survey's aerial images (20 cm a pixel) of 13 map squares of two by two kilometres. They hold 94 % of the buildings on the page. Treseburg and parts of Altenbrak and Stecklenberg are missing.
 
-| Image | Buildings with panels | Panel area seen from above |
-|---|---|---|
-| 29 March 2014 | 85 | 2,800 m² |
-| 21 April 2016 | 96 | 3,100 m² |
-| 9 April 2018 | 110 | 3,600 m² |
-| 13 August 2024 | 286 | 13,000 m² |
-| 29 May 2026 | 317 | 13,700 m² |
+| Year | Buildings with panels | Panel area seen from above | Of these in the centre square |
+|---|---|---|---|
+| 2014 | 293 | 23,300 m² | 85 buildings, 2,800 m² |
+| 2016 | 343 | 25,600 m² | 96, 3,100 m² |
+| 2018 | 367 | 26,500 m² | 110, 3,600 m² |
+| 2024 | 878 | 57,800 m² | 286, 13,000 m² |
+| 2026 | 1,003 | 62,900 m² | 317, 13,700 m² |
+
+The flights were on 29 March and 4 October 2014, 21 April and 7 May 2016, 9 April to 4 May 2018, 13 and 28 August 2024, 22 April and 29 May 2026.
+A few large barns and halls hold much of the area in the early years.
 
 **How.** A small neural network learned panels from about 10,000 labelled French roof images (BDAPPV) and then from 591 checked spots in Thale.
 It marked possible panels in every year. We then looked at each of its finds with the five images side by side, threw out greenhouses, roof windows and corrugated roofs, and noted the first year with panels.
-So the table is detected by the network and confirmed by eye.
+So the table is detected by the network and confirmed by eye. In the 12 squares outside the centre these were 1,400 marked buildings, 766 of them with panels.
 
-**How reliable.** We labelled 237 randomly chosen buildings over 40 m² by eye before seeing any result. 35 of them (15 %) have panels in 2026.
+**How reliable.** Before seeing any result we labelled random buildings over 40 m² by eye.
 
-| Year | Network alone: found | Missed | False alarms |
-|---|---|---|---|
-| 2014 | 4 | 3 | 8 |
-| 2016 | 5 | 3 | 10 |
-| 2018 | 5 | 4 | 7 |
-| 2024 | 22 | 6 | 5 |
-| 2026 | 29 | 6 | 5 |
+| Sample | Buildings | With panels | Among the finds | 95 % range |
+|---|---|---|---|---|
+| Centre square | 237 | 35 | 32 | 78 to 97 % |
+| Other 12 squares | 260 | 45 | 35 | 64 to 87 % |
 
-Alone, the network is too weak for the years up to 2018. The comparison of all years solves most of that: 32 of the 35 roofs were among the finds of at least one year (95 % range 78 to 97 %).
-About one roof in ten is therefore missing in the first table, mostly small systems.
-The sample and the check were done by the same eyes, so mistakes such as a glass roof taken for panels can be in both. Ten unclear finds are left out.
-Panels that were taken down before 2024 could be missing.
+About one roof in six is therefore missing in the first table. Outside the centre we looked at the ten missed ones again: eight have only one to about six modules, so the area is more complete than the count.
+Alone, the network is weaker, above all in the early years, and gives false alarms; `data/panels.json` has the numbers for each year.
+The sample and the check were done by the same eyes, so mistakes such as a glass roof taken for panels can be in both. 24 unclear finds are left out.
 
-**Against the register.** From April 2018 to August 2024 the area in the images grew 3.6 times. The registered power on buildings grew about 4 times in the whole municipality, from roughly 3,400 to 13,600 kWp (between the year ends).
-Newer modules give more power per area, so the two fit together. The register does not say which houses these are, so a comparison house by house is not possible.
+**Against the register.** From 2018 to August 2024 the area in the images grew 2.2 times. The registered power on buildings grew about 4 times, from roughly 3,400 to 13,600 kWp (between the year ends).
+Newer modules give about half as much again per area, which explains part of the difference, not all of it. For 2024 the two fit: 57,800 m² are about 12,000 to 14,000 kWp. For 2018 the images show more than the register, partly solar heating.
+The register does not say which houses these are, so a comparison house by house is not possible.
 Solar heating collectors cannot be told apart from above and are included. The register does not list them.
+
+## How much roof is still free
+
+Well-suited roof (750 kWh per kWp and more, after the 17 % for chimneys, windows and dormers) minus the panels found in 2026. The panel area is counted as today's modules, with an assumed slope of 30 degrees.
+In the 94 % of buildings covered, about 89 of 101 MWp are free, or 77 GWh a year. That is 88 %. Missed small systems make this slightly too high.
+
+| District | Buildings looked at | With panels | Still free |
+|---|---|---|---|
+| Thale (town) | 5,210 of 5,278 | 444 | 37.0 of 42.4 MWp |
+| Westerhausen | 1,843 of 1,844 | 163 | 13.6 of 16.9 |
+| Neinstedt | 1,281 of 1,283 | 100 | 9.1 of 10.3 |
+| Allrode | 806 of 807 | 55 | 7.0 of 7.6 |
+| Friedrichsbrunn | 999 of 1,070 | 62 | 6.8 of 7.1 |
+| Weddersleben | 825 of 825 | 83 | 6.4 of 6.8 |
+| Warnstedt | 424 of 498 | 48 | 5.4 of 6.0 |
+| Altenbrak, Stecklenberg, Treseburg | in part or not at all | | no figure |
+
+**No house is named.** The page shows the potential of every roof by address, but existing panels only as a sum. A street gets its own figure only with at least 15 addresses, three buildings with and three without panels, and no system that makes up more than 60 % of the area.
+81 of 328 streets meet this; the others show their district. Figures of streets are rounded to 10 kWp and 5 %.
 
 ## Planned: finding places for wind turbines ourselves
 
@@ -128,6 +147,7 @@ The result will be a study, not a planning proposal.
 - `tools/register.py` counts systems by year. Result: `data/register.json`. It writes sums only, because small systems belong to private homes.
 - `tools/weather.py`, `lod2.py`, `roofs.py`, `summary.py` calculate the roof potential, in this order; `balance.py` then compares need and supply (`data/balance.json`). Result: `data/roofs.json`. Input files go to the folder named in `ENERGY_DATA`. Results for single houses stay out of the repository.
 - `tools/panels.py` searches for solar panels in the aerial images. Result: `data/panels.json`, sums only.
+- `tools/left.py` takes the found panels off the well-suited roofs. Results: `data/left.json` and `ehw/site/energy/left.js`, sums by street and district only.
 - `tools/sample.py` draws the random modules for the check of chimneys and windows.
 - `tools/page.py` writes the data of the page to `ehw/site/energy/`.
 - `tools/satellite.py` shows one spot year by year in Sentinel-2 images.
