@@ -110,9 +110,14 @@ export function train() {
           const c = E[0].position; if (t > run && (Math.hypot(c.x - TABLE[0], c.z - TABLE[1]) < le)) { const on = t - run - T.off - T.table; if (on > 0 && on < T.spin + 4) { E[0].position.set(TABLE[0], .5, TABLE[1]); E[0].rotation.set(0, angle + Math.PI, 0); } }
           if (smoke) { x.set(S.stack[0], S.stack[1], 0).applyEuler(E[0].rotation).add(c); smoke.forEach((p, i) => { const a = (i + now * 1.6 % 1) / smoke.length, k = .7 + a * 3.4; p.position.set(x.x + a * a * 4, x.y + a * 7, x.z - a * 2.5); p.scale.set(k, k, 1); }); } }
         table.rotation.y = angle; const mid = ONE.at(S0 + d + 35); u.ball.center.set(mid.x, height(mid), mid.z);
-      } }; u.balls = [u.ball, new THREE.Sphere(V(170, 0, 50), 190), ...guests.map(q => q.at)]; g.add(o); return o;
+      } }; u.where = q => { const round = Math.floor((q + u.at) / total), t = ((q + u.at) % total + total) % total, l = [], go = (line, s, w, long) => { const e = w < run ? dist(run - w) : w < run + stay ? 0 : dist(w - run - stay); l.push([line, s + e, s + e + long]); }; if (t < total - gone) go(ONE, S0, t, le + tail); guests.forEach((q, i) => { const w = t - LATE; if (visiting() && w > 0 && w < total - gone && Math.abs(round) % guests.length === i) go(TWO, S1, w, q.long); }); return l; }; // where the trains are at another moment
+    u.call = (x, lead) => { const e = ONE.near(x) - S0; let w = 0; while (dist(w) < e && w < run) w += .25; u.at = run - w - lead - now; };
+    u.balls = [u.ball, new THREE.Sphere(V(170, 0, 50), 190), ...guests.map(q => q.at)]; g.add(o); return o;
   };
-  let on = []; return { g, movers: () => on,
+  let on = []; return { g, movers: () => on, get now() { return now; },
+    // for the level crossings (gates.js): is a train at this x of the line within so many seconds? call: the next one is there after lead seconds
+    due(x, t, ahead) { for (const o of on) for (let q = 0; q <= ahead; q += 1.5) for (const [line, a, b] of o.userData.where(t + q)) { const c = line.near(x); if (a < c + 7 && b > c - 7) return true; } return false; },
+    call(x, lead) { for (const o of on) { o.userData.call(x, lead); o.userData.move(now); } },
     // starts the train at a chosen moment: platform, table, arrive or leave
     cue(k) { for (const o of on) { const c = o.userData; c.at = c.cues[k] - now; c.move(now); } },
     year(y, open) { on = []; table.visible = open && y < 2003; for (const S of TRAINS) { const yes = open && y >= S.y[0] && y <= S.y[1]; let o = made.get(S); if (yes && !o) { made.set(S, o = make(S)); if (still) o.userData.at = o.userData.cues.platform; o.userData.move(now); } if (o) { if (yes) on.push(o); else o.visible = false; } } } };
