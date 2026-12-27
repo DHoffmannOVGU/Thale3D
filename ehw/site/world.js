@@ -3,6 +3,7 @@
 import * as THREE from './vendor/three.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { landscape } from './terrain.js';
+import { plant, around } from './trees.js';
 
 export const $ = id => document.getElementById(id), root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
@@ -13,6 +14,7 @@ ren.domElement.setAttribute('aria-hidden', 'true');
 export const ctl = new OrbitControls(cam, ren.domElement); ctl.enableDamping = !still; ctl.dampingFactor = .08; ctl.maxPolarAngle = 1.5; ctl.minDistance = 8; ctl.maxDistance = 14000; ctl.zoomToCursor = true;
 const hemi = new THREE.HemisphereLight(0xffffff, 0x8a8468, 1.5), sun = new THREE.DirectionalLight(0xfff0d8, 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .5; scene.add(hemi, sun, sun.target);
 export function light(x, z, r, dx = .55, dz = .75) { sun.position.set(x + r * dx, r * .95, z + r * dz); sun.target.position.set(x, 0, z); const c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = r * 3; c.updateProjectionMatrix(); ren.shadowMap.needsUpdate = true; }
+plant(ren); ren.domElement.addEventListener('webglcontextrestored', () => { plant(ren); W.dirty = true; }); // pictures for the far trees
 export const land = landscape(innerWidth < 760); scene.add(land.g); // terrain.js: hills, river, woods, outer town
 
 // Shared state. dirty: draw a new picture. fly: the running camera flight. view: the open view.
@@ -33,7 +35,7 @@ new ResizeObserver(size).observe(stage);
 const dir = new THREE.Vector3(); let clock = 0, last = 0;
 export function frame(dt) {
   clock += dt; const f = W.fly; if (f) { const k = Math.min(1, (performance.now() - f.s) / f.ms), e = k * k * (3 - 2 * k); cam.position.lerpVectors(f.a, f.b, e); ctl.target.lerpVectors(f.c, f.d, e); if (k === 1) W.fly = null; W.dirty = true; }
-  W.view?.frame?.(clock, dt); ren.render(scene, cam); W.view?.place?.();
+  W.view?.frame?.(clock, dt); around(cam); ren.render(scene, cam); W.view?.place?.();
   const d = cam.getWorldDirection(dir), head = Math.atan2(d.x, -d.z); $('needle').style.transform = `rotate(${(Math.PI / 6 - head)}rad)`; // true north lies 30° clockwise of -z
 }
 // Keeps the camera above the land and the near plane in proportion to the distance; near is fixed inside halls.

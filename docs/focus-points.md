@@ -6,6 +6,7 @@ The page opens on Thale today. Each subject is a focus point that is opened from
 |---|---|
 | `main.js` | Start, addresses, language, Sources window |
 | `world.js` | The shared renderer, camera, light, sky, landscape and drawing loop |
+| `trees.js` | All trees: real shapes near the camera, flat pictures further away. `forest([[x, z, height, kind, crown width], …], ground)` also takes single measured trees |
 | `focus.js` | The list of focus points |
 | `thale.js` | The general view, and the panel for places in the landscape |
 | `buildings.js` | The buildings, shared by the general view and the ironworks |
