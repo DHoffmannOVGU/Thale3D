@@ -1,6 +1,7 @@
-// Start of the page: opens the rotation of subjects (start.js) or, by address, the map with its places (thale.js) or a subject listed in focus.js.
+// Start of the page: opens the journey through the subjects (start.js) or, by address, the map with its places (thale.js) or a subject listed in focus.js.
 import { $, W, root, store, run, frame, theme, size, finish } from './world.js';
 import { folding } from './phone.js';
+import { label } from './menu.js';
 import { FOCUS, SUBJECTS } from './focus.js';
 import thale, { onGo } from './thale.js';
 import start, { onGo as onStart } from './start.js';
@@ -21,12 +22,14 @@ async function open(h, ms) {
 // The subjects in the header; a place that is no subject of its own belongs to the map
 function head() {
   const at = root.dataset.view, on = SUBJECTS.some(f => f.id === at) ? at : at === 'start' ? '' : 'map', box = $('subjects'); box.setAttribute('aria-label', TX.subj[W.lang]);
-  box.innerHTML = SUBJECTS.map(f => `<button data-go="${f.id}" ${f.id === on ? 'aria-current="page"' : ''}>${f.n[W.lang]}</button>`).join(''); const b = box.querySelector('[aria-current]'); box.scrollLeft = b ? b.offsetLeft - box.offsetLeft - (box.clientWidth - b.offsetWidth) / 2 : 0;
+  box.innerHTML = SUBJECTS.map(f => `<button data-go="${f.id}" ${f.id === on ? 'aria-current="page"' : ''}>${f.n[W.lang]}</button>`).join(''); label(SUBJECTS.find(f => f.id === on)?.n[W.lang], W.lang);
 }
 function text(all = true) {
   const l = W.lang; root.lang = l ? 'de' : 'en'; $('lang').textContent = l ? 'English' : 'Deutsch'; $('tHome').title = TX.home[l]; $('tHome').setAttribute('aria-label', 'Thale, ' + TX.home[l]); $('tAbout').textContent = TX.about[l]; $('aboutX').textContent = TX.close[l]; if (all) { head(); W.view.text?.(); }
 }
 const go = h => { $('note').hidden = true; try { history.pushState(null, '', '#' + h); } catch {} open(h, 1600); };
+// a view that covers two subjects reports when its address moves from one to the other
+addEventListener('subject', () => { const f = FOCUS.find(f => f.routes?.test(location.hash.slice(1))); if (!f || f.id === root.dataset.view || !W.view || W.view === thale || W.view === start) return; root.dataset.view = f.id; head(); $('title').textContent = f.title; });
 onGo(go); onStart(go); $('subjects').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); }; $('tHome').onclick = () => go('');
 $('lang').onclick = () => { W.lang = 1 - W.lang; store.set('ehw-lang', W.lang ? 'de' : 'en'); text(); };
 const dlg = $('about'); $('tAbout').onclick = () => { $('aboutBody').innerHTML = W.view.about(); dlg.showModal(); dlg.scrollTop = 0; }; $('aboutX').onclick = () => dlg.close(); dlg.onclick = e => { if (e.target === dlg) dlg.close(); };

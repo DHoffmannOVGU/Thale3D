@@ -21,5 +21,11 @@ export const OVERLAYS = {
     const grow = k => { at = k; if (!o) return; p.forEach(([x, y, z, d], i) => { const h = Math.min(1, Math.max(0, k * 2 - d)); M.makeScale(1, Math.max(.001, h * (2 - h)), 1).setPosition(x, y, z); o.setMatrixAt(i, M); }); o.instanceMatrix.needsUpdate = true; };
     import('./companies-data.js').then(({ ROWS, CATS }) => { p = ROWS.filter(r => r[3] < 4 && CATS[r[1]] !== 'let').map(r => [r[4], ground(r[4], r[5]), r[5], Math.min(1, Math.hypot(r[4] - 900, r[5] + 160) / 2200)]); o = new THREE.InstancedMesh(new THREE.CylinderGeometry(7, 7, 62, 8).translate(0, 31, 0), new THREE.MeshLambertMaterial({ color: colour('--brand'), emissive: colour('--brand'), emissiveIntensity: .35 }), p.length); o.frustumCulled = false; g.add(o); grow(at); }).catch(() => {});
     return { g, grow };
+  },
+  // the measured roofs of the centre, coloured by what they could yield in a year, as in the view "Solar and wind"
+  sun() {
+    let r = null, at = 0; const grow = k => { at = k; if (r) r.g.visible = k > 0 && r.ready(); };
+    import('./energy.js').then(m => { r = m.roofs; r.load(); grow(at); }).catch(() => {});
+    return { g: new THREE.Group(), grow, covers: () => !!r?.g.visible, step: () => grow(at) };
   }
 };

@@ -5,7 +5,7 @@
 .start #tHome,:root:not([data-view=ehw]) #tabs{display:none}
 #tabs{display:flex;gap:4px;justify-content:center;background:var(--card);padding:4px 16px;border-bottom:1px solid var(--line)}#tabs button{min-height:40px;background:none;color:var(--ink);text-shadow:none;font-weight:600}#tabs button[aria-pressed=true]{background:var(--brand);color:var(--on-brand);text-shadow:var(--edge);font-weight:700}#tabs button:hover:not([aria-pressed=true]){background:var(--line)}
 
-.start :is(#firms,#firmMap,#panel,#labels,#eras,#key,#tools,#home,#pins),:root:not(.start) #start{display:none!important}
+.start :is(#firms,#firmMap,#bode,#bodePins,#panel,#labels,#eras,#key,#tools,#home,#pins),:root:not(.start) #start{display:none!important}
 #start{position:absolute;inset:0;overflow:hidden}
 #spots{position:absolute;inset:0;pointer-events:none;overflow:hidden}#spots .tag{min-height:30px;font-size:15px;transition:opacity .3s}#spots .tag.main,#spots .tag[aria-current]{min-height:36px;font-size:18px;font-weight:700;background:var(--brand);color:var(--on-brand);text-shadow:var(--edge);box-shadow:0 0 0 2px var(--strong)}#spots .tag.main::after{background:var(--strong)}#spots .tag[aria-current]{background:var(--strong);color:var(--on-strong);text-shadow:none;box-shadow:0 0 0 3px var(--brand)}#spots .tag[aria-current]::after{background:var(--brand)}#spots .gone{opacity:0;pointer-events:none;transition:none}
 #track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:pointer;overscroll-behavior-x:contain}#track::-webkit-scrollbar{display:none}#track.drag{scroll-snap-type:none;cursor:grabbing;user-select:none}
@@ -22,14 +22,12 @@
 
 /* Any phone */
 @media (max-width:760px),(max-height:500px) and (orientation:landscape){
-  #tHome{font-size:20px;padding:0 6px;flex:none}#subjects{justify-content:flex-start}#tHome .in3d{display:none}
-  :root:not(.start) #subjects{padding:0 14px 0 8px;mask-image:linear-gradient(90deg,transparent,#000 8px calc(100% - 14px),transparent)}
+  #tHome{font-size:20px;padding:0 6px;flex:none}#tHome .in3d{display:none}
   #tabs{padding:2px 8px;gap:2px;overflow-x:auto;scrollbar-width:none}#tabs button{min-height:36px;padding:0 9px;font:600 17px/1 "Barlow Condensed",sans-serif;flex:none}#tabs button[aria-pressed=true]{font-weight:700}
-  .card h2{font-size:28px}.card .big{font-size:40px}.card .big small{font-size:15px}.card .say{font-size:15px;line-height:1.4}#spots .tag{min-height:24px;font-size:13px}#spots .tag.main,#spots .tag[aria-current]{min-height:28px;padding:0 8px;font-size:16px}#dots button{min-width:32px}
+  .card h2{font-size:28px}.card .big{font-size:40px}.card .big small{font-size:15px}.card .say{font-size:15px;line-height:1.4}#spots .tag{min-height:24px;font-size:13px}#spots .tag.main,#spots .tag[aria-current]{min-height:28px;padding:0 8px;font-size:16px}#dots button{min-width:20px}#dots [aria-current]{min-width:38px}
 }
 /* Upright: a low card at the bottom, the world shows all around it */
 @media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:501px){
-  .start header{flex-wrap:wrap}.start h1{margin-right:auto!important}.start #subjects{order:9;flex:1 0 100%}
   .card{left:8px;right:8px;bottom:8px;width:auto;padding:12px 14px 50px;gap:6px}.card .say{display:none}
   .card h2{padding:7px 116px 5px 0}.card .enter{position:absolute;right:12px;top:12px;margin:0;min-height:40px;padding:0 14px;font:700 18px/1 "Barlow Condensed",sans-serif}
   #bar2{bottom:10px;background:none}
@@ -37,8 +35,8 @@
 /* Sideways */
 @media (max-height:500px) and (orientation:landscape){
   .card{left:8px;bottom:8px;width:min(280px,40%);padding:10px 14px;gap:5px}.card .say{display:none}.card h2{font-size:24px}.card .big{font-size:32px}.card .big small{font-size:14px}.card .enter{min-height:40px}
-  #bar2{left:auto;right:8px;bottom:8px;transform:none}header{flex-wrap:nowrap}.start h1{overflow:visible!important}
+  #bar2{left:auto;right:8px;bottom:8px;transform:none}  .start h1{overflow:visible!important}
 }
 @media (max-width:400px){.card h2{font-size:24px;padding-right:108px!important}}
 @media (max-height:500px) and (orientation:landscape){#tabs{padding:0 8px}#tabs button{min-height:32px}}
-@media (max-width:400px){.start #subjects{gap:0}.start #subjects button{padding:0 3px}}
+

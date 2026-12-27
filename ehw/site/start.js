@@ -23,7 +23,7 @@ let spots = [], taken = [];
 function draw() {
   const l = W.lang; track().innerHTML = STOPS.map((f, i) => { const s = f.slide; return `<section class="slide" data-i="${i}" aria-roledescription="slide" aria-label="${i + 1} / ${N}"><div class="card"><h2>${(s.h || f.n)[l]}</h2><p class="big"><span data-n>${s.years ? year : s.k[l]}</span> <small>${s.kl[l]}</small></p><p class="say">${s.t[l]}</p><button class="enter" data-go="${f.id}">${L('open')}<span aria-hidden="true"> ›</span></button></div></section>`; }).join('');
   $('dots').innerHTML = STOPS.map((f, i) => `<button data-i="${i}" aria-label="${f.n[l]}"><i></i></button>`).join(''); $('sPrev').setAttribute('aria-label', L('prev')); $('sNext').setAttribute('aria-label', L('next')); $('start').setAttribute('aria-label', L('all')); $('sOwn').textContent = L('own');
-  $('spots').innerHTML = FOCUS.filter(f => !f.village).map(f => `<button class="tag${f.slide ? ' main' : ''}" data-go="${f.id}">${f.n[l]}</button>`).join(''); spots = [...$('spots').children].map(el => ({ el, f: FOCUS.find(f => f.id === el.dataset.go), up: 0 }));
+  $('spots').innerHTML = FOCUS.filter(f => !f.village && !f.building).map(f => `<button class="tag${f.slide ? ' main' : ''}" data-go="${f.id}">${f.n[l]}</button>`).join(''); spots = [...$('spots').children].map(el => ({ el, f: FOCUS.find(f => f.id === el.dataset.go), up: 0 }));
   mark(); knob(); measure(); W.dirty = true;
 }
 function knob() { const b = $('sPlay'); b.setAttribute('aria-label', L(play ? 'stop' : 'run')); b.classList.toggle('off', !play); }
@@ -68,7 +68,8 @@ function camera(dt) {
 const shows = {}; let halls = null, grows = false, base = null, shade = 0;
 function world(dt) {
   const s = STOPS[cur].slide; grows = false;
-  for (const k in shows) { const o = shows[k], to = s.g === k && flight > .55 ? 1 : 0; if (o.k !== to) { grows = true; o.k = still ? to : to ? Math.min(1, o.k + dt / 1.8) : Math.max(0, o.k - dt / .6); o.g.visible = o.k > 0; o.grow(o.k); } }
+  shows.sun?.step(); for (const k in shows) { const o = shows[k], to = s.g === k && flight > .55 ? 1 : 0; if (o.k !== to) { grows = true; o.k = still ? to : to ? Math.min(1, o.k + dt / 1.8) : Math.max(0, o.k - dt / .6); o.g.visible = o.k > 0; o.grow(o.k); } }
+  if (base) base.visible = !(shows.sun?.k > 0 && shows.sun.covers()); // the measured roofs take the place of the simple houses
   if (halls?.step(dt)) { grows = true; if ((shade += dt) > .25) { shade = 0; ren.shadowMap.needsUpdate = true; } } else if (shade) { shade = 0; ren.shadowMap.needsUpdate = true; }
 }
 function setYear(y, now) { if (y === year && !now) return; year = y; halls?.show(y, now); ren.shadowMap.needsUpdate = true; W.dirty = true; const i = STOPS.findIndex(f => f.slide.years), e = track().children[i]?.querySelector('[data-n]'); if (e && y !== 2026 || e && i === cur) e.textContent = y; }
@@ -79,12 +80,15 @@ function turn(i, ms) {
   cur = (i + N) % N; since = 0; opening = false; const s = STOPS[cur].slide; if (s.g && !shows[s.g]) { const o = shows[s.g] = { ...OVERLAYS[s.g](), k: 0 }; o.g.visible = false; o.grow(0); base.parent.add(o.g); }
   if (!s.years) setYear(2026); else if (halls?.ready()) setYear(first(s), still); mark(); count(); fly(ms); if (still) { world(1); W.dirty = true; }
 }
-function to(i) { turn(i); lock = performance.now() + 900; track().scrollTo({ left: cur * track().clientWidth, behavior: still ? 'auto' : 'smooth' }); }
+// While the page itself slides the cards, their position says nothing about what the person wants. A slow phone can take seconds for it
+let sliding = false;
+const busySliding = () => { const t = track(), x = cur * t.clientWidth; if (sliding && (Math.abs(t.scrollLeft - x) < 2 || performance.now() > lock + 3000)) { sliding = false; t.scrollLeft = x; } return sliding || performance.now() < lock; };
+function to(i) { turn(i); sliding = !still; lock = performance.now() + 900; track().scrollTo({ left: cur * track().clientWidth, behavior: still ? 'auto' : 'smooth' }); }
 {
   const t = track(), s = $('start'); let drag = null, slid = false;
-  t.addEventListener('scroll', () => { if (!shown || performance.now() < lock) return; W.dirty = true; const i = Math.round(t.scrollLeft / t.clientWidth); if (i !== cur && STOPS[i]) { turns = 0; turn(i); } }, { passive: true });
+  t.addEventListener('scroll', () => { if (!shown || busySliding()) return; W.dirty = true; const i = Math.round(t.scrollLeft / t.clientWidth); if (i !== cur && STOPS[i]) { turns = 0; turn(i); } }, { passive: true });
   // a mouse can drag as well
-  t.addEventListener('pointerdown', e => { slid = false; turns = 0; if (e.pointerType === 'mouse' && !e.button) drag = [e.clientX, t.scrollLeft]; else if (e.pointerType !== 'mouse') held = true; });
+  t.addEventListener('pointerdown', e => { slid = sliding = false; turns = 0; if (e.pointerType === 'mouse' && !e.button) drag = [e.clientX, t.scrollLeft]; else if (e.pointerType !== 'mouse') held = true; });
   addEventListener('pointermove', e => { if (!drag) return; const d = e.clientX - drag[0]; if (Math.abs(d) > 6) { slid = true; t.classList.add('drag'); lock = Infinity; t.scrollLeft = drag[1] - d; } });
   addEventListener('pointerup', e => { held = false; if (!drag) return; const d = e.clientX - drag[0]; drag = null; if (!slid) return; t.classList.remove('drag'); t.scrollLeft = t.scrollLeft; const i = Math.max(0, Math.min(N - 1, cur + (d < -50 ? 1 : d > 50 ? -1 : 0))); if (i !== cur) to(i); else { lock = 0; t.scrollTo({ left: cur * t.clientWidth, behavior: still ? 'auto' : 'smooth' }); } });
   addEventListener('pointercancel', () => { held = false; }); // the browser takes over the swipe
@@ -99,10 +103,10 @@ function to(i) { turn(i); lock = performance.now() + 900; track().scrollTo({ lef
 }
 // The clock runs only while the start page is open
 function clock() {
-  const at = performance.now(), dt = Math.min(1000, at - before); before = at; const t = track(), i = Math.round(t.scrollLeft / t.clientWidth); if (at > lock && !held && i !== cur && STOPS[i]) turn(i); // a swipe that fell into a change of stop
+  const at = performance.now(), dt = Math.min(1000, at - before); before = at; const t = track(), i = Math.round(t.scrollLeft / t.clientWidth); if (!busySliding() && !held && i !== cur && STOPS[i]) turn(i); // a swipe that fell into a change of stop
   if (busy()) return; if (opening) turn(cur); // the world is complete: the first flight begins
   const s = STOPS[cur].slide; if (!halls) halls = growth(base, STOPS.flatMap(f => f.slide.years || [])); else if (!halls.ready() && (flight === 1 || s.years)) for (const end = performance.now() + 25; performance.now() < end && !halls.ready();) halls.build();
-  if (s.g === 'firms' || cur === 0) firms(); if (s.years && halls.ready() && year === 2026 && !since) setYear(first(s), still); if (!travelling()) return; since += dt; $('start').style.setProperty('--done', Math.min(1, since / STAY));
+  if (s.g === 'firms' || cur === 0) firms(); if (s.years && halls.ready() && year === 2026 && !since) setYear(first(s), still); if (!travelling() || s.years && !halls.ready()) return; since += dt; $('start').style.setProperty('--done', Math.min(1, since / STAY));
   if (s.years && halls.ready()) setYear(s.years[Math.min(s.years.length - 1, Math.floor(since / STAY * s.years.length))]);
   if (since >= STAY) { if (cur === N - 1 && ++turns >= ROUNDS) { play = false; turns = 0; knob(); return; } to(cur + 1); }
 }
