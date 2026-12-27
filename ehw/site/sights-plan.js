@@ -12,13 +12,16 @@ const SITES = [
   [[-900, 1163], [-874, 1160], [-862, 1126], [-836, 1132], [-830, 1150], [-822, 1168], [-830, 1178], [-850, 1193], [-864, 1192], [-872, 1181], [-899, 1182]],
   [[-162, 268], [-146, 272], [-150, 294], [-168, 290]], // sauna pavilion of the spa
   [[1826, -360], [1842, -360], [1842, -345], [1826, -345]], // a yard building of the abbey that the map draws as one long block
-  [[-221, -20], [-186, -14], [-190, 12], [-206, 16], [-224, 2]] // the Eis-Alm with its forecourt
+  [[-221, -20], [-186, -14], [-190, 12], [-206, 16], [-224, 2]], // the Eis-Alm with its forecourt
+  [[-792, 1298], [-843, 1333], [-862, 1304], [-811, 1269]], // car park deck on the Hexentanzplatz
+  [[-958, 304], [-952, 298], [-942, 298], [-936, 304], [-936, 314], [-942, 320], [-952, 320], [-958, 314]] // Winzenburg tower, with room so that it can be seen
 ], PARK = [[-314, 312], [-262, 316], [-240, 324], [-240, 352], [-257, 368], [-262, 382], [-296, 382], [-306, 406], [-344, 404], [-346, 386], [-333, 370], [-326, 358], [-312, 330]];
 // Tierpark Hexentanzplatz (zoo.js): its trees are measured one by one (terrain.js), its huts and aviaries modelled. The big hall at its eastern corner stays a plain house
 export const inZoo = (x, z) => x > -1575 && x < -1075 && z > 1180 && z < 1570 && hold(ZOO, x, z);
 const ZOO_HOUSE = (x, z) => x < -1117 && x > -1580 && z > 1180 && z < 1560 && hold(grow(ZOO, 6), x, z);
 const WEDDING = [[-1180, 627], [-1172, 625], [-1138, 626], [-1136, 652], [-1178, 652]]; // open rock at the Roßtrappe, with the wedding of mini-scenes.js
-const HOUSES = HULLS.map(pairs), OPEN = [[-404, 962], [-388, 942], [-360, 950], [-326, 962], [-310, 984], [-308, 1012], [-330, 1011], [-360, 1022], [-390, 1022], [-390, 998], [-386, 980]], ROOM = [...HOUSES.map(P => grow(P, 6)), SITES[0], OPEN, ...SITES.slice(2, 4), SITES[5], PARK, [[1888, -288], [1898, -275], [1875, -263], [1865, -270]], [[-258, 274], [-240, 274], [-240, 294], [-258, 294]], WEDDING].map(P => [P, Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[1]))]);
+const FORECOURT = [[-448, 948], [-440, 958], [-452, 974], [-464, 972], [-474, 958], [-466, 944]]; // in front of the Walpurgishalle
+const HOUSES = HULLS.map(pairs), OPEN = [[-404, 962], [-388, 942], [-360, 950], [-326, 962], [-310, 984], [-308, 1012], [-330, 1011], [-360, 1022], [-390, 1022], [-390, 998], [-386, 980]], ROOM = [...HOUSES.map(P => grow(P, 6)), SITES[0], OPEN, ...SITES.slice(2, 4), ...SITES.slice(5), PARK, [[1888, -288], [1898, -275], [1875, -263], [1865, -270]], [[-258, 274], [-240, 274], [-240, 294], [-258, 294]], WEDDING, FORECOURT].map(P => [P, Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[1]))]);
 // The Sachsenwall (rampart.js): its centre line every metre as [x, z, and the unit vector to its side]. near(x, z): the closest place on it
 export const ints = s => { const b = Uint8Array.from(atob(s), c => c.charCodeAt(0)); return new Int16Array(b.buffer); };
 const line = pairs([...ints(AXIS)].map(v => v / 10)), sides = ints(BASE), SIDE = 9; export const AXIS_AT = line.map(([x, z], i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [x, z, -(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
@@ -37,7 +40,7 @@ export const levelled = (x, z, h) => { const w = near(x, z); if (w && w.i > 4) {
 
 // Fetches the models after the first picture and shows each from its first year on, and earlier stages until their last year.
 // Those are fetched only when one of their years is shown: first year, last year, file
-const PAST = [[-1e4, -1, () => import('./rampart-past.js')], [1903, 2025, () => import('./theatre-past.js')], [825, 1540, () => import('./wendhusen-past.js')]];
+const PAST = [[-1e4, -1, () => import('./rampart-past.js')], [1903, 2025, () => import('./theatre-past.js')], [825, 1540, () => import('./wendhusen-past.js')], [1780, 1911, () => import('./plateau-past.js')], [2022, 2023, () => import('./plateau-past.js')]];
 export function sights(scene, done) {
   let year = 2026, wide = true; const show = () => scene.children.forEach(g => { g.visible = wide && year >= g.userData.y && year <= (g.userData.to ?? 1e4); }), past = () => { for (const [a, b, load] of PAST) if (wide && year >= a && year <= b) load().then(m => { if (m.past(scene, year)) { show(); done(); } }).catch(e => console.error(e)); };
   const idle = () => new Promise(r => setTimeout(r, 30)); setTimeout(() => import('./sights.js').then(m => m.sights(scene, () => { show(); done(); return idle(); })).catch(e => console.error(e)), 400);
