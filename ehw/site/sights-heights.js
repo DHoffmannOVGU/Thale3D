@@ -1,6 +1,6 @@
 // Buildings on the Hexentanzplatz and the Roßtrappe; see sights.js for how they are made and what is known.
 // The Bergtheater (2025) and the witches' village (2024) are newer than the survey: they are traced from the aerial photo of May 2026,
-// the village's heights are measured, the theatre's are fitted to the measured slope and to photos.
+// heights are measured in the surface model of 13 August 2024, when the new stands of the theatre already stood.
 import * as THREE from './vendor/three.js';
 import { ground } from './terrain.js';
 import { paint, faces, rad, GLASS } from './sights-kit.js';
@@ -12,16 +12,34 @@ const top = P => Math.max(...P.map(p => ground(...p)));
 /* ---------- Harzer Bergtheater, rebuilt and reopened in May 2025 ---------- */
 // its rows and scenery are shared with the earlier stages in theatre-past.js
 export function bowl(K) {
-  const X = -309, Z = 998, up = .4, at = (R, a, y) => [X + R * Math.cos(a * rad), y, Z + R * Math.sin(a * rad)];
-  const rise = R => up + (R < 50 ? 231.5 + (R - 28) * .5227 : 243 + (R - 50) * .63), from = 157.5, to = R => 210 - (R - 29) * .3;
+  const X = -309, Z = 998, at = (R, a, y) => [X + R * Math.cos(a * rad), y, Z + R * Math.sin(a * rad)];
+  const rise = R => R < 50 ? 231.85 + (R - 28) * .47 + (R - 28) ** 2 * .0053 : 244.85 + (R - 50) * .58, from = 157.5, to = R => 210 - (R - 29) * .3;
   const arc = (c, R, r, y, h, a0, a1) => { const n = Math.max(1, Math.round((a1 - a0) / 3.5)); for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / n, b = a0 + (a1 - a0) * (i + 1) / n; K.top(c, at(R, a, y + h), at(R, b, y + h), at(r, b, y + h), at(r, a, y + h)); K.quad(c, at(R, a, y), at(R, b, y), at(R, b, y + h), at(R, a, y + h)); } }; // top and front of a curved step
   const aisles = R => [from + .3, 172.5, 187.5, to(R) - .3], gap = R => .75 / R / rad;
   const row = (R, deep, y, bench, light) => { arc(light ? 0xd6d2c8 : CONCRETE, R, R + deep, y - 1.6, 1.6, from, to(R)); const A = aisles(R), g = gap(R); for (let i = 0; i < 3; i++) { arc(bench, R + .42, R + .86, y + .38, .1, A[i] + g, A[i + 1] - g); arc(light ? 0xb9b5ab : 0x3d2f27, R + .5, R + .52, y, .38, A[i] + g, A[i + 1] - g); if (!light) arc(bench, R + .84, R + .9, y + .55, .34, A[i] + g, A[i + 1] - g); } };
   return { at, rise, from, to, arc, row, aisles, gap };
 }
-// the extra stand to the north, 13 rows stepping up between the two edges; raw: without benches
-export function northStand(K, rise, raw) {
-  const A = [[-340, 976], [-341, 977.5]], P = [-340, 976.3], Q = [-359, 969.6], w = [[-353, 964.5], [-361.5, 974.5]], y0 = rise(33), y1 = rise(50); for (let i = 0; i < 13; i++) { const t = (i + .3) / 13, s = (i + 1.35) / 13, m = (a, b, k) => a + (b - a) * k, L = k => [m(A[0][0], w[0][0], k), m(A[0][1], w[0][1], k)], R = k => [m(A[1][0], w[1][0], k), m(A[1][1], w[1][1], k)], y = m(y0, y1, i / 12), a = L(t), b = R(t), c = R(s), d = L(s), v = (p, h) => [p[0], y + h, p[1]]; K.top(CONCRETE, v(a, 0), v(b, 0), v(c, 0), v(d, 0)).quad(CONCRETE, v(a, -2.6), v(b, -2.6), v(b, 0), v(a, 0)); const k = (t + s) / 2, e = L(k), f = R(k); if (!raw) K.bar(TIMBER, v(e, .42), v(f, .42), .42, .1); } for (const [a, b] of [[A[0], w[0]], [A[1], w[1]], [w[0], w[1]]]) { const h = p => p[0] < -345 ? y1 : y0; K.quad(ROCK, [a[0], h(a) - 6, a[1]], [b[0], h(b) - 6, b[1]], [b[0], h(b) + .3, b[1]], [a[0], h(a) + .3, a[1]]).bar(STEEL, [a[0], h(a) + 1.2, a[1]], [b[0], h(b) + 1.2, b[1]], .06); }
+// The side stand to the north: 14 straight rows on one plane that meets the main stand, with shared stairs in between.
+// At its outer edge it stands on a wall high above the old slope. raw: without benches, as on the building site
+export function sideStand(K, { at, rise, to }, raw) {
+  const A = [-353.3, 964.3], B = [-361.3, 975.2], C = [-341, 977.9], D = [-339.3, 976.4], n = [-.7593, -.6508], u = [-n[1], n[0]]; // corners; uphill; along the rows
+  const S = p => (p[0] + 350) * n[0] + (p[1] - 972) * n[1], level = s => 244.32 + s * .6555, first = -9.1, step = 1.12, rows = 14, last = first + rows * step;
+  // the part of the outline between two lines across the slope
+  const strip = (lo, hi) => { let P = [A, B, C, D]; for (const [v, k] of [[lo, 1], [hi, -1]]) { const Q = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length], a = (S(p) - v) * k, b = (S(q) - v) * k; if (a >= 0) Q.push(p); if (a * b < 0) Q.push([p[0] + (q[0] - p[0]) * a / (a - b), p[1] + (q[1] - p[1]) * a / (a - b)]); }); P = Q; } return P; };
+  const flat = (P, y) => { if (P.length > 2) K.top(CONCRETE, ...P.map(p => [p[0], y, p[1]])); };
+  // where a line along the rows, at s, enters and leaves the stand
+  const ends = s => { const P = strip(s - .02, s + .02), t = P.map(p => p[0] * u[0] + p[1] * u[1]); return [Math.min(...t), Math.max(...t)]; };
+  const on = (s, t) => { const c = -350 * n[0] + 972 * n[1] + s; return [u[0] * t + n[0] * c, u[1] * t + n[1] * c]; };
+  flat(strip(-99, first), level(first) - .7);
+  for (let i = 0; i < rows; i++) {
+    const s = first + i * step, y = level(s), [a, b] = ends(s), p = on(s, a), q = on(s, b); const P = strip(s, i === rows - 1 ? 99 : s + step), near = P.filter(p => Math.abs((C[0] - B[0]) * (p[1] - B[1]) - (C[1] - B[1]) * (p[0] - B[0])) < .01); flat(P, y); if (near.length > 1) K.quad(0xb9b5ab, [near[0][0], y - .75, near[0][1]], [near[1][0], y - .75, near[1][1]], [near[1][0], y, near[1][1]], [near[0][0], y, near[0][1]]); K.quad(CONCRETE, [p[0], y - .75, p[1]], [q[0], y - .75, q[1]], [q[0], y, q[1]], [p[0], y, p[1]]);
+    if (!raw) { const [c, d] = ends(s + .6), e = on(s + .6, c + .15), f = on(s + .6, d - 1.5); if (d - c > 2.2) K.bar(0xa9a499, [e[0], y + .4, e[1]], [f[0], y + .4, f[1]], .44, .1).bar(0x8f8b82, [e[0], y + .18, e[1]], [f[0], y + .18, f[1]], .1, .36); }
+  }
+  // shared stairs, from the wall of the plaza down to the lowest rows
+  const inner = R => { for (const [p, q] of [[B, C], [C, [-334.6, 982.4]]]) { let a = 0, b = 1; const r = t => Math.hypot(p[0] + (q[0] - p[0]) * t + 309, p[1] + (q[1] - p[1]) * t - 998); if (R > r(0) || R < r(1)) continue; for (let i = 0; i < 20; i++) { const m = (a + b) / 2; if (r(m) > R) a = m; else b = m; } return [p[0] + (q[0] - p[0]) * a, p[1] + (q[1] - p[1]) * a]; } return null; };
+  for (let R = 30.5; R < 57.4; R += .5) { const a = inner(R), b = inner(R + .5); if (!a || !b) continue; const y = Math.min(248, rise(R)) - .02, p = at(R, to(R) - 1, y), q = at(R + .5, to(R + .5) - 1, y); K.top(0xb9b5ab, p, q, [b[0], y, b[1]], [a[0], y, a[1]]).quad(CONCRETE, [p[0], y - .5, p[2]], [a[0], y - .5, a[1]], [a[0], y, a[1]], p); if (R < 38) continue; const c = [a[0], y - .9, a[1]], d = [b[0], y - .5, b[1]]; K.quad(0xb9b5ab, c, d, [b[0], y + .1, b[1]], [a[0], y - .1, a[1]]).top(CONCRETE, c, d, [b[0] + 1, y - .5, b[1] - 1.4], [a[0] + 1, y - .9, a[1] - 1.4]); } // closed underneath, where the two flights of steps do not meet exactly
+  // outer walls down to the ground, a low parapet and the railing on it
+  const E = [[-333.4, 983.8], [-334.6, 982.4], C, D, A, B]; for (let i = 0; i < 5; i++) { const [p, q] = [E[i], E[i + 1]], l = Math.hypot(q[0] - p[0], q[1] - p[1]), m = Math.max(1, Math.round(l / 2)), y = p => Math.min(level(last - step), i > 1 ? level(S(p)) : rise(Math.hypot(p[0] + 309, p[1] - 998))) + .3; for (let j = 0; j < m; j++) { const v = t => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], a = v(j / m), b = v((j + 1) / m), f = Math.min(ground(...a), ground(...b)) - 2; K.quad(CONCRETE, [a[0], f, a[1]], [b[0], f, b[1]], [b[0], y(b), b[1]], [a[0], y(a), a[1]]); K.bar(CONCRETE, [a[0], y(a) - .15, a[1]], [b[0], y(b) - .15, b[1]], .22, .4).bar(STEEL, [a[0], y(a) + .9, a[1]], [b[0], y(b) + .9, b[1]], .06).bar(STEEL, [a[0], y(a), a[1]], [a[0], y(a) + .9, a[1]], .05); } }
 }
 // round tower, gates and ragged walls beside the stage; Y: height of the stage
 export function ruins(K, Y) {
@@ -35,15 +53,15 @@ export function backstage(K) {
   for (const [x, z, w, d] of [[-382, 951, 13, 10], [-368, 960, 13, 9]]) { const g = ground(x, z) + .2, t = 35, c = Math.cos(t * rad), s = Math.sin(t * rad), P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + a * w / 2 * c + b * d / 2 * s, z - a * w / 2 * s + b * d / 2 * c]); K.walls(P, g, g + 5.4, { c: 0x4a3b33, foot: [CONCRETE, .5], rows: [{ y: 1, h: 1.3, w: 1.1, bay: 2.6, trim: 0xc9c4b8 }, { y: 3.6, h: 1.2, w: 1.1, bay: 2.6, trim: 0xc9c4b8 }] }); K.at(x, g + 5.4, z, t).gable(0x5d6166, w, d, 3.1, 0, 0, 0, { wall: 0x4a3b33, over: .6 }).at(); }
 }
 export function theatre() {
-  const K = paint(), up = .4, { at, rise, from, to, arc, row } = bowl(K);
+  const K = paint(), B = bowl(K), { at, rise, from, to, arc, row } = B;
   for (let i = 0; i < 20; i++) { const R = 29 + i * .985; row(R, 1, rise(R), TIMBER, false); } arc(CONCRETE, 48.7, 50.1, rise(48.7) - 2, 2, from, to(49)); for (let i = 0; i < 5; i++) { const R = 50.1 + i * 1.2; row(R, 1.25, rise(R), 0xa9a499, true); }
-  // side walls of the stand and railings along them
-  for (const e of [from - .2, null]) for (let R = 29; R < 56; R += 1.5) { const a = e ?? to(R) + .2, b = e ?? to(R + 1.5) + .2, p = at(R, a, rise(R)), q = at(R + 1.5, b, rise(R + 1.5)); K.quad(ROCK, [p[0], p[1] - 5, p[2]], [q[0], q[1] - 5, q[2]], [q[0], q[1] + .25, q[2]], [p[0], p[1] + .25, p[2]]); K.bar(STEEL, [p[0], p[1] + 1.1, p[2]], [q[0], q[1] + 1.1, q[2]], .06); K.bar(STEEL, p, [p[0], p[1] + 1.1, p[2]], .05); }
+  // southern side wall of the stand and the railing along it
+  for (let R = 29; R < 56; R += 1.5) { const a = from - .2, p = at(R, a, rise(R)), q = at(R + 1.5, a, rise(R + 1.5)); K.quad(ROCK, [p[0], p[1] - 5, p[2]], [q[0], q[1] - 5, q[2]], [q[0], q[1] + .25, q[2]], [p[0], p[1] + .25, p[2]]); K.bar(STEEL, [p[0], p[1] + 1.1, p[2]], [q[0], q[1] + 1.1, q[2]], .06); K.bar(STEEL, p, [p[0], p[1] + 1.1, p[2]], .05); }
   arc(CONCRETE, 28.2, 29.2, rise(28) - 2.5, 2.5, from, to(29));
-  northStand(K, rise);
+  sideStand(K, B);
 
   // square above the stand with the control booth and the kiosks
-  const plaza = [[-378, 974.5], [-362, 975], [-364.6, 984], [-365.6, 993], [-365.4, 1003], [-363.6, 1012], [-361, 1018.5], [-369, 1022], [-383, 1018], [-386, 996]], y = 247 + up - .1; K.slab(CONCRETE, plaza, y - 4, y, 0xb7ada0);
+  const plaza = [[-378, 974.5], [-361.2, 975], [-360.9, 977.2], [-364.6, 984], [-365.6, 993], [-365.4, 1003], [-363.6, 1012], [-361, 1018.5], [-369, 1022], [-383, 1018], [-386, 996]], y = 248.05; K.slab(CONCRETE, plaza, y - 4, y, 0xb7ada0);
   const edge = [[-362, 975], [-364.6, 984], [-365.6, 993], [-365.4, 1003], [-363.6, 1012], [-361, 1018.5]]; edge.forEach((p, i) => { if (i) K.bar(STEEL, [edge[i - 1][0], y + 1.1, edge[i - 1][1]], [p[0], y + 1.1, p[1]], .06); K.bar(STEEL, [p[0], y, p[1]], [p[0], y + 1.1, p[1]], .06); });
   const hut = (x, z, w, d, h, c, roof, turn, rows) => { K.at(); const t = turn * rad, P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + a * w / 2 * Math.cos(t) + b * d / 2 * Math.sin(t), z - a * w / 2 * Math.sin(t) + b * d / 2 * Math.cos(t)]); K.walls(P, y, y + h, { c, rows }); K.at(x, y + h, z, turn).box(roof, w + .9, .25, d + .9).at(); };
   hut(-366.6, 993, 5, 9, 3.4, 0x6a6e70, 0x3b3f43, 0, [{ y: 1.1, h: 1.6, w: 1.9, bay: 2.1, trim: STEEL, pad: .3 }]); hut(-371.6, 981, 2.7, 6, 2.8, WINE, 0x7f8f55, 0, [{ y: 1, h: 1.3, w: 1.5, bay: 2, trim: 0x4a2020 }]); hut(-374, 991, 2.5, 9.5, 2.8, WINE, 0x7f8f55, 0, [{ y: 1, h: 1.3, w: 1.5, bay: 2.2, trim: 0x4a2020 }]); hut(-374.5, 1018.5, 6, 2.5, 2.8, WINE, 0x7f8f55, 0, [{ y: 1, h: 1.3, w: 1.5, bay: 2.2, trim: 0x4a2020 }]);
@@ -52,7 +70,7 @@ export function theatre() {
   { const P = [[-399, 964], [-390, 961], [-383.5, 970], [-392, 978], [-397, 975]], h = top(P); K.slab(0xe4e2dc, P, h - 4, h + 3.3, 0xeceae4); }
 
   // stage: a level floor, the platform at the stand's foot and the stone scenery
-  const Y = 226.8 + up; K.slab(ROCK, [[-332, 988], [-316, 989.5], [-315, 1008], [-331, 1006]], Y - 9, Y, 0x9d8d78).slab(LARCH, [[-335.6, 990], [-331.6, 989.6], [-331.2, 1003.4], [-335.2, 1004]], Y - 3, Y + 1.5, 0x8a6f57); for (const x of [-336.6, -337.9]) K.box(CONCRETE, .5, 2, 12, x, Y + .4 + (-336 - x) * .7, 997);
+  const Y = 227.2; K.slab(ROCK, [[-332, 988], [-316, 989.5], [-315, 1008], [-331, 1006]], Y - 9, Y, 0x9d8d78).slab(LARCH, [[-335.6, 990], [-331.6, 989.6], [-331.2, 1003.4], [-335.2, 1004]], Y - 3, Y + 1.5, 0x8a6f57); for (const x of [-336.6, -337.9]) K.box(CONCRETE, .5, 2, 12, x, Y + .4 + (-336 - x) * .7, 997);
   const N = Y + 1.2; ruins(K, Y);
   for (const [a, b] of [[[-337, 973.5], [-330, 972.2]], [[-330, 972.2], [-327.5, 984]]]) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(l / 1.1); for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, z = a[1] + (b[1] - a[1]) * i / n; K.bar(LARCH, [x, N - 5, z], [x, N + 1.1, z], .14); if (i < n) { const s = a[0] + (b[0] - a[0]) * (i + 1) / n, t = a[1] + (b[1] - a[1]) * (i + 1) / n; K.bar(LARCH, [x, N + .1, z], [s, N + 1, t], .09).bar(LARCH, [x, N + 1, z], [s, N + .1, t], .09); } } K.bar(LARCH, [a[0], N + 1.1, a[1]], [b[0], N + 1.1, b[1]], .16); }
   // curved roof behind the scenery, the screen and the deck at the back
