@@ -1,0 +1,42 @@
+# Heavy rain in Thale
+
+Calculates where water runs and collects in Thale during a cloudburst, and makes the files for the focus point "Heavy rain" (`ehw/site/rain/`). It is an illustration, not an official hazard map, and says nothing reliable about a single house.
+
+## Run it
+
+Python with numpy, scipy, numba, rasterio, shapely, pyproj, pyarrow, pmtiles and Pillow, plus gcc. Working data goes to `data/rain/`, which Git ignores (about 15 GB with all results).
+
+```
+python osm.py                                             # buildings, streams, culverts, roads, land use
+python landcover.py                                       # ESA WorldCover
+python heights.py 633500 5728500 10500 9500 ../data/rain/dgm.npz
+python catch.py                                           # which land drains into the town
+python prep.py 2 633600 643600 5728600 5737800 ../data/rain/in2.npz
+python check.py                                           # solver against cases with a known answer
+python simulate.py ../data/rain/in2.npz 100 0 10800 A     # 45 mm, nothing seeps in
+python simulate.py ../data/rain/in2.npz 100 1 10800 C     # 45 mm, normal soil
+python simulate.py ../data/rain/in2.npz extreme 0 10800 B # 100 mm, nothing seeps in
+python official.py                                        # federal map for the comparison
+python stats.py                                           # figures and comparison, writes cases.js
+python export.py base; python export.py case A a; python export.py case C c; python export.py case B b
+```
+
+A case takes about 45 minutes on four cores.
+
+## Method
+
+- `swe.c` solves the two-dimensional shallow water equations: finite volumes, first order, HLL fluxes, hydrostatic reconstruction after Chen and Noelle (2017), implicit Manning friction. `check.py` compares it with a lake at rest (stays still to a thousandth of a millimetre), a dam break on dry ground (mean error 5 mm at 2 m depth), steady rain on a slope (depth 4 to 11 % below the Manning value) and the water balance (0.05 %).
+- Cells of 2 x 2 m, averaged from the state's 1 m laser scan. 9.6 million cells cover 39 km²: the town and everything that drains into it. The land that drains to the Bode in the gorge above the town is left out.
+- Water that reaches the edge of the area leaves. The Bode starts at its level on the day of the laser scan, without high water from the upper Harz.
+- Houses are solid. Rain on a roof reaches the nearest open cell.
+- Rain: KOSTRA-DWD-2020 of the Deutscher Wetterdienst, grid cell 123158, once in 100 years: 18.7 mm in 5 minutes, 30.0 in 15, 37.4 in 30, 45.2 in 60 (uncertainty 13 to 24 %), arranged as Euler type II, the peak after 15 to 20 minutes. The extreme case is 100 mm spread evenly over an hour, the amount the federal map uses.
+
+## Included, assumed, left out
+
+| | |
+|---|---|
+| Included | Ground, buildings, open bridges (the laser scan's ground model has no bridge decks), 77 culverts mapped in OpenStreetMap |
+| Assumed | Culvert diameters: 1.2 m for the Steinbach, 1.0 m for Silberbach, Kottbach and Reinickenbach, 0.8 m for other long ones, 0.6 m for the rest, none blocked. Roughness by land cover (Manning 0.018 for roads to 0.12 for forest). Losses with "normal soil": curve numbers 70 (forest) to 98 (sealed), medium moisture, a soil that takes in water slowly |
+| Left out | Sewers, mud and debris, cellars, kerbs and walls smaller than the grid, culverts not on the map |
+
+OFFICIAL

@@ -12,6 +12,7 @@ The largest focus point is the former ironworks and enamel works, the Eisen- und
 | `ehw/tools/terrain-bake/` | Turns laser-scan heights, land cover and map data into `terrain-data.js` |
 | `ehw/tools/photo-matching/` | Works out where the photographers stood, to place vanished halls |
 | `docs/focus-points.md` | How the general view works and how to add a focus point |
+| `rain/` | Calculates heavy rain in Thale for the focus point in `ehw/site/rain/` |
 | `docs/data.md` | Where large data lives |
 | `scripts/check.mjs` | Checks before a merge |
 

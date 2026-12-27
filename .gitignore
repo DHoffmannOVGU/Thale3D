@@ -13,3 +13,4 @@ node_modules/
 *.gpkg
 *.geojson
 *.parquet
+*.so

@@ -12,11 +12,11 @@ async function open(h, ms) {
   const me = ++turn, f = FOCUS.find(f => f.routes?.test(h)); let view = thale;
   if (f) { if (!f.mod) { wait(TX.wait[W.lang]); await tick(); try { f.mod = (await f.load()).default; } catch (e) { console.error(e); if (me === turn) { wait(''); if (!W.view) await open('', 0); $('note').textContent = TX.fail[W.lang]; $('note').hidden = false; } return; } if (me !== turn) return; } view = f.mod; }
   if (W.view && W.view !== view) W.view.hide?.();
-  const changed = W.view !== view; W.view = view; W.fly = null; root.classList.toggle('home', view === thale); $('title').textContent = f ? f.title : 'Thale in 3D'; $('note').hidden = true;
+  const changed = W.view !== view; W.view = view; W.fly = null; root.classList.toggle('home', view === thale);  $('note').hidden = true;
   if (changed) view.theme?.(W.night); view.show(h, ms); text(false); wait('');
 }
 function text(all = true) {
-  const l = W.lang; root.lang = l ? 'de' : 'en'; $('lang').textContent = l ? 'English' : 'Deutsch'; $('tHome').title = TX.home[l]; $('tHome').setAttribute('aria-label', 'Thale, ' + TX.home[l]); $('tAbout').textContent = TX.about[l]; $('aboutX').textContent = TX.close[l]; if (all) W.view.text?.();
+  const l = W.lang; root.lang = l ? 'de' : 'en'; const f = FOCUS.find(f => f.mod && f.mod === W.view); $('title').textContent = !f ? 'Thale in 3D' : Array.isArray(f.title) ? f.title[l] : f.title; $('lang').textContent = l ? 'English' : 'Deutsch'; $('tHome').title = TX.home[l]; $('tHome').setAttribute('aria-label', 'Thale, ' + TX.home[l]); $('tAbout').textContent = TX.about[l]; $('aboutX').textContent = TX.close[l]; if (all) W.view.text?.();
 }
 const go = h => { $('note').hidden = true; try { history.pushState(null, '', '#' + h); } catch {} open(h, 1600); };
 onGo(go); $('tHome').onclick = () => go('');
