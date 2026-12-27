@@ -4,7 +4,7 @@ export default {
   'app.js': ["app.js","machines.js","prod-steel.js","prod-kit.js","prod-mill.js","prod-sheet.js","prod-enamel.js","prod-vessel.js","prod-powder.js","prod-views.js","tour.js","railway.js","lift-tour.js","theatre-tour.js","plateau-tour.js","wendhusen-tour.js","wendhusen.js","war-end.js"],
   'bode.js': ["bode.js","bode.css"],
   'companies.js': ["companies.js","companies.css","companies-data.js"],
-  'energy.js': ["energy.js","energy.css","energy/squares.js","energy/numbers.js","energy-sim.js","energy-find.js","energy/addresses.js","energy-left.js","energy/left.js","energy-land.js","energy/land.js","energy-wind.js","energy/wind-steps.js","energy-water.js","energy-store.js","energy/storage.js","energy-more.js","energy/falls.js","energy/water.js","energy-lift.js","energy-battery.js","energy/battery.js"],
+  'energy.js': ["energy.js","energy.css","energy/squares.js","energy/numbers.js","energy-sim.js","energy-find.js","energy/addresses.js","energy-left.js","energy/left.js","energy-land.js","energy/land.js","energy-wind.js","energy/wind-steps.js","energy-water.js","energy-store.js","energy/storage.js","energy-more.js","energy/falls.js","energy/water.js","energy-lift.js","energy-battery.js","energy/battery.js","energy-sites.js","energy/sites.js"],
   'forest.js': ["forest.js","forest.css","forest-future.js","forest-data.js"],
   'legends.js': ["legends.js","legends.css","legends-scenes.js","legends-cast.js","animals-shape.js","animals-kinds.js"],
   'myths.js': ["myths.js","myths.css"],

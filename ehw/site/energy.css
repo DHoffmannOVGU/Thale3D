@@ -61,3 +61,4 @@
 /* tab Battery: bars with a line to compare with, and a grey field for the range of the cost */
 #energy .et{flex-wrap:wrap}#energy .et button[data-tab]{flex:0 0 auto}.batt .bar{position:relative;overflow:visible}#energy .batt .bar i{background:#d97b00;position:relative}#energy .cash .bar i{background:#1583c4;height:8px;margin:3px 0}
 .batt u{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:var(--ink);box-shadow:0 0 0 1px var(--card)}.batt em{position:absolute;top:0;bottom:0;background:#b4bab0}.steps{margin:0 0 8px;padding-left:22px}.steps li{margin-bottom:6px}
+#energy .wcard dl{grid-template-columns:minmax(0,3fr) minmax(0,2fr);margin-top:10px}.wcard dt,.wcard dd{overflow-wrap:anywhere;hyphens:auto}
