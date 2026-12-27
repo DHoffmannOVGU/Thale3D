@@ -71,4 +71,5 @@ export const MAP = { id: 'map', at: [-420, 420], n: ['Thale and the Harz', 'Thal
 // Tours that belong to a place: its own address opens the place, these open the tour. A button there leads to it (field tour of the place).
 // go = its first stop, for the lists in groups.js
 export const TOURS = [{ id: 'seilbahn', go: 'seilbahn-1', at: [-518, 862], up: 26, n: ['Cable car and chair lift', 'Seilbahn und Sessellift'], sub: ['Since 1970', 'Seit 1970'], load: () => import('./app.js'), routes: /^seilbahn-\d+$/, title: 'Seilbahn Thale' },
-  { id: 'bergtheater', go: 'bergtheater-1', at: [-343, 994], up: 24, n: ['Bergtheater', 'Bergtheater'], sub: ['Since 1903', 'Seit 1903'], load: () => import('./app.js'), routes: /^bergtheater-\d+$/, title: 'Bergtheater Thale' }];
+  { id: 'bergtheater', go: 'bergtheater-1', at: [-343, 994], up: 24, n: ['Bergtheater', 'Bergtheater'], sub: ['Since 1903', 'Seit 1903'], load: () => import('./app.js'), routes: /^bergtheater-\d+$/, title: 'Bergtheater Thale' },
+  { id: 'wendhusen', go: 'wendhusen-1', at: [1836, -303], up: 28, n: ['Wendhusen Abbey', 'Kloster Wendhusen'], sub: ['Since about 825', 'Seit etwa 825'], load: () => import('./app.js'), routes: /^wendhusen-\d+$/, title: 'Kloster Wendhusen' }];
