@@ -4,7 +4,7 @@
 #firms{position:absolute;left:16px;top:16px;bottom:16px;width:384px;display:flex;flex-direction:column;gap:10px;background:var(--card);color:var(--ink);border-radius:12px;padding:16px 16px 0;outline-offset:-3px}
 #firms button{text-shadow:none}#firms p{margin:0 0 8px}#firms i{width:12px;height:12px;border-radius:50%}
 .fh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.fh h2{font:600 28px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:0}#firms .fn{margin:0;color:var(--soft);font-size:15px;white-space:nowrap}
-#firms :is(input,select){font:500 16px/1.2 Barlow,system-ui,sans-serif;height:44px;width:100%;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}#firms input::placeholder{color:var(--soft);opacity:1}
+#firms :is(input,select){flex-shrink:0;font:500 16px/1.2 Barlow,system-ui,sans-serif;height:44px;width:100%;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}#firms input::placeholder{color:var(--soft);opacity:1}
 .fs{display:flex;gap:8px}.fs select{flex:1;text-overflow:ellipsis}
 .fc{display:flex;flex-wrap:wrap;gap:5px}.fc button{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;font-size:14px;white-space:nowrap;background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.fc small{font-size:13px;opacity:.8}.fc button[aria-pressed=true]{font-weight:700;box-shadow:inset 0 0 0 3px var(--brand)}
 .fl{flex:1;min-height:0;overflow:auto;margin:0 -16px;padding:0 16px 16px;border-top:1px solid var(--line);outline:0}
