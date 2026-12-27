@@ -1,6 +1,6 @@
 // Written by companies/build.py, do not edit by hand. Listings: Overture Maps places, December 2026 (Meta, Microsoft and others CDLA-Permissive-2.0,
 // Foursquare Apache-2.0, AllThePlaces CC0). © OpenStreetMap contributors, ODbL 1.0, November 2024. Address points: © GeoBasis-DE / LVermGeo ST, dl-de/by-2-0, via OpenAddresses and Overture; streets of possible home businesses blurred.
-export const PARTS = ["Thale", "Neinstedt", "Westerhausen", "Weddersleben", "Warnstedt", "Friedrichsbrunn", "Allrode", "Altenbrak", "Treseburg", "Stecklenberg"], CATS = ["make", "craft", "auto", "farm", "shop", "food", "stay", "let", "fun", "health", "svc"], STATS = {"listings": 1357, "merged": 1255, "person": 148, "shown": 878, "osm": 307, "osmKnown": 227, "kurier": 89, "web": 94, "active": 32};
+export const PARTS = ["Thale", "Neinstedt", "Westerhausen", "Weddersleben", "Warnstedt", "Friedrichsbrunn", "Allrode", "Altenbrak", "Treseburg", "Stecklenberg"], CATS = ["make", "craft", "auto", "farm", "shop", "food", "stay", "let", "fun", "health", "svc"], STATS = {"listings": 1357, "merged": 1255, "person": 148, "shown": 880, "osm": 307, "osmKnown": 227, "kurier": 89, "web": 94, "active": 32};
 // name, category, part of town, how sure (1 checked, 2 several lists, 3 one list, 4 may be closed), x, z, address, street only, website, lists, reference, employees, founded, check (year-month in the town paper, or state of the website)
 export const ROWS = [
 ["Act Nonwoven GmbH",0,0,3,250,-407,"Am Bodeufer 5",0,"","b","","","",""],
@@ -278,7 +278,6 @@ export const ROWS = [
 ["Vater-Optik",4,0,2,333,112,"Poststraße 17",0,"https://www.vater-optik.de","mo","","","",""],
 ["Vergissmeinnicht",4,0,2,1308,252,"Bertolt-Brecht-Straße 2",0,"","bmo","","","",""],
 ["Walpurgis-Apotheke",4,0,1,1184,282,"Musestieg 28",0,"https://www.walpurgis-apotheke.de","bo","town","","",""],
-["Werkstatt für behinderte Menschen Eras",4,0,2,1889,-68,"Neinstedter Straße 1a",0,"","bf","","","",""],
 ["Westerhäuser Landhandel",4,2,2,5038,-4711,"Planstraße 105",0,"","bf","","","",""],
 ["Wild Style Sattlerei",4,0,4,1511,482,"Friedrich-Wolf-Straße 10",0,"http://www.wild-style-sattlerei.de/","b","","","",""],
 ["Wildspezialitäten St. Hubertus Inh. Krykalla Holger",4,2,4,5872,-3902,"Am Langenberg 5",0,"","f","","","",""],
@@ -873,6 +872,9 @@ export const ROWS = [
 ["Versicherungsmakler Guido Behrens",10,0,4,1364,-128,"Steigerweg 6",0,"","b","","","",""],
 ["Videowallthale",10,0,3,1387,-730,"Blankenburger Straße",1,"","b","","","",""],
 ["VLH | Michaela Dumke - Vereinigte Lohnsteuerhilfe e.V",10,0,3,612,347,"Stecklenberger Allee",1,"","i","","","",""],
+["Werkstatt für behinderte Menschen (Hauptwerkstatt)",10,1,1,4322,1893,"Am Rumberg 38",0,"","","team","","",""],
+["Werkstatt für behinderte Menschen, ERAS-Kreuzhilfe",10,0,1,1889,-68,"Neinstedter Straße 1a",0,"","bf","team","","",""],
+["Werkstatt für behinderte Menschen, ERAS-Maschinenhalle",10,0,1,-101,-42,"An der Hütte 1",0,"","","team","","",""],
 ["Wohnungsgenossenschaft Thale eG",10,0,1,1312,389,"Ferdinand-Freiligrath-Straße 53",0,"","b","town","","","2026-12"],
 ["Wohnungsgenossenschaft „Solidarität“ Thale eG",10,0,1,1412,559,"Heinrich-Heine-Straße 31",0,"","b","town","","",""],
 ["Worren IT Service & Softwareentwicklung",10,3,1,4306,413,"Wedderslebener Mühlenstraße",1,"http://www.worren.de/","b","","","","2026-02"],

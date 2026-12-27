@@ -35,6 +35,6 @@ Entries that only name a person are left out, and telephone numbers and mail add
 - Of 307 businesses in OpenStreetMap, 227 (74%) were already in the list; the other 80 were added.
 - About 40% of the entries stand in one data set only.
 - Being in several data sets does not prove that they are independent of each other.
-- Only 89 of 878 entries appear in the Thale Kurier, and only websites of grade 3 entries were opened, without holiday lets. About a third of all entries stay unsure.
+- Only 89 of 880 entries appear in the Thale Kurier, and only websites of grade 3 entries were opened, without holiday lets. About a third of all entries stay unsure.
 - Founding year and number of employees are known for a few firms only, so there is no filter for them.
 - The business area on Warnstedter Straße lies in the district of Warnstedt but counts as Thale here.

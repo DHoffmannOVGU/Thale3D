@@ -20,6 +20,7 @@ Object.assign(SRC, {
   impl: ['Implisense: THALETEC GmbH', 'https://implisense.com/en/companies/thaletec-gmbh-thale-DEOS3QAY2X69'],
   impl2: ['Implisense: company profiles', 'https://implisense.com/'],
   harznews: ['harz.news, 14 May 2025, on Schunk in Thale', 'https://harz.news/'],
+  team: ['Evangelische Stiftung Neinstedt: addresses of its workshops', 'https://www.teamwork-wfbm.de/wfbm/anfahrt/'],
   kurier: ['Stadt Thale: Thale Kurier, issues July 2025 to December 2026', 'https://stadt.bodetal.de/thalekurier'],
   fair: ['Schweissen & Schneiden 2025: list of exhibitors', 'https://www.schweissen-schneiden.com/joining-cutting-surfacing/exhibitor-list/']
 });
@@ -174,7 +175,7 @@ const view = {
       `How complete: of 44 practices, pharmacies, care homes and housing companies on the town’s own lists, the open data held 38, or 86%. The six missing ones were added. Of ${STATS.osm} businesses that volunteers mapped in OpenStreetMap (as of November 2024), ${STATS.osmKnown} were already there, or ${Math.round(STATS.osmKnown / STATS.osm * 100)}%; the others were added too. For trades and small firms the gap is unknown and probably larger. For comparison, the town wrote to 399 businesses and institutions for its plan Thale 2040.`,
       'Private details: there are no telephone numbers or mail addresses. Businesses that may be run from a home are shown only in the middle of their street or part of town. To report a mistake, or to be taken off the map, use the project on GitHub.',
       'Industries come from the data and were gone through by hand. Employees and founding year are given only where a source names them.'];
-    const used = ['ovt', 'fsq', 'addr', 'osm', 'town', 'town2', 'town3', 'isek', 'museum', 'ddw', 'impl', 'impl2', 'harznews', 'fair', 'kurier'], a = k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`;
+    const used = ['ovt', 'fsq', 'addr', 'osm', 'town', 'town2', 'town3', 'isek', 'museum', 'ddw', 'impl', 'impl2', 'harznews', 'fair', 'kurier', 'team'], a = k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`;
     return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${used.map(a).join('')}<li><a href="https://github.com/DHoffmannOVGU/thale3d" target="_blank" rel="noopener">GitHub: thale3d</a></li></ul>`;
   }
 };
