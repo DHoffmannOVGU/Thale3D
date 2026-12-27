@@ -2,6 +2,8 @@
 
 Keep this file up to date when a source is added, and name the source in the Sources panel of the page too (`ehw/site/data.js`).
 
+The project's own code, texts and 3D models: © 2026 Thale 3D contributors, [CC BY-NC-SA 4.0](LICENSE). The licence does not cover the material below, which keeps the licence named there.
+
 | What | Where | Source | Licence |
 |---|---|---|---|
 | Works photos of 1930, 1985 and about 1994, unchanged | `ehw/site/photos/` | © Hüttenmuseum Thale, via museum-digital, objects 2406 to 2408 | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
