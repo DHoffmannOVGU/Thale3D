@@ -161,7 +161,25 @@ A study, no planning proposal. How many places there are is a result of the sear
 | **Landscape protection areas too, no forest** | 290 ha | **22** | 485 GWh (395 to 563) |
 | Forest too | 634 ha | 42 | 880 GWh (795 to 953) |
 
-The 22 places lie north of Westerhausen (7), around Warnstedt (8) and between Allrode and Friedrichsbrunn (7). These are the same two parts of the municipality that the town's heat plan names for its 6 turbines of 4 MW and 43 GWh. The best four alone would yield about 98 GWh, more than the 77.9 GWh of electricity Thale needs in a year, on paper.
+The 22 places lie around Westerhausen (10), near Warnstedt (5) and between Allrode and Friedrichsbrunn (7). These are the same two parts of the municipality that the town's heat plan names for its 6 turbines of 4 MW and 43 GWh. The best four alone would yield about 98 GWh, more than the 77.9 GWh of electricity Thale needs in a year, on paper.
+
+**The ten best places** are what the page shows. They come from a search of their own on the same 290 ha: exactly ten turbines with the highest yield together, in groups of at least three.
+Together 235 GWh a year (187 to 275): four near Westerhausen, three near Warnstedt, three between Allrode and Friedrichsbrunn. Nine of the ten lie in landscape protection areas. Four searches with different starts ended between 234.5 and 234.8 GWh.
+
+The page tells the rules one after the other, with the land that is left after each:
+
+| Step | Land left |
+|---|---|
+| The municipality | 13,782 ha |
+| Enough wind (16.6 GWh a year for each turbine, mean of both maps) | 13,779 ha |
+| 1,000 m to homes, 500 m to any address, 300 m to other buildings | 3,200 ha |
+| Roads, railways, power lines, water, slopes, boundary of the municipality | 1,605 ha |
+| Nature reserves and Natura 2000 | 634 ha |
+| Forest | 290 ha |
+| For comparison: also outside landscape protection areas | 23 ha |
+
+The map on the page shows squares of 100 m of which at least half is left, and by which rule the others fell away. The outlines of the protected areas are not published; landscape protection areas are given as a number only.
+The distance of 1,000 m is our choice. It is the most that a state may prescribe (section 249 (9) BauGB); twice the height, here 570 m, usually rules out a looming effect (section 249 (10) BauGB).
 
 **How the number depends on the assumptions** (each changes one thing in the middle row):
 
@@ -199,7 +217,7 @@ The priority areas of the regional plan (second draft, 2026) are not included, b
 - `tools/weather.py`, `lod2.py`, `roofs.py`, `summary.py` calculate the roof potential, in this order; `balance.py` then compares need and supply (`data/balance.json`). Result: `data/roofs.json`. Input files go to the folder named in `ENERGY_DATA`. Results for single houses stay out of the repository.
 - `tools/panels.py` searches for solar panels in the aerial images. Result: `data/panels.json`, sums only.
 - `tools/land.py` finds open land that is not ruled out for solar parks or wind. Result: `data/land.json`.
-- `tools/turbines.py` searches for places for wind turbines (needs numba). Result: `data/turbines.json`; `tools/page.py turbines` writes the page's copy.
+- `tools/turbines.py` searches for places for wind turbines (needs numba). Result: `data/turbines.json`; `tools/turbines.py best` writes the steps and the best ten to `data/wind_steps.json`, and `tools/page.py wind` the page's copy of both.
 - `tools/left.py` takes the found panels off the well-suited roofs. Results: `data/left.json` and `ehw/site/energy/left.js`, sums by street and district only.
 - `tools/sample.py` draws the random modules for the check of chimneys and windows.
 - `tools/page.py` writes the data of the page to `ehw/site/energy/`.

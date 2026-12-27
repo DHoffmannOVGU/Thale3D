@@ -1,28 +1,96 @@
-// "Solar and wind", tab "Wind": places where wind turbines could make sense, found by a search and not by a plan. How many there are
-// is a result. Places and yields come from energy/tools/turbines.py; the rules and limits are in energy/README.md.
+// "Solar and wind", tab "Wind": a story in steps. Why wind is worth a thought, which rule leaves how much land, and at the end the ten
+// best places of a search of our own, no plan. Land and places come from energy/tools/turbines.py; rules and limits are in energy/README.md.
 import * as THREE from './vendor/three.js';
-import { ground } from './terrain.js';
+import { bytes, ground } from './terrain.js';
 import { W, cam, ctl, goto, still } from './world.js';
 import { small } from './phone.js';
 import N from './energy/numbers.js';
-import RULES, { OTHER } from './energy/turbines.js';
+import D from './energy/wind-steps.js';
 
 const T = {
-  big: ['%n possible places', '%n mögliche Standorte'], one: ['1 possible place', '1 möglicher Standort'], zero: ['No place left', 'Kein Standort übrig'],
-  p: ['for wind turbines, found by our own search. Together about %g GWh a year (%l to %h, depending on the wind map). Thale uses about %u GWh of electricity.', 'für Windräder, gefunden durch eine eigene Suche. Zusammen rund %g GWh im Jahr (%l bis %h, je nach Windkarte). Thale verbraucht rund %u GWh Strom.'],
-  p0: ['A group of at least three turbines fits nowhere outside all protected areas, with 1,000 m to homes.', 'Außerhalb aller Schutzgebiete passt mit 1.000 m Abstand zu Wohnhäusern nirgends eine Gruppe von mindestens drei Anlagen.'],
+  at: ['Step %n of %m', 'Schritt %n von %m'], back: ['Back', 'Zurück'], next: ['Next', 'Weiter'], steps: ['Steps', 'Schritte'],
+  left: ['%h ha left', '%h ha übrig'], whole: ['Thale has %h ha', 'Thale hat %h ha'], funnel: ['Land left after each step, in ha', 'Übrige Fläche nach jedem Schritt in ha'], town: ['All of Thale', 'Ganz Thale'],
+  key: [['still possible', 'falls away in this step', 'already out'], ['noch möglich', 'fällt in diesem Schritt weg', 'schon ausgeschieden']],
+  big: ['The %n best places', 'Die %n besten Standorte'], tap: ['Tap a turbine to see its figures.', 'Tippen Sie auf ein Windrad, um seine Werte zu sehen.'],
   study: ['A study, no planning proposal: places worth a closer look.', 'Eine Studie, kein Planungsvorschlag: Orte, die einen genaueren Blick wert sind.'],
-  rule: ['Where they may stand', 'Wo sie stehen dürfen'], rules: [['Outside all protected areas', 'Landscape protection areas too', 'Forest too'], ['Außerhalb aller Schutzgebiete', 'Auch im Landschaftsschutzgebiet', 'Auch im Wald']],
-  count: ['Only the best', 'Nur die besten'], fly: ['Fly to', 'Hinfliegen'], all: ['All', 'Alle'], tap: ['Tap a turbine to see its figures.', 'Tippen Sie auf ein Windrad, um seine Werte zu sehen.'],
-  place: ['Place %n', 'Standort %n'], year: ['Yield a year', 'Ertrag im Jahr'], range: ['By wind map', 'Je nach Windkarte'], home: ['Next home', 'Nächstes Wohnhaus'], to: ['to', 'bis'],
-  how: ['How the search works', 'So funktioniert die Suche'],
-  note: ['Turbines 285 m high with 7.2 MW, the type a 2026 plan in Quedlinburg assumes. The search adds, moves and removes them as long as each one is worth it, counting the wind they take from each other. Nature reserves and Natura 2000 stay free, homes are at least 1,000 m away. With 800 m there would be %a places, with 1,200 m %b, and only %c if the more cautious wind map is right. Not checked: protected birds and bats, radar and military flights, noise, monuments, access roads, the power grid and the regional plan.', 'Anlagen von 285 m Höhe mit 7,2 MW, wie sie ein Plan in Quedlinburg 2026 annimmt. Die Suche setzt, verschiebt und entfernt sie, solange sich jede einzelne lohnt, und zählt mit, wie viel Wind sie sich gegenseitig nehmen. Naturschutzgebiete und Natura 2000 bleiben frei, Wohnhäuser sind mindestens 1.000 m entfernt. Mit 800 m wären es %a Standorte, mit 1.200 m %b und nur %c, wenn die vorsichtigere Windkarte stimmt. Nicht geprüft: geschützte Vögel und Fledermäuse, Radar und Militärflüge, Lärm, Denkmäler, Zuwege, Stromnetz und Regionalplan.']
+  fly: ['Fly to', 'Hinfliegen'], all: ['All', 'Alle'], place: ['Place %n', 'Standort %n'], year: ['Yield a year', 'Ertrag im Jahr'], range: ['By wind map', 'Je nach Windkarte'], home: ['Next home', 'Nächstes Wohnhaus'], to: ['to', 'bis'],
+  chart: ['Share of the year’s yield by month, in %', 'Anteil am Jahresertrag je Monat in %'], sun: ['Solar on roofs', 'Solar auf Dächern'], wind: ['Wind', 'Wind']
 };
-const AREAS = [['Westerhausen', p => p[1] < -4700 && p[0] > 4000], ['Warnstedt', p => p[1] < 0], ['Allrode, Friedrichsbrunn', () => true]];
-const L = k => T[k][W.lang], num = (v, d = 0) => v.toLocaleString(W.lang ? 'de' : 'en', { maximumFractionDigits: d });
-const area = p => AREAS.findIndex(a => a[1](p)), HUB = 199, R = 86;
-let rule = 1, count = RULES[1].places.length, chosen = -1, group = null, mills = [], ring = null;
-const shown = () => RULES[rule].places.slice(0, count);
+// name in the list of steps, heading, paragraphs; %x are filled in by fill()
+const STEPS = [
+  { h: ['Why wind at all?', 'Warum überhaupt Wind?'], p: [[
+    'Thale’s roofs could yield more electricity in a year than the town uses, but mostly in summer. From November to February they bring only %s of their yield, wind brings %w.',
+    'One modern turbine at a good place here yields about 23 GWh a year. All of Thale uses %u GWh.',
+    'There is also a duty: Saxony-Anhalt has to set aside 1.8% of its land for wind by the end of 2027 and 2.2% by the end of 2032. The town’s heat plan counts on six turbines, without fixed places.'], [
+    'Thales Dächer könnten im Jahr mehr Strom liefern, als die Stadt verbraucht, aber vor allem im Sommer. Von November bis Februar bringen sie nur %s ihres Ertrags, Wind bringt %w.',
+    'Ein modernes Windrad liefert an einem guten Standort hier rund 23 GWh im Jahr. Ganz Thale verbraucht %u GWh.',
+    'Dazu kommt eine Pflicht: Sachsen-Anhalt muss bis Ende 2027 1,8 % und bis Ende 2032 2,2 % seiner Fläche für Windenergie ausweisen. Die Wärmeplanung der Stadt rechnet mit sechs Anlagen, ohne feste Standorte.']] },
+  { n: ['Enough wind', 'Genug Wind'], h: ['Does the wind blow enough?', 'Weht genug Wind?'], p: [[
+    'Yes, almost everywhere. We ask for at least 16.6 GWh a year from a turbine 285 m high, 60% of what it would yield at the reference site of the Renewable Energy Sources Act.',
+    'Two wind maps of the German weather service disagree by about a quarter in places. We use their mean. Only measurements on site would settle it.'], [
+    'Ja, fast überall. Wir verlangen mindestens 16,6 GWh im Jahr von einer 285 m hohen Anlage. Das sind 60 % dessen, was sie am Referenzstandort des Erneuerbare-Energien-Gesetzes liefern würde.',
+    'Zwei Windkarten des Deutschen Wetterdienstes liegen stellenweise um rund ein Viertel auseinander. Wir nehmen den Mittelwert. Klarheit brächten nur Messungen vor Ort.']] },
+  { n: ['Away from homes', 'Abstand zu Häusern'], h: ['Keep away from homes', 'Abstand zu Wohnhäusern'], p: [[
+    'People should not have a turbine next door, because of noise, moving shadows and the sheer size. This rule costs the most land.',
+    'We leave 1,000 m to every home, also in the neighbouring towns, 500 m to any other address and 300 m to all other buildings. 1,000 m is our choice: the most a state may prescribe by law. Against a looming effect the law usually finds twice the height enough, here 570 m.'], [
+    'Niemand soll ein Windrad direkt vor der Tür haben, wegen Lärm, Schattenwurf und der schieren Größe. Diese Regel kostet die meiste Fläche.',
+    'Wir lassen 1.000 m zu jedem Wohnhaus, auch in den Nachbarorten, 500 m zu jeder anderen Adresse und 300 m zu allen übrigen Gebäuden. 1.000 m sind unsere Wahl: das Höchste, was ein Land gesetzlich vorschreiben darf. Gegen eine erdrückende Wirkung genügt dem Gesetz in der Regel die doppelte Höhe, hier 570 m.']] },
+  { n: ['Roads, water, slopes', 'Straßen, Wasser, Hänge'], h: ['Roads, power lines, water and slopes', 'Straßen, Leitungen, Wasser und Hänge'], p: [[
+    'A turbine needs safe distances and firm, fairly level ground. We leave 200 m to the motorway and to high-voltage lines, 150 m to main roads and railways and 50 m to water.',
+    'Slopes over 10 degrees are out, and so is a strip along the boundary, so that no blade reaches over it. The distances are our assumptions.'], [
+    'Ein Windrad braucht Sicherheitsabstände und festen, halbwegs ebenen Boden. Wir lassen 200 m zur Autobahn und zu Hochspannungsleitungen, 150 m zu Hauptstraßen und Bahnstrecken und 50 m zu Gewässern.',
+    'Hänge über 10 Grad fallen weg, ebenso ein Streifen an der Gemeindegrenze, damit kein Flügel darüber ragt. Die Abstände sind unsere Annahmen.']] },
+  { n: ['Nature reserves', 'Naturschutzgebiete'], h: ['Nature comes first', 'Die Natur hat Vorrang'], p: [[
+    'Nature reserves and the European Natura 2000 areas stay free, among them the Bode gorge and the Teufelsmauer. We add 86 m around them, so that no blade reaches in.',
+    'The map shows only squares of 100 m that are left, not the exact boundaries.'], [
+    'Naturschutzgebiete und die europäischen Natura-2000-Gebiete bleiben frei, darunter das Bodetal und die Teufelsmauer. Dazu kommen 86 m rundherum, damit kein Flügel hineinragt.',
+    'Die Karte zeigt nur übrige Felder von 100 m, nicht die genauen Grenzen.']] },
+  { n: ['No forest', 'Kein Wald'], h: ['Leave the forest alone', 'Den Wald in Ruhe lassen'], p: [[
+    'We leave out forest, also where it is dead or felled today, so that it can grow back. Small glades do not count as open land.',
+    'This too is our choice. Saxony-Anhalt has allowed turbines in forests again since July 2024.'], [
+    'Wald lassen wir aus, auch wo er heute abgestorben oder gefällt ist, damit er nachwachsen kann. Kleine Lichtungen zählen nicht als offenes Land.',
+    'Auch das ist unsere Wahl. Sachsen-Anhalt erlaubt Windräder im Wald seit Juli 2024 wieder.']] },
+  { h: ['The catch: protected landscape', 'Der Haken: geschützte Landschaft'], p: [[
+    'Almost all of this land lies in landscape protection areas. Outside them only %f ha remain, too little for a group of three turbines.',
+    'For now the law allows turbines there, until the state has met its area targets. After that only in designated wind areas. So we keep the land in, but people can rightly see this differently.'], [
+    'Fast die gesamte Fläche liegt in Landschaftsschutzgebieten. Außerhalb davon bleiben nur %f ha, zu wenig für eine Gruppe von drei Anlagen.',
+    'Noch erlaubt das Gesetz dort Windräder, bis das Land seine Flächenziele erreicht hat, danach nur in ausgewiesenen Windgebieten. Wir lassen die Fläche deshalb drin, aber das kann man mit gutem Grund anders sehen.']] },
+  { h: ['The best places', 'Die besten Standorte'], p: [[
+    'On the land left, a search tried out positions again and again and kept the %n that yield the most together. Turbines take wind from each other, so they stand at least 516 to 860 m apart, in groups of three or more.',
+    'Together about %g GWh a year (%l to %t, depending on the wind map). That is on paper %x times what Thale uses.'], [
+    'Auf der übrigen Fläche hat eine Suche immer wieder Positionen ausprobiert und die %n behalten, die zusammen am meisten liefern. Windräder nehmen sich gegenseitig Wind weg, deshalb stehen sie mindestens 516 bis 860 m auseinander, in Gruppen ab drei.',
+    'Zusammen rund %g GWh im Jahr (%l bis %t, je nach Windkarte). Das ist auf dem Papier %x-mal so viel, wie Thale verbraucht.']],
+    warn: [['What this does not say', 'Was das nicht heißt'], [
+      '%o of the %n places lie in landscape protection areas.',
+      'Not checked: protected birds and bats, above all the red kite, weather radar and military flights, the regional plan with its official wind areas, noise, monuments, access roads and the power grid. Any of these can rule a place out.',
+      'With the same rules %a turbines would fit. With 800 m to homes it would be %c, with 1,200 m %d, and %e if the more cautious wind map is right.'], [
+      '%o der %n Standorte liegen in Landschaftsschutzgebieten.',
+      'Nicht geprüft: geschützte Vögel und Fledermäuse, vor allem der Rotmilan, Wetterradar und Militärflüge, der Regionalplan mit seinen offiziellen Windgebieten, Lärm, Denkmäler, Zuwege und das Stromnetz. Jeder dieser Punkte kann einen Standort ausschließen.',
+      'Nach denselben Regeln hätten %a Anlagen Platz. Mit 800 m zu Wohnhäusern wären es %c, mit 1.200 m %d, und %e, wenn die vorsichtigere Windkarte stimmt.']] }
+];
+const LAST = STEPS.length - 1, CATCH = LAST - 1;
+const AREAS = [['Westerhausen', p => p[1] < 0 && p[0] > 4000], ['Warnstedt', p => p[1] < 0], ['Allrode, Friedrichsbrunn', () => true]];
+const L = k => T[k][W.lang], num = (v, d = 0) => v.toLocaleString(W.lang ? 'de' : 'en', { maximumFractionDigits: d }), pct = v => num(v) + (W.lang ? ' %' : '%');
+const area = p => AREAS.findIndex(a => a[1](p)), HUB = 199, R = 86, ten = v => num(v < 100 ? v : Math.round(v / 10) * 10);
+const winter = k => pct([10, 11, 0, 1].reduce((a, m) => a + N.month[k][m], 0) * 100);
+const fill = s => s.replace(/%([a-z])/g, (_, k) => ({ s: winter('roof'), w: winter('wind'), u: num(N.need), f: num(D.ha.at(-1)), n: D.places.length, g: ten(D.sum[0]), l: ten(D.sum[1]), t: ten(D.sum[2]), x: num(D.sum[0] / N.need), o: D.places.length - D.free, a: D.all, c: D.near, d: D.far, e: D.cautious })[k]);
+let now = 0, chosen = -1, group = null, mills = [], ring = null;
+const shown = () => now === LAST ? D.places : [];
+
+// ---- the land that is left: squares of 100 m laid over the hills, coloured by step
+let sheet = null, squares = null;
+async function lay() {
+  if (sheet) return; sheet = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, toneMapped: false, fog: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })); sheet.renderOrder = 3; sheet.frustumCulled = false;
+  const { w, h, corners: [a, b, c, d], squares: s } = D.grid, all = new Uint8Array(await bytes(s)), P = [], I = [], known = new Map(); squares = [];
+  const at = (i, j) => { const k = j * (w + 1) + i; if (!known.has(k)) { const u = i / w, v = j / h, q = n => (a[n] * (1 - u) + b[n] * u) * (1 - v) + (c[n] * (1 - u) + d[n] * u) * v, x = q(0), z = q(1); known.set(k, [x, ground(x, z) + 14, z]); } return known.get(k); };
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = all[j * w + i]; if (!v) continue; const n = squares.length * 4; P.push(...at(i, j), ...at(i + 1, j), ...at(i + 1, j + 1), ...at(i, j + 1)); I.push(n, n + 2, n + 1, n, n + 3, n + 2); squares.push(v); }
+  sheet.geometry.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); sheet.geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(squares.length * 16), 4)); sheet.geometry.setIndex(I); tint();
+}
+function tint() {
+  if (!squares) return; const C = sheet.geometry.attributes.color, css = getComputedStyle(document.documentElement), color = k => new THREE.Color(css.getPropertyValue(k).trim()), left = color('--thale-green'), gone = color('--card'), out = color('--thale-forest'), rule = Math.min(now, 5);
+  squares.forEach((v, i) => { const [c, a] = v > rule ? [left, now === LAST ? .7 : .9] : v === rule && now <= 5 ? [gone, .72] : [out, .42]; for (let k = 0; k < 4; k++) C.setXYZW(i * 4 + k, c.r, c.g, c.b, a); });
+  C.needsUpdate = true; W.dirty = true;
+}
 
 // ---- turbines in the landscape
 let parts = null;
@@ -40,7 +108,7 @@ function pin(n) {
 }
 function sizes() { const h = innerHeight - 60, k = 34 / h * 2 * Math.tan(cam.fov * Math.PI / 360); for (const m of mills) m.pin.scale.set(k * .76, k, 1); }
 function build() {
-  if (!group) return; group.clear(); mills = []; const m = model();
+  if (!group) return; group.clear(); if (squares) group.add(sheet); mills = []; const m = model();
   shown().forEach(([x, z], i) => {
     const g = new THREE.Group(), rotor = new THREE.Group(); g.position.set(x, ground(x, z) - 2, z); g.rotation.y = FACE;
     for (const q of [m.tower, m.house]) g.add(new THREE.Mesh(q, m.white)); rotor.position.set(0, HUB + 1, -7.5); rotor.add(new THREE.Mesh(m.hub, m.white));
@@ -55,13 +123,19 @@ function mark() {
   const pts = []; for (let k = 0; k <= 72; k++) { const a = k / 36 * Math.PI, x = p[0] + Math.sin(a) * 120, z = p[1] + Math.cos(a) * 120; pts.push(new THREE.Vector3(x, ground(x, z) + 5, z)); }
   ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x163104, depthTest: false })); ring.renderOrder = 9; group.add(ring);
 }
-export function open(scene) { if (group) return; ctl.maxDistance = 45000; group = new THREE.Group(); scene.add(group); build(); W.dirty = true; }
-export function close() { if (!group) return; ctl.maxDistance = 14000; group.removeFromParent(); group = null; mills = []; ring = null; chosen = -1; W.dirty = true; }
+let reach = 0;
+export function open(scene) {
+  if (group) return; reach = ctl.maxDistance; ctl.maxDistance = 60000; group = new THREE.Group(); scene.add(group); scene.fog = null; build(); // no haze, since the whole municipality is seen from far above
+  lay().then(() => { tint(); if (group) { group.add(sheet); W.dirty = true; } }, e => console.error(e)); W.dirty = true;
+}
+export function close() { if (!group) return; ctl.maxDistance = reach; group.parent.fog = W.fog; group.removeFromParent(); group = null; mills = []; ring = null; chosen = -1; W.dirty = true; }
 export const turning = () => !!group && !still && mills.length > 0;
 export function step(dt) { if (turning()) for (const m of mills) m.rotor.rotation.z += dt * .75; } // 7 turns a minute
 export function fly(k = -1) {
-  let P = shown(); if (k >= 0) P = P.filter(p => area(p) === k); if (!P.length) return; const [x0, x1, z0, z1] = [Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[1]))], x = (x0 + x1) / 2, z = (z0 + z1) / 2;
-  goto(x, ground(x, z) + 90, z, k < 0 ? [-.4, .72, .31] : [.3, .42, .9], Math.max(2400, Math.hypot(x1 - x0, z1 - z0) * (k < 0 ? 1.55 : 1.5)));
+  const [a, b, c, d] = D.grid.corners;
+  if (now !== LAST) { const x = (a[0] + b[0] + c[0] + d[0]) / 4, z = (a[1] + b[1] + c[1] + d[1]) / 4; return goto(x, ground(x, z), z, [-.4, 1.05, .69], small() ? 27000 : 28000); } // the whole municipality, north at the top
+  const P = k < 0 ? D.places : D.places.filter(p => area(p) === k), [x0, x1, z0, z1] = [Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[1]))], x = (x0 + x1) / 2, z = (z0 + z1) / 2;
+  goto(x, ground(x, z) + 90, z, k < 0 ? [-.4, .72, .31] : [.3, .42, .9], Math.max(2400, Math.hypot(x1 - x0, z1 - z0) * (k < 0 ? small() ? 2.1 : 1.55 : 1.5)));
 }
 export function tap(cx, cy, el, draw) { // the turbine nearest to the finger
   const s = el.getBoundingClientRect(), v = new THREE.Vector3(); let best = 34, hit = -1;
@@ -70,22 +144,27 @@ export function tap(cx, cy, el, draw) { // the turbine nearest to the finger
 }
 
 // ---- panel
-export function press(d, draw) {
-  if (d.wrule) { rule = +d.wrule; count = RULES[rule].places.length; chosen = -1; build(); draw(); fly(); } else if (d.wfly) fly(+d.wfly); W.dirty = true;
+export function press(d, draw, box) {
+  if (d.wfly) { fly(+d.wfly); return; }
+  const was = now; now = Math.max(0, Math.min(LAST, +d.wstep)); if (now === was) return; chosen = -1; build(); tint(); draw(); box.querySelector('.eb').scrollTop = 0; if (was === LAST || now === LAST) fly();
+  (box.querySelector(`.wnav [data-go="${now > was ? 'next' : 'back'}"]:not(:disabled)`) || box.querySelector('.wnav button:not(:disabled)')).focus({ preventScroll: true });
 }
-function figures() {
-  const P = shown(), sum = k => P.reduce((a, p) => a + p[k], 0), total = count ? RULES[rule].sums[count - 1] : 0, f = total / (sum(2) || 1), ten = v => num(Math.round(v / 10) * 10);
-  return count ? [count === 1 ? L('one') : L('big').replace('%n', count), L('p').replace('%g', count > 3 ? ten(total) : num(total)).replace('%l', count > 3 ? ten(sum(3) * f) : num(sum(3) * f)).replace('%h', count > 3 ? ten(sum(4) * f) : num(sum(4) * f)).replace('%u', num(N.need))] : [L('zero'), L('p0')];
+function chart() { // when sun and wind bring their yield
+  const top = .15, Y = v => 112 - v / top * 98, w = 24.4, name = (m, month) => new Date(2001, m, 1).toLocaleString(W.lang ? 'de' : 'en', { month }), bar = (m, k, i, c) => `<rect x="${27 + m * w + 2 + i * 10}" y="${Y(N.month[k][m])}" width="9" height="${112 - Y(N.month[k][m])}" rx="2" fill="${c}"/>`;
+  const tip = m => `<b>${name(m, 'long')}</b><br>${L('sun')} ${pct(N.month.roof[m] * 100)}<br>${L('wind')} ${pct(N.month.wind[m] * 100)}`;
+  return `<h3>${L('chart')}</h3><div class="legend"><span><i style="background:${SUN}"></i>${L('sun')}</span><span><i style="background:${BLUE}"></i>${L('wind')}</span></div><div class="plot"><div class="tip" hidden></div><svg viewBox="0 0 322 130" role="img" aria-label="${L('chart')}: ${[...Array(12).keys()].map(m => tip(m).replace(/<[^>]*>/g, ' ')).join('; ')}">
+    ${[0, .05, .1, .15].map(v => `<path class="grid" d="M24 ${Y(v)}H320"/><text x="19" y="${Y(v) + 4}" text-anchor="end">${v * 100}</text>`).join('')}${[...Array(12).keys()].map(m => `${bar(m, 'roof', 0, SUN)}${bar(m, 'wind', 1, BLUE)}<text x="${27 + m * w + 11.5}" y="126" text-anchor="middle">${name(m, 'short')[0]}</text><rect class="hit" x="${27 + m * w}" y="10" width="${w}" height="118" data-tip="${tip(m)}"/>`).join('')}</svg></div>`;
+}
+const SUN = '#d97b00', BLUE = '#1583c4'; // as in the tab "Mix"
+const funnel = () => `<h3>${L('funnel')}</h3><ul class="land wleft">${D.ha.slice(0, Math.min(now, 5) + 1).map((v, i) => `<li${i === now ? ' aria-current="step"' : ''}><b>${i ? STEPS[i].n[W.lang] : L('town')}</b><span class="bar" aria-hidden="true"><i class="more" style="width:${v / D.ha[0] * 100}%"></i></span><small>${ten(v)}</small></li>`).join('')}</ul>`;
+const key = () => { const k = L('key'); return `<div class="legend wkey"><span><i class="more"></i>${k[0]}</span>${now && now <= 5 ? `<span><i class="gone"></i>${k[1]}</span>` : ''}${now > 1 ? `<span><i class="free"></i>${k[2]}</span>` : ''}</div>`; };
+function result() {
+  const p = shown()[chosen], warn = STEPS[LAST].warn, here = AREAS.map((a, k) => [a[0], k, D.places.filter(q => area(q) === k).length]).filter(a => a[2]);
+  return `${p ? `<div class="house"><h3>${L('place').replace('%n', chosen + 1)}, ${AREAS[area(p)][0]}</h3><dl><dt>${L('year')}</dt><dd>${num(p[2])} GWh</dd><dt>${L('range')}</dt><dd>${num(p[3])} ${L('to')} ${num(p[4])} GWh</dd><dt>${L('home')}</dt><dd>${num(p[5])} m</dd></dl></div>` : `<p class="hint">${L('tap')}</p>`}
+    <div class="set"><b>${L('fly')}</b><span><button data-wfly="-1">${L('all')}</button>${here.map(a => `<button data-wfly="${a[1]}">${a[0]} (${a[2]})</button>`).join('')}</span></div><h3>${warn[0][W.lang]}</h3>${warn[1 + W.lang].map(t => `<p>${fill(t)}</p>`).join('')}<p class="hint">${L('study')}</p>`;
 }
 export function html() {
-  const [big, text] = figures(), all = RULES[rule].places.length, p = shown()[chosen], here = AREAS.map((a, k) => [a[0], k, shown().filter(q => area(q) === k).length]).filter(a => a[2]);
-  return `<p class="big" role="status">${big}</p><p class="wtext">${text}</p><p class="hint">${L('study')}</p>${p ? `<div class="house"><h3>${L('place').replace('%n', chosen + 1)}, ${AREAS[area(p)][0]}</h3><dl><dt>${L('year')}</dt><dd>${num(p[2])} GWh</dd><dt>${L('range')}</dt><dd>${num(p[3])} ${L('to')} ${num(p[4])} GWh</dd><dt>${L('home')}</dt><dd>${num(p[5])} m</dd></dl></div>` : ''}
-    <div class="set" role="group" aria-label="${L('rule')}"><b>${L('rule')}</b><span>${T.rules[W.lang].map((r, i) => `<button data-wrule="${i}" aria-pressed="${rule === i}">${r}</button>`).join('')}</span></div>
-    ${all ? `<label class="wcount"><b>${L('count')}: <output>${count}</output></b><input type="range" min="1" max="${all}" value="${count}"></label><div class="set"><b>${L('fly')}</b><span><button data-wfly="-1">${L('all')}</button>${here.map(a => `<button data-wfly="${a[1]}">${a[0]} (${a[2]})</button>`).join('')}</span></div>${p ? '' : `<p class="meta">${L('tap')}</p>`}` : ''}
-    <h3>${L('how')}</h3><p class="meta">${L('note').replace('%a', OTHER.near).replace('%b', OTHER.far).replace('%c', OTHER.cautious)}</p>`;
-}
-export function wire(box) {
-  const i = box.querySelector('label.wcount input'); if (!i) return;
-  i.addEventListener('input', () => { count = +i.value; chosen = -1; const [big, text] = figures(); box.querySelector('.big').textContent = big; box.querySelector('.wtext').textContent = text; box.querySelector('.wcount output').textContent = count; box.querySelector('.house')?.remove(); build(); W.dirty = true;
-    box.querySelectorAll('[data-wfly]').forEach(b => { const k = +b.dataset.wfly; if (k < 0) return; const n = shown().filter(q => area(q) === k).length; b.textContent = `${AREAS[k][0]} (${n})`; b.disabled = !n; }); });
+  const s = STEPS[now], go = (k, to, off) => `<button data-wstep="${to}" data-go="${k}"${off ? ' disabled' : ''}>${L(k)}</button>`, ha = D.ha[Math.min(now, 5)];
+  return `<div class="wnav">${go('back', now - 1, !now)}<span><b role="status">${L('at').replace('%n', now + 1).replace('%m', LAST + 1)}</b><span class="dots" role="group" aria-label="${L('steps')}">${STEPS.map((q, i) => `<button data-wstep="${i}" aria-label="${i + 1}. ${q.h[W.lang]}"${i === now ? ' aria-current="step"' : ''}><i></i></button>`).join('')}</span></span>${go('next', now + 1, now === LAST)}</div>
+    <h3 class="wh">${now === LAST ? L('big').replace('%n', D.places.length) : s.h[W.lang]}</h3>${now && now < LAST ? `<p class="big">${L('left').replace('%h', ten(ha))}</p>` : ''}${now ? key() : ''}${s.p[W.lang].map(t => `<p>${fill(t)}</p>`).join('')}${now === LAST ? result() : now ? funnel() : chart()}`;
 }
