@@ -75,7 +75,8 @@ function* woods(x0, z0) {
 }
 
 export function areas(land, ren) {
-  const g = new THREE.Group(), far = new Map(), live = new Map(), failed = new Map(); let now = 2026, open = true, job = null, busy = false, asked = 0, fresh = false, look = 0, clock = 0;
+  const g = new THREE.Group(), far = new Map(), live = new Map(), failed = new Map(); let now = 2026, open = true, job = null, busy = false, asked = 0, fresh = false, look = 0, clock = 0; const seat = new THREE.Vector3(1e9, 0, 0); // seat: where the camera was; while it rests, more work fits between two pictures
+ 
   const name = (i, j) => i + '_' + j, today = () => open && now === 2026, HOME = new Set(['-1_-1', '-1_0', '0_-1', '0_0']) /* Thale itself, in terrain.js: meets without a step */, up = () => [...live.values()].filter(t => t.ready && t.level && today()).map(t => t.level);
   const squares = () => { // after a square came or went: holes in the coarse land, stitches along the edges, simple houses hidden
     const on = today(); land.areas(up()); for (const t of live.values()) { t.g.visible = on && t.ready; t.sides?.forEach(([s, i, j]) => { const n = live.get(name(i, j)); s.visible = !(n?.ready && n.level || HOME.has(name(i, j))); }); }
@@ -118,8 +119,8 @@ export function areas(land, ren) {
     get idle() { return asked === 2 && !busy; }, get squares() { return [...live.keys()]; },
     // Called with every frame. Works for a few milliseconds at most; true if there is something new to draw.
     step(cam, target) {
-      const t0 = performance.now(); clock = t0; if (!asked) { asked = 1; look = t0 + 600; return false; } if (asked === 1) { if (t0 > look) { asked = 1.5; overview().then(() => { asked = 2; fresh = true; }, () => { asked = 1; look = performance.now() + 20000; }); } return false; }
-      if (job) { let r; do r = job.next(); while (!r.done && performance.now() - t0 < SPARE); if (r.done) { job = null; busy = false; return true; } return false; }
+      const t0 = performance.now(), rests = seat.distanceTo(cam.position) < .5; seat.copy(cam.position); clock = t0; if (!asked) { asked = 1; look = t0; return false; } if (asked === 1) { if (t0 > look) { asked = 1.5; overview().then(() => { asked = 2; fresh = true; }, () => { asked = 1; look = performance.now() + 20000; }); } return false; }
+      if (job) { let r; do r = job.next(); while (!r.done && performance.now() - t0 < (rests ? SPARE * 4 : SPARE)); if (r.done) { job = null; busy = false; look = 0; return true; } return false; }
       if (fresh) { fresh = false; return true; } if (busy || t0 < look || asked < 2 || !today()) return false; look = t0 + 250;
       // what lies around the point looked at counts by its distance alone: the same from above as from the side
       const p = cam.position, high = p.y - ground(p.x, p.z), aim = p.distanceTo(target) < 3600 ? target : p, want = (aim === p && high > (phone() ? 1600 : 1100) ? [] : [...far.values()]).map(f => [Math.min(Math.hypot(gap(f, p), Math.max(0, high - 300)), gap(f, aim) + p.distanceTo(aim) * .5), f]).filter(w => w[0] < REACH).sort((a, b) => a[0] - b[0]); let room = KEEP; const wish = want.filter(([, f]) => f.part || room-- > 0);

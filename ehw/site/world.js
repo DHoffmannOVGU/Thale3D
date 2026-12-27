@@ -41,10 +41,10 @@ const far = (y, open) => { wide.year(y, open); paving.year(y, open); plots.year(
 export const W = { dirty: true, fly: null, view: null, lang: store.get('ehw-lang') === 'de' ? 1 : 0, sky: null, fog: null };
 // What takes long to build waits in this list: the start page shows the land first and then fills it, one step at a time, between pictures.
 // Every other view calls finish() before it opens.
-// A step is a function, or a function* that stops wherever it can wait. What later() adds comes before the rest: houses first, then river and woods.
-const todo = [...moving.rest, ...land.rest, () => { land.also = (y, open) => { moving.year(y, open); far(y, open); }; if (W.view) moving.year(2026, true); }]; let filling = false, first = 0, step = null;
+// A step is a function, or a function* that stops wherever it can wait. What later() adds comes before the rest, houses first, then the woods and the river; with last it goes to the end.
+const todo = [...land.rest, ...moving.rest, () => { land.also = (y, open) => { moving.year(y, open); far(y, open); }; if (W.view) moving.year(2026, true); }]; let filling = false, first = 0, step = null;
 const work = () => { step ||= todo[0]() || null; if (step?.next && !step.next().done) return; step = null; todo.shift(); if (first) first--; };
-export const later = f => { todo.splice(first++, 0, f); }, busy = () => todo.length > 0, finish = () => { while (todo.length) work(); };
+export const later = (f, last) => { last ? todo.push(f) : todo.splice(first++, 0, f); }, busy = () => todo.length > 0, finish = () => { while (todo.length) work(); };
 export const complete = () => !todo.length && known.ready && wide.idle; // the start page has all its parts
 export function fill() { if (filling || !todo.length) return; filling = true; setTimeout(() => { filling = false; for (const end = performance.now() + 24; todo.length && performance.now() < end;) work(); renew(); fill(); }, 4); }
 export function goto(tx, ty, tz, dir, dist, ms = 1400) { const t = new THREE.Vector3(tx, ty, tz), k = cam.aspect < 1 ? Math.min(1.75, 1.15 / cam.aspect) : 1, p = t.clone().add(new THREE.Vector3(...dir).normalize().multiplyScalar(dist * k)); if (still || !ms) { cam.position.copy(p); ctl.target.copy(t); W.fly = null; W.dirty = true; } else W.fly = { a: cam.position.clone(), b: p, c: ctl.target.clone(), d: t, s: performance.now(), ms }; }
