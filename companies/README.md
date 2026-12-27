@@ -1,6 +1,8 @@
 # Company map
 
-The focus point `#companies` shows the businesses in the municipality of Thale. `#companies-food` and the like open it with one industry chosen (`make`, `craft`, `auto`, `farm`, `shop`, `food`, `stay`, `let`, `fun`, `health`, `svc`).
+The focus point `#companies` shows the businesses in the municipality of Thale. `#companies-food` and the like open it with one group or kind chosen (`make`, `craft`, `auto`, `farm`, `shop`, `food`, `stay`, `let`, `fun`, `health`, `svc`).
+
+The data serve two tabs, see `ehw/site/company-tabs.js`: "Businesses" (`#companies`) with businesses and industry (`make`), and "Stay & eat" (`#visit`) with hotels, guest houses and campsites (`stay`), holiday lets (`let`) and places to eat (`food`). Each group has its own switch. Only the businesses are divided into kinds. `#visit-food` opens one group; the older `#companies-food`, `-stay` and `-let` lead there too.
 
 ```
 pip install pyarrow shapely
@@ -19,6 +21,9 @@ Overture removes old releases after about two months, so set `RELEASE` in `fetch
 4. Grade each entry: 1 checked with a second source or on the brand's own branch list, 2 in several data sets, 3 in one data set, 4 may be closed. Entries only in Foursquare are graded 4, because about 13 of 16 of its doctors were no longer on the town's list.
 
 5. Compare with OpenStreetMap (November 2024). A match edited in 2022 or later lifts an entry to at least 2. Businesses it has and the other lists lack are added as 3, or 4 if the last edit is older.
+6. Check whether they still exist, in `checks.txt`: named in the town's paper Thale Kurier since July 2025 lifts an entry to 1, an own website with something dated 2024 or later to at least 2. A website that is silent or old changes nothing, since it proves nothing.
+
+The map shows grades 3 and 4 in grey with a question mark, and grade 4 only on request.
 
 ## Private people
 
@@ -30,5 +35,6 @@ Entries that only name a person are left out, and telephone numbers and mail add
 - Of 307 businesses in OpenStreetMap, 227 (74%) were already in the list; the other 80 were added.
 - About 40% of the entries stand in one data set only.
 - Being in several data sets does not prove that they are independent of each other.
+- Only 89 of 880 entries appear in the Thale Kurier, and only websites of grade 3 entries were opened, without holiday lets. About a third of all entries stay unsure.
 - Founding year and number of employees are known for a few firms only, so there is no filter for them.
 - The business area on Warnstedter Straße lies in the district of Warnstedt but counts as Thale here.

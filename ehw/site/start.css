@@ -48,3 +48,6 @@
 @media (max-width:400px){.card h2{font-size:24px;padding-right:108px!important}}
 @media (max-height:500px) and (orientation:landscape){#tabs{padding:0 8px}#tabs button{min-height:32px}}
 
+/* Six teasers side by side: the figure stands above its line, and the headings get smaller before anything is cut off */
+@media (min-width:1001px) and (min-height:501px){.card .big{flex-direction:column;gap:4px}.card .big small{overflow-wrap:anywhere;hyphens:auto}}
+@media (min-width:1001px) and (max-width:1240px) and (min-height:501px){#track{gap:8px}.card{padding:14px 12px}.card h2{font-size:21px;padding-right:32px}.card .big{font-size:30px}.card .big small{font-size:14px}.card .enter{right:6px;top:8px;min-height:28px;padding:0 9px}}

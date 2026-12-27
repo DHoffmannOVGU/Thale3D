@@ -54,10 +54,11 @@ true, lvl = lvl, None; lvl = inner(P[:, 0]) * true + (1 - inner(P[:, 0])) * (dra
 # ---- target heights around the river
 LD = LineString(P); dd = np.arange(0, LD.length, .5); fine = np.array([LD.interpolate(t).coords[0] for t in dd]); tree = cKDTree(fine); at = lambda v, i: np.interp(dd[i], np.linspace(0, LD.length, len(v)), v)
 geo = open(SITE + 'geo.js').read(); rails = [r for r in json.loads(re.search(r'export const RAILS = (\[.*?\]);\n', geo, re.S)[1])]; rt = cKDTree(np.concatenate([np.array([LineString(r).interpolate(t).coords[0] for t in np.arange(0, LineString(r).length, 2)]) for r in rails if len(r) > 1]))
+def town(X): s = lambda t: (lambda t: t * t * (3 - 2 * t))(np.clip(t, 0, 1)); return s((X - 500) / 60) * s((1700 - X) / 60) # 1 along the streets of the town, where the exact ground reaches 45 m from the water
 def delta(l, X, Z):
     X, Z = np.asarray(X, float), np.asarray(Z, float); d, i = tree.query(np.c_[X.ravel(), Z.ravel()]); d, i = d.reshape(X.shape), i.reshape(X.shape); w, y, t = at(hw, i), at(true, i), at(deep, i); m = drawn(l, X, Z); e = d - w; r = real(X, Z)
-    h = np.where(e < 0, y - .08 - t * np.clip(1 - (d / w) ** 2, 0, 1) ** .7, np.where(e < .9, y - .08, np.where(e < 3, np.maximum(r, y + .15 + .12 * e), r))); flat = abs(m) < .11
-    q = np.clip((e - np.where(flat, 3, 8)) / np.where(flat, 11, 12), 0, 1); q = 1 - q * q * (3 - 2 * q); k = np.clip((rt.query(np.c_[X.ravel(), Z.ravel()])[0].reshape(X.shape) - 4) / 5, 0, 1)
+    h = np.where(e < 0, y - .08 - t * np.clip(1 - (d / w) ** 2, 0, 1) ** .7, np.where(e < .9, y - .08, np.where(e < 3, np.maximum(r, y + .15 + .12 * e), r))); flat = abs(m) < .11; wide = town(X) * np.clip((5 - (m - r)) / 2, 0, 1) # not where the land climbs to the works yard, which is drawn level
+    q = np.clip((e - np.where(flat, 3, 8 + 37 * wide)) / np.where(flat, 11, 12), 0, 1); q = 1 - q * q * (3 - 2 * q); k = np.clip((rt.query(np.c_[X.ravel(), Z.ravel()])[0].reshape(X.shape) - 4) / 5, 0, 1)
     return (h - m) * q * np.where(flat, k, 1) * inner(X)
 def reach(X, Z): d, i = tree.query(np.c_[X.ravel(), Z.ravel()]); return (d - at(hw, i)).reshape(X.shape)
 
@@ -65,8 +66,8 @@ def reach(X, Z): d, i = tree.query(np.c_[X.ravel(), Z.ravel()]); return (d - at(
 KESSEL = (-1470, 300, -1230, 560); PATCH = [('gorge', 1), ('gorge', 2), ('near', 2), ('near', 4)]; g = LV['gorge']; gx1, gz1 = g['x0'] + (g['n'] - 1) * g['s'], g['z0'] + (g['n'] - 1) * g['s']; cells = {}
 for name, l in LV.items():
     s, n = l['s'], l['n']; j, i = np.mgrid[0:n - 1, 0:n - 1]; x, z = l['x0'] + (i + .5) * s, l['z0'] + (j + .5) * s; r = np.full(x.shape, 99.); u = np.linspace(-.5, .5, 5) * s
-    ok = tree.query(np.c_[x.ravel(), z.ravel()])[0].reshape(x.shape) < 60; r[ok] = np.min([reach(x[ok] + a, z[ok] + b) for a in u for b in u], 0)
-    for b, a in zip(*np.where(r < 20)):
+    ok = tree.query(np.c_[x.ravel(), z.ravel()])[0].reshape(x.shape) < 100; r[ok] = np.min([reach(x[ok] + a, z[ok] + b) for a in u for b in u], 0)
+    for b, a in zip(*np.where(r < 20 + 37 * town(x))):
         X, Z = x[b, a], z[b, a]
         if name == 'near' and g['x0'] < X < gx1 and g['z0'] < Z < gz1: continue
         if abs(X) > 3200 or abs(Z) > 3200: continue
