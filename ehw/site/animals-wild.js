@@ -33,7 +33,17 @@ export const PLACES = {
   zoofox: { at: [-1378, 1367], ring: 5, reach: 130 },
   zoored: { at: [-1218, 1385], ring: 20, reach: 320 },
   zoofallow: { at: [-1388, 1298], ring: 18, reach: 300 },
-  zooroe: { at: [-1440, 1250], ring: 14, reach: 260 }
+  zooroe: { at: [-1440, 1250], ring: 14, reach: 260 },
+  boar: { at: [-1313, 1357], ring: 13, reach: 260 },
+  mouflon: { at: [-1369, 1328], ring: 9, reach: 260 },
+  otter: { at: [-1289, 1419], ring: 6, reach: 120 },
+  arcticfox: { at: [-1292, 1464], ring: 7, reach: 170 },
+  raccoondog: { at: [-1383.5, 1374.7], ring: 3, reach: 100 },
+  owls: { at: [-1354.9, 1256.7], ring: 6, reach: 90 },
+  zooowl: { at: [-1350.8, 1394.9], ring: 5, reach: 110 },
+  uralowl: { at: [-1277, 1385.6], ring: 4, reach: 110 },
+  raven: { at: [-1248.6, 1464.3], ring: 3, reach: 110 },
+  petting: { at: [-1184.5, 1422], ring: 6, reach: 160 }
 };
 
 /* ---------- moving ---------- */
@@ -82,6 +92,10 @@ const along = (s, off) => { const p = riverAt(s), a = riverAt(s - 3), b = riverA
 // Each returns { all: objects, first: the animal the camera follows, move(t) }
 // A small herd at rest in an enclosure: grazing places as [x, z, radius] around the middle; the first animal carries antlers
 const herd = (kind, spots, long) => async (K, p) => { const make = await K[kind](), all = spots.map(([u, w, r], i) => ({ a: make(i, i ? .92 + (i % 3) * .04 : 1), u, w, r })); return { all: all.map(o => o.a.g), first: all[0].a.g, move(t) { for (const { a, u, w, r } of all) stroll(a, t, p.at[0] + u, p.at[1] + w, { r, v: .6, walk: 5, stand: 14, long, a0: u, graze: 1.6, tilt: .7 }); } }; };
+// The same for the kinds in animals-zoo.js. Spots are checked against the measured trunks
+const guests = async name => (await import('./animals-zoo.js')).ZOOKINDS[name](), pack = (kind, list, o) => async (K, p) => { const make = await guests(kind), all = list.map(([u, w, r, s = 1], i) => ({ a: make(i, s), u, w, r })); return { all: all.map(o => o.a.g), first: all[0].a.g, move(t) { all.forEach(({ a, u, w, r }, i) => stroll(a, t, p.at[0] + u, p.at[1] + w, { r, a0: i * 2, ...o })); } }; };
+// Birds on a perch: [kind, x, y above the ground, z, heading, size]
+const perch = list => async () => { const all = await Promise.all(list.map(async ([kind, x, y, z, head, s = 1]) => { const b = (await guests(kind))(s); b.g.rotation.y = head; b.g.userData.seat = () => b.g.position.set(x, ground(x, z) + y, z); b.g.userData.seat(); return b; })); return { all: all.map(b => b.g), first: all[0].g, move(t) { all.forEach((b, i) => { const u = t * .32 + i * 1.7, n = floor(u), side = k => sin(k * 7.3 + i) * 1.25; b.look(side(n) + (side(n + 1) - side(n)) * soft(.8, .95, u - n), sin(t * .5 + i) * .06); }); } }; };
 const LIFE = {
   dipper: async (K, p) => { const make = await K.dipper(), m = stoneMat(.45), birds = [[0, 1.4, 1], [2.6, -2.2, 2]].map(([ds, off, k]) => { const q = along(p.s + ds, off), r = .5 + k * .08, rock = stone(q.x, q.y - .04, q.z, r, .55, k * 2.1, m), b = make(); return { rock, b, y: q.y - .04, x: q.x, z: q.z, k, up: q.up }; }), ray = new THREE.Raycaster();
     for (const o of birds) { o.rock.updateMatrixWorld(); ray.set(V(o.x, o.y + 3, o.z), V(0, -1, 0)); o.top = ray.intersectObject(o.rock)[0]?.point.y ?? o.y + .3; }
@@ -102,16 +116,26 @@ const LIFE = {
   roe: async (K, p) => { const make = await K.roe(), [x, z] = p.at, herd = [[0, 0, 5], [4.5, 7, 3], [-7, 5, 3.5], [8, -5, 3], [-5, -6, 2.6]].map(([u, w, r], i) => ({ a: make(i, i ? .9 + (i % 3) * .04 : 1), u, w, r })); return { all: [...herd.map(o => o.a.g), grass(x, z, 20, 2200, .17)], first: herd[0].a.g, move(t) { for (const { a, u, w, r } of herd) stroll(a, t, x + u, z + w, { r, v: .55, walk: 5, stand: 13, long: .58, a0: u, graze: 1.75, tilt: .75 }); } }; },
   sheep: async (K, p) => { const make = await K.sheep(), [x, z] = p.at, rn = rng(21), spots = []; for (let i = 0; i < 4000 && spots.length < 18; i++) { const a = rn() * TAU, d = (p.ring - 3) * Math.sqrt(rn()), u = cos(a) * d, w = sin(a) * d * .75; if (spots.every(q => hypot(q[0] - u, q[1] - w) > 2.9)) spots.push([u, w]); } spots.sort((a, b) => hypot(...a) - hypot(...b)); const flock = spots.map(([u, w], i) => ({ a: make(i, i % 4 === 3 ? .72 : .95 + (i % 3) * .05), u, w }));
     return { all: [...flock.map(o => o.a.g), grass(x, z, 20, 2200, .07, 0, 0x98a25c)], first: flock[0].a.g, move(t) { for (const { a, u, w } of flock) stroll(a, t, x + u, z + w, { r: .8, v: .3, walk: 3.2, stand: 15, long: .56, a0: u * 2, graze: 1.35, tilt: .45 }); } }; },
-  // four wolves (2021) in one pack
-  zoo: async (K, p) => { const wolf = await K.wolf(), [x, z] = p.at, pack = [wolf(0), wolf(1, .94), wolf(2, .97), wolf(3, 1.03)]; return { all: [...pack.map(a => a.g), grass(x, z, 14, 500, .1, 0, 0x6d7d3c)], first: pack[0].g, move(t) { pack.forEach((a, i) => i < 2 ? stroll(a, t, x, z, { r: 5.5 - i * 1.7, v: .95 - i * .1, walk: 15, stand: 5, long: .68, a0: i * .5 }) : stroll(a, t, x + 7, z + (i - 2) * 8 - 6, { r: 2.8, v: .7, walk: 9, stand: 11, long: .68, a0: i })); } }; },
-  // Idun with the two cubs of January 2025
+  // Rama and Akela, the two that the operator names; the pack of 2021 had four
+  zoo: async (K, p) => { const wolf = await K.wolf(), [x, z] = p.at, pack = [wolf(0), wolf(1, .94)]; return { all: [...pack.map(a => a.g), grass(x, z, 14, 500, .1, 0, 0x6d7d3c)], first: pack[0].g, move(t) { pack.forEach((a, i) => stroll(a, t, x, z, { r: 5.5 - i * 1.7, v: .95 - i * .1, walk: 15, stand: 5, long: .68, a0: i * .5 })); } }; },
+  // Idun with Asta Petra and Felix Kenai, her cubs of January 2025
   bears: async (K, p) => { const bear = await K.bear(), [x, z] = p.at, all = [bear(0), bear(1, .72), bear(2, .68)]; return { all: [...all.map(a => a.g), grass(x, z, 15, 1100, .1, 0, 0x7f8f48)], first: all[0].g, move(t) { stroll(all[0], t, x, z, { r: 4.6, v: .6, walk: 12, stand: 8, long: .92, graze: .55, tilt: .1 }); all.slice(1).forEach((a, i) => stroll(a, t, x + (i ? 3 : -2), z + (i ? -4 : 5), { r: 2.4 + i * .5, v: .7, walk: 7, stand: 5, long: .66, a0: 2 + i * 2, graze: .5, tilt: .1 })); } }; },
   zoolynx: async (K, p) => { const make = await K.lynx(), [x, z] = p.at, all = [make(0), make(1, .93)]; return { all: all.map(a => a.g), first: all[0].g, move(t) { all.forEach((a, i) => stroll(a, t, x + i * 4 - 2, z - i * 5, { r: 3 - i * .6, v: .6, walk: 8, stand: 9, long: .56, a0: i * 2 })); } }; },
   zoocat: async (K, p) => { const a = (await K.wildcat())(), [x, z] = p.at; return { all: [a.g], first: a.g, move: t => stroll(a, t, x, z, { r: 2.6, v: .35, walk: 6, stand: 10, long: .34 }) }; },
   zoofox: async (K, p) => { const a = (await K.fox())(), [x, z] = p.at; return { all: [a.g], first: a.g, move: t => stroll(a, t, x, z, { r: 3, v: .5, walk: 7, stand: 7, long: .38 }) }; },
   zoored: herd('red', [[0, 0, 6], [9, 7, 3], [-12, 6.5, 4], [6, -10, 4], [-6, -9, 3]], .95),
   zoofallow: herd('fallow', [[0, 0, 5], [8, 5, 3], [-8, 6, 3], [6.5, -5.5, 3.4], [-7, -7, 3], [13, -3, 2.6]], .72),
-  zooroe: herd('roe', [[0, 0, 4], [6, 5, 3], [-6, 3, 3]], .58)
+  zooroe: herd('roe', [[0, 0, 4], [6, 5, 3], [-6, 3, 3]], .58),
+  boar: pack('boar', [[0, 0, 4.4], [15, 4, 4, .9], [-15, -10, 5.5, .94], [-11, 7.5, 2.8, .86], [2, -2, 2, .5]], { v: .55, walk: 6, stand: 12, long: .74, graze: .55, tilt: .1 }),
+  mouflon: pack('mouflon', [[0, 0, 5], [2, 4, 3], [-3, -3, 2.6], [15, -23, 4.5]], { v: .6, walk: 5, stand: 14, long: .58, graze: 1.5, tilt: .65 }),
+  otter: pack('otter', [[0, 0, 2.3], [-6, 7, 1.6, .92]], { v: .6, walk: 6, stand: 5, long: .46 }),
+  arcticfox: pack('arcticfox', [[0, 0, 5], [0, 0, 3], [-1, 1, 1.6]], { v: .7, walk: 8, stand: 8, long: .36 }),
+  raccoondog: pack('raccoondog', [[1.6, 1.6, 1.1]], { v: .3, walk: 5, stand: 10, long: .38 }),
+  owls: perch([['tawnyowl', -1357.2, 1.5, 1253.4, -2.5], ['littleowl', -1356.1, 1.5, 1255, -2.5], ['littleowl', -1354.9, 1.5, 1256.7, -2.5, 1.12]]),
+  zooowl: perch([['eagleowl', -1350.6, 1.6, 1394.6, 1.1], ['snowyowl', -1371.6, .6, 1382, .9], ['snowyowl', -1373, .02, 1381.2, 1.3, .94]]),
+  uralowl: perch([['uralowl', -1277.4, 2, 1385.9, 1.2]]),
+  raven: perch([['raven', -1248.95, 1.4, 1464.06, .5], ['raven', -1248.25, 1.4, 1464.54, .9, .95]]),
+  petting: async (K, p) => { const make = await K.sheep(), all = [[0, 0, 1.6], [12, 2, 1.8], [2, 3, 1.1]].map(([u, w, r], i) => ({ a: make(i, .82 - i * .06), u, w, r })); return { all: all.map(o => o.a.g), first: all[0].a.g, move(t) { for (const { a, u, w, r } of all) stroll(a, t, p.at[0] + u, p.at[1] + w, { r, v: .35, walk: 4, stand: 14, long: .5, a0: u, graze: 1.2, tilt: .45 }); } }; }
 };
 
 /* ---------- part of motion.js ---------- */
