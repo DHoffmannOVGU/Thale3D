@@ -26,6 +26,11 @@ Object.assign(SRC, {
   qlb: ['Quedlinburg: draft development plan no. 74, March 2026, for the type of turbine (PDF)', 'https://quedlinburg.de/PDF/Entwurf_der_Begr%C3%BCndung.PDF?ObjSvrID=3771&ObjID=3543&ObjLa=1&Ext=PDF'],
   windbg: ['Wind area targets of the federal states (WindBG)', 'https://www.gesetze-im-internet.de/windbg/anlage.html'],
   baugb: ['Distance of wind turbines to homes (section 249 BauGB)', 'https://www.gesetze-im-internet.de/bbaug/__249.html'],
+  kites: ['Red kites in Saxony-Anhalt, count of 2021/22 (state agency, report 1/2023)', 'https://lau.sachsen-anhalt.de/publikationen/berichte-und-fachinformationen/berichte-des-lau'],
+  guide: ['State guideline on wind turbines and protected species (2018)', 'https://izg.sachsen-anhalt.de/fileadmin/Bibliothek/Politik_und_Verwaltung/MWU/Energie/Erneuerbare_Energien/Windenergie/181126_Leitlinie_Artenschutz_Windenergieanlagen_barrierefrei.pdf'],
+  rpg: ['Sachlicher Teilplan Erneuerbare Energien - Windenergienutzung, 2. Entwurf vom 26.02.2026, © Regionale Planungsgemeinschaft Harz / 2026', 'https://www.rpgharz.de/seite/844435/laufende-aufstellungsverfahren.html'],
+  radar: ['Weather radars and wind turbines (Fachagentur Wind und Solar)', 'https://www.fachagentur-wind-solar.de/wind/radar-und-funkanlagen/wetterradare'],
+  military: ['Air defence radars and wind turbines (Fachagentur Wind und Solar)', 'https://www.fachagentur-wind-solar.de/wind/radar-und-funkanlagen/militaerische-luftraumueberwachung'],
   bnat: ['Wind turbines in landscape protection areas (section 26 BNatSchG)', 'https://www.gesetze-im-internet.de/bnatschg_2009/__26.html'],
   feedin: ['50Hertz: yearly accounts under the Renewable Energy Sources Act, 2024 and 2025', 'https://www.netztransparenz.de/en/Renewable-energies-and-levies/EEG/EEG-billing/EEG-annual-statements/EEG-movement-data'],
   showplant: ['Harzlife: the show power plant in Thale', 'https://www.harzlife.de/harzrand/schauwasserkraftwerk-thale.html'],
@@ -194,7 +199,7 @@ const view = {
       'Open land (148.5 GWh) and wind (6 turbines, 43.2 GWh) are assumptions from the town’s heat plan. Whether they may be built is open. How much land is not ruled out from the start is our own calculation: without forest and settlements for solar, and with distances to buildings, roads and water. The places in the tab Wind come from a search of our own. Two wind maps of the weather service lie far apart there, so a range is given. Limits of the power grid are not included.',
       'Water: the amounts come from the yearly accounts of the grid operator 50Hertz for 2024 and 2025, power and place from the register of power plants. We read the fall at the Therme from the laser scan and the aerial photo: water above the weir at 174.15 m, below the plant at 170.0 m above sea level.',
       'Panels so far: of 80 randomly chosen roofs with panels, 67 were among the finds. 24 unclear finds are left out. For the free area we take off the panel area found, counted as modern modules. Streets with fewer than 15 addresses or fewer than three systems get no figure of their own.'];
-    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'feedin', 'showplant', 'rappb', 'wwkw', 'hammer', 'vatten', 'lod2', 'dwd', 'quwind', 'qlb', 'windbg', 'baugb', 'bnat', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
+    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'feedin', 'showplant', 'rappb', 'wwkw', 'hammer', 'vatten', 'lod2', 'dwd', 'quwind', 'qlb', 'windbg', 'baugb', 'bnat', 'kites', 'guide', 'rpg', 'radar', 'military', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
   }
 };
 export default view;
