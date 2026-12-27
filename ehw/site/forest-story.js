@@ -1,4 +1,4 @@
-// "How we know this": the story behind the forest map in steps, from the free images to the projection of 2030. forest.js loads it when
+// "How we know this": the story behind the forest map in steps, from the free images to the projection up to 2050. forest.js loads it when
 // it is first opened and shows on the map what each step asks for. The full method and all scores are in forest/README.md.
 import * as THREE from './vendor/three.js';
 import { ground } from './terrain.js';
@@ -6,7 +6,7 @@ import { W, light, goto } from './world.js';
 import { side, small } from './phone.js';
 import { TO, COUNTS } from './forest-data.js';
 import { SCORES, PLOTS, LEAN } from './forest/plots.js';
-import { CASES } from './forest-future.js';
+import { FUTURE } from './forest-future.js';
 
 const HUES = ['#c2187a', '#7fb03a', '#1583c4', '#d97b00'], SEEN = '#ffd21f'; // the four kinds of test plots; the place of a tree top in the image
 const T = {
@@ -18,11 +18,11 @@ const T = {
   foot: ['Tree', 'Baum'], seen: ['Where its top appears in the image of 2018', 'Wo seine Spitze im Bild von 2018 erscheint'],
   tests: [['Lost conifers', 'Broadleaf trees 2024', 'Trees in the gorge 2024', 'Dense conifers 2024'], ['Verlorene Nadelbäume', 'Laubbäume 2024', 'Bäume in der Schlucht 2024', 'Dichte Nadelbäume 2024']],
   got: [(f, m, w) => `${f} of ${m} found, ${w} false`, (f, m, w) => `${f} von ${m} gefunden, ${w} falsch`], luck: ['Black line: hits by pure chance', 'Schwarzer Strich: Treffer durch reinen Zufall'], open: ['White squares: the eye could not tell either', 'Weiße Quadrate: auch das Auge konnte es nicht sagen'],
-  cases: [['Slow', 'Middle', 'Fast'], ['Langsam', 'Mittel', 'Schnell']], typical: ['Typical height in 2030', 'Typische Höhe 2030'],
+  typical: ['Typical height of the young trees', 'Typische Höhe der jungen Bäume'], span: [(a, b, c) => `${b} m (${a} to ${c} m)`, (a, b, c) => `${b} m (${a} bis ${c} m)`], range: ['Bar: from slow to fast growth. Black line: middle', 'Balken: von langsamem bis schnellem Wachstum. Schwarzer Strich: Mittel'],
   dry: ['Not green yet', 'Noch nicht grün'], low: ['Green, up to 1 m', 'Grün, bis 1 m'], mid: ['1 to 2 m high', '1 bis 2 m hoch'], high: ['Above 2 m', 'Über 2 m'], lost: ['Lost conifer', 'Verlorener Nadelbaum']
 };
 const L = k => T[k][W.lang], gone = l => (Math.round((COUNTS.gone16 + COUNTS.gone18 + COUNTS.gone24) / 10) * 10).toLocaleString(l ? 'de' : 'en');
-// map: what forest.js shows. leaf, needle: standing trees; lost: the lost conifers stand again; dots: they are marked, 2 = with larger dots; cells: colours of the cleared ground (0 losses, 1 new growth, 2030 the projection)
+// map: what forest.js shows. leaf, needle: standing trees; lost: the lost conifers stand again; dots: they are marked, 2 = with larger dots; cells: colours of the cleared ground (0 losses, 1 new growth, from 2030 on the projection)
 const STEPS = [
   { map: { leaf: 1, needle: 1, cells: 1 }, own: 'frame', far: 1.5, h: ['Free images from the air', 'Freie Bilder aus der Luft'], p: [[
     'Satellites show that the Harz has lost a lot of forest, but only in coarse squares. We wanted to see single trees.',
@@ -58,13 +58,13 @@ const STEPS = [
     'Lebende Pflanzen werfen viel Infrarotlicht zurück. Das Bild vom August 2024 hält es fest und zeigt so für jedes Feld von 5 m, ob die Kahlfläche wieder grün ist. Das Höhenmodell sagt, wie hoch es dort steht.',
     'Etwa 33 von 44 ha waren grün. An 32 zufälligen Punkten mit klarer Antwort stimmte die Rechnung 26-mal mit dem Auge überein.',
     'Welche Pflanzen dort wachsen, ist nicht zu sehen. Hohes Gras und Brombeeren zählen mit.']] },
-  { map: { leaf: 1, needle: 1, cells: 2030 }, draw: growth, h: ['Look ahead to 2030', 'Ein Blick voraus ins Jahr 2030'], p: [[
-    'This part is a projection, not a measurement. It starts from the height of 2024 and adds six summers.',
-    'How fast young trees grow was measured by others: 17 years after the storm Kyrill, in and near the Harz, it came to 30 to 45 cm a year. Slow follows rowans browsed by deer, fast follows birches on good ground.',
-    'The mix of kinds is assumed, and so are 7% of the ground without trees. New droughts, storms or beetles are not included.'], [
-    'Dieser Teil ist eine Projektion, keine Messung. Sie beginnt mit der Höhe von 2024 und rechnet sechs Sommer dazu.',
-    'Wie schnell junge Bäume wachsen, haben andere gemessen: 17 Jahre nach dem Sturm Kyrill waren es im Harz und in der Nähe 30 bis 45 cm im Jahr. Langsam folgt Ebereschen, die vom Wild verbissen wurden, schnell folgt Birken auf gutem Boden.',
-    'Die Mischung der Arten ist angenommen, ebenso 7 % der Fläche ohne Bäume. Neue Dürren, Stürme oder Käfer sind nicht eingerechnet.']] },
+  { map: { leaf: 1, needle: 1, cells: 2050 }, draw: growth, h: ['Look ahead to 2050', 'Ein Blick voraus bis 2050'], p: [[
+    'This part is a projection, not a measurement. It starts from the height of 2024 and lets the trees grow on, summer by summer. The map shows 2050 with middle growth.',
+    'How fast young trees grow was measured by others: 17 years after the storm Kyrill, in and near the Harz, it came to 30 to 45 cm a year. That leads to 2030. From then on each tree follows the height tables that foresters use for its kind.',
+    'The mix of kinds is assumed, and so are 7% of the ground without trees. New droughts, storms or beetles are not included. The tables are meant for about 20 years, so 2050 is the least certain.'], [
+    'Dieser Teil ist eine Projektion, keine Messung. Sie beginnt mit der Höhe von 2024 und lässt die Bäume Sommer für Sommer weiterwachsen. Die Karte zeigt 2050 bei mittlerem Wachstum.',
+    'Wie schnell junge Bäume wachsen, haben andere gemessen: 17 Jahre nach dem Sturm Kyrill waren es im Harz und in der Nähe 30 bis 45 cm im Jahr. Das führt bis 2030. Danach folgt jeder Baum den Höhentafeln, die Forstleute für seine Art benutzen.',
+    'Die Mischung der Arten ist angenommen, ebenso 7 % der Fläche ohne Bäume. Neue Dürren, Stürme oder Käfer sind nicht eingerechnet. Die Tafeln sind für etwa 20 Jahre gedacht, 2050 ist also am unsichersten.']] },
   { map: { leaf: 1, needle: 1, cells: 1 }, h: ['What we cannot say', 'Was wir nicht sagen können'], p: [[
     'Why the trees died. The images show the loss, not its cause. For the Harz the German Aerospace Center names storms in 2018, then heat, drought and pests.',
     'What happened after August 2024, and how many broadleaf trees were lost. The images do not prove either.',
@@ -122,7 +122,7 @@ function tests() {
   return `<ul class="ftest">${SCORES.map(([m, f, w, luck], i) => `<li><b>${L('tests')[i]}</b><small>${L('got')(f, m, w)}</small><span class="fbar" aria-hidden="true"><i style="width:${f / m * 100}%;background:${HUES[i]}"></i><u style="left:${luck / m * 100}%"></u></span></li>`).join('')}</ul><p class="meta">${L('luck')}. ${L('open')}.</p>`;
 }
 function growth(ahead) {
-  const h = CASES.map((_, i) => ahead(i).typical); return `<h3>${L('typical')}</h3><ul class="ftest">${h.map((v, i) => `<li><b>${L('cases')[i]}</b><small>${v.toLocaleString(W.lang ? 'de' : 'en', { maximumFractionDigits: 0 })} m</small><span class="fbar" aria-hidden="true"><i style="width:${v / 6 * 100}%;background:#5f9e2f"></i></span></li>`).join('')}</ul>`;
+  return `<h3>${L('typical')}</h3><ul class="ftest">${FUTURE.map(y => { const [a, b, c] = [0, 1, 2].map(k => ahead(k, y).typical), r = Math.round; return `<li><b>${y}</b><small>${L('span')(r(a), r(b), r(c))}</small><span class="fbar" aria-hidden="true"><i style="margin-left:${a * 5}%;width:${(c - a) * 5}%;background:#5f9e2f"></i><u style="left:${b * 5}%"></u></span></li>`; }).join('')}</ul><p class="meta">${L('range')}.</p>`;
 }
 const pictures = l => `<div class="fpics">${l.map(y => `<figure><img src="forest/plot-${y}.webp" width="480" height="466" alt="${L(y === 2018 ? 'pic18' : 'pic24')}"><figcaption>${L(y === 2018 ? 'pic18' : 'pic24')}</figcaption></figure>`).join('')}</div><p class="meta">${l[1] ? L('same') + '. ' : ''}${L('image')}</p>`;
 export function html(i, ahead) {

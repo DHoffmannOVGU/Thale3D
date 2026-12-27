@@ -3,13 +3,13 @@
 import * as THREE from './vendor/three.js';
 import { SRC } from './data.js';
 import { ground } from './terrain.js';
-import { forest } from './trees.js';
+import { forest, fell } from './trees.js';
 import { $, stage, scene, cam, land, light, W, goto, follow, outside, root, size } from './world.js';
 import { today } from './thale.js';
 import { FOCUS } from './focus.js';
 import { clear as built } from './sights-plan.js';
 import { side, small, folding, folded } from './phone.js';
-import { sapling, outlook } from './forest-future.js';
+import { sapling, outlook, FUTURE } from './forest-future.js';
 import { COUNTS, TO, BACK, TREES, GROUND } from './forest-data.js';
 
 Object.assign(SRC, {
@@ -18,11 +18,13 @@ Object.assign(SRC, {
   wiewaka: ['NW-FVA: Wiederbewaldung 17 years after the storm Kyrill, final report (German, PDF)', 'https://www.nw-fva.de/fileadmin/nwfva/news/termine/pdf/Abschlussbericht_WieWaKa.pdf'],
   keidel: ['NW-FVA: Regeneration of a spruce wood in the high Harz, 2008 (German, PDF)', 'https://www.nw-fva.de/fileadmin/nwfva/publikationen/pdf/keidel_2008_regeneration_eines.pdf'],
   fvabirke: ['FVA Baden-Württemberg: growing birch, 2009 (German)', 'https://www.waldwissen.net/de/waldwirtschaft/waldbau/bestandespflege/herausforderungen-mit-der-sand-birke'],
+  tables: ['NW-FVA: yield tables for oak, beech and spruce, Albert et al. 2021, CC BY 4.0 (German)', 'https://zenodo.org/record/6343907'],
+  lwfbirke: ['LWF Bavaria: height growth of silver birch, second national forest inventory (German, PDF)', 'https://lwf.bayern.de/mam/cms04/waldbau/dateien/a95_zum_hoehenwachstum_der_sandbirke_bf_gesch.pdf'],
   potterf: ['Potterf et al. 2026: tree regeneration after the disturbances of 2018 to 2020 in Central Europe (PDF)', 'https://depts.washington.edu/bjhlab/wordpress/wp-content/uploads/2026/02/Potterf_etal_2026_GCB_tree-regen-after-unprecedented-disturbances-C-Europe.pdf'],
   method: ['GitHub: method, test plots and tree list', 'https://github.com/DHoffmannOVGU/thale3d/tree/main/forest']
 });
 
-const YEARS = [2014, 2016, 2018, 2024, 2030] /* the last one is a projection, see forest-future.js */, LOST = [0, COUNTS.gone16, COUNTS.gone16 + COUNTS.gone18, COUNTS.gone16 + COUNTS.gone18 + COUNTS.gone24], C = { lost: '#c2187a', young: '#7fb03a', bare: '#d0b483', low: '#a9cf5c', mid: '#5f9e2f', high: '#1f6b3a' };
+const YEARS = [2014, 2016, 2018, 2024, ...FUTURE] /* the last ones are a projection, see forest-future.js */, LOST = [0, COUNTS.gone16, COUNTS.gone16 + COUNTS.gone18, COUNTS.gone16 + COUNTS.gone18 + COUNTS.gone24], C = { lost: '#c2187a', young: '#7fb03a', bare: '#d0b483', low: '#a9cf5c', mid: '#5f9e2f', high: '#1f6b3a', top: '#0c3a20' };
 const T = {
   h: ['Forest change', 'Waldwandel'], when: [['March 2014', 'April 2016', 'April 2018', 'August 2024'], ['März 2014', 'April 2016', 'April 2018', 'August 2024']], year: ['Year', 'Jahr'],
   gone: ['conifers gone since 2014', 'Nadelbäume verschwunden seit 2014'], start: ['conifers here that are gone today', 'Nadelbäume hier, die heute fehlen'],
@@ -42,10 +44,12 @@ const T = {
   sureG: ['The images show how green and how high it is, not which plants grow. Tall grass and brambles count too.', 'Die Bilder zeigen, wie grün und wie hoch es ist, aber nicht, welche Pflanzen wachsen. Hohes Gras und Brombeeren zählen mit.'],
   sure: ['Lost conifers are reliable: 292 of 306 marked by eye were found. Standing trees are only roughly right, above all in the gorge.', 'Verlorene Nadelbäume sind verlässlich: 292 von 306 mit dem Auge markierten wurden gefunden. Stehende Bäume stimmen nur ungefähr, vor allem in der Schlucht.'],
   proj: ['Projection, not measured', 'Projektion, nicht gemessen'], speed: ['Growth', 'Wachstum'], speeds: [['Slow', 'Middle', 'Fast'], ['Langsam', 'Mittel', 'Schnell']], about: ['About ', 'Etwa '], tall: ['typical height of the young trees', 'typische Höhe der jungen Bäume'],
-  f: [(a, b) => `This is how the cleared ground may look if it grows as comparable woods did. On about ${a} of the 44 ha young trees would be over 2 m high, on ${b} ha over 5 m.`,
-    (a, b) => `So könnten die Kahlflächen aussehen, wenn es wächst wie in vergleichbaren Wäldern. Auf etwa ${a} der 44 ha wären junge Bäume über 2 m hoch, auf ${b} ha über 5 m.`],
+  f: [(a, b, m) => `This is how the cleared ground may look if it grows as comparable woods did. On about ${a} of the 44 ha young trees would be over ${m[0]} m high, on ${b} ha over ${m[1]} m.`,
+    (a, b, m) => `So könnten die Kahlflächen aussehen, wenn es wächst wie in vergleichbaren Wäldern. Auf etwa ${a} der 44 ha wären junge Bäume über ${m[0]} m hoch, auf ${b} ha über ${m[1]} m.`],
+  later: [['Slow: poor ground.', 'Middle: average ground for spruce and beech, good ground for oak.', 'Fast: very good ground.'], ['Langsam: schwacher Boden.', 'Mittel: mittlerer Boden für Fichte und Buche, guter für Eiche.', 'Schnell: sehr guter Boden.']],
+  far: ['The further ahead, the less certain. The height tables behind this are meant for about 20 years.', 'Je weiter voraus, desto unsicherer. Die Höhentafeln dahinter sind für etwa 20 Jahre gedacht.'],
   why: [['Slow: as where deer browse the young trees.', 'Middle: as measured in and near the Harz 17 years after a storm.', 'Fast: as birch on good ground.'], ['Langsam: wie dort, wo Wild die jungen Bäume verbeißt.', 'Mittel: wie im Harz und in der Nähe 17 Jahre nach einem Sturm gemessen.', 'Schnell: wie Birken auf gutem Boden.']],
-  f0: ['Without trees', 'Ohne Bäume'], f1: ['Up to 2 m', 'Bis 2 m'], f2: ['2 to 5 m', '2 bis 5 m'], f3: ['Above 5 m', 'Über 5 m'],
+  f0: ['Without trees', 'Ohne Bäume'], f1: ['Up to 2 m', 'Bis 2 m'], f2: ['2 to 5 m', '2 bis 5 m'], f3: ['Above 5 m', 'Über 5 m'], f4: ['5 to 10 m', '5 bis 10 m'], f5: ['Above 10 m', 'Über 10 m'],
   sureF: ['Kinds and places of the young trees are assumed. The old wood is shown as in 2024. New droughts, storms or beetles are not included.', 'Arten und Plätze der jungen Bäume sind angenommen. Der alte Wald steht da wie 2024. Neue Dürren, Stürme oder Käfer sind nicht eingerechnet.'],
   how: ['How we know this, step by step', 'Woher wir das wissen, Schritt für Schritt'], map: ['‹ Back to the years', '‹ Zurück zu den Jahren'], story: ['How we know this', 'Woher wir das wissen'],
   more: ['All details and sources', 'Alle Details und Quellen'], aboutH: ['About the forest map', 'Über die Waldkarte']
@@ -80,19 +84,19 @@ function patches() { // squares of 5 m, coloured by what grew on each in 2024 (s
   for (let i = 0; i < n; i++) { const e = cells[i] * 5, h = cells[n + i] * 5; const c = PAINT.map(f => f(cells[2 * n + i], cells[3 * n + i], cells[4 * n + i])); [[0, 0], [5, 0], [5, 5], [0, 5]].forEach(([u, v], k) => { const [x, z] = put(TO, e + u, h + v); P.set([x, ground(x, z) + .5, z], i * 12 + k * 3); K.forEach((a, j) => a.set([c[j].r, c[j].g, c[j].b], i * 12 + k * 3)); }); const p = i * 4; I.push(p, p + 1, p + 2, p, p + 2, p + 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); const paint = K.map(a => new THREE.BufferAttribute(a, 3)); g.setAttribute('color', paint[0]); g.setIndex(I); g.computeVertexNormals();
   const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); o.receiveShadow = true; o.paint = i => g.setAttribute('color', paint[i]);
-  o.future = s => { // 2030: coloured by the projected height, blended at the corners that squares share
-    if (!paint[2 + s]) { const a = new Float32Array(n * 12), c = new THREE.Color(), sum = new Map(), at = (i, k) => (cells[i] + (k === 1 || k === 2)) * 1000 + cells[n + i] + (k > 1);
-      ahead(s).H.forEach((h, i) => { c.set(h > 5 ? C.high : h > 2 ? C.mid : h ? C.low : C.bare); for (let k = 0; k < 4; k++) { const q = at(i, k), m = sum.get(q) || [0, 0, 0, 0]; m[0] += c.r; m[1] += c.g; m[2] += c.b; m[3]++; sum.set(q, m); } });
-      for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const [r, g, b, m] = sum.get(at(i, k)); a.set([r / m, g / m, b / m], i * 12 + k * 3); } paint[2 + s] = new THREE.BufferAttribute(a, 3); }
-    g.setAttribute('color', paint[2 + s]);
+  o.future = (s, y) => { const id = y + '-' + s; // 2030 and later: coloured by the projected height, blended at the corners that squares share
+    if (!paint[id]) { const a = new Float32Array(n * 12), c = new THREE.Color(), sum = new Map(), at = (i, k) => (cells[i] + (k === 1 || k === 2)) * 1000 + cells[n + i] + (k > 1);
+      ahead(s, y).H.forEach((h, i) => { c.set(h > 10 ? C.top : h > 5 ? C.high : h > 2 ? C.mid : h ? C.low : C.bare); for (let k = 0; k < 4; k++) { const q = at(i, k), m = sum.get(q) || [0, 0, 0, 0]; m[0] += c.r; m[1] += c.g; m[2] += c.b; m[3]++; sum.set(q, m); } });
+      for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const [r, g, b, m] = sum.get(at(i, k)); a.set([r / m, g / m, b / m], i * 12 + k * 3); } paint[id] = new THREE.BufferAttribute(a, 3); }
+    g.setAttribute('color', paint[id]);
   }; return o;
 }
-// The projected young trees of 2030, made when they are first asked for. One drawn tree stands for several.
-const views = [], ahead = s => views[s] ||= outlook(cells, s), young = [];
-function future(s) {
-  if (young[s]) return young[s]; const n = cells.length / 6, l = [];
-  for (let i = 0; i < n; i++) for (let k = 0; k < (small() ? 1 : 2); k++) { const t = sapling(cells, i, k, s); if (!t) continue; const [x, z] = put(TO, cells[i] * 5 + t.u, cells[n + i] * 5 + t.v); if (!built(x, z)) l.push([x, z, t.h, t.kind, t.h * (t.kind === 'spruce' ? .5 : .75)]); }
-  young[s] = forest(l, ground, { size: 500, shadow: !small() }); all.add(young[s]); return young[s];
+// The projected young trees, made when they are asked for; only one set is kept. One drawn tree stands for several.
+const views = {}, ahead = (s, y = 2030) => views[y + '-' + s] ||= outlook(cells, s, y); let young = null;
+function future(s, y) {
+  const id = y + '-' + s; if (young?.name === id) return; if (young) fell(young); const n = cells.length / 6, l = [];
+  for (let i = 0; i < n; i++) for (let k = 0; k < (small() ? 1 : 2); k++) { const t = sapling(cells, i, k, s, y); if (!t) continue; const [x, z] = put(TO, cells[i] * 5 + t.u, cells[n + i] * 5 + t.v); if (!built(x, z)) l.push([x, z, t.h, t.kind, Math.min(t.h * (t.kind === 'spruce' ? .5 : .75), 2 + t.h * .22)]); }
+  young = forest(l, ground, { size: 500, shadow: !small() }); young.name = id; all.add(young);
 }
 // The landscape has its own trees, placed by land cover. Inside the square they give way to the measured ones.
 function clear(on) {
@@ -115,10 +119,10 @@ async function tell(i, ms, quiet) { // quiet: opened by its address, so nothing 
   if (was < 0 || !story.same(was, how)) story.fly(how, ms); if (!quiet) (box.querySelector(`.fnav [data-go="${how >= was ? 'next' : 'back'}"]:not(:disabled)`) || box.querySelector('.fnav button:not(:disabled)')).focus({ preventScroll: true });
 }
 const overview = ms => goto(...(side() ? [-1950, 230, 1150, [-.45, .62, .75], 2100] : [-1950, 230, 1150, [-.45, .8, .75], 1900]), ms);
-// What stands on the map. m: leaf, needle (standing trees), lost (index of the date up to which lost conifers stand), dots (2: larger), cells (0 losses, 1 new growth, 2030 the projection), speed
+// What stands on the map. m: leaf, needle (standing trees), lost (index of the date up to which lost conifers stand), dots (2: larger), cells (0 losses, 1 new growth, from 2030 on the projection), speed
 function stand(m) {
   leaves.visible = !!m.leaf; needles.visible = !!m.needle; lost.forEach(g => { g.visible = m.lost !== undefined && m.lost <= g.userData.until; }); lost.dots.visible = !!m.dots; lost.dots.material.size = m.dots === 2 ? 6 : 3.2; cleared.visible = m.cells !== undefined;
-  if (m.cells === 2030) { cleared.future(m.speed); future(m.speed); } else if (cleared.visible) cleared.paint(m.cells); young.forEach((g, i) => { g.visible = m.cells === 2030 && i === m.speed; });
+  if (m.cells >= 2030) { cleared.future(m.speed, m.cells); future(m.speed, m.cells); } else if (cleared.visible) cleared.paint(m.cells); if (young) young.visible = m.cells >= 2030;
   box.scrollTop = 0; size(); W.dirty = true; light(-1950, 950, 1500); story?.show(how, all);
 }
 function draw() {
@@ -127,15 +131,15 @@ function draw() {
     box.innerHTML = `<button class="fback" data-h="-1">${L('map')}</button><h2>${L('story')}</h2>${story.html(how, ahead)}<button class="alt" data-more>${L('more')}</button>`;
     const m = story.map(how); stand({ ...m, lost: m.lost ? 2 : undefined, speed: 1 }); return;
   }
-  const next = now === 4, o = next && ahead(speed), ha = m => Math.round(44.5 * o.over(m)), last = now === 3, fresh = last && grow, key = (...l) => `<div class="wk">${l.map(([k, t]) => `<span><i class="${k}" style="background:${C[k]}"></i>${L(t || k)}</span>`).join('')}</div>`;
-  box.innerHTML = `<h2>${L('h')}</h2><div class="wy" role="group" aria-label="${L('year')}">${YEARS.map((y, i) => `<button data-y="${i}"${i === 4 ? ' class="soon"' : ''} aria-pressed="${i === now}">${y}</button>`).join('')}</div>
+  const next = now >= 4, y = YEARS[now], o = next && ahead(speed, y), over = y > 2030 ? [5, 10] : [2, 5], ha = m => Math.round(44.5 * o.over(m)), last = now === 3, fresh = last && grow, key = (...l) => `<div class="wk">${l.map(([k, t]) => `<span><i class="${k}" style="background:${C[k]}"></i>${L(t || k)}</span>`).join('')}</div>`;
+  box.innerHTML = `<h2>${L('h')}</h2><div class="wy years" role="group" aria-label="${L('year')}">${YEARS.map((y, i) => `<button data-y="${i}"${i >= 4 ? ' class="soon"' : ''} aria-pressed="${i === now}">${y}</button>`).join('')}</div>
     ${next ? `<p class="proj">${L('proj')}</p><div class="wy wv" role="group" aria-label="${L('speed')}">${L('speeds').map((t, i) => `<button data-s="${i}" aria-pressed="${i === speed}">${t}</button>`).join('')}</div>
-    <p class="big">${L('about')}${Math.round(o.typical)} m</p><p class="lead">${L('tall')}</p><p class="wt"><b>${W.lang ? 'Sommer' : 'Summer'} 2030.</b> ${L('f')(ha(2), ha(5))}</p>${key(['high', 'f3'], ['mid', 'f2'], ['low', 'f1'], ['bare', 'f0'])}<p class="wt">${L('why')[speed]}</p>` : `
+    <p class="big">${L('about')}${Math.round(o.typical)} m</p><p class="lead">${L('tall')}</p><p class="wt"><b>${W.lang ? 'Sommer' : 'Summer'} ${y}.</b> ${L('f')(ha(over[0]), ha(over[1]), over)}</p>${y > 2030 ? key(['top', 'f5'], ['high', 'f4'], ['mid', 'f2'], ['bare', 'f0']) : key(['high', 'f3'], ['mid', 'f2'], ['low', 'f1'], ['bare', 'f0'])}<p class="wt">${L(y > 2030 ? 'later' : 'why')[speed]}${y > 2030 ? ' ' + L('far') : ''}</p>` : `
     ${last ? `<div class="wy wv" role="group" aria-label="${L('view')}">${['losses', 'grown'].map((k, i) => `<button data-v="${i}" aria-pressed="${!!i === grow}">${L(k)}</button>`).join('')}</div>` : ''}
     <p class="big">${fresh ? L('ha') : num(LOST[now || 3])}</p><p class="lead">${fresh ? L('again') : now ? L('gone') : L('start')}</p><p class="wt"><b>${L('when')[now]}.</b> ${fresh ? L('g') : L('t')[now]}</p>
     ${fresh ? key(['high'], ['mid'], ['low'], ['bare', 'dry']) : last ? key(['lost'], ['young'], ['bare']) + `<button class="alt" data-mark aria-pressed="${mark}">${L('mark')}</button>` : ''}`}
     <p class="meta">${L(next ? 'sureF' : fresh ? 'sureG' : 'sure')}</p><button class="alt" data-h="0">${L('how')}</button>`;
-  stand({ leaf: 1, needle: 1, lost: now, dots: last && mark && !grow, cells: next ? 2030 : last ? +grow : undefined, speed });
+  stand({ leaf: 1, needle: 1, lost: now, dots: last && mark && !grow, cells: next ? y : last ? +grow : undefined, speed });
 }
 
 export default {
@@ -156,6 +160,7 @@ export default {
       'Neues Grün: Als grün gilt Boden, der im Infrarotbild vom August 2024 deutlich nach lebenden Pflanzen aussieht. Das sind rund 76 % der Kahlfläche, je nach Grenzwert 69 bis 84 %. An 48 neuen Zufallspunkten sah das Auge 21-mal Grün und 11-mal Trockenes oder Totes, 16 Punkte blieben unklar. Die Rechnung lag bei 19 der 21 grünen und 7 der 11 trockenen Punkte richtig, sie sieht also eher etwas zu viel Grün. Darum steht oben etwa 33 ha.',
       'Baumarten: Von der Waldfläche über 5 m Höhe waren 95 % auf den Frühjahrsbildern bis 2018 meist kahl, also Laubbäume oder Lärchen. Nach dem Sommerbild von 2024 sehen 82 % nach Laubwald aus. Welche Arten auf den Kahlflächen nachwachsen, ist nicht zu erkennen, und auch nicht, was gepflanzt wurde und was von selbst kam.',
       '2030 ist eine Projektion. Sie beginnt mit Höhe und Grün jeder Fläche von 5 × 5 m im August 2024 und rechnet sechs Sommer weiter. Das mittlere Wachstum folgt den Baumhöhen, die die Nordwestdeutsche Forstliche Versuchsanstalt 17 Jahre nach dem Sturm Kyrill im Harz, Solling und Kaufunger Wald gemessen hat, umgerechnet 30 bis 45 cm im Jahr je nach Baumart. Dort zählten nur Bäume ab 1,3 m. Langsam ist das 0,4-Fache, nach verbissenen Ebereschen im Hochharz, schnell das Doppelte, nach Birken auf guten Böden.',
+      '2040 und 2050: Von 2030 an folgt jeder Baum einer Höhenkurve seiner Art. Für Fichte, Buche und Eiche sind das die Ertragstafeln der Nordwestdeutschen Forstlichen Versuchsanstalt von 2021, in den Klassen III (langsam), I, bei Eiche 0 (mittel) und −I (schnell). Für Birken gelten Höhen aus der zweiten Bundeswaldinventur in Bayern, auf die Messungen nach Kyrill umgerechnet, für Ebereschen dieselbe Kurve, nur niedriger. Letzteres ist angenommen. Typisch wären 2040 etwa 4, 7 oder 12 m, 2050 etwa 7, 12 oder 18 m. Die Tafeln sind für höchstens 20 Jahre voraus gedacht, weil sich die Standorte schnell ändern. 2050 liegt 26 Jahre nach der letzten Messung.',
       'Angenommen ist dabei viel: Die Mischung (Fichte, Buche, Birke, Eberesche, Eiche) stammt aus derselben Untersuchung und nicht von hier. Ebereschen sind als Birken gezeichnet. Wo 2024 nichts grün war, beginnen die Bäume drei Jahre später. 7 % der Fläche bleiben ohne Bäume, so wie im Mittel vieler Kahlflächen in Mitteleuropa. Ein Teil der Höhe von 2024 ist Gras und Brombeere. Ein gezeichneter Baum steht für mehrere.',
       'Die Höhe verlorener Bäume ist aus ihrer Neigung in alten Bildern berechnet, meist auf etwa 4 m genau. Ihre Kronenbreite, ob ein Laubbaum als Eiche oder Buche erscheint und dass Nadelbäume als Fichten gezeichnet sind, ist angenommen.',
       'Die Bilder zeigen den Verlust, nicht seine Ursache. Für den Harz nennt das Deutsche Zentrum für Luft- und Raumfahrt Stürme 2018 sowie Hitze, Trockenheit und danach Schädlinge 2019 bis 2022.'] : [
@@ -166,9 +171,10 @@ export default {
       'New growth: ground counts as green when the infrared image of August 2024 clearly shows living plants. That is about 76% of the cleared ground, 69 to 84% depending on the limit. At 48 new random points the eye saw green 21 times and dry or dead matter 11 times, and 16 points stayed unclear. The calculation was right for 19 of the 21 green and 7 of the 11 dry points, so it tends to see slightly too much green. That is why the figure above is about 33 ha.',
       'Kinds of trees: of the wood above 5 m, 95% was mostly leafless in the spring images up to 2018, which means broadleaf trees or larches. In the summer image of 2024, 82% looks like broadleaf wood. Which species grow back on the cleared ground cannot be seen, nor what was planted and what came by itself.',
       '2030 is a projection. It starts from the height and green of each 5 × 5 m square in August 2024 and adds six summers. Middle growth follows the tree heights that the Northwest German Forest Research Institute measured 17 years after the storm Kyrill in the Harz, Solling and Kaufunger Wald, which works out at 30 to 45 cm a year depending on the kind. Only trees from 1.3 m counted there. Slow is 0.4 times that, after browsed rowans in the high Harz, and fast is twice that, after birches on good ground.',
+      '2040 and 2050: from 2030 on, each tree follows a height curve of its kind. For spruce, beech and oak these are the yield tables of the Northwest German Forest Research Institute of 2021, in the classes III (slow), I, for oak 0 (middle) and −I (fast). Birches follow heights from the second national forest inventory in Bavaria, scaled to the measurements after Kyrill, and rowans the same curve, only lower. The latter is assumed. Typical would be about 4, 7 or 12 m in 2040 and 7, 12 or 18 m in 2050. The tables are meant for at most 20 years ahead, because sites are changing fast. 2050 is 26 years after the last measurement.',
       'Much of it is assumed: the mix (spruce, beech, birch, rowan, oak) comes from the same study, not from here. Rowans are drawn as birches. Where nothing was green in 2024, trees start three years later. 7% of the ground stays without trees, the average of many cleared areas in Central Europe. Part of the height of 2024 is grass and brambles. One drawn tree stands for several.',
       'The height of lost trees is worked out from their lean in the old images, mostly to within about 4 m. Their crown width, whether a broadleaf tree appears as an oak or a beech, and that conifers are drawn as spruces are assumed.',
       'The images show the loss, not its cause. For the Harz, the German Aerospace Center names storms in 2018, then heat and drought followed by pests from 2019 to 2022.'];
-    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['survey', 'method', 'wiewaka', 'keidel', 'fvabirke', 'potterf', 'dlrharz', 'osm'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`;
+    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['survey', 'method', 'wiewaka', 'keidel', 'fvabirke', 'tables', 'lwfbirke', 'potterf', 'dlrharz', 'osm'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`;
   }
 };
