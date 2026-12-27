@@ -1,5 +1,6 @@
 // Key graphics drawn into the landscape itself, at their true place and size. A use case with slide.g in groups.js names one of them.
 // Each function returns { g, grow(k) }: a group, and how far it has appeared, from 0 to 1.
+import { HOOF } from './crag-data.js';
 import * as THREE from './vendor/three.js';
 import { ground, toWorld } from './terrain.js';
 import { entries } from './company-tabs.js';
@@ -18,7 +19,7 @@ export const OVERLAYS = {
   },
   // the leap of the legend, from the Hexentanzplatz to the Roßtrappe: hoofprints of light in a high arc (the same points as in legends-scenes.js)
   leap() {
-    const a = [-925, 1069], b = [-1155, 657], y0 = ground(...a), y1 = ground(...b), n = 60, p = Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return new THREE.Vector3(a[0] + (b[0] - a[0]) * t, y0 + (y1 - y0) * t + 4 + 60 * 4 * t * (1 - t), a[1] + (b[1] - a[1]) * t); }), c = new THREE.CatmullRomCurve3(p), g = new THREE.Group();
+    const a = [-925, 1069], b = [HOOF[0], HOOF[2]], y0 = ground(...a), y1 = ground(...b), n = 60, p = Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return new THREE.Vector3(a[0] + (b[0] - a[0]) * t, y0 + (y1 - y0) * t + 4 + 60 * 4 * t * (1 - t), a[1] + (b[1] - a[1]) * t); }), c = new THREE.CatmullRomCurve3(p), g = new THREE.Group();
     const line = new THREE.Mesh(new THREE.TubeGeometry(c, 120, 3.2, 8), flat('--brand', { transparent: true })), steps = Array.from({ length: 9 }, (_, i) => { const o = new THREE.Mesh(new THREE.TorusGeometry(9, 3, 8, 20, 4.9).rotateZ(-.88), flat('--thale-white', { transparent: true })); o.position.copy(c.getPoint((i + .5) / 9)); o.userData.t = (i + .5) / 9; o.onBeforeRender = (_, s, cam) => o.quaternion.copy(cam.quaternion); g.add(o); return o; });
     g.add(line); return { g, grow(k) { line.geometry.setDrawRange(0, Math.round(k * 120) * 48); steps.forEach(o => { const s = Math.max(.001, Math.min(1, (k - o.userData.t) * 8 + .001)); o.scale.setScalar(s); o.visible = s > .01; }); } };
   },

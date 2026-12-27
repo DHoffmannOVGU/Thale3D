@@ -5,7 +5,7 @@ import * as THREE from './vendor/three.js';
 import { SRC } from './data.js';
 import { ground } from './terrain.js';
 import { glade } from './trees.js';
-import { $, stage, scene, cam, ctl, land, light, W, follow, outside, ren, root, size, still, theme, mood, wide, paving, plots } from './world.js';
+import { $, stage, scene, cam, ctl, land, light, W, follow, outside, ren, root, size, still, theme, mood, wide, paving, plots, rock } from './world.js';
 import { today } from './thale.js';
 import { folding, folded, side, small } from './phone.js';
 import { SCENES } from './legends-scenes.js';
@@ -32,7 +32,7 @@ const LEGENDS = [
       ['Brunhilde spurs it on, and the horse leaps right across the gorge. Her golden crown slips from her head and falls into the deep.', 'Brunhilde gibt ihm die Sporen, und das Pferd springt über die ganze Schlucht. Dabei gleitet ihr die goldene Krone vom Kopf und fällt in die Tiefe.'],
       ['On the other side a hoof strikes the granite so hard that its print stays in the rock: the Roßtrappe, the horse’s footprint.', 'Drüben schlägt ein Huf so hart auf den Granit, dass sein Abdruck im Fels bleibt: die Roßtrappe.'],
       ['Bodo leaps after her, but his horse is too heavy. He plunges into the river, which has been called the Bode ever since. Brunhilde is free.', 'Bodo springt hinterher, doch sein Pferd ist zu schwer. Er stürzt in den Fluss, der seitdem Bode heißt. Brunhilde ist frei.']],
-    b: ['The Brothers Grimm tell the story too. There the king’s daughter is called Emma; Brunhilda is her name in a collection of 1881. The hollow in the rock is real. It is thought to be a weathered basin of an old altar. In the model the two rocks are about 470 m apart.', 'Auch die Brüder Grimm erzählen die Geschichte. Dort heißt die Königstochter Emma, Brunhilda heißt sie in einer Sammlung von 1881. Die Mulde im Fels gibt es wirklich. Vermutet wird ein verwittertes Becken eines alten Altars. Im Modell liegen die beiden Felsen rund 470 m auseinander.'], s: ['lauder', 'grimmross', 'wross'] },
+    b: ['The Brothers Grimm tell the story too. There the king’s daughter is called Emma; Brunhilda is her name in a collection of 1881. The hollow in the rock is real. It is thought to be a weathered basin of an old altar. In the model the two rocks are about 490 m apart.', 'Auch die Brüder Grimm erzählen die Geschichte. Dort heißt die Königstochter Emma, Brunhilda heißt sie in einer Sammlung von 1881. Die Mulde im Fels gibt es wirklich. Vermutet wird ein verwittertes Becken eines alten Altars. Im Modell liegen die beiden Felsen rund 490 m auseinander.'], s: ['lauder', 'grimmross', 'wross'] },
   { id: 'krone', p: ['Bodekessel, Bode gorge', 'Bodekessel, Bodetal'],
     x: [['Brunhilde’s crown still lies at the bottom of the Bodekessel. On some nights, they say, it gleams up through the water.', 'Brunhildes Krone liegt noch immer auf dem Grund des Bodekessels. In manchen Nächten, heißt es, schimmert sie durch das Wasser.'],
       ['Bodo guards it. The giant has become a black hound, and at midnight his howling can be heard far off.', 'Bodo bewacht sie. Der Riese ist zu einem schwarzen Hund geworden, und um Mitternacht hört man in der Ferne sein Heulen.'],
@@ -123,7 +123,7 @@ function paint(dt = 0) {
   const d = cam.position.distanceTo(ctl.target), n = Math.max(.05, Math.min(3, d * .04)); if (Math.abs(cam.near / n - 1) > .15) { cam.near = n; cam.updateProjectionMatrix(); }
   if (!(shade++ % (small() ? 4 : 2)) || !dt) { const [c, r] = film.focus(t), s = SCENES[cur.id].sun; light(c.x, c.z, r, s[0], s[1], c.y); } W.dirty = true;
 }
-function clear() { on = free = false; film = null; lit = ''; lamp.intensity = 0; set.children.forEach(o => { if (o.userData.scene) o.visible = false; }); $('wait').hidden = true; ctl.minDistance = 8; }
+function clear() { on = free = false; film = null; lit = ''; lamp.intensity = 0; rock.print(true); set.children.forEach(o => { if (o.userData.scene) o.visible = false; }); $('wait').hidden = true; ctl.minDistance = 8; }
 const ready = async s => { for (let i = 0; s.square && !wide.squares.includes(s.square) && i < 160; i++) await new Promise(r => setTimeout(r, 100)); };
 async function start() {
   const me = ++turn, o = cur, s = SCENES[o.id], y = s.year; $('wait').hidden = false; $('wait').textContent = L('wait'); await new Promise(r => setTimeout(r, 40)); if (me !== turn) return;
