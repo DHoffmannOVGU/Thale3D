@@ -50,7 +50,7 @@ export const FOCUS = [
   { id: 'visit', at: [150, 420], up: 40, n: ['Stay & eat', 'Übernachten & Essen'], sub: ['Hotels, holiday lets, restaurants', 'Hotels, Ferienwohnungen, Restaurants'],
     load: () => import('./companies.js'), routes: /^(visit(-(stay|let|food))?|companies-(stay|let|food))$/, title: 'Thale in 3D' },
   { id: 'energy', at: [430, -330], up: 60, n: ['Solar and wind', 'Sonne und Wind'], sub: ['Roofs and wind', 'Dächer und Wind'],
-    load: () => import('./energy.js'), routes: /^energy(-mix|-live|-panels)?$/, title: 'Thale in 3D' },
+    load: () => import('./energy.js'), routes: /^energy(-wind|-mix|-live|-panels)?$/, title: 'Thale in 3D' },
   { id: 'animals', at: [-1500, 2500], up: 60, n: ['Animals', 'Tiere'], sub: ['From dipper to lynx', 'Von Wasseramsel bis Luchs'],
     load: () => import('./animals.js'), routes: /^animals(-[a-z]+)?$/, title: 'Tiere um Thale' },
   { id: 'rosstrappe', tag: 'Roßtrappe', at: toWorld(11.0187, 51.7352), up: 40, view: [[.86, .42, .1], 850], n: ['Roßtrappe', 'Roßtrappe'], sub: ['Granite crag, 403 m', 'Granitfelsen, 403 m'], k: ['403 m', '403 m'],

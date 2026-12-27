@@ -7,6 +7,7 @@ python page.py numbers      ehw/site/energy/numbers.js: need against supply for 
 The squares of 3.2 km are the same as in ehw/site/areas/. The page fetches them only near the camera.
 Roof yields are estimates from the shape of the roof. Which house already has panels is not written, nor any owner; sums by street and district come from left.py.
 python page.py land         ehw/site/energy/land.js: open land that is not ruled out for solar parks and wind, sums only
+python page.py turbines     ehw/site/energy/turbines.js: places for wind turbines
 python page.py hours        ehw/site/energy/year.js: one measured year, hour by hour, for the simulation
 """
 import base64
@@ -150,6 +151,24 @@ def land():
           "export default " + json.dumps(out) + ";\n")
 
 
+def turbines():
+    with open(os.path.join(HERE, "..", "data", "turbines.json")) as f:
+        rules = json.load(f)["rules"]
+    out = []
+    for name in list(rules)[:3]:
+        r, places = rules[name], []
+        for p in r["places_best_first"]:
+            e, n = (p["lon"] - LON) * KX, (p["lat"] - LAT) * KY
+            places.append([round(e * C + n * S), round(e * S - n * C), p["gwh"], p["low"], p["high"], round(p["to_homes_m"], -1)])
+        out.append({"ha": r["land_ha"], "sums": r["gwh_of_the_best"], "places": places})
+    write("turbines.js", "// Written by energy/tools/page.py from energy/data/turbines.json, best places first. places: x and z in the frame of the page, GWh a year,\n"
+          "// the same with cautious and favourable wind, m to the next home; sums: GWh of the best 1, 2, 3 ... places alone\n"
+          "// Three sets of rules: outside all protected areas; landscape protection areas allowed; forest allowed too\n"
+          "export default " + json.dumps(out) + ";\n"
+          "// how many there would be with 800 m and 1,200 m to homes, and if the cautious wind map is right\n"
+          "export const OTHER = " + json.dumps({"near": rules["homes_800_m"]["turbines"], "far": rules["homes_1200_m"]["turbines"], "cautious": rules["cautious_wind"]["turbines"]}) + ";\n")
+
+
 def addresses():
     """Street: number, square and place of the house in it, position in metres."""
     from collections import Counter
@@ -192,4 +211,4 @@ def hours():
 
 
 if __name__ == "__main__":
-    {"roofs": roofs, "addresses": addresses, "numbers": numbers, "land": land, "hours": hours}[sys.argv[1]]()
+    {"roofs": roofs, "addresses": addresses, "numbers": numbers, "land": land, "turbines": turbines, "hours": hours}[sys.argv[1]]()

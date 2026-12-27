@@ -142,30 +142,56 @@ Within 200 m of a motorway a solar park needs no development plan (section 35 Ba
 
 | Land for wind turbines, by distance to homes | Outside Natura 2000 and reserves | Of it without forest | Also outside landscape protection |
 |---|---|---|---|
-| 600 m | 2,134 ha | 1,453 ha | 176 ha |
-| 800 m | 1,638 ha | 1,080 ha | 114 ha |
-| 1,000 m | 1,215 ha | 749 ha | 41 ha |
+| 600 m | 2,035 ha | 1,361 ha | 169 ha |
+| 800 m | 1,494 ha | 945 ha | 101 ha |
+| 1,000 m | 1,041 ha | 604 ha | 26 ha |
 
 Wind turbines may stand in landscape protection areas until the wind area targets are met, and in designated wind areas after that (section 26 BNatSchG). Wind speed, species protection, the regional plan and radar are not included yet.
 
 **Assumed:** 750 kWp a hectare and 1,000 kWh per kWp, as in the town's heat plan; slopes up to 15 degrees, no north slopes over 5 degrees for solar; 30 m from buildings, 20 m from water; patches of at least 2 ha (wind: 10 ha). For wind also 100 m from any building and 150 m from main roads and railways.
 The nature park, protected biotopes and soil quality are not included. Calculated by `tools/land.py`, result in `data/land.json`; `tools/page.py land` writes the sums for the page. The outlines of the protected areas are not in the repository, because their licence is stated in two ways.
 
-## Planned: finding places for wind turbines ourselves
+## Places for wind turbines (own search)
 
-Once the data is there, we search for the places in Thale where wind turbines would make sense.
-How many there are is a result of the search, not set beforehand. We then compare it with the town's assumption of 6 turbines and 43,200 MWh.
-The result will be a study, not a planning proposal.
+A study, no planning proposal. How many places there are is a result of the search and not set beforehand.
 
-| Input | State |
+| Where turbines may stand | Land left | Places | Yield a year (cautious to favourable wind) |
+|---|---|---|---|
+| Outside all protected areas | 23 ha | 0, no room for a group of three | |
+| **Landscape protection areas too, no forest** | 290 ha | **22** | 485 GWh (395 to 563) |
+| Forest too | 634 ha | 42 | 880 GWh (795 to 953) |
+
+The 22 places lie north of Westerhausen (7), around Warnstedt (8) and between Allrode and Friedrichsbrunn (7). These are the same two parts of the municipality that the town's heat plan names for its 6 turbines of 4 MW and 43 GWh. The best four alone would yield about 98 GWh, more than the 77.9 GWh of electricity Thale needs in a year, on paper.
+
+**How the number depends on the assumptions** (each changes one thing in the middle row):
+
+| Change | Places |
 |---|---|
-| Wind at hub height, by hour and direction | open; hourly wind at 10 m from Quedlinburg is there |
-| Terrain | available (Mapterhorn, see `ehw/tools/terrain-bake/`) |
-| Homes and distances to them | outlines available (OpenStreetMap), use of many buildings unknown |
-| Forest | available coarsely (ESA WorldCover), finer from the forest work |
-| Protected areas | available from the state agency (LAU), outlines not published here |
-| Power lines and substations | available (OpenStreetMap), free grid capacity unknown |
-| Wind areas and distance rules of the regional plan | open, second draft of 2026 |
+| Only the cautious wind map is right | 11 |
+| Only the favourable wind map is right | 21 |
+| 800 m to homes instead of 1,000 m | 38 |
+| 1,200 m to homes | 14 |
+| Least yield 50 % instead of 60 % | 23 |
+| Least yield 70 % | 22 |
+
+So 22 is no fixed number: with the distance to homes or the wind it lies between 11 and 38.
+
+**Wind.** Two maps of the German weather service, which disagree:
+the project QuWind100 (1981 to 2010, 100 m grid, 200 m above ground) gives about 8.2 m/s on this land, the older statistical wind field model (1981 to 2000, 200 m grid, up to 100 m, carried up to 199 m with its own increase from 50 to 100 m) about 6.5 m/s. We take the mean for the search and show both as the range.
+In the lowland the maps lie far apart, on the plateau by Allrode close together. Only measurements on site would settle this.
+QuWind100 itself was 12 to 16 % too low at a measuring mast in Hamburg, which says little about the Harz.
+
+**Turbine.** 172 m rotor, 199 m hub, 285 m high, 7.2 MW: the type that the draft development plan no. 74 of Quedlinburg (March 2026) assumes. General power curve, not the maker's; 12 % losses assumed.
+
+**Search.** A turbine is added, moved or removed as long as this raises the sum of yield minus 60 % of the yield at the reference site of the EEG (16.6 GWh). Outside southern Germany the support per kWh rises no further below 60 % (section 36h EEG).
+The yield counts what turbines take from each other (Jensen wake model, 36 wind directions from the stations Harzgerode and Brocken): 5 % for the 22 places. They stand at least 5 rotors apart along the main wind (240 degrees) and 3 across. Groups of fewer than three are dropped.
+Eight searches with different starts all found 22 places; with forest they found 38 to 42.
+
+**Ruled out:** 1,000 m around homes, also those of neighbouring towns; 500 m around any address; 300 m around other buildings; nature reserves and Natura 2000 with 86 m for the rotor; 200 m along the motorway and power lines from 110 kV; 150 m along main roads and railways; 50 m around water; slopes over 10 degrees. Felled and dead forest counts as forest, and so do glades.
+Saxony-Anhalt has allowed wind turbines in forests again since July 2024. Landscape protection areas are open to them for now (section 26 BNatSchG).
+
+**Not checked:** protected birds and bats (the red kite above all), weather radar, low-flying military aircraft, noise and shadow, monuments and the World Heritage town of Quedlinburg (5 to 9 km from the northern places), the view from the Teufelsmauer, soil, access roads, free capacity of the power grid and the owners.
+The priority areas of the regional plan (second draft, 2026) are not included, because their maps cannot be read automatically.
 
 ## Tools
 
@@ -173,6 +199,7 @@ The result will be a study, not a planning proposal.
 - `tools/weather.py`, `lod2.py`, `roofs.py`, `summary.py` calculate the roof potential, in this order; `balance.py` then compares need and supply (`data/balance.json`). Result: `data/roofs.json`. Input files go to the folder named in `ENERGY_DATA`. Results for single houses stay out of the repository.
 - `tools/panels.py` searches for solar panels in the aerial images. Result: `data/panels.json`, sums only.
 - `tools/land.py` finds open land that is not ruled out for solar parks or wind. Result: `data/land.json`.
+- `tools/turbines.py` searches for places for wind turbines (needs numba). Result: `data/turbines.json`; `tools/page.py turbines` writes the page's copy.
 - `tools/left.py` takes the found panels off the well-suited roofs. Results: `data/left.json` and `ehw/site/energy/left.js`, sums by street and district only.
 - `tools/sample.py` draws the random modules for the check of chimneys and windows.
 - `tools/page.py` writes the data of the page to `ehw/site/energy/`.
