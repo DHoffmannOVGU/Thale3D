@@ -6,6 +6,8 @@ import * as THREE from './vendor/three.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { LEVELS, MORE, ROADS, RAILS2, WATERS, BODEGAP, ROCKS } from './terrain-data.js';
 import { west, WESTSIDE, RIVER } from './geo.js';
+import { bytes } from './unpack.js';
+import { HEIGHTS } from './town-roofs.js';
 import { painted, MARK } from './ground.js';
 import { forest, stand } from './trees.js';
 import { underLift, LIFT_FROM } from './lifts.js';
@@ -15,14 +17,14 @@ const LON = 11.028333, LAT = 51.745556, KX = 111320 * Math.cos(LAT * Math.PI / 1
 export const toWorld = (lon, lat) => { const e = (lon - LON) * KX, n = (lat - LAT) * KY; return [e * C + n * S, e * S - n * C]; };
 export const toLonLat = (x, z) => [LON + (x * C + z * S) / KX, LAT + (x * S - z * C) / KY];
 
-export const bytes = async s => { const b = Uint8Array.from(atob(s), c => c.charCodeAt(0)); return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); };
+export { bytes };
 export const grid = async l => { // unpacks a square of heights and land cover
   const d = new Int16Array(await bytes(l.h)), n = l.n, H = new Float32Array(n * n); let row = 0;
   for (let j = 0; j < n; j++) { let v = row += d[j * n]; H[j * n] = v / 5; for (let i = 1; i < n; i++) { v += d[j * n + i]; H[j * n + i] = v / 5; } }
   const half = (n - 1) * l.s / 2; return { ...l, H, K: new Uint8Array(await bytes(l.c)), x0: l.cx - half, z0: l.cz - half, x1: l.cx + half, z1: l.cz + half };
 };
 const L = await Promise.all(LEVELS.map(grid)), AREAS = []; // AREAS: finer squares further out, loaded when needed (areas.js)
-const HOMES = new Int16Array(await bytes(MORE));
+const HOMES = new Int16Array(await bytes(MORE)), TALL = new Int16Array(await bytes(HEIGHTS)); // TALL: surveyed eaves and roof height of each house in decimetres, -1 if unknown
 const levelAt = (x, z) => { for (let k = L.length + AREAS.length - 1; k >= 0; k--) { const l = k > 1 + AREAS.length ? L[k - AREAS.length] : k > 1 ? AREAS[k - 2] : L[k]; if (x >= l.x0 && x <= l.x1 && z >= l.z0 && z <= l.z1) return l; } return null; };
 const sample = (l, x, z) => { const n = l.n, u = (x - l.x0) / l.s, v = (z - l.z0) / l.s, i = Math.min(n - 2, Math.floor(u)), j = Math.min(n - 2, Math.floor(v)), a = u - i, b = v - j, H = l.H, p = j * n + i;
   return a + b <= 1 ? H[p] + a * (H[p + 1] - H[p]) + b * (H[p + n] - H[p]) : H[p + n + 1] + (1 - a) * (H[p + n] - H[p + n + 1]) + (1 - b) * (H[p + 1] - H[p + n + 1]); };
@@ -104,12 +106,12 @@ function woods(small) {
   lists.forEach((l, i) => l.forEach((t, far) => t.length && [all, young, later, before.hexe, before.ross][i].add(forest(t, ground, { shadow: !far }))));
   all.add(young, later, before.hexe, before.ross, stand); return { all, young, later, before };
 }
-// Houses further out, from today's outlines: position and size are real, height, roof and colour are assumed
+// Houses further out, from today's outlines: position, size and most heights are real, colours and dates are assumed
 function outskirts() {
   const wallG = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), s = new THREE.Shape([[-.5, 0], [.5, 0], [0, 1]].map(p => new THREE.Vector2(...p))), roofG = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }).translate(0, 0, -.5).rotateY(Math.PI / 2), rn = rng(1938), sets = {}, M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color(), W = [0xe9dec8, 0xdccdb0, 0xd4c8b6, 0xe6dbcf, 0xc9b592], R = [0x9e5140, 0x8c4638, 0xa65d44, 0x744740, 0x565e66], since = [1686, 1862, 1912, 1930, 1985], share = [.05, .1, .34, .7, .95], g = new THREE.Group();
-  for (let i = 0; i < HOMES.length; i += 5) { const [x, z, w10, d10, a] = HOMES.subarray(i, i + 5), w = w10 / 10, d = d10 / 10, A = w * d, slab = w > 34 && d < 17, big = A > 400, v = rn(); if (x > 2150 && z > 2350 /* Stecklenberg: areas.js */ || Math.hypot(x + 573, z - 1025) < 5 || Math.hypot(x + 518, z - 859) < 8) continue; /* top station: lifts.js; a pylon that the map data takes for a house */ let y = slab || big ? 1985 : since[Math.max(0, share.findIndex(k => v <= k))] || 1985; if (v > .95) y = 1994; if (x < 600 && z < -430 && y < 1950) y = 1950; if (west(x, z) && x > -650) y = 2026; (sets[y] ||= []).push([x, z, w, d, a / 1000, slab ? 15 : big ? 7.5 : A < 55 ? 2.8 : 5.6 + v, slab || big]); }
-  for (const y in sets) { const l = sets[y], pit = l.filter(h => !h[6]), wall = new THREE.InstancedMesh(wallG, std(0xffffff), l.length), roof = new THREE.InstancedMesh(roofG, std(0xffffff), pit.length || 1); roof.count = pit.length; const set = (o, i, [x, z, w, d, a], y0, h, e, col) => { M.compose(new THREE.Vector3(x, ground(x, z) + y0, z), q.setFromAxisAngle(up, a), new THREE.Vector3(w + e, h, d + e)); o.setMatrixAt(i, M); o.setColorAt(i, c.setHex(col)); };
-    l.forEach((h, i) => set(wall, i, h, -3, h[5] + 3, 0, h[6] ? 0xd3cec2 : W[Math.floor(rn() * 5)])); pit.forEach((h, i) => set(roof, i, h, h[5], h[3] * .42, .8, R[Math.floor(rn() * 5)])); const u = new THREE.Group(); u.add(wall, roof); u.userData.y = +y; g.add(u); }
+  for (let i = 0; i < HOMES.length; i += 5) { const [x, z, w10, d10, a] = HOMES.subarray(i, i + 5), w = w10 / 10, d = d10 / 10, A = w * d, slab = w > 34 && d < 17, big = A > 400, v = rn(); if (x > 2150 && z > 2350 /* Stecklenberg: areas.js */ || Math.hypot(x + 573, z - 1025) < 5 || Math.hypot(x + 518, z - 859) < 8) continue; /* top station: lifts.js; a pylon that the map data takes for a house */ let y = slab || big ? 1985 : since[Math.max(0, share.findIndex(k => v <= k))] || 1985; if (v > .95) y = 1994; if (x < 600 && z < -430 && y < 1950) y = 1950; if (west(x, z) && x > -650) y = 2026; (sets[y] ||= []).push([x, z, w, d, a / 1000, ...(TALL[i / 5 * 2] > 0 ? [TALL[i / 5 * 2] / 10, !TALL[i / 5 * 2 + 1], TALL[i / 5 * 2 + 1] / 10] : [slab ? 15 : big ? 7.5 : A < 55 ? 2.8 : 5.6 + v, slab || big, d * .42]), TALL[i / 5 * 2] > 0 ? Math.floor(x / 3200) + '_' + Math.floor(z / 3200) : 'unknown']); }
+  for (const y in sets) for (const part of new Set(sets[y].map(h => h[8]))) { const l = sets[y].filter(h => h[8] === part), pit = l.filter(h => !h[6]), wall = new THREE.InstancedMesh(wallG, std(0xffffff), l.length), roof = new THREE.InstancedMesh(roofG, std(0xffffff), pit.length || 1); roof.count = pit.length; const set = (o, i, [x, z, w, d, a], y0, h, e, col) => { M.compose(new THREE.Vector3(x, ground(x, z) + y0, z), q.setFromAxisAngle(up, a), new THREE.Vector3(w + e, h, d + e)); o.setMatrixAt(i, M); o.setColorAt(i, c.setHex(col)); };
+    l.forEach((h, i) => set(wall, i, h, -3, h[5] + 3, 0, h[6] ? 0xd3cec2 : W[Math.floor(rn() * 5)])); pit.forEach((h, i) => set(roof, i, h, h[5], h[7], .8, R[Math.floor(rn() * 5)])); const u = new THREE.Group(); u.add(wall, roof); u.userData = { y: +y, part }; g.add(u); }
   return g;
 }
 // Sandstone ribs of the Teufelsmauer and other outcrops mapped in OpenStreetMap; their heights are assumed
@@ -132,10 +134,12 @@ export function landscape(small) {
   const { all, young, later, before } = woods(small), homes = outskirts(), tags = names(); g.add(all, homes, ribs(), tags);
   // sky: paler towards the horizon
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() } }, vertexShader: 'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 a,b;varying vec3 v;void main(){gl_FragColor=vec4(mix(a,b,smoothstep(0.,.55,normalize(v).y)),1.);\n#include <colorspace_fragment>\n}' })); dome.renderOrder = -9; dome.frustumCulled = false; dome.scale.setScalar(5000); dome.onBeforeRender = (r, s, cam) => { dome.position.copy(cam.position); dome.updateMatrixWorld(); dome.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, dome.matrixWorld); }; g.add(dome);
-  let dug = false; const this_ = { g, tags,
+  let dug = false, shown = 2026, opened = true; const fine = new Set(), this_ = { g, tags,
+    // Simple houses of today; areas.js puts the surveyed ones of a square in their place
+    simple(part, off) { if (part) off ? fine.add(part) : fine.delete(part); homes.children.forEach(h => h.visible = opened && shown >= h.userData.y && !(shown === 2026 && fine.has(h.userData.part))); },
     year(y, open, labels) { // open: false while a hall is opened up
       g.visible = true; const past = y < 2026, old = y < 1880, open30 = y < 1950, key = +past + 2 * +old + 4 * +open30; land.forEach((o, k) => { o.visible = open || L[k].s <= 30; const id = L[k].s <= 30 ? key : 8 + +(y < 1959) + 2 * +open30, n = k + ':' + id, t = tex[n] ||= paint(L[k], past, L[k].s <= 30 ? old : y < 1959, open30); if (o.material.map !== t) { const first = !o.material.map; o.material.map = t; if (first) o.material.needsUpdate = true; } });
-      young.visible = past; later.visible = !open30; homes.children.forEach(h => h.visible = open && y >= h.userData.y); streets.visible = open && y >= 1912; big.visible = open && y >= 1800; tracks.visible = open; rail.visible = y >= 1862; all.visible = open; before.hexe.visible = y < LIFT_FROM.hexe; before.ross.visible = y < LIFT_FROM.ross; this_.also?.(y, open); tags.visible = open && labels; ponds.visible = y >= 1900; },
+      young.visible = past; later.visible = !open30; shown = y; opened = open; this_.simple(); streets.visible = open && y >= 1912; big.visible = open && y >= 1800; tracks.visible = open; rail.visible = y >= 1862; all.visible = open; before.hexe.visible = y < LIFT_FROM.hexe; before.ross.visible = y < LIFT_FROM.ross; this_.also?.(y, open); tags.visible = open && labels; ponds.visible = y >= 1900; },
     sky(low, high) { dome.material.uniforms.a.value.set(low); dome.material.uniforms.b.value.set(high); },
     also: null, // called with every change of year, for what moves (motion.js)
     areas(list) { AREAS.splice(0, AREAS.length, ...list); land[1].geometry.setIndex(cells(L[1], [L[2], ...list])); }, // squares of finer land that take the place of the 80 m grid

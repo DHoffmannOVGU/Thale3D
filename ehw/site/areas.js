@@ -7,6 +7,7 @@ import * as THREE from './vendor/three.js';
 import { ground, cover, bytes, grid, picture, surface, sheet, bands, std } from './terrain.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { forest, fell } from './trees.js';
+import { PARTS } from './town-roofs.js';
 import { small as phone } from './phone.js';
 
 const T = 3200, REACH = phone() ? 1500 : 2400, KEEP = phone() ? 3 : 7, SPARE = phone() ? 5 : 9; // metres to the camera; squares in memory; milliseconds of work per frame
@@ -74,13 +75,14 @@ export function areas(land, ren) {
   const name = (i, j) => i + '_' + j, today = () => open && now === 2026, up = () => [...live.values()].filter(t => t.ready && t.level && today()).map(t => t.level);
   const squares = () => { // after a square came or went: holes in the coarse land, stitches along the edges, simple houses hidden
     const on = today(); land.areas(up()); for (const t of live.values()) { t.g.visible = on && t.ready; t.sides?.forEach(([s, i, j]) => { const n = live.get(name(i, j)); s.visible = !(n?.ready && n.level); }); }
-    for (const [k, f] of far) { const t = live.get(k), hide = !!(t?.ready && on); f.near.visible = !hide; if (f.fine !== hide) { f.fine = hide; if (t?.level || !t) f.beyond.place(); if (!hide) f.near.place(); } }
+    for (const [k, f] of far) { const t = live.get(k), hide = !!(t?.ready && on); f.near.visible = !hide; if (f.fine !== hide) { f.fine = hide; if (f.part) land.simple(f.part, hide); if (t?.level || !t) f.beyond.place(); if (!hide) f.near.place(); } }
     ren.shadowMap.needsUpdate = true;
   };
   function drop(k) { const t = live.get(k); live.delete(k); squares(); t.trees && fell(t.trees); t.g.removeFromParent(); t.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.userData.own) { o.material.map?.dispose(); o.material.dispose(); } } }); }
 
   async function overview() {
-    const list = (await import('./areas/far.js')).default; for (const t of list) { const near = new THREE.Group(), a = boxes(await words(t.b)), beyond = boxes(await words(t.o)), roads = t.r.length ? bands(t.r, road, .6) : null, river = t.l.length ? bands(t.l, brook, .6) : null; near.add(a); roads && near.add(roads); river && near.add(river); near.place = () => a.place(); a.place(); beyond.place(); g.add(near, beyond); far.set(name(t.i, t.j), { i: t.i, j: t.j, near, beyond, a, roads, fine: false, x: (t.i + .5) * T, z: (t.j + .5) * T }); }
+    const list = (await import('./areas/far.js')).default; for (const t of list) { const near = new THREE.Group(), a = boxes(await words(t.b)), beyond = boxes(await words(t.o)), roads = t.r.length ? bands(t.r, road, .6) : null, river = t.l.length ? bands(t.l, brook, .6) : null; near.add(a); roads && near.add(roads); river && near.add(river); near.place = () => a.place(); a.place(); beyond.place(); g.add(near, beyond); far.set(name(t.i, t.j), { k: name(t.i, t.j), i: t.i, j: t.j, near, beyond, a, roads, fine: false, x: (t.i + .5) * T, z: (t.j + .5) * T }); }
+    for (const part of PARTS) { const [i, j] = part.split('_').map(Number), k = 'town_' + part, none = { place() {}, show() {} }; far.set(k, { k, i, j, part, near: none, beyond: none, a: none, fine: false, x: (i + .5) * T, z: (j + .5) * T }); } // Thale itself: only the roofs, its land is there already
     year(now, open); squares();
   }
   // Builds one square in small steps, so that the picture keeps moving
@@ -102,7 +104,7 @@ export function areas(land, ren) {
     t.ready = true; live.set(k, t); g.add(t.g); squares();
   }
   async function fetchOne(f) {
-    busy = true; const k = name(f.i, f.j); try { const d = (await import(`./areas/${k}.js`)).default, level = d.h ? await grid({ n: 161, s: 20, m: 320, cx: f.x, cz: f.z, h: d.h, c: d.c }) : null; job = build(k, f.i, f.j, d, level, await words(d.b)); } catch (e) { failed.set(k, clock + 20000 * 3 ** (failed.get(k + '#') || 0)); failed.set(k + '#', (failed.get(k + '#') || 0) + 1); busy = false; }
+    busy = true; const k = f.k; try { const d = (await import(`./areas/${k}.js`)).default, level = d.h ? await grid({ n: 161, s: 20, m: 320, cx: f.x, cz: f.z, h: d.h, c: d.c }) : null; job = build(k, f.i, f.j, d, level, await words(d.b)); } catch (e) { failed.set(k, clock + 20000 * 3 ** (failed.get(k + '#') || 0)); failed.set(k + '#', (failed.get(k + '#') || 0) + 1); busy = false; }
   }
   const gap = (f, p) => Math.hypot(Math.max(0, Math.abs(p.x - f.x) - T / 2), Math.max(0, Math.abs(p.z - f.z) - T / 2));
   function year(y, o) { now = y; open = o; g.visible = o; for (const f of far.values()) { f.a.show(share(y)); f.beyond.show(share(y)); if (f.roads) f.roads.visible = y >= 1800; } if (far.size) squares(); }
@@ -113,8 +115,8 @@ export function areas(land, ren) {
       const t0 = performance.now(); clock = t0; if (!asked) { asked = 1; look = t0 + 600; return false; } if (asked === 1) { if (t0 > look) { asked = 1.5; overview().then(() => { asked = 2; fresh = true; }, () => { asked = 1; look = performance.now() + 20000; }); } return false; }
       if (job) { let r; do r = job.next(); while (!r.done && performance.now() - t0 < SPARE); if (r.done) { job = null; busy = false; return true; } return false; }
       if (fresh) { fresh = false; return true; } if (busy || t0 < look || asked < 2 || !today()) return false; look = t0 + 250;
-      const p = cam.position, high = p.y - ground(p.x, p.z), aim = p.distanceTo(target) < 3600 ? target : p, want = (high > (phone() ? 1600 : 1100) ? [] : [...far.values()]).map(f => [Math.min(Math.hypot(gap(f, p), Math.max(0, high - 300)), gap(f, aim) + p.distanceTo(aim) * .5), f]).filter(w => w[0] < REACH).sort((a, b) => a[0] - b[0]).slice(0, KEEP);
-      for (const [, f] of want) { const t = live.get(name(f.i, f.j)); if (t) t.used = t0; } const next = want.find(([, f]) => !live.has(name(f.i, f.j)) && !(failed.get(name(f.i, f.j)) > t0));
-      if (next) { if (live.size >= KEEP) drop([...live].sort((a, b) => a[1].used - b[1].used)[0][0]); fetchOne(next[1]); } return false;
+      const p = cam.position, high = p.y - ground(p.x, p.z), aim = p.distanceTo(target) < 3600 ? target : p, want = (high > (phone() ? 1600 : 1100) ? [] : [...far.values()]).map(f => [Math.min(Math.hypot(gap(f, p), Math.max(0, high - 300)), gap(f, aim) + p.distanceTo(aim) * .5), f]).filter(w => w[0] < REACH).sort((a, b) => a[0] - b[0]); let room = KEEP; const wish = want.filter(([, f]) => f.part || room-- > 0);
+      for (const [, f] of wish) { const t = live.get(f.k); if (t) t.used = t0; } const next = wish.find(([, f]) => !live.has(f.k) && !(failed.get(f.k) > t0)), lands = [...live].filter(([k]) => !k.startsWith('town'));
+      if (next) { if (!next[1].part && lands.length >= KEEP) drop(lands.sort((a, b) => a[1].used - b[1].used)[0][0]); fetchOne(next[1]); } return false;
     } };
 }

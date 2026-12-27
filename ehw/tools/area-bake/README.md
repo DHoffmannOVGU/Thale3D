@@ -7,7 +7,9 @@ Bakes the town with all its villages into squares of 3.2 km for `ehw/site/areas.
 3. The survey's 3D buildings (LoD2 CityGML, 2 km tiles, EPSG:25832) as `.gml.gz` into `DATA/gml/`. Without a tile its houses come from OpenStreetMap, with assumed heights and gable roofs.
 4. `python bake.py DATA OLD` writes the files. `OLD` holds `H.npz` from `../terrain-bake/bake.py`, so that the squares meet the inner one.
 
-About half a minute. Needs numpy, scipy, shapely, pyproj, lxml.
+5. `python town.py DATA OLD` gives the houses of Thale itself their surveyed heights and roofs: `ehw/site/town-roofs.js` and `areas/town_*.js`. Run it again when the outlines in `geo.js` or `terrain-data.js` change. The survey offers no LoD2 tile 636_5734.
+
+About half a minute each. Needs numpy, scipy, shapely, pyproj, lxml.
 
 | Measured or mapped | Assumed |
 |---|---|
