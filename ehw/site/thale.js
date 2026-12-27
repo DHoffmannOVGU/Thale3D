@@ -5,6 +5,7 @@ import { B, SRC, UI } from './data.js';
 import { HOUSES, NEW, RAILS, WESTSIDE, CENTRE } from './geo.js';
 import { ground } from './terrain.js';
 import { town, track } from './build.js';
+import { replaced, STILL } from './station.js';
 import { building, marks, SHEDS, shed } from './buildings.js';
 import { $, scene, cam, land, light, W, goto, follow, outside, ren, size } from './world.js';
 import { FOCUS } from './focus.js';
@@ -27,11 +28,11 @@ export const onGo = f => { go = f; };
 let base = null; // built when the general view is first shown, so that a link into the works does not wait for it
 function build() {
   base = new THREE.Group(); scene.add(base); const m = c => new THREE.MeshStandardMaterial({ color: c, roughness: 1 }), middle = (P, k) => P.reduce((s, p) => s + p[k], 0) / P.length;
-  base.add(town([...HOUSES.filter(P => Math.hypot(middle(P, 0) - 485, middle(P, 1) + 580) > 45), ...NEW], m(0xe8dfcc), m(0x9b5a45), ground)); // the one left out is the powder metallurgy hall
+  base.add(town([...HOUSES.filter(P => Math.hypot(middle(P, 0) - 485, middle(P, 1) + 580) > 45 && !replaced(P)), ...NEW], m(0xe8dfcc), m(0x9b5a45), ground)); // the one left out is the powder metallurgy hall
   for (const b of B) if (b.y[1] >= 2026) base.add(building(b));
   for (const s of SHEDS) if (s[8] >= 2026) base.add(shed(s));
   const o = marks(); base.add(o.church, o.tower);
-  for (const l of RAILS.map(l => l.filter(p => p[0] < 1700))) if (l.length > 1) base.add(track(l));
+  for (const l of RAILS.filter((_, i) => STILL.includes(i)).map(l => l.filter(p => p[0] < 1700))) if (l.length > 1) base.add(track(l));
 }
 
 export const today = on => { if (on && !base) build(); if (base) base.visible = on; }; // the town of today, for focus points that need it

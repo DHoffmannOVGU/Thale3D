@@ -21,7 +21,9 @@ The page opens on a rotation of the main subjects, which are also in the header.
 | `start.js`, `start.css` | The start page with the rotating slides, and the subjects in the header |
 | `thale.js` | The map with all places, and the panel for places in the landscape |
 | `buildings.js` | The buildings, shared by the map and the ironworks |
-| `app.js` | The ironworks, loaded only when opened |
+| `app.js` | The ironworks, loaded only when opened. It also shows the railway (`#railway`) |
+| `station.js` | The main station by year: building, platforms, signal box, turntable, today's young wood |
+| `railway.js` | The eight stops of the railway tour, with sources and a line on what is assumed |
 
 ## Add a place in the landscape
 
@@ -48,6 +50,10 @@ The view behind a slide is the town of today. A subject with its own 3D content 
 2. Put all its objects into one group and add that to `scene` from `world.js`. `hide()` makes the group invisible and undoes changes to the camera or controls.
 3. Set `live: true` only if something moves all the time. Otherwise set `W.dirty = true` when the picture has to be drawn again.
 4. Add an entry to `FOCUS` with `load: () => import('./your-module.js')`, `routes` for its addresses, and `title`. The module and its data load only when someone opens it.
+
+## Add a tour
+
+`app.js` shows two tours with the same panel: `tour.js` and `railway.js`. A stop names a year (`era`, or `y` for a year between the dates), a building (`b`) and a camera (`view`). `cue` lets the train arrive, wait, turn its engine or leave when the stop opens (see `train.js`), and `a` says what is assumed. A further tour needs a list like `RAILWAY`, its address in `route()` and an entry in `focus.js`.
 
 ## Colours
 
