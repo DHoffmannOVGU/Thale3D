@@ -1,10 +1,11 @@
 // The general view of Thale as it is today, with its focus points. The town here is a light version: houses from their mapped
-// outlines, plain halls for what still stands of the works. The detailed works belong to app.js.
+// outlines, and the same buildings as in the works (buildings.js) for those that still stand. The years, vehicles and halls to enter belong to app.js.
 import * as THREE from './vendor/three.js';
 import { B, SRC, UI } from './data.js';
 import { HOUSES, NEW, RAILS, WESTSIDE, CENTRE } from './geo.js';
 import { ground } from './terrain.js';
-import { town, hall, track } from './build.js';
+import { town, track } from './build.js';
+import { building, marks, SHEDS, shed } from './buildings.js';
 import { $, scene, cam, land, light, W, goto, follow, outside, ren, size } from './world.js';
 import { FOCUS } from './focus.js';
 
@@ -26,7 +27,9 @@ let base = null; // built when the general view is first shown, so that a link i
 function build() {
   base = new THREE.Group(); scene.add(base); const m = c => new THREE.MeshStandardMaterial({ color: c, roughness: 1 }), middle = (P, k) => P.reduce((s, p) => s + p[k], 0) / P.length;
   base.add(town([...HOUSES.filter(P => Math.hypot(middle(P, 0) - 485, middle(P, 1) + 580) > 45), ...NEW], m(0xe8dfcc), m(0x9b5a45), ground)); // the one left out is the powder metallurgy hall
-  for (const b of B) if (b.y[1] >= 2026 && !b.park) { const g = hall(b); g.position.y = ground(g.position.x, g.position.z); base.add(g); }
+  for (const b of B) if (b.y[1] >= 2026) base.add(building(b));
+  for (const s of SHEDS) if (s[8] >= 2026) base.add(shed(s));
+  const o = marks(); base.add(o.church, o.tower);
   for (const l of RAILS.map(l => l.filter(p => p[0] < 1700))) if (l.length > 1) base.add(track(l));
 }
 

@@ -8,6 +8,7 @@ The page opens on Thale today. Each subject is a focus point that is opened from
 | `world.js` | The shared renderer, camera, light, sky, landscape and drawing loop |
 | `focus.js` | The list of focus points |
 | `thale.js` | The general view, and the panel for places in the landscape |
+| `buildings.js` | The buildings, shared by the general view and the ironworks |
 | `app.js` | The ironworks, loaded only when opened |
 
 ## Add a place in the landscape
