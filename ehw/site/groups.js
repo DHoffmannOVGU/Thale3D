@@ -23,7 +23,7 @@ const DEF = [
   { id: 'visitors', n: ['Stay & eat', 'Übernachten & Essen'], list: ['visit'], top: ['visit'],
     slide: { at: [500, 150], g: 'visit', k: ['241', '241'], kl: ['places to stay and eat', 'Unterkünfte und Lokale'], view: [[.62, .7, .72], 1900], wide: 1500 } },
   { id: 'hiking', n: ['Trails', 'Wandern'], list: ['trails'], top: ['trails'],
-    slide: { at: [-2300, 900], g: 'trails', k: ['14 trails', '14 Wege'], kl: ['around Thale, and 59 more in the area', 'rund um Thale, dazu 59 weitere in der Umgebung'], view: [[-.16, .8, .62], 6900], tall: [[-.16, .8, .62], 5200], wide: 1500 } }, // k: trails with "home" in trails-data.js and trails-own.js, and the rest
+    slide: { at: [-2300, 900], g: 'trails', k: ['16 trails', '16 Wege'], kl: ['around Thale, and 59 more in the area', 'rund um Thale, dazu 59 weitere in der Umgebung'], view: [[-.16, .8, .62], 6900], tall: [[-.16, .8, .62], 5200], wide: 1500 } }, // k: trails with "home" in trails-data.js and trails-own.js, and the rest
   { id: 'energy', n: ['Energy', 'Energie'], list: ['energy'], top: ['energy'],
     slide: { at: [430, -330], g: 'sun', k: ['94 GWh', '94 GWh'], kl: ['a year possible from roofs (estimate)', 'im Jahr von Dächern möglich (Schätzung)'], view: [[-.35, .7, .8], 950], wide: 1000 } },
   { id: 'nature', n: ['Nature', 'Natur'], p: ['A deep granite gorge and Germany’s Natural Wonder of 2026 lie right outside the town.', 'Eine tiefe Granitschlucht und Deutschlands Naturwunder 2026 liegen direkt vor der Stadt.'], at: [1300, 700], view: [[.55, .45, -.75], 5200], tall: [[.92, .5, -.34], 7000], 
