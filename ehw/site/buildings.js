@@ -3,6 +3,7 @@ import * as THREE from './vendor/three.js';
 import { ground } from './terrain.js';
 import { park, landmarks } from './park.js';
 import { house, detailed } from './houses.js';
+import { station } from './station.js';
 import { dress, skinned } from './works.js';
 import { hammerworks, enamelworks } from './early.js';
 import { hall, mural } from './build.js';
@@ -17,7 +18,7 @@ function gables(sheet) {
 }
 // One entry of B in data.js. userData.wall is the mural on the engine house, userData.front the gables of the sheet mill.
 export function building(b) {
-  const g = b.park ? park(b) : b.id === 'forge' ? hammerworks(b) : b.id === 'enamel0' ? enamelworks(b) : detailed(b.id) ? house(b) : skinned(b.id) ? dress(hall(b), b.id) : hall(b); if (!b.park && !b.f) seat(g, b.wdh[0], b.wdh[1]);
+  const g = b.park ? park(b) : b.id === 'forge' ? hammerworks(b) : b.id === 'enamel0' ? enamelworks(b) : b.id === 'hbf' ? station(b) : detailed(b.id) ? house(b) : skinned(b.id) ? dress(hall(b), b.id) : hall(b); if (!b.park && !b.f) seat(g, b.wdh[0], b.wdh[1]);
   if (b.id === 'sheet') gables(g); if (b.id === 'engine') { const wall = mural(); wall.rotation.y = Math.PI / 2; wall.scale.set(.8, .8, 1); wall.position.set(11.1, 4.2, 0); g.userData.shell.add(wall); g.userData.wall = wall; }
   return g;
 }

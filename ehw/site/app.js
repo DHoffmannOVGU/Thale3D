@@ -8,6 +8,7 @@ import { trees } from './park.js';
 import { forest } from './trees.js';
 import { corner1930 } from './houses.js';
 import { pipes } from './works.js';
+import { replaced, STILL } from './station.js';
 import { building, marks as landmarks, SHEDS, shed } from './buildings.js';
 import { life as makeLife } from './life.js';
 import { early as makeEarly } from './early.js';
@@ -56,12 +57,12 @@ const recent = town([...WESTSIDE, ...CENTRE], gm(0xe8dfcc), gm(0x9b5a45), ground
 // today's houses, split into shares that appear one after another
 const share = [.04, .09, .3, .7, .9, 1], mw = gm(0xe8dfcc), mr = gm(0x9b5a45), bucket = share.map(() => []);
 const estate = []; // the 1930 photo shows open fields north of the Bode, so houses there appear after the war
-{ const rn = rng(1862); HOUSES.forEach((P, i) => { const v = rn(); if (mid[i][0] < 600 && mid[i][1] < -430) return estate.push(P); bucket[share.findIndex(s => v <= s)].push(P); }); }
+{ const rn = rng(1862); HOUSES.forEach((P, i) => { const v = rn(); if (replaced(P)) return; if (mid[i][0] < 600 && mid[i][1] < -430) return estate.push(P); bucket[share.findIndex(s => v <= s)].push(P); }); }
 const homes = bucket.map(l => { const g = town(l, mw, mr, ground); scene.add(g); return g; }), fresh = town(NEW, mw, gm(0x7c858a), ground), north = town(estate, mw, mr, ground); scene.add(fresh, north); land.solid.push(...homes, fresh, north); land.leafy.push(grove, wild);
 
 // railways
-const main = RAILS.map(l => l.filter(p => p[0] < 1700)).filter(l => l.length > 1);
-const rails = [...main.map(l => [1862, 2026, track(l)]), [1908, 1992, track([[-112,-60],[-92,-130],[-66,-198],[3,-279],[69,-395],[188,-540],[310,-675],[378,-785]])], [1874, 1992, track([[120,14],[20,22],[-28,8]])]];
+const main = RAILS.map((l, i) => [l.filter(p => p[0] < 1700), STILL.includes(i) ? 2026 : 2010]).filter(l => l[0].length > 1);
+const rails = [...main.map(([l, y]) => [1862, y, track(l)]), [1908, 1992, track([[-112,-60],[-92,-130],[-66,-198],[3,-279],[69,-395],[188,-540],[310,-675],[378,-785]])], [1874, 1992, track([[120,14],[20,22],[-28,8]])]];
 rails.forEach(r => scene.add(r[2]));
 
 // halls
@@ -104,7 +105,7 @@ function apply() {
   land.year(year(), !inside, labelsOn && !shot); const y = year(), cutIds = inside === 'mill' ? ['engine', 'bloom'] : inside ? [inside] : [];
   B.forEach(b => { const g = halls[b.id], u = g.userData, on = cutIds.includes(b.id); g.visible = shown(b) && (!inside || on); u.cut.visible = !on; if (u.inner) u.inner.visible = on; u.stacks.children.forEach(c => { const s = c.userData.s; c.visible = !inside && y >= s[3] && y <= s[4]; }); if (b.id === 'engine') u.back.visible = !on; });
   sheds.forEach(g => { g.visible = y >= g.userData.y[0] && y <= g.userData.y[1] && !inside; });
-  kuh.visible = y >= 1993; wall.visible = y >= 2005; ditch.visible = y < 1890; lot.visible = y === 2026 && !inside; north.visible = y >= 1950; recent.visible = y === 2026 && !inside; marks.visible = y >= 1930 && !inside; waterTower.visible = y >= 1985 && !inside; life.show(y, !inside); dawn.show(y, !inside); halls.forge.userData.furnace.visible = y < 1711; bridge.visible = y >= 1963 && y < 1992 && !inside; corner.visible = y >= 1930 && y < 1950 && !inside; grove.visible = y >= 1880 && y < 2026 && !inside; front.visible = y >= 1991; wild.children[1].visible = y < 2026; site.visible = y > 1850; site.material = y > 1994 ? meadow : yard;
+  kuh.visible = y >= 1993; wall.visible = y >= 2005; ditch.visible = y < 1890; lot.visible = y === 2026 && !inside; north.visible = y >= 1950; recent.visible = y === 2026 && !inside; marks.visible = y >= 1930 && !inside; waterTower.visible = y >= 1985 && !inside; life.show(y, !inside); halls.hbf.userData.year(y); dawn.show(y, !inside); halls.forge.userData.furnace.visible = y < 1711; bridge.visible = y >= 1963 && y < 1992 && !inside; corner.visible = y >= 1930 && y < 1950 && !inside; grove.visible = y >= 1880 && y < 2026 && !inside; front.visible = y >= 1991; wild.children[1].visible = y < 2026; site.visible = y > 1850; site.material = y > 1994 ? meadow : yard;
   homes.forEach((g, i) => { g.visible = i <= era; }); fresh.visible = y > 2000 && !inside; rails.forEach(r => r[2].visible = y >= r[0] && y <= r[1] && !inside);
   if (inside) interior(inside); for (const k in inner) inner[k].g.visible = inside === k; mood();
   smoke.visible = !inside && !certain; smoke.children.forEach(s => { const { b, c } = s.userData; s.visible = alive(b) && y >= c[3] && y <= Math.min(1991, c[4]); });
