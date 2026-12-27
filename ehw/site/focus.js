@@ -31,7 +31,7 @@ export const FOCUS = [
   { id: 'rain', at: toWorld(11.0337, 51.7425), up: 55, n: ['Rain and flood', 'Regen und Flut'], sub: ['Where water would run', 'Wohin das Wasser liefe'],
     load: () => import('./rain/view.js'), routes: /^(rain|flood-1925)$/, title: ['Rain and flood in Thale', 'Regen und Flut in Thale'] },
   { id: 'forest', at: toWorld(11.0118, 51.7262), up: 45, n: ['Forest change', 'Waldwandel'], sub: ['Tree by tree', 'Baum für Baum'],
-    load: () => import('./forest.js'), routes: /^forest(-\d{4}|-growth)?$/, title: 'Thale in 3D' },
+    load: () => import('./forest.js'), routes: /^forest(-\d{4}|-growth|-how(-\d)?)?$/, title: 'Thale in 3D' },
   { id: 'bodetal', at: toWorld(11.0212, 51.7347), up: 40, view: [[.72, .52, -.5], 1250], n: ['Bode gorge', 'Bodetal'], sub: ['Granite ravine', 'Schlucht im Granit'], k: ['about 280 m deep', 'rund 280 m tief'],
     t: ['The Bode has cut deep into the hard Ramberg granite. The gorge runs about 10 km from Treseburg to Thale and is deepest here, where the river leaves the Harz. It has been a nature reserve since 1937. Sessile oak is the most common tree, and yew grows here too.',
         'Die Bode hat sich tief in den harten Ramberg-Granit eingeschnitten. Die Schlucht zieht sich rund 10 km von Treseburg bis Thale und ist hier am tiefsten, wo der Fluss den Harz verlässt. Seit 1937 ist sie Naturschutzgebiet. Am häufigsten wächst die Traubeneiche, auch Eiben kommen vor.'], s: ['wbode', 'natura'],

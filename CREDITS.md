@@ -90,7 +90,8 @@ The project's own code, texts and 3D models: © 2026 Thale 3D contributors, [CC 
 | Sun, rain and radar values for Thale, clipped and summed up | `sources/results/` | Deutscher Wetterdienst, Climate Data Center | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Yearly air values of four stations | `sources/results/air.json` | Umweltbundesamt mit Daten der Messnetze der Länder und des Bundes | Credit asked for, no licence named |
 | Emissions and waste reports within 10 km, summed up by year | `sources/results/emissions-register.json` | Umweltbundesamt, PRTR 2007 to 2024, thru.de | No licence named on the pages read |
-| Single trees and cleared ground, worked out from aerial images of 2014 to 2026, a surface model and a ground model; six pictures with parts of the images | `ehw/site/forest-data.js`, `ehw/site/clearings.js`, `forest/results/` | © GeoBasis-DE / LVermGeo ST, edited | [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) |
+| Single trees and cleared ground, worked out from aerial images of 2014 to 2026, a surface model and a ground model; pictures with parts of the images | `ehw/site/forest-data.js`, `ehw/site/forest/`, `ehw/site/clearings.js`, `forest/results/` | © GeoBasis-DE / LVermGeo ST, edited | [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) |
+| Height curves of spruce, beech and oak for the projection to 2050 | `ehw/site/forest-future.js` | Albert, Nagel, Schmidt, Nagel, Spellmann 2021 (NW-FVA), [doi:10.5281/zenodo.6343906](https://doi.org/10.5281/zenodo.6343906); functions as in the R package et.nwfva (MIT); used for a calculation | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | three.js r160 with OrbitControls and BufferGeometryUtils | `ehw/site/vendor/` | © three.js authors | MIT, see `three-LICENSE.txt` |
 
 The photo files carry their credit inside the image file as well. Keep it there.

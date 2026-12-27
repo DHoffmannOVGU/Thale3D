@@ -39,7 +39,8 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `energy.js`, `energy-*.js` | Sun, wind and water: one file for each tab |
 | `hydro.js` | The show power plant by the Therme; `inside(true)` opens the house so that wheel and screw can be seen. Its pit is dug by `pit()` in `sights-plan.js` |
 | `forest.js` | Forest change tree by tree; its data comes from `forest/`, see the README there |
-| `forest-future.js` | The projection of the young wood to 2030, shown by `forest.js`; sources and assumptions stand at its top |
+| `forest-story.js` | How the forest results were made, in steps on the map (`#forest-how`, `#forest-how-5`); test plots and images in `forest/` come from `forest/page.py` |
+| `forest-future.js` | The projection of the young wood to 2030, 2040 and 2050, shown by `forest.js`; sources and assumptions stand at its top |
 | `clearings.js` | `cleared(x, z)`: where conifers were lost by 2024. `terrain.js` and `areas.js` leave these places open today; earlier years keep the wood |
 | `menu.js`, `menu.css` | The header: use cases side by side on wide screens, a drop-down on phones and tablets |
 | `start.js`, `start.css` | The start page: the map, its names, the teasers and the camera |
