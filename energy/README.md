@@ -71,6 +71,7 @@ Fed in by year, from the accounts of the grid operator 50Hertz under the Renewab
 - Weirs whose water is already used are left out. Ownership, water rights and the state of the weirs are not checked. All weirs below the gorge lie on a river protected under the Habitats Directive; the law asks for protection of fish (section 35 WHG).
 - Money: 12.03 ct/kWh under section 40 EEG, less 0.5 % a year from 2024, against running costs of about 26,200 euros a year for 100 kW (Ingenieurbüro Floecksmühle 2015). We found no reliable building cost for plants this small. Support for new plants from 2027 waits for approval by the EU.
 - Second upper basin (its middle at 51.7519 N, 10.9146 E): a search over all heights within reach of the Wendefurth lake for level ground more than 100 m above the water. It found the existing basin by itself, and one more place of similar size. Cost by comparison only: Riedl, 300 MW, over 400 million euros. Geology is not checked.
+- The 3D view (`ehw/site/energy-plants.js`) is our sketch. Second basin: about 20 ha inside a rim that follows the 460 to 467 m contours, water at 470 m, a dam of about 10 m. Weirs: an open screw of 3 m diameter with a small house beside the river. Heights of the water are measured, the buildings and the way of the water are not planned by anyone.
 - The gorge (about 100 m of fall between Treseburg and Thale, roughly 16 GWh with half the water) is a nature reserve; the side streams lie in protected areas. Both are named on the page and not advised.
 
 ### Potentials

@@ -51,7 +51,7 @@ let now = HOME, group = null, flags = [], part = 0; const PARTS = [null, store, 
 // ---- in the landscape: a pin above each plant, and the way of the water from the weir to the plant by the Therme
 export function open(scene) { PARTS.forEach((p, i) => { if (i !== part) p?.close(); }); if (part) { shut(); PARTS[part].open(scene); } else plants(scene); }
 export function close() { shut(); store.close(); more.close(); }
-export const moving = () => store.moving();
+export const moving = () => store.moving() || more.moving();
 function plants(scene) {
   if (group) return; group = new THREE.Group(); scene.add(group); inside(true); flags = [];
   PLANTS.forEach((p, i) => { if (!p.at) return; const f = pin(i + 1); f.position.set(p.at[0], high(p) + (i === HOME ? 8 : 45), p.at[2]); group.add(f); flags.push(f); });
