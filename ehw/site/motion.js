@@ -7,10 +7,11 @@ import { lifts } from './lifts.js';
 import { train } from './train.js';
 import { river } from './river.js';
 
-export function motion() {
-  const parts = [lifts(), train(), river()], g = new THREE.Group(), frustum = new THREE.Frustum(), m = new THREE.Matrix4(); parts.forEach(p => g.add(p.g)); let time = 0;
+export function motion(land) {
+  const parts = [lifts(), train()], g = new THREE.Group(), frustum = new THREE.Frustum(), m = new THREE.Matrix4(); parts.forEach(p => g.add(p.g)); let time = 0;
   const seen = (cam, u) => (u.balls || [u.ball]).some(b => b.center.distanceTo(cam.position) - b.radius < u.reach && frustum.intersectsSphere(b)), look = cam => { cam.updateMatrixWorld(); frustum.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); };
-  return { g, cue: k => parts.forEach(p => p.cue?.(k)), year: (y, open) => parts.forEach(p => p.year(y, open)),
+  const rest = [() => { const p = river(land); parts.push(p); g.add(p.g); p.year(...last); }]; let last = [2026, true]; // the river takes long to build, so world.js does it after the first picture
+  return { g, rest, cue: k => parts.forEach(p => p.cue?.(k)), year: (y, open) => { last = [y, open]; parts.forEach(p => p.year(y, open)); },
     // true if something that moves is in view
     near(cam) { if (!g.visible) return false; look(cam); return parts.some(p => p.movers().some(o => seen(cam, o.userData))); },
     step(cam, dt) { if (!dt) return; time += dt; look(cam); for (const p of parts) for (const o of p.movers()) if (seen(cam, o.userData) || o.userData.always) o.userData.move(time); },

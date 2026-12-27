@@ -1,0 +1,54 @@
+{
+ "town_ha": 13779,
+ "natura2000_or_reserve_ha": 6538,
+ "landscape_protection_ha": 11590,
+ "any_protection_ha": 11730,
+ "forest_ha": 7715,
+ "solar": {
+  "no_protection_considered": {
+   "ha": 3636,
+   "of_it_cropland_ha": 2562,
+   "gwh": 2727
+  },
+  "outside_natura2000_and_reserves": {
+   "ha": 3212,
+   "of_it_cropland_ha": 2447,
+   "gwh": 2409
+  },
+  "also_outside_landscape_protection": {
+   "ha": 546,
+   "of_it_cropland_ha": 454,
+   "gwh": 410
+  },
+  "beside_motorway_200m_landscape_protection_allowed": {
+   "ha": 184,
+   "of_it_cropland_ha": 170,
+   "gwh": 138
+  },
+  "beside_motorway_200m_outside_all_protection": {
+   "ha": 7,
+   "of_it_cropland_ha": 7,
+   "gwh": 5
+  }
+ },
+ "wind": [
+  {
+   "distance_to_homes_m": 600,
+   "outside_natura2000_and_reserves_ha": 2134,
+   "of_it_without_forest_ha": 1453,
+   "also_outside_landscape_protection_ha": 176
+  },
+  {
+   "distance_to_homes_m": 800,
+   "outside_natura2000_and_reserves_ha": 1638,
+   "of_it_without_forest_ha": 1080,
+   "also_outside_landscape_protection_ha": 114
+  },
+  {
+   "distance_to_homes_m": 1000,
+   "outside_natura2000_and_reserves_ha": 1215,
+   "of_it_without_forest_ha": 749,
+   "also_outside_landscape_protection_ha": 41
+  }
+ ]
+}

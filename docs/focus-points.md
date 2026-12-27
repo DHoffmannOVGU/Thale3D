@@ -1,6 +1,6 @@
 # Focus points
 
-The page opens on a rotation of the main subjects, which are also in the header. The map (`#map`) shows every place.
+The page opens on one live 3D world. The camera travels through it from one main subject to the next, and names and a short card lie over it. The main subjects are also in the header. The map (`#map`) shows every place.
 
 | File in `ehw/site/` | Role |
 |---|---|
@@ -8,6 +8,9 @@ The page opens on a rotation of the main subjects, which are also in the header.
 | `world.js` | The shared renderer, camera, light, sky, landscape and drawing loop |
 | `trees.js` | All trees: real shapes near the camera, flat pictures further away. `forest([[x, z, height, kind, crown width], …], ground)` also takes single measured trees |
 | `ground.js` | The painted ground of the land: rock, scree, forest floor, grass, fields, blended in the shader by slope and land cover. `painted(material, far)` gives it to any land mesh |
+| `river.js`, `bed.js`, `bode-data.js` | The Bode: `bed.js` holds the finer ground along it, `river.js` draws bed, flowing water, boulders and bridges. `riverAt(s)` gives the point s metres down the river; `waterMaterial()` serves other running water too |
+| `rock.js` | Granite for boulders and rock faces: `rocky(material, moss)` |
+| `bode.js`, `bode.css` | The Bode gorge as a subject: places along the river, height profile, flight |
 | `areas.js`, `areas/` | The villages: simple houses from afar, finer land and measured roofs in squares of 3.2 km that load near the camera and are dropped again |
 | `town-roofs.js` | Surveyed heights and roofs of the houses in Thale, used by `town()` in `build.js` and `outskirts()` in `terrain.js` |
 | `villages.js` | The villages as places on the map |
@@ -16,12 +19,16 @@ The page opens on a rotation of the main subjects, which are also in the header.
 | `sights-places.js` | These buildings as places on the map |
 | `focus.js` | The list of focus points |
 | `thale.js` | The general view, and the panel for places in the landscape |
-| `start.js`, `start.css` | The start page with the rotating slides, and the subjects in the header |
+| `menu.js`, `menu.css` | The header: items side by side on wide screens, a drop-down on phones and tablets. A new subject needs no change here |
+| `start.js`, `start.css` | The start page: the camera's journey, the names and cards over the world, and the subjects in the header |
+| `overlays.js` | Key graphics drawn into the landscape, such as the section across the gorge |
+| `years.js` | The halls of the ironworks in other years, for the start page |
 | `thale.js` | The map with all places, and the panel for places in the landscape |
 | `buildings.js` | The buildings, shared by the map and the ironworks |
 | `app.js` | The ironworks, loaded only when opened. It also shows the railway (`#railway`) |
 | `station.js` | The main station by year: building, platforms, signal box, turntable, today's young wood |
 | `railway.js` | The eight stops of the railway tour, with sources and a line on what is assumed |
+| `lift-tour.js` | The same for the history of the cable car and the chair lift (`#seilbahn-1` to `#seilbahn-8`) |
 
 ## Add a place in the landscape
 
@@ -29,18 +36,21 @@ Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in E
 
 ## Make it a main subject
 
-An entry with `slide` appears in the header and in the rotation. Use it for the few big subjects only; everything else belongs on the map.
+An entry with `slide` appears in the header and becomes a stop of the journey. Use it for the few big subjects only; everything else belongs on the map.
 
 | Field in `slide` | Meaning |
 |---|---|
 | `h` | Headline, if it differs from the name `n` |
 | `k`, `kl` | Key figure and what it counts, for example `6,500` and `people worked here in the 1980s`. It needs a source, as everywhere. For the companies the number is counted from their data |
 | `t` | One sentence |
-| `g` | Key graphic: the name of a function in `GRAPHICS` in `start.js` that returns an SVG. Draw it from the data of the model |
-| `view`, `tall`, `wide` | Camera behind the slide, the same for upright phones, and the metres around it that get shadows |
-| `years` | Pictures instead of the live scene, one per year. Those of the ironworks come from `ehw/tools/start-pictures/render.cjs`; run it again when the works model changes |
+| `g` | Key graphic: the name of a function in `OVERLAYS` in `overlays.js` that returns `{ g, grow(k) }`, a group at its true place in the landscape and how far it has appeared (0 to 1). Draw it from the data of the model |
+| `view`, `tall`, `wide` | Camera at the stop, the same for upright phones, and the metres around it that get shadows |
+| `years` | The halls of the ironworks grow and sink through these years; the key figure shows the year. The town around them stays the one of today, and the card says so |
+| `ride` | The camera goes with a cabin of the cable car, starting this many metres from the valley station |
 
-The view behind a slide is the town of today. A subject with its own 3D content only loads when it is opened.
+The world is the town of today. A subject with its own 3D content only loads when it is opened.
+
+The start has to be quick. `world.js` first builds the land, the river and the outer houses, and the first picture appears. What takes longer (woods, lifts, today's halls, fine ground colours) waits in a list there: `later(step)` adds a step, `fill()` works through it between pictures, and every other view calls `finish()` first. Put new heavy parts of the shared landscape on that list as well.
 
 ## Add a subject with its own content
 
@@ -51,7 +61,7 @@ The view behind a slide is the town of today. A subject with its own 3D content 
 
 ## Add a tour
 
-`app.js` shows two tours with the same panel: `tour.js` and `railway.js`. A stop names a year (`era`, or `y` for a year between the dates), a building (`b`) and a camera (`view`). `cue` lets the train arrive, wait, turn its engine or leave when the stop opens (see `train.js`), and `a` says what is assumed. A further tour needs a list like `RAILWAY`, its address in `route()` and an entry in `focus.js`.
+`app.js` shows three tours with the same panel: `tour.js`, `railway.js` and `lift-tour.js`. A stop names a year (`era`, or `y` for a year between the dates), a building (`b`) and a camera (`view`). `cue` lets the train arrive, wait, turn its engine or leave when the stop opens (see `train.js`), and `a` says what is assumed. `tall` is the camera for upright phones, `wide` the metres around the view that get shadows, and `prop` something that stands only at this stop, such as the building site of 1969. A further tour needs a list like `RAILWAY`, a line in `TRAILS` in `app.js`, its address in `route()`, and an entry in `focus.js`. If the place itself keeps its own address, as `#seilbahn` does, the tour goes on the list `TOURS` there, and the field `tour` puts a button on the panel of the place.
 
 ## Colours
 
@@ -62,6 +72,10 @@ Only list a focus point once it has real content.
 ## Add something that moves in the landscape
 
 `motion.js` drives the lifts (`lifts.js`), the train (`train.js`) and the river (`river.js`). They move only while they are near and in the picture, and not when the device asks for reduced motion. To add one, write a module that returns `{ g, year(y, open), movers() }` and list it there; the comment at the top of `motion.js` says what a mover needs. Do not set `live` for it.
+
+## Add a place on the Bode
+
+Add it to `STOPS` in `bode.js`: `s` is the distance in metres down the river, `view` is camera distance down the river, height above the water, metres to the side, then the point looked at and its height. Every place has an address such as `#bodetal-kessel`.
 
 ## Phones
 

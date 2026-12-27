@@ -26,22 +26,23 @@ let open = null, tags = [], go = () => {};
 export const onGo = f => { go = f; };
 
 let base = null; // built when the general view is first shown, so that a link into the works does not wait for it
-function build() {
+function build(step = f => f()) { // step: runs a part now, or puts it on the list in world.js
   base = new THREE.Group(); scene.add(base); const m = c => new THREE.MeshStandardMaterial({ color: c, roughness: 1 }), middle = (P, k) => P.reduce((s, p) => s + p[k], 0) / P.length;
-  base.add(town([...HOUSES.filter(P => Math.hypot(middle(P, 0) - 485, middle(P, 1) + 580) > 45 && !replaced(P)), ...NEW], m(0xe8dfcc), m(0x9b5a45), ground)); // the one left out is the powder metallurgy hall
-  for (const b of B) if (b.y[1] >= 2026) base.add(building(b));
-  for (const s of SHEDS) if (s[8] >= 2026) base.add(shed(s));
-  const o = marks(); base.add(o.church, o.tower);
+  const put = (o, years) => { o.userData.years = years; base.add(o); }; // years: used by the start page, which shows the works in other years too
+  step(() => { base.add(town(HOUSES.filter(P => Math.hypot(middle(P, 0) - 485, middle(P, 1) + 580) > 45 && !replaced(P)), m(0xe8dfcc), m(0x9b5a45), ground)); put(town(NEW, m(0xe8dfcc), m(0x9b5a45), ground), [2001, 2026]); }); // the one left out is the powder metallurgy hall
+  for (const b of B) if (b.y[1] >= 2026) step(() => put(building(b), b.y));
+  for (const s of SHEDS) if (s[8] >= 2026) step(() => put(shed(s), s.slice(7)));
+  step(() => { const o = marks(); base.add(o.church, o.tower); });
   for (const l of RAILS.filter((_, i) => STILL.includes(i)).map(l => l.filter(p => p[0] < 1700))) if (l.length > 1) base.add(track(l));
 }
 
-export const today = on => { if (on && !base) build(); if (base) base.visible = on; }; // the town of today, for focus points that need it
+export const today = (on, step) => { if (on && !base) build(step); if (base) base.visible = on; return base; }; // the town of today, for focus points that need it
 
 const esc = s => s.replace(/&/g, '&amp;'), links = s => '<p class="src">' + s.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join('') + '</p>';
 const list = a => `<div class="list">${a.map(f => `<button data-go="${f.id}"><b>${f.n[W.lang]}</b><small>${f.sub[W.lang]}</small></button>`).join('')}</div>`;
 function draw() {
   const p = $('home'), l = W.lang;
-  p.innerHTML = open ? `<h2>${open.n[l]}</h2><p class="big">${open.k[l]}</p><p>${open.t[l]}</p><p class="meta">${open.real[l]}</p>${links(open.s)}<div class="row"><button data-go="map">${L('all')}</button><button class="alt" data-go="${places[(places.indexOf(open) + 1) % places.length].id}">${L('next')}</button></div>`
+  p.innerHTML = open ? `<h2>${open.n[l]}</h2><p class="big">${open.k[l]}</p><p>${open.t[l]}</p><p class="meta">${open.real[l]}</p>${links(open.s)}<div class="row">${open.tour ? `<button data-go="${open.tour[0]}">${open.tour[1][l]}</button>` : ''}<button ${open.tour ? 'class="alt" ' : ''}data-go="map">${L('all')}</button><button class="alt" data-go="${places[(places.indexOf(open) + 1) % places.length].id}">${L('next')}</button></div>`
     : `<h2>${L('h')}</h2><p>${L('p')}</p>${list(FOCUS.filter(f => !f.village && !f.building))}<h3>${L('buildings')}</h3>${list(FOCUS.filter(f => f.building))}${FOCUS.some(f => f.village) ? `<h3>${L('villages')}</h3>${list(FOCUS.filter(f => f.village))}` : ''}<p class="meta hint drag">${L('hint')}</p><p class="meta hint own">${L('own')}</p>`;
   p.scrollTop = 0; $('pins').innerHTML = FOCUS.map(f => `<button class="tag" data-go="${f.id}" ${f === open ? 'aria-current="true"' : ''}>${f.n[l]}</button>`).join('');
   tags = [...$('pins').children].map((el, i) => ({ el, f: FOCUS[i], w: el.offsetWidth, h: el.offsetHeight })); size();

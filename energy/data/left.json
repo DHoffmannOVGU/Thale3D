@@ -1,0 +1,100 @@
+{
+ "all": {
+  "buildings": 12756,
+  "looked_at": 12009,
+  "with_panels_2026": 998,
+  "panel_area_m2": 62900,
+  "suited_mwp": 101.0,
+  "free_mwp": 89.1,
+  "free_gwh": 77.5
+ },
+ "streets": 328,
+ "streets_with_own_figure": 81,
+ "districts": [
+  {
+   "district": "Allrode",
+   "buildings": 807,
+   "looked_at": 806,
+   "with_panels_2026": 55,
+   "panel_area_m2": 3000,
+   "suited_mwp": 7.6,
+   "free_mwp": 7.0,
+   "free_gwh": 6.1
+  },
+  {
+   "district": "Altenbrak",
+   "buildings": 546,
+   "looked_at": 284
+  },
+  {
+   "district": "Friedrichsbrunn",
+   "buildings": 1070,
+   "looked_at": 999,
+   "with_panels_2026": 62,
+   "panel_area_m2": 1200,
+   "suited_mwp": 7.1,
+   "free_mwp": 6.8,
+   "free_gwh": 6.0
+  },
+  {
+   "district": "Neinstedt",
+   "buildings": 1283,
+   "looked_at": 1281,
+   "with_panels_2026": 100,
+   "panel_area_m2": 5400,
+   "suited_mwp": 10.3,
+   "free_mwp": 9.1,
+   "free_gwh": 7.9
+  },
+  {
+   "district": "Stecklenberg",
+   "buildings": 472,
+   "looked_at": 337
+  },
+  {
+   "district": "Thale",
+   "buildings": 5278,
+   "looked_at": 5210,
+   "with_panels_2026": 444,
+   "panel_area_m2": 28200,
+   "suited_mwp": 42.4,
+   "free_mwp": 37.0,
+   "free_gwh": 32.0
+  },
+  {
+   "district": "Treseburg",
+   "buildings": 133,
+   "looked_at": 0
+  },
+  {
+   "district": "Warnstedt",
+   "buildings": 498,
+   "looked_at": 424,
+   "with_panels_2026": 48,
+   "panel_area_m2": 2600,
+   "suited_mwp": 6.0,
+   "free_mwp": 5.4,
+   "free_gwh": 4.7
+  },
+  {
+   "district": "Weddersleben",
+   "buildings": 825,
+   "looked_at": 825,
+   "with_panels_2026": 83,
+   "panel_area_m2": 2300,
+   "suited_mwp": 6.8,
+   "free_mwp": 6.4,
+   "free_gwh": 5.6
+  },
+  {
+   "district": "Westerhausen",
+   "buildings": 1844,
+   "looked_at": 1843,
+   "with_panels_2026": 163,
+   "panel_area_m2": 18800,
+   "suited_mwp": 16.9,
+   "free_mwp": 13.6,
+   "free_gwh": 12.0
+  }
+ ]
+}
