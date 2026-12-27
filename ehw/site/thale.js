@@ -42,7 +42,7 @@ const esc = s => s.replace(/&/g, '&amp;'), links = s => '<p class="src">' + s.ma
 const list = a => `<div class="list">${a.map(f => `<button data-go="${f.id}"><b>${f.n[W.lang]}</b><small>${f.sub[W.lang]}</small></button>`).join('')}</div>`;
 function draw() {
   const p = $('home'), l = W.lang;
-  p.innerHTML = open ? `<h2>${open.n[l]}</h2><p class="big">${open.k[l]}</p><p>${open.t[l]}</p><p class="meta">${open.real[l]}</p>${links(open.s)}<div class="row"><button data-go="map">${L('all')}</button><button class="alt" data-go="${places[(places.indexOf(open) + 1) % places.length].id}">${L('next')}</button></div>`
+  p.innerHTML = open ? `<h2>${open.n[l]}</h2><p class="big">${open.k[l]}</p><p>${open.t[l]}</p><p class="meta">${open.real[l]}</p>${links(open.s)}<div class="row">${open.tour ? `<button data-go="${open.tour[0]}">${open.tour[1][l]}</button>` : ''}<button ${open.tour ? 'class="alt" ' : ''}data-go="map">${L('all')}</button><button class="alt" data-go="${places[(places.indexOf(open) + 1) % places.length].id}">${L('next')}</button></div>`
     : `<h2>${L('h')}</h2><p>${L('p')}</p>${list(FOCUS.filter(f => !f.village && !f.building))}<h3>${L('buildings')}</h3>${list(FOCUS.filter(f => f.building))}${FOCUS.some(f => f.village) ? `<h3>${L('villages')}</h3>${list(FOCUS.filter(f => f.village))}` : ''}<p class="meta hint drag">${L('hint')}</p><p class="meta hint own">${L('own')}</p>`;
   p.scrollTop = 0; $('pins').innerHTML = FOCUS.map(f => `<button class="tag" data-go="${f.id}" ${f === open ? 'aria-current="true"' : ''}>${f.n[l]}</button>`).join('');
   tags = [...$('pins').children].map((el, i) => ({ el, f: FOCUS[i], w: el.offsetWidth, h: el.offsetHeight })); size();
