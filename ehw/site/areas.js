@@ -14,7 +14,7 @@ const WALLS = [0xe9dec8, 0xdccdb0, 0xd4c8b6, 0xe6dbcf, 0xc9b592], ROOFS = [0x9e5
 const SHARE = [[1686, .05], [1862, .1], [1912, .34], [1930, .5], [1950, .7], [1985, .9], [1994, .95], [2026, 1]]; // assumed: how many of today's houses stood already
 const share = y => SHARE.reduce((s, [a, k]) => y >= a ? k : s, 0), pick = (l, n) => l[Math.abs(Math.imul(n, 2654435761 | 0) >> 8) % l.length];
 const words = async s => new Int16Array(await bytes(s)), pairs = a => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
-const blue = std(0x5b93ab, { roughness: .5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), brook = blue.clone(), road = std(0x9c9b97), street = std(0xaaa79f), track = std(0xb9ab88), rail = std(0x6f675e), brick = std(0xffffff, { vertexColors: true }), stone = std(0xa8a59b, { side: THREE.DoubleSide, flatShading: true }), sand = std(0xa79c86, { flatShading: true }), edge = std(0x7d8a58, { side: THREE.DoubleSide });
+const blue = std(0x3d676d, { roughness: .4, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), brook = blue.clone(), road = std(0x9c9b97), street = std(0xaaa79f), track = std(0xb9ab88), rail = std(0x6f675e), brick = std(0xffffff, { vertexColors: true }), stone = std(0xa8a59b, { side: THREE.DoubleSide, flatShading: true }), sand = std(0xa79c86, { flatShading: true }), edge = std(0x7d8a58, { side: THREE.DoubleSide });
 
 // Simple houses: walls without floor, a gable roof or a flat lid
 const quads = q => { const g = new THREE.BufferGeometry(), v = []; for (const p of q) for (let i = 2; i < p.length; i++) v.push(...p[0], ...p[i - 1], ...p[i]); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g; };

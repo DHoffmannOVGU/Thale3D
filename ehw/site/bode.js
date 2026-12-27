@@ -4,7 +4,7 @@
 import * as THREE from './vendor/three.js';
 import { SRC } from './data.js';
 import { ground, SEA } from './terrain.js';
-import { riverAt, LENGTH } from './river.js';
+import { riverAt, FROM, TO } from './river.js';
 import { $, stage, cam, ctl, land, light, W, follow, outside, ren, root, size, still } from './world.js';
 import { today } from './thale.js';
 import { folding, folded, side } from './phone.js';
@@ -19,30 +19,30 @@ Object.assign(SRC, {
 
 const asl = s => Math.round(riverAt(s).y + SEA), dec = (v, l) => l ? String(v).replace('.', ',') : String(v);
 const STOPS = [
-  { id: 'oben', s: 420, view: [330, 26, 14, 470, 2], n: ['Upper gorge', 'Obere Schlucht'],
+  { id: 'oben', s: 532, view: [442, 26, 14, 582, 2], n: ['Upper gorge', 'Obere Schlucht'],
     t: ['Up here the Bode runs over dark hornfels and slate. The pale Ramberg granite, about 300 million years old, only begins further down. Brown trout, bullhead and brook lamprey live in the water, and dippers hunt along it.', 'Hier oben fließt die Bode durch dunklen Hornfels und Schiefer. Der helle Ramberg-Granit, rund 300 Millionen Jahre alt, beginnt erst weiter unten. Im Wasser leben Bachforelle, Groppe und Bachneunauge, am Ufer jagt die Wasseramsel.'], src: ['wbode', 'natura'] },
-  { id: 'hals', s: 1960, view: [2360, 250, 60, 2010, 0], n: ['Langer Hals', 'Langer Hals'],
+  { id: 'hals', s: 2072, view: [2472, 250, 60, 2122, 0], n: ['Langer Hals', 'Langer Hals'],
     t: ['A thick layer of hard diabase, an old volcanic rock, lies in the river’s way. It forced the Bode into a wide loop to the north. Soon after, the river meets the granite and the valley closes in.', 'Ein mächtiges Lager aus hartem Diabas, einem alten vulkanischen Gestein, liegt dem Fluss im Weg. Es zwang die Bode in eine weite Schleife nach Norden. Kurz darauf trifft der Fluss auf den Granit, und das Tal wird eng.'], more: ['The place is read from the description of the loop; it is not marked on the map we use.', 'Die Lage ist aus der Beschreibung der Schleife abgeleitet; in der verwendeten Karte ist sie nicht eingetragen.'], src: ['natura', 'wbode'] },
-  { id: 'kessel', s: 3212, view: [3249, 5.5, 0, 3205, .6], n: ['Bodekessel', 'Bodekessel'],
+  { id: 'kessel', s: 3324, view: [3361, 5.5, 0, 3317, .6], n: ['Bodekessel', 'Bodekessel'],
     t: ['Between granite walls the river is squeezed to a width of 5 to 7 m. Gravel and sand carried by the water ground out hollows, called potholes. Some sit high on the walls, from the time when the river ran higher. The fall was once about 2 to 2.5 m high. At the end of the 18th century it was blasted to about 1 m, so that timber could be floated down to the ironworks.', 'Zwischen Granitwänden ist der Fluss auf 5 bis 7 m Breite zusammengedrängt. Kies und Sand im Wasser schliffen Hohlformen aus, sogenannte Kolke. Manche liegen hoch in den Wänden, aus der Zeit, als der Fluss höher floss. Der Wasserfall war einst etwa 2 bis 2,5 m hoch. Ende des 18. Jahrhunderts wurde er auf etwa 1 m gesprengt, damit Holz zur Eisenhütte geflößt werden konnte.'],
     more: ['Sources give 1784, 1785 or 1798 for the blasting. The walls follow a 1 m laser scan, which is too coarse for single potholes. Stones and foam are assumed.', 'Für die Sprengung nennen die Quellen 1784, 1785 oder 1798. Die Wände folgen einem Laserscan mit 1 m Raster, der für einzelne Kolke zu grob ist. Steine und Schaum sind angenommen.'], src: ['kessel', 'natura', 'oakessel', 'hlkessel', 'scan'] },
-  { id: 'teufelsbruecke', s: 3308, view: [3372, 5, 3, 3312, 3], n: ['Teufelsbrücke', 'Teufelsbrücke'],
+  { id: 'teufelsbruecke', s: 3420, view: [3484, 5, 3, 3424, 3], n: ['Teufelsbrücke', 'Teufelsbrücke'],
     t: ['The “Devil’s Bridge” crosses where the rock walls are almost vertical. Above it stands the pointed Teufelskanzel, the devil’s pulpit, from which he is said to have preached to the witches.', 'Die Teufelsbrücke quert die Bode dort, wo die Felswände fast senkrecht stehen. Darüber ragt die spitze Teufelskanzel auf, von der der Teufel den Hexen gepredigt haben soll.'], more: ['The position of the bridge is mapped, its shape is assumed.', 'Die Lage der Brücke ist kartiert, ihre Form ist angenommen.'], src: ['outdoor', 'osm'] },
-  { id: 'koenigsruhe', s: 3862, view: [3925, 8, 0, 3862, 2], n: ['Königsruhe', 'Königsruhe'],
+  { id: 'koenigsruhe', s: 3974, view: [4037, 8, 0, 3974, 2], n: ['Königsruhe', 'Königsruhe'],
     t: ['An inn at the foot of the Roßtrappe crag. The stone Jungfernbrücke crosses the river here; the story goes that it only carries virgins. Behind it the car-free promenade from Thale turns into a rocky path.', 'Ein Gasthaus am Fuß des Roßtrappenfelsens. Hier führt die steinerne Jungfernbrücke über den Fluss, die der Sage nach nur Jungfrauen trägt. Dahinter wird die autofreie Promenade aus Thale zum felsigen Pfad.'], more: ['The inn is only a simple block, and the shape of the bridge is assumed.', 'Das Gasthaus ist nur ein einfacher Baukörper, die Form der Brücke ist angenommen.'], src: ['wbode', 'outdoor'] },
-  { id: 'goethefelsen', s: 4292, view: [4336, 7, 0, 4282, 10], n: ['Goethefelsen', 'Goethefelsen'],
+  { id: 'goethefelsen', s: 4404, view: [4448, 7, 0, 4394, 10], n: ['Goethefelsen', 'Goethefelsen'],
     t: ['Granite pinnacles right beside the water, earlier called Siebenbrüderfelsen, the rock of the seven brothers. In 1949, 200 years after Goethe’s birth, they were renamed after him.', 'Granittürme direkt am Wasser, früher Siebenbrüderfelsen genannt. 1949, 200 Jahre nach Goethes Geburt, wurden sie nach ihm umbenannt.'], src: ['wbode'] },
-  { id: 'katersteg', s: 4564, view: [4650, 9, 0, 4560, 2], n: ['Katersteg', 'Katersteg'],
+  { id: 'katersteg', s: 4676, view: [4762, 9, 0, 4672, 2], n: ['Katersteg', 'Katersteg'],
     t: ['A footbridge at the mouth of the gorge, between the Kleiner Waldkater inn and the youth hostel. Close by is the Schallhöhle, a passage cut into the rock around 1760, where shots were fired so that visitors could hear the echo.', 'Ein Steg am Ausgang der Schlucht, zwischen dem Gasthaus Kleiner Waldkater und der Jugendherberge. In der Nähe liegt die Schallhöhle, ein um 1760 in den Fels gehauener Gang, in dem man für Besucher Schüsse abgab, um den Widerhall vorzuführen.'], src: ['outdoor', 'osm'] },
-  { id: 'wehr', s: 5190, view: [5262, 9, 8, 5180, 0], n: ['Weir in the park', 'Wehr am Park'],
+  { id: 'wehr', s: 5302, view: [5374, 9, 8, 5292, 0], n: ['Weir in the park', 'Wehr am Park'],
     t: ['The river drops here by about 2 m within a few steps. A fish pass is mapped beside the weir, so that fish can get around it.', 'Hier fällt der Fluss auf wenigen Schritten um etwa 2 m. Neben dem Wehr ist eine Fischtreppe kartiert, über die Fische das Hindernis umgehen können.'], src: ['osm', 'scan'] },
-  { id: 'huette', s: 5760, view: [5900, 30, 30, 5700, 0], n: ['At the ironworks', 'Am Hüttenwerk'],
+  { id: 'huette', s: 5872, view: [6008, 30, 30, 5812, 0], n: ['At the ironworks', 'Am Hüttenwerk'],
     t: ['Without the Bode there would be no ironworks. In 1686 a channel from the river fed the Hammergraben, whose water drove bellows and hammers. Later the works turned the river brown for decades. Today it is clear again.', 'Ohne die Bode gäbe es kein Hüttenwerk. 1686 speiste ein Kanal aus dem Fluss den Hammergraben, dessen Wasser Bälge und Hämmer antrieb. Später färbte das Werk den Fluss jahrzehntelang braun. Heute ist er wieder klar.'], more: ['The works yard is drawn level, so the banks look steeper here than they are.', 'Das Werksgelände ist eben gezeichnet, darum wirken die Ufer hier steiler, als sie sind.'], src: ['ag3', 'ag16', 'natura'] },
-  { id: 'ebene', s: 8450, view: [8020, 110, 60, 8640, 0], n: ['Out of the Harz', 'Aus dem Harz hinaus'],
+  { id: 'ebene', s: 8558, view: [8128, 110, 60, 8748, 0], n: ['Out of the Harz', 'Aus dem Harz hinaus'],
     t: ['Below the town the valley opens and the river calms down. In the gorge it falls about 14 m per kilometre, out here only about 5 m.', 'Unterhalb der Stadt öffnet sich das Tal und der Fluss wird ruhiger. In der Schlucht fällt er etwa 14 m pro Kilometer, hier draußen nur noch etwa 5 m.'], src: ['scan'] }
 ];
 const T = {
-  h: ['Down the Bode', 'Die Bode hinab'], big: [`${asl(0) - asl(LENGTH)} m drop over ${(LENGTH / 1000).toFixed(1)} km`, `${asl(0) - asl(LENGTH)} m Gefälle auf ${dec((LENGTH / 1000).toFixed(1), 1)} km`],
+  h: ['Down the Bode', 'Die Bode hinab'], big: [`${asl(FROM) - asl(TO)} m drop over ${((TO - FROM) / 1000).toFixed(1)} km`, `${asl(FROM) - asl(TO)} m Gefälle auf ${dec(((TO - FROM) / 1000).toFixed(1), 1)} km`],
   p: ['The Bode gives the gorge its name: Bodetal. It cut up to 280 m deep into the Harz here. Follow the water from below Treseburg to the edge of the mountains.', 'Die Bode gab dem Bodetal seinen Namen. Bis zu 280 m tief hat sie sich hier in den Harz eingeschnitten. Folgen Sie dem Wasser von unterhalb Treseburgs bis an den Rand der Berge.'],
   fly: ['Fly along the river', 'Den Fluss entlangfliegen'], stop: ['Stop', 'Anhalten'], all: ['All', 'Alle'], prev: ['Upstream', 'Flussauf'], next: ['Downstream', 'Flussab'], high: ['above sea level', 'über dem Meer'], prof: ['Height of the river from Treseburg to below Thale', 'Höhe des Flusses von Treseburg bis unterhalb von Thale'],
   note: ['Course, width, water level and banks come from the laser scan. The depth, the stones and the foam are assumed, and the speed of the water is worked out from slope and depth.', 'Lauf, Breite, Wasserstand und Ufer stammen aus dem Laserscan. Tiefe, Steine und Schaum sind angenommen, die Geschwindigkeit des Wassers ist aus Gefälle und Tiefe berechnet.']
@@ -53,9 +53,9 @@ let box = null, pins = null, tags = [], stop = null, flight = null, here = 0; co
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'bode.css'; const styled = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css); await styled;
 
 /* ---------- height profile: distance along the river to the right, height upwards (20 times enlarged) ---------- */
-const PW = 320, PH = 92, X = s => 4 + s / LENGTH * (PW - 8), top = riverAt(0).y, low = riverAt(LENGTH).y, Y = y => 24 + (top - y) / (top - low) * (PH - 40);
-const curve = Array.from({ length: 161 }, (_, i) => { const s = LENGTH * i / 160; return X(s).toFixed(1) + ' ' + Y(riverAt(s).y).toFixed(1); }).join('L');
-const profile = () => `<svg class="prof" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="${L('prof')}"><path class="below" d="M${curve}L${PW - 4} ${PH}L4 ${PH}Z"/><path class="run" d="M${curve}"/>${STOPS.map(o => `<circle data-stop="${o.id}" class="${o === stop ? 'on' : ''}" cx="${X(o.s).toFixed(1)}" cy="${Y(riverAt(o.s).y).toFixed(1)}" r="${o === stop ? 6.5 : 4.5}"><title>${o.n[W.lang]}</title></circle>`).join('')}<path id="bodeHere" d="M0 -6L4 -13H-4Z" transform="${mark()}"/><text x="4" y="10">${asl(0)} m</text><text x="${PW - 4}" y="${PH - 22}" text-anchor="end">${asl(LENGTH)} m</text></svg>`;
+const PW = 320, PH = 92, X = s => 4 + (s - FROM) / (TO - FROM) * (PW - 8), top = riverAt(FROM).y, low = riverAt(TO).y, Y = y => 24 + (top - y) / (top - low) * (PH - 40);
+const curve = Array.from({ length: 161 }, (_, i) => { const s = FROM + (TO - FROM) * i / 160; return X(s).toFixed(1) + ' ' + Y(riverAt(s).y).toFixed(1); }).join('L');
+const profile = () => `<svg class="prof" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="${L('prof')}"><path class="below" d="M${curve}L${PW - 4} ${PH}L4 ${PH}Z"/><path class="run" d="M${curve}"/>${STOPS.map(o => `<circle data-stop="${o.id}" class="${o === stop ? 'on' : ''}" cx="${X(o.s).toFixed(1)}" cy="${Y(riverAt(o.s).y).toFixed(1)}" r="${o === stop ? 6.5 : 4.5}"><title>${o.n[W.lang]}</title></circle>`).join('')}<path id="bodeHere" d="M0 -6L4 -13H-4Z" transform="${mark()}"/><text x="4" y="10">${asl(FROM)} m</text><text x="${PW - 4}" y="${PH - 22}" text-anchor="end">${asl(TO)} m</text></svg>`;
 const mark = () => `translate(${X(here).toFixed(1)} ${Y(riverAt(here).y).toFixed(1)})`;
 
 function draw() {
@@ -80,10 +80,10 @@ function look(o, ms) {
 function travel(a, b, ms) { if (still || !ms) { cam.position.copy(a); ctl.target.copy(b); W.fly = null; } else W.fly = { a: cam.position.clone(), b: a, c: ctl.target.clone(), d: b, s: performance.now(), ms }; W.dirty = true; }
 // The flight: along the smoothed course, slower through the narrow part with the Bodekessel
 const smooth = (s, r, out) => { out.set(0, 0, 0); for (let i = -4; i <= 4; i++) { const p = riverAt(s + i * r / 4); out.x += p.x / 9; out.y += p.y / 9; out.z += p.z / 9; } return out; };
-function start() { flight = { s: Math.max(40, here > LENGTH - 400 ? 40 : here), lit: -1e9, ease: 0 }; W.fly = null; draw(); }
+function start() { flight = { s: here > TO - 300 ? FROM : Math.max(FROM, here), lit: -1e9, ease: 0 }; W.fly = null; draw(); }
 function halt(quiet) { if (!flight) return; flight = null; if (!quiet) draw(); }
 function glide(dt) {
-  const f = flight, tight = s => Math.max(0, 1 - Math.abs(s - 3270) / 420); f.s += dt * (52 - 34 * tight(f.s)); f.ease = Math.min(1, f.ease + dt / 2.5); if (f.s > LENGTH - 160) { f.s = LENGTH - 160; halt(); return; }
+  const f = flight, tight = s => Math.max(0, 1 - Math.abs(s - 3382) / 420); f.s += dt * (52 - 34 * tight(f.s)); f.ease = Math.min(1, f.ease + dt / 2.5); if (f.s > TO - 60) { f.s = TO - 60; halt(); return; }
   const k = tight(f.s), up = 11 - 4 * k; smooth(f.s, 40 - 26 * k, eye); eye.y = Math.max(eye.y + up, ground(eye.x, eye.z) + 4.5); smooth(f.s + 90 - 40 * k, 34, aim); aim.y += 3; const q = f.ease < 1 ? .03 + .1 * f.ease : 1 - Math.exp(-dt * 5);
   cam.position.lerp(eye, q); ctl.target.lerp(aim, q); here = f.s; if (Math.abs(f.s - f.lit) > 220) { f.lit = f.s; const p = riverAt(f.s + 120); light(p.x, p.z, 420); } $('bodeHere')?.setAttribute('transform', mark()); W.dirty = true;
 }
@@ -91,7 +91,7 @@ function glide(dt) {
 const view = {
   get live() { return !!flight; },
   show(h, ms) {
-    if (!box) make(); flight = null; const old = stop; stop = STOPS.find(o => 'bodetal-' + o.id === h) || null; root.classList.add('bode'); outside(); today(true); land.year(2026, true, true); land.tags.children.forEach(s => { s.visible = false; }); here = stop ? stop.s : 0; draw();
+    if (!box) make(); flight = null; const old = stop; stop = STOPS.find(o => 'bodetal-' + o.id === h) || null; root.classList.add('bode'); outside(); today(true); land.year(2026, true, true); land.tags.children.forEach(s => { s.visible = false; }); here = stop ? stop.s : FROM; draw();
     if (stop) look(stop, ms && old ? Math.min(3600, 1200 + Math.abs(old.s - stop.s) * 1.2) : ms); else { light(-1000, 500, 900); const c = new THREE.Vector3(-1000, 60, 520); travel(c.clone().add(new THREE.Vector3(.72, .62, -.5).normalize().multiplyScalar(side() ? 1700 : 2100)), c, ms); }
   },
   hide() { root.classList.remove('bode'); flight = null; today(false); land.tags.children.forEach(s => { s.visible = true; }); },

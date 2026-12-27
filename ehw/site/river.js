@@ -17,6 +17,8 @@ const at = (a, s) => { const u = clamp(s / STEP, 0, N - 1.001), i = Math.floor(u
 // A point of the river, s metres below the beginning
 export const riverAt = s => ({ x: at(line.x, s), z: at(line.z, s), y: at(line.y, s), w: at(line.w, s), d: at(line.d, s) });
 export const LENGTH = (N - 1) * STEP;
+// The measured stretch. Before and after it the water rises to the coarser land of the wider town (see river-bake/bake.py), without foam or spray
+export const FROM = 140, TO = LENGTH - 104;
 const slope = (s, r) => Math.max(0, at(line.y, s - r) - at(line.y, s + r)) / (2 * r);
 
 /* ---------- water ---------- */
@@ -55,7 +57,7 @@ export function waterMaterial() {
 const tint = (_, scene) => { if (scene.background?.isColor) skyU.value.copy(scene.background); };
 
 // White water where the river drops fast, most of all at the weirs and in the Bodekessel
-const foam = s => clamp(soft(.006, .055, slope(s, 9)) * .8 + soft(.06, .2, slope(s - 3, 5)) * .6);
+const foam = s => s < FROM || s > TO ? 0 : clamp(soft(.006, .055, slope(s, 9)) * .8 + soft(.06, .2, slope(s - 3, 5)) * .6);
 function water() {
   const S = []; for (let s = 0; s <= LENGTH; s += slope(s, 6) > .02 ? 1.5 : 4) S.push(s);
   const across = [-1, -.8, -.5, -.2, .2, .5, .8, 1], K = across.length, g = new THREE.Group();
@@ -89,7 +91,7 @@ function bed(land) {
     const X0 = l.x0 + p.a * l.s, Z0 = l.z0 + p.b * l.s, span = l.x1 - l.x0, h = (x, z) => { x = clamp(x, l.x0, l.x1); z = clamp(z, l.z0, l.z1); return coarse(l, x, z) + fine(l, x, z); };
     for (const list of chunks.values()) {
       const pos = [], nor = [], uv = [], col = [], idx = [], over = [], id = new Map(), point = (i, j) => { const key = j * 8192 + i; let v = id.get(key); if (v !== undefined) return v; v = pos.length / 3; id.set(key, v); const e = p.step; let x = X0 + i * e, z = Z0 + j * e, y = coarse(l, x, z) + p.D[j * p.nx + i]; const o = onRiver(x, z), d = o ? o.d : 99, a = (h(x + e, z) - h(x - e, z)) / (2 * e), b = (h(x, z + e) - h(x, z - e)) / (2 * e), q = 1 / Math.hypot(a, b, 1);
-        if (Math.abs(d - 1) < e * .5) { const dx = (onRiver(x + .5, z)?.d ?? d) - d, dz = (onRiver(x, z + .5)?.d ?? d) - d, m = Math.hypot(dx, dz) || 1; x += dx / m * (1 - d); z += dz / m * (1 - d); y = line.y[o.i] - .06; } // points next to the shore move onto it, which gives a smooth edge
+        if (Math.abs(d - 1) < e * .5 && Math.abs(x) < 3199) { const dx = (onRiver(x + .5, z)?.d ?? d) - d, dz = (onRiver(x, z + .5)?.d ?? d) - d, m = Math.hypot(dx, dz) || 1; x += dx / m * (1 - d); z += dz / m * (1 - d); y = line.y[o.i] - .06; } // points next to the shore move onto it, which gives a smooth edge
         pos.push(x, y, z); nor.push(-a * q, q, -b * q); uv.push((x - l.x0) / span, (z - l.z0) / span);
         const r = hash(i, j), r2 = hash(i >> 2, j >> 2), wet = 1 - soft(.8, Math.max(3.6, e * 1.9), d + r2 * .8), cliff = soft(.75, 1.5, Math.hypot(a, b) + (r2 - .5) * .3) * (1 - soft(9, 18, d)) * (1 - .6 * soft(-660, -560, x)), s = .2 + .04 * r + .06 * r2;
         const m = cliff / (cliff + wet || 1), t = d < 0 ? .7 : 1; col.push(s * (1.25 * t * (1 - m) + m), s * (1.14 * t * (1 - m) + .97 * m), s * (.9 * t * (1 - m) + .9 * m), Math.max(cliff, wet) * .95); return v; };
@@ -127,7 +129,7 @@ function bridges() {
 }
 // Fine spray over the steepest drops
 function spray() {
-  const site = []; for (let s = 10; s < LENGTH - 10; s += 2) if (at(line.y, s - 4) - at(line.y, s + 4) > .85 && !(s - (site.at(-1) ?? -99) < 14)) site.push(s); const n = small() ? 22 : 40, pos = [], seed = [], rn = rng(8);
+  const site = []; for (let s = FROM; s < TO; s += 2) if (at(line.y, s - 4) - at(line.y, s + 4) > .85 && !(s - (site.at(-1) ?? -99) < 14)) site.push(s); const n = small() ? 22 : 40, pos = [], seed = [], rn = rng(8);
   for (const s of site) { const p = riverAt(s + 3); for (let i = 0; i < n; i++) { const a = rn() * 6.3, r = Math.sqrt(rn()) * p.w * .9; pos.push(p.x + Math.cos(a) * r, p.y, p.z + Math.sin(a) * r); seed.push(rn()); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('seed', new THREE.Float32BufferAttribute(seed, 1)); const height = { value: 800 };
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { clock: clockU, tall: height, sky: skyU }, vertexShader: 'attribute float seed; uniform float clock, tall; varying float a; void main(){ float t = fract(clock * (.35 + seed * .3) + seed * 7.); vec3 p = position + vec3((seed - .5) * t * 1.6, .1 + 1.3 * t * (1.3 - t) * (.5 + seed), (fract(seed * 9.) - .5) * t * 1.6); vec4 q = modelViewMatrix * vec4(p, 1.); float d = -q.z; a = .34 * sin(t * 3.14) * (1. - smoothstep(90., 220., d)); gl_PointSize = clamp((.5 + seed * .9) * (.6 + t) * tall / d, 0., 90.); gl_Position = projectionMatrix * q; }', fragmentShader: 'uniform vec3 sky; varying float a; void main(){ float r = length(gl_PointCoord - .5) * 2.; if (r > 1. || a < .004) discard; gl_FragColor = vec4(mix(sky, vec3(1.), .5), a * (1. - r) * (1. - r)); \n#include <colorspace_fragment>\n}' });

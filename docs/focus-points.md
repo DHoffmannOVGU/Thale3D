@@ -8,6 +8,9 @@ The page opens on a rotation of the main subjects, which are also in the header.
 | `world.js` | The shared renderer, camera, light, sky, landscape and drawing loop |
 | `trees.js` | All trees: real shapes near the camera, flat pictures further away. `forest([[x, z, height, kind, crown width], …], ground)` also takes single measured trees |
 | `ground.js` | The painted ground of the land: rock, scree, forest floor, grass, fields, blended in the shader by slope and land cover. `painted(material, far)` gives it to any land mesh |
+| `river.js`, `bed.js`, `bode-data.js` | The Bode: `bed.js` holds the finer ground along it, `river.js` draws bed, flowing water, boulders and bridges. `riverAt(s)` gives the point s metres down the river; `waterMaterial()` serves other running water too |
+| `rock.js` | Granite for boulders and rock faces: `rocky(material, moss)` |
+| `bode.js`, `bode.css` | The Bode gorge as a subject: places along the river, height profile, flight |
 | `areas.js`, `areas/` | The villages: simple houses from afar, finer land and measured roofs in squares of 3.2 km that load near the camera and are dropped again |
 | `villages.js` | The villages as places on the map |
 | `focus.js` | The list of focus points |
@@ -52,6 +55,10 @@ Only list a focus point once it has real content.
 ## Add something that moves in the landscape
 
 `motion.js` drives the lifts (`lifts.js`), the train (`train.js`) and the river (`river.js`). They move only while they are near and in the picture, and not when the device asks for reduced motion. To add one, write a module that returns `{ g, year(y, open), movers() }` and list it there; the comment at the top of `motion.js` says what a mover needs. Do not set `live` for it.
+
+## Add a place on the Bode
+
+Add it to `STOPS` in `bode.js`: `s` is the distance in metres down the river, `view` is camera distance down the river, height above the water, metres to the side, then the point looked at and its height. Every place has an address such as `#bodetal-kessel`.
 
 ## Phones
 

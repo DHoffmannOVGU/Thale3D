@@ -1,6 +1,6 @@
 # Bakes the bed, banks and course of the Bode for river.js. Usage: python bake.py <data folder> <output js>   (see README.md)
 # Whole grid cells of the terrain levels "near" and "gorge" along the river are replaced by a finer grid. Stored are the
-# differences to the drawn terrain, which are 0 along the outer edge, so that both surfaces join without a gap.
+# differences to the drawn terrain, which are 0 along the outer edge so that both surfaces join without a gap.
 import sys, os, re, json, math, zlib, base64, numpy as np
 from rasterio.warp import transform
 from scipy.ndimage import map_coordinates, gaussian_filter1d, median_filter
@@ -46,14 +46,19 @@ o3 = np.arange(-3, 3.1, 1); lvl = np.median(np.sort(real(P[:, :1] + N[:, :1] * o
 fall = np.maximum(0, -np.gradient(gaussian_filter1d(lvl, 1.5), 4)); deep = np.clip(1.0 - 14 * gaussian_filter1d(fall, 2), .45, 1.0) # depth is assumed: shallow where steep
 print('length', round(L.length), 'level', lvl[0].round(1), lvl[-1].round(1), 'width', np.percentile(2 * hw, [5, 50, 95]).round(1))
 
+# On the edge of the detailed terrain (x = 3200 m) the land follows the coarse 80 m grid, up to 8 m above the river. Over the last
+# 90 m the bed and the water therefore rise to that land, where the river of the wider town (areas.js) goes on.
+def inner(X): t = np.clip((3200 - abs(X)) / 90, 0, 1); return t * t * (3 - 2 * t)
+true, lvl = lvl, None; lvl = inner(P[:, 0]) * true + (1 - inner(P[:, 0])) * (drawn(LV['near'], np.clip(P[:, 0], -3199, 3199), P[:, 1]) + .45)
+
 # ---- target heights around the river
 LD = LineString(P); dd = np.arange(0, LD.length, .5); fine = np.array([LD.interpolate(t).coords[0] for t in dd]); tree = cKDTree(fine); at = lambda v, i: np.interp(dd[i], np.linspace(0, LD.length, len(v)), v)
 geo = open(SITE + 'geo.js').read(); rails = [r for r in json.loads(re.search(r'export const RAILS = (\[.*?\]);\n', geo, re.S)[1])]; rt = cKDTree(np.concatenate([np.array([LineString(r).interpolate(t).coords[0] for t in np.arange(0, LineString(r).length, 2)]) for r in rails if len(r) > 1]))
 def delta(l, X, Z):
-    X, Z = np.asarray(X, float), np.asarray(Z, float); d, i = tree.query(np.c_[X.ravel(), Z.ravel()]); d, i = d.reshape(X.shape), i.reshape(X.shape); w, y, t = at(hw, i), at(lvl, i), at(deep, i); m = drawn(l, X, Z); e = d - w; r = real(X, Z)
+    X, Z = np.asarray(X, float), np.asarray(Z, float); d, i = tree.query(np.c_[X.ravel(), Z.ravel()]); d, i = d.reshape(X.shape), i.reshape(X.shape); w, y, t = at(hw, i), at(true, i), at(deep, i); m = drawn(l, X, Z); e = d - w; r = real(X, Z)
     h = np.where(e < 0, y - .08 - t * np.clip(1 - (d / w) ** 2, 0, 1) ** .7, np.where(e < .9, y - .08, np.where(e < 3, np.maximum(r, y + .15 + .12 * e), r))); flat = abs(m) < .11
     q = np.clip((e - np.where(flat, 3, 8)) / np.where(flat, 11, 12), 0, 1); q = 1 - q * q * (3 - 2 * q); k = np.clip((rt.query(np.c_[X.ravel(), Z.ravel()])[0].reshape(X.shape) - 4) / 5, 0, 1)
-    return (h - m) * q * np.where(flat, k, 1)
+    return (h - m) * q * np.where(flat, k, 1) * inner(X)
 def reach(X, Z): d, i = tree.query(np.c_[X.ravel(), Z.ravel()]); return (d - at(hw, i)).reshape(X.shape)
 
 # ---- which cells, and how fine: 1 m around the Bodekessel, 2 m down to the end of the works, 4 m further out
@@ -64,7 +69,7 @@ for name, l in LV.items():
     for b, a in zip(*np.where(r < 20)):
         X, Z = x[b, a], z[b, a]
         if name == 'near' and g['x0'] < X < gx1 and g['z0'] < Z < gz1: continue
-        if abs(X) > 3190 or abs(Z) > 3190: continue
+        if abs(X) > 3200 or abs(Z) > 3200: continue
         cells[(name, a, b)] = (0 if KESSEL[0] < X < KESSEL[2] and KESSEL[1] < Z < KESSEL[3] else 1) if name == 'gorge' else 2 if -2300 < X < 760 else 3
 out, count = [], 0
 def neighbour(name, a, b, dx, dz): # the patch step beyond an edge, None where the plain terrain begins
