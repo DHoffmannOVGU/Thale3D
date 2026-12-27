@@ -8,6 +8,7 @@ import { motion } from './motion.js';
 import { areas } from './areas.js';
 import { sights } from './sights-plan.js';
 import { streets } from './streets.js';
+import { yard } from './yard.js';
 import { small } from './phone.js';
 
 export const $ = id => document.getElementById(id), root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24,6 +25,7 @@ export const land = landscape(small()); scene.add(land.g); // terrain.js: hills,
 export const moving = motion(land); scene.add(moving.g); land.solid.push(moving.g); // lifts, train and the flowing river
 export const wide = areas(land, ren); scene.add(wide.g); const famous = new THREE.Group(), known = sights(famous, () => { ren.shadowMap.needsUpdate = W.dirty = true; }); scene.add(famous); land.solid.push(famous); // the best-known buildings
 export const paving = streets(wide); scene.add(paving.g); land.solid.push(paving.g); // carriageways, footways and lamps near the camera
+yard(land, () => { ren.shadowMap.needsUpdate = W.dirty = true; }).catch(e => console.error(e)); // the works yard of today
 const far = (y, open) => { wide.year(y, open); paving.year(y, open); known.year(y, open); }; land.also = far; // wide: the villages of the town
 
 // Shared state. dirty: draw a new picture. fly: the running camera flight. view: the open view.

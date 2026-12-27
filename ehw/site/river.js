@@ -8,6 +8,7 @@ import * as THREE from './vendor/three.js';
 import { ground, coarse } from './terrain.js';
 import { patches, patchAt, fine, line, onRiver } from './bed.js';
 import { small } from './phone.js';
+import { blocks, blockAt, change, level, height, today } from './relief.js';
 import { friedensbruecke } from './friedensbruecke.js';
 import { rocky } from './rock.js';
 import { mergeVertices, mergeGeometries } from './vendor/BufferGeometryUtils.js';
@@ -82,25 +83,35 @@ const hash = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 66826526
 // skin adds gravel at the water and bare granite where it is steep.
 function bed(land) {
   const g = new THREE.Group(), all = [], skin = rocky(new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  const then = new THREE.Group(), now = new THREE.Group(); g.add(then, now); // the level works yard and the real one, see relief.js
   for (const { l, mesh } of land.levels) { // the holes
-    if (!patches.some(p => p.level === l.name)) continue; const I = mesh.geometry.index.array, P = mesh.geometry.attributes.position.array, keep = [];
-    for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3; if (!patchAt(l, (P[a] + P[b] + P[c]) / 3, (P[a + 2] + P[b + 2] + P[c + 2]) / 3)) keep.push(I[i], I[i + 1], I[i + 2]); }
-    mesh.geometry.setIndex(keep);
+    if (l.s > 20) continue; const I = mesh.geometry.index.array, P = mesh.geometry.attributes.position.array, keep = [], real = [];
+    for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3; const x = (P[a] + P[b] + P[c]) / 3, z = (P[a + 2] + P[b + 2] + P[c + 2]) / 3; if (patchAt(l, x, z)) continue; keep.push(I[i], I[i + 1], I[i + 2]); if (!blockAt(x, z)) real.push(I[i], I[i + 1], I[i + 2]); }
+    mesh.geometry.setIndex(keep); if (real.length === keep.length) continue; const A = mesh.geometry.index; mesh.geometry.setIndex(real); const B = mesh.geometry.index; change(on => mesh.geometry.setIndex(on ? B : A));
   }
+  // One piece: list of squares of k by k steps of e metres from X0, Z0. y: height of a point, h: of the land around it
+  const piece = (to, l, mesh, e, X0, Z0, k, list, y0, h) => {
+    const span = l.x1 - l.x0, pos = [], nor = [], uv = [], col = [], idx = [], over = [], id = new Map(), point = (i, j) => { const key = j * 8192 + i; let v = id.get(key); if (v !== undefined) return v; v = pos.length / 3; id.set(key, v); let x = X0 + i * e, z = Z0 + j * e, y = y0(x, z, i, j); const o = onRiver(x, z), d = o ? o.d : 99, a = (h(x + e, z) - h(x - e, z)) / (2 * e), b = (h(x, z + e) - h(x, z - e)) / (2 * e), q = 1 / Math.hypot(a, b, 1);
+      if (Math.abs(d - 1) < e * .5 && Math.abs(x) < 3199) { const dx = (onRiver(x + .5, z)?.d ?? d) - d, dz = (onRiver(x, z + .5)?.d ?? d) - d, m = Math.hypot(dx, dz) || 1; x += dx / m * (1 - d); z += dz / m * (1 - d); y = line.y[o.i] - .06; } // points next to the shore move onto it, which gives a smooth edge
+      pos.push(x, y, z); nor.push(-a * q, q, -b * q); uv.push((x - l.x0) / span, (z - l.z0) / span);
+      const r = hash(i, j), r2 = hash(i >> 2, j >> 2), wet = 1 - soft(.8, Math.max(3.6, e * 1.9), d + r2 * .8), cliff = soft(.75, 1.5, Math.hypot(a, b) + (r2 - .5) * .3) * (1 - soft(9, 18, d)) * (1 - .6 * soft(-660, -560, x)) * (1 - soft(500, 560, x)), s = .2 + .04 * r + .06 * r2;
+      const m = cliff / (cliff + wet || 1), t = d < 0 ? .7 : 1; col.push(s * (1.25 * t * (1 - m) + m), s * (1.14 * t * (1 - m) + .97 * m), s * (.9 * t * (1 - m) + .9 * m), Math.max(cliff, wet) * .95); return v; };
+    for (const [a, b] of list) for (let j = b * k; j < (b + 1) * k; j++) for (let i = a * k; i < (a + 1) * k; i++) { const q = [point(i, j), point(i, j + 1), point(i + 1, j), point(i + 1, j + 1)]; idx.push(q[0], q[1], q[2], q[2], q[1], q[3]); if (q.some(v => col[v * 4 + 3] > .02)) over.push(q[0], q[1], q[2], q[2], q[1], q[3]); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); const o = new THREE.Mesh(geo, mesh.material); o.receiveShadow = true; to.add(o); if (to !== now) all.push([geo.attributes.position, geo.attributes.position.array.slice()]);
+    if (over.length) { const top = new THREE.BufferGeometry(); for (const n of ['position', 'normal']) top.setAttribute(n, geo.attributes[n]); top.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); top.setIndex(over); const s = new THREE.Mesh(top, skin); s.receiveShadow = true; const c = Math.floor(pos.length / 6) * 3; to.add(nearby(s, pos[c], pos[c + 1], pos[c + 2], 900)); }
+    return geo;
+  };
+  const group = (m, key, v) => (m.get(key) || m.set(key, []).get(key)).push(v);
   for (const p of patches) {
-    const { l, mesh } = land.levels.find(o => o.l.name === p.level), k = l.s / p.step, size = l.s === 8 ? 24 : 12, chunks = new Map(); for (let c = 0; c < p.cells.length; c += 2) { const key = Math.floor(p.cells[c] / size) + ',' + Math.floor(p.cells[c + 1] / size); (chunks.get(key) || chunks.set(key, []).get(key)).push([p.cells[c], p.cells[c + 1]]); }
-    const X0 = l.x0 + p.a * l.s, Z0 = l.z0 + p.b * l.s, span = l.x1 - l.x0, h = (x, z) => { x = clamp(x, l.x0, l.x1); z = clamp(z, l.z0, l.z1); return coarse(l, x, z) + fine(l, x, z); };
-    for (const list of chunks.values()) {
-      const pos = [], nor = [], uv = [], col = [], idx = [], over = [], id = new Map(), point = (i, j) => { const key = j * 8192 + i; let v = id.get(key); if (v !== undefined) return v; v = pos.length / 3; id.set(key, v); const e = p.step; let x = X0 + i * e, z = Z0 + j * e, y = coarse(l, x, z) + p.D[j * p.nx + i]; const o = onRiver(x, z), d = o ? o.d : 99, a = (h(x + e, z) - h(x - e, z)) / (2 * e), b = (h(x, z + e) - h(x, z - e)) / (2 * e), q = 1 / Math.hypot(a, b, 1);
-        if (Math.abs(d - 1) < e * .5 && Math.abs(x) < 3199) { const dx = (onRiver(x + .5, z)?.d ?? d) - d, dz = (onRiver(x, z + .5)?.d ?? d) - d, m = Math.hypot(dx, dz) || 1; x += dx / m * (1 - d); z += dz / m * (1 - d); y = line.y[o.i] - .06; } // points next to the shore move onto it, which gives a smooth edge
-        pos.push(x, y, z); nor.push(-a * q, q, -b * q); uv.push((x - l.x0) / span, (z - l.z0) / span);
-        const r = hash(i, j), r2 = hash(i >> 2, j >> 2), wet = 1 - soft(.8, Math.max(3.6, e * 1.9), d + r2 * .8), cliff = soft(.75, 1.5, Math.hypot(a, b) + (r2 - .5) * .3) * (1 - soft(9, 18, d)) * (1 - .6 * soft(-660, -560, x)) * (1 - soft(500, 560, x)), s = .2 + .04 * r + .06 * r2;
-        const m = cliff / (cliff + wet || 1), t = d < 0 ? .7 : 1; col.push(s * (1.25 * t * (1 - m) + m), s * (1.14 * t * (1 - m) + .97 * m), s * (.9 * t * (1 - m) + .9 * m), Math.max(cliff, wet) * .95); return v; };
-      for (const [a, b] of list) for (let j = b * k; j < (b + 1) * k; j++) for (let i = a * k; i < (a + 1) * k; i++) { const q = [point(i, j), point(i, j + 1), point(i + 1, j), point(i + 1, j + 1)]; idx.push(q[0], q[1], q[2], q[2], q[1], q[3]); if (q.some(v => col[v * 4 + 3] > .02)) over.push(q[0], q[1], q[2], q[2], q[1], q[3]); }
-      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); const o = new THREE.Mesh(geo, mesh.material); o.receiveShadow = true; g.add(o); all.push([geo.attributes.position, geo.attributes.position.array.slice()]);
-      if (over.length) { const top = new THREE.BufferGeometry(); for (const n of ['position', 'normal']) top.setAttribute(n, geo.attributes[n]); top.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); top.setIndex(over); const s = new THREE.Mesh(top, skin); s.receiveShadow = true; const c = Math.floor(pos.length / 6) * 3; g.add(nearby(s, pos[c], pos[c + 1], pos[c + 2], 900)); }
-    }
+    const { l, mesh } = land.levels.find(o => o.l.name === p.level), k = l.s / p.step, size = l.s === 8 ? 24 : 12, chunks = new Map(), X0 = l.x0 + p.a * l.s, Z0 = l.z0 + p.b * l.s, h = (x, z) => { x = clamp(x, l.x0, l.x1); z = clamp(z, l.z0, l.z1); return coarse(l, x, z) + fine(l, x, z); };
+    for (let c = 0; c < p.cells.length; c += 2) { const a = p.cells[c], b = p.cells[c + 1], yard = blockAt(X0 + (a + .5) * l.s, Z0 + (b + .5) * l.s) ? 'yard' : ''; group(chunks, Math.floor(a / size) + ',' + Math.floor(b / size) + yard, [a, b]); }
+    for (const [key, list] of chunks) piece(key.endsWith('yard') ? then : g, l, mesh, p.step, X0, Z0, k, list, (x, z, i, j) => coarse(l, x, z) + p.D[j * p.nx + i], h);
   }
+  const chunks = new Map(), [x0, z0] = [Math.min(...blocks.map(b => b.x)), Math.min(...blocks.map(b => b.z))], fine_ = (x, z) => today(x, z) ?? ground(x, z); for (const b of blocks) { const { l, mesh } = land.levels.findLast(({ l }) => b.x + 10 > l.x0 && b.x + 10 < l.x1 && b.z + 10 > l.z0 && b.z + 10 < l.z1), a = (b.x - x0) / 20, c = (b.z - z0) / 20; group(chunks, [l.name, b.step, Math.floor(a / 9), Math.floor(c / 9)].join(), [a, c, l, mesh]); }
+  land.yard = [...chunks].map(([key, list]) => { const e = +key.split(',')[1]; return piece(now, list[0][2], list[0][3], e, x0, z0, 20 / e, list, (x, z) => height(x, z), fine_); });
+  // a short skirt along the outer edge hides hairline gaps to the coarser land
+  { const v = [], e = 2; for (const b of blocks) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (blockAt(b.x + 10 + dx * 20, b.z + 10 + dz * 20)) continue; for (let t = 0; t < 20; t += e) { const at = t => dx ? [b.x + (dx > 0 ? 20 : 0), b.z + t] : [b.x + t, b.z + (dz > 0 ? 20 : 0)], [x, z] = at(t), [X, Z] = at(t + e), y = height(x, z), Y = height(X, Z); for (const q of [[x, y, z], [X, Y, Z], [x, y - .7, z], [x, y - .7, z], [X, Y, Z], [X, Y - .7, Z]]) v.push(...q); } } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(v.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); now.add(new THREE.Mesh(q, new THREE.MeshStandardMaterial({ color: 0x7f8f5a, roughness: 1, side: THREE.DoubleSide }))); }
+  change(on => { now.visible = on; then.visible = !on; });
   land.ramp = low => { for (const [a, was] of all) { for (let i = 0; i < was.length; i += 3) a.array[i + 1] = low(was[i], was[i + 1], was[i + 2]); a.needsUpdate = true; } };
   return g;
 }
@@ -114,14 +125,15 @@ function boulders() {
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), c = new THREE.Color(); for (const l of lists.values()) { const o = new THREE.InstancedMesh(geo, m, l.length); l.forEach(([x, y, z, r], i) => { M.compose(new THREE.Vector3(x, y, z), Q.setFromEuler(E.set(rn() * .7, rn() * 6.3, rn() * .7)), new THREE.Vector3(r * (.9 + rn() * .5), r, r * (.8 + rn() * .4))); o.setMatrixAt(i, M); const v = .2 + rn() * .12; o.setColorAt(i, c.setRGB(v, v * .97, v * .88)); }); o.castShadow = o.receiveShadow = true; o.computeBoundingSphere(); const q = o.boundingSphere.center; g.add(nearby(o, q.x, q.y, q.z, 800)); }
   return g;
 }
-// Mapped crossings (OpenStreetMap): end points, width and kind. Shown from 1912 on, like the streets; that and their shapes are
-// assumed, except that the Jungfernbrücke is a stone bridge. The Friedensbrücke has its own file
-const BRIDGES = [[-1299, 795, -1293, 812, 2.6, 'arch'], [-1325, 426, -1310, 418, 1.8, 'steel'], [-720, 614, -710, 632, 2, 'steel'], [-250, 368, -227, 386, 4.5, 'beam'], [-167, 41, -191, 29, 8, 'beam'], [-124, -144, -92, -130, 2.5, 'beam'], [108, -398, 186, -502, 3, 'beam'], [1203, -319, 1235, -365, 2.5, 'beam'], [1563, -283, 1523, -217, 10, 'beam']];
+// Mapped crossings (OpenStreetMap): end points, width, kind, and the height of the deck at both ends, measured in the surface model of
+// 13 August 2024 (tools/heights). Shown from 1912 on, like the streets; that and what is below the deck are assumed, except that the
+// Jungfernbrücke is a stone bridge. The Friedensbrücke has its own file
+const BRIDGES = [[-1299, 795, -1293, 812, 2.6, 'arch', 33.6, 35.2], [-1325, 426, -1310, 418, 1.8, 'steel', 45.2, 44.9], [-720, 614, -710, 632, 2, 'steel', 15.2, 16.5], [-250, 368, -227, 386, 4.5, 'beam', 6.7, 7.4], [-167, 41, -191, 29, 8, 'beam', 2.7, 2.8], [-124, -144, -92, -130, 2.5, 'beam', .2, 1.7], [108, -398, 186, -502, 3, 'beam', -.2, -.9], [1203, -319, 1235, -365, 2.5, 'beam', -16.1, -16.5], [1563, -283, 1523, -217, 10, 'beam', -16.6, -16.8]];
 function bridges() {
   const g = new THREE.Group(), parts = new Map(), stone = new THREE.MeshStandardMaterial({ color: 0x8f8876, roughness: 1 }), steel = new THREE.MeshStandardMaterial({ color: 0x4d5a50, roughness: .7 }), deck = new THREE.MeshStandardMaterial({ color: 0xa39e92, roughness: 1 }), box = (m, w, h, d, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
-  for (const [x0, z0, x1, z1, w, kind] of BRIDGES) {
+  for (const [x0, z0, x1, z1, w, kind, h0, h1] of BRIDGES) {
     let ends = []; const L0 = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L0, uz = (z1 - z0) / L0; for (let t = -8; t <= L0 + 8; t += .5) { const o = onRiver(x0 + ux * t, z0 + uz * t); if (o && o.d < 1.2) ends.push([t, line.y[o.i]]); } if (!ends.length) continue;
-    const a = ends[0][0] - 1.5, b = ends.at(-1)[0] + 1.5, len = b - a, lvl = ends[0][1], o = new THREE.Group(), ya = ground(x0 + ux * (a - 1), z0 + uz * (a - 1)), yb = ground(x0 + ux * (b + 1), z0 + uz * (b + 1)), y = Math.max((ya + yb) / 2, lvl + (kind === 'steel' ? 3 : 2.2)); o.position.set(x0 + ux * (a + b) / 2, y, z0 + uz * (a + b) / 2); o.rotation.y = -Math.atan2(uz, ux);
+    const a = ends[0][0] - 1.5, b = ends.at(-1)[0] + 1.5, len = b - a, lvl = ends[0][1], o = new THREE.Group(), fall = (h1 - h0) / L0, y = h0 + fall * (a + b) / 2; o.position.set(x0 + ux * (a + b) / 2, y, z0 + uz * (a + b) / 2); o.rotation.set(0, -Math.atan2(uz, ux), Math.atan(fall), 'YXZ');
     if (kind === 'arch') { const s = new THREE.Shape(), h = y - lvl + 1.4, r = len / 2; s.moveTo(-r - 1, .25); s.lineTo(r + 1, .25); s.lineTo(r + 1, -h); s.lineTo(r - .6, -h); s.quadraticCurveTo(r * .72, -.55, 0, -.55); s.quadraticCurveTo(-r * .72, -.55, -r + .6, -h); s.lineTo(-r - 1, -h); const e = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: false, curveSegments: 10 }).translate(0, 0, -w / 2), stone); e.castShadow = e.receiveShadow = true; o.add(e, box(stone, len + 2, .8, .3, 0, .65, w / 2 - .15), box(stone, len + 2, .8, .3, 0, .65, -w / 2 + .15)); }
     else { o.add(box(kind === 'steel' ? steel : deck, len + 1, .35, w, 0, .05, 0)); for (const e of [-1, 1]) { o.add(box(stone, 1, y - lvl + 1.6, w + .4, e * len / 2, -(y - lvl + 1.6) / 2, 0), box(steel, len + 1, .07, .07, 0, 1.2, e * (w / 2 - .1)), box(steel, len + 1, .05, .05, 0, .75, e * (w / 2 - .1))); const c = Math.max(3, Math.round(len / 2)); for (let i = 0; i <= c; i++) o.add(box(steel, .07, 1.1, .07, -len / 2 + len * i / c, .7, e * (w / 2 - .1))); } if (len > 24) o.add(box(stone, 1.2, y - lvl + 1.6, w * .8, 0, -(y - lvl + 1.6) / 2, 0)); }
     o.updateMatrixWorld(true); o.traverse(m => { if (m.isMesh) { const q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry; q.deleteAttribute('uv'); q.applyMatrix4(m.matrixWorld); (parts.get(m.material) || parts.set(m.material, []).get(m.material)).push(q); } });
@@ -138,7 +150,7 @@ function spray() {
 }
 
 export function river(land) {
-  const g = new THREE.Group(), w = water(), mist = spray(), over = bridges(), peace = friedensbruecke(); land.g.add(bed(land), boulders(), over, peace.g); g.add(w, mist);
+  const g = new THREE.Group(), w = water(), mist = spray(), over = new THREE.Group(), past = level(bridges), real = bridges(), peace = friedensbruecke(); over.add(past, real); change(on => { real.visible = on; past.visible = !on; }); land.g.add(bed(land), boulders(), over, peace.g); g.add(w, mist);
   // The water is only worth moving where someone can see it, so it is checked in pieces
   const balls = []; for (let s = 0; s < LENGTH; s += 240) { const p = riverAt(s + 120); balls.push(new THREE.Sphere(new THREE.Vector3(p.x, p.y, p.z), 130)); }
   w.userData = { balls, reach: 900, move: flowTo }; let open = true;

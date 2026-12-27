@@ -1,7 +1,8 @@
 // The two lifts above the Bode gorge, moving at their real speed: the cable car to the Hexentanzplatz and the chair lift to the Roßtrappe.
 // Each had predecessors, so every lift has one entry per system with the years it ran. Documented: route, pylon positions, lengths,
-// number of cabins and chairs, speeds, the 50 m pylon. Modelled by eye after photos: shapes and colours. Assumed: heights of the other
-// pylons, the second hold-down pylon (missing on the map), the cabins of 1970, the chairs of 1980, and the stations' inner layout.
+// number of cabins and chairs, speeds, the 50 m pylon. Measured: height of every pylon that stands today and its place along the line
+// (surface model of 13 August 2024, good to about 0.5 m; it shows the 50 m pylon as 50.0 m; see tools/heights). Modelled by eye after
+// photos: shapes and colours. Assumed: pylons of the systems before 2005, the cabins of 1970, the chairs of 1980, and the stations' inner layout.
 // The operator's name and logo are left out on purpose.
 import * as THREE from './vendor/three.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
@@ -84,15 +85,15 @@ function chair1() {
 // line: points from the valley to the top, [lon, lat, height of the rope above the ground, kind of pylon, rollers per side].
 // Kinds: s station, t tube, l lattice with a tube on top, h hold-down (rollers above the rope), b big tube, c low rocker with rollers close to the ground
 const HEXE = { y: [1970, 2400], a: [11.0263818, 51.7414762], b: [11.0285793, 51.7350109] };
-const NEW6 = [[...HEXE.a, 7.9, 's'], [11.0265025, 51.7411209, 8.6, 'h', 8], [11.0265750, 51.7409070, 13.5, 'h', 8], [11.0267847, 51.7402906, 49, 'l', 10], [11.0280677, 51.7365163, 17, 't', 10], [11.0283992, 51.7355407, 10, 't', 8], [...HEXE.b, 6, 's']];
+const NEW6 = [[...HEXE.a, 7.9, 's'], [11.0264912, 51.7411542, 8.2, 'h', 8], [11.0265086, 51.7411032, 9, 'h', 8], [11.0267830, 51.7402957, 49.5, 'l', 10], [11.0280537, 51.7365571, 23.9, 't', 10], [11.0283976, 51.7355455, 10.3, 't', 8], [...HEXE.b, 6, 's']];
 const OLD4 = [[...HEXE.a, 7.9, 's'], [11.0267847, 51.7402906, 44, 'b', 6], [11.0280677, 51.7365163, 9, 'c', 12], [11.0283992, 51.7355407, 8, 'c', 12], [...HEXE.b, 6, 's']];
-const ROSS = [[11.025951, 51.7426632], [11.0257983, 51.7426392], [11.0243075, 51.7424042], [11.0237624, 51.7423183], [11.0218639, 51.7420191], [11.0209441, 51.7418741], [11.0200407, 51.7417318], [11.0188261, 51.7415403], [11.0178197, 51.7413817], [11.0175416, 51.7413379]];
+const ROSS = [[11.025951, 51.7426632], [11.0257879, 51.7426375], [11.0243509, 51.7424110], [11.0237870, 51.7423222], [11.0218550, 51.7420177], [11.0208877, 51.7418652], [11.0199934, 51.7417243], [11.0188235, 51.7415399], [11.0178238, 51.7413824], [11.0175416, 51.7413379]];
 const between = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 const SYSTEMS = [
   { lift: 'hexe', y: [2012, 2400], line: NEW6, gauge: 5.2, sag: 19, speed: 5, slow: .3, every: 19.6, ropes: 1, cab: { len: 2.05, wide: 1.95, high: 2.15, drop: 2.75, floor: true }, colours: [0x7f1c4d, 0x6fa82e], station: 13.5 },
   { lift: 'hexe', y: [1994, 2011], line: OLD4, gauge: 4.6, sag: 17, speed: 3.5, slow: .3, every: 20.6, ropes: 2, cab: { len: 1.75, wide: 1.55, high: 1.95, drop: 2.6, floor: false }, colours: [0x7f1c4d], station: 13.5 },
   { lift: 'hexe', y: [1970, 1993], line: OLD4, gauge: 4.6, sag: 17, speed: 3.5, slow: .3, every: 20.6, ropes: 2, cab: { old: true }, colours: [0xb8402c, 0xd9a21f, 0x2f6fa3], station: 13.5 },
-  { lift: 'ross', y: [2005, 2400], line: ROSS.map((p, i) => [...p, [3.4, 6, 9, 11, 10, 9.5, 9, 8, 5.5, 3.4][i], i % 9 ? i === 1 ? 'h' : 't' : 's', 6]), gauge: 4.2, sag: 34, speed: 1.5, chairs: 50, ropes: 1, chair: chair2 },
+  { lift: 'ross', y: [2005, 2400], line: ROSS.map((p, i) => [...p, [3.4, 5.3, 7.1, 12.4, 11.1, 8.9, 9.9, 8.6, 5.9, 4][i], i % 9 ? i === 1 ? 'h' : 't' : 's', 6]), gauge: 4.2, sag: 34, speed: 1.5, chairs: 50, ropes: 1, chair: chair2 },
   { lift: 'ross', y: [1980, 2004], line: Array.from({ length: 14 }, (_, i) => [...between(ROSS[0], ROSS[9], [0, .03, ...Array.from({ length: 10 }, (_, k) => .03 + (k + 1) * .0855), .97, 1][i]), i % 13 ? 8 - (i === 1 || i === 12 ? 2.4 : 0) : 3.3, i % 13 ? 't' : 's', 4]), gauge: 3, sag: 30, speed: 2.25, chairs: 44, ropes: 1, chair: chair1 }
 ];
 

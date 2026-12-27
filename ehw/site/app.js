@@ -1,7 +1,9 @@
 import * as THREE from './vendor/three.js';
 import { SRC, ERAS, B, STEPS, UI, PHOTOS } from './data.js';
-import { HOUSES, NEW, RIVER, RAILS, PARKING, PARK, WESTSIDE, CENTRE, west } from './geo.js';
+import { HOUSES, NEW, RIVER, RAILS, PARK, WESTSIDE, CENTRE, west } from './geo.js';
 import { ground, onStreet } from './terrain.js';
+import { FROM, relief, settle, show } from './relief.js';
+import { inYard } from './yard.js';
 import { $, root, still, stage, cam, ren, ctl, land, light, moving, W, goto, arrive, follow, outside, size, frame, scene as space } from './world.js';
 import { small, side, folded } from './phone.js';
 import { trees } from './park.js';
@@ -28,21 +30,13 @@ let view = 0, lang = W.lang, era = 5, sel = null, step = -1, stop = -1, inside =
 const T = k => UI[k][lang];
 
 /* ---------- scene ---------- */
+const real = relief.real; show(false); // everything here is built on the level ground of the past and moves with settle()
 const scene = new THREE.Group(); space.add(scene); // everything of the works; world.js holds the renderer, camera, light and landscape
 
 const gm = (c, o) => new THREE.MeshStandardMaterial({ color: c, roughness: 1, ...o });
 const grass = gm(0x9aa86a), yard = gm(0xa5988a), water = gm(0x5b93ab, { roughness: .25 }), meadow = gm(0xa9b174);
 const YARD = [[-158,58],[-150,-60],[-112,-150],[-60,-235],[15,-330],[110,-440],[230,-470],[400,-432],[490,-345],[480,-240],[405,-130],[400,5],[150,12],[22,56],[-50,95],[-96,90]];
 const site = area(YARD, yard, .06); scene.add(site);
-// today's car park; the parked cars are only illustrative
-const lot = new THREE.Group(); scene.add(lot);
-{ lot.add(area(PARKING, gm(0x85888a), .1)); const rn = rng(2026), spots = [], c = new THREE.Color(), m = new THREE.Matrix4(), q = new THREE.Matrix4(), ux = .157, uz = -.988, ry = Math.atan2(-uz, ux);
-  const inP = (x, z, r) => [[r,0],[-r,0],[0,r],[0,-r]].every(k => { let o = false; for (let i = 0, j = PARKING.length - 1; i < PARKING.length; j = i++) { const A = PARKING[i], C = PARKING[j]; if ((A[1] > z + k[1]) !== (C[1] > z + k[1]) && x + k[0] < (C[0] - A[0]) * (z + k[1] - A[1]) / (C[1] - A[1]) + A[0]) o = !o; } return o; });
-  for (let r = 0; r < 14; r++) for (let i = 0; i < 100; i++) { const u = i * 2.6, w = -88 + Math.floor(r / 2) * 16 + (r % 2) * 5.2, x = u * ux - w * uz, z = u * uz + w * ux; if (inP(x, z, 5) && Math.hypot(x + 64, z + 138) > 17) spots.push([x, z]); }
-  const lines = new THREE.InstancedMesh(new THREE.PlaneGeometry(.18, 4.8).rotateX(-Math.PI / 2), gm(0xf2f2ee), spots.length), parked = spots.filter(() => rn() < .42), body = new THREE.InstancedMesh(new THREE.BoxGeometry(1.8, .85, 4.3), gm(0xffffff, { roughness: .45 }), parked.length), cab = new THREE.InstancedMesh(new THREE.BoxGeometry(1.6, .65, 2.2), gm(0x2b3238, { roughness: .3 }), parked.length), col = [0xf1f1ee, 0x2d3338, 0x8c949a, 0x1f4e8c, 0x9b2a24, 0xc9cdd0];
-  q.makeRotationY(ry); spots.forEach(([x, z], i) => { m.copy(q).setPosition(x + ux * 1.3, .16, z + uz * 1.3); lines.setMatrixAt(i, m); });
-  parked.forEach(([x, z], i) => { m.copy(q).setPosition(x, .75, z); body.setMatrixAt(i, m); body.setColorAt(i, c.setHex(col[Math.floor(rn() * col.length)])); m.setPosition(x, 1.45, z); cab.setMatrixAt(i, m); });
-  body.castShadow = true; lot.add(lines, body, cab); }
 const ditch = ribbon([[-172,60],[-138,0],[-116,-70],[-92,-140],[-70,-195]], 3.4, water, .14); scene.add(ditch);
 
 // woods and town
@@ -53,12 +47,12 @@ const PLACES = B.filter(b => !b.park).map(b => [b.p[0], b.p[1], Math.max(b.wdh[0
 const grove = (() => { const rn = rng(1930), l = []; for (let x = -75; x < 260; x += 10) for (let z = 88; z < 400; z += 10) { const X = x + rn() * 7, Z = z + rn() * 7, road = Math.abs(Z - (100 - (X + 40) * .06)) < 7; if (road || west(X, Z) || within(RIVER, X, Z) || within(RIVER, X - 9, Z) || Math.hypot((X + 2) / 50, (Z - 215) / 78) < 1 || Math.hypot(X - 41, Z - 298) < 30 || PLACES.some(p => Math.hypot(p[0] - X, p[1] - Z) < p[2]) || mid.some(p => Math.hypot(p[0] - X, p[1] - Z) < 14)) continue; l.push([X, Z, 9 + rn() * 5]); } return trees(l); })(); scene.add(grove);
 const large = HOUSES.filter(P => Math.max(...P.map(p => p[0])) - Math.min(...P.map(p => p[0])) > 22 || Math.max(...P.map(p => p[1])) - Math.min(...P.map(p => p[1])) > 22);
 let wild; // trees outside the works; those inside the park give way to the mapped ones
-{ const rn = rng(77), n = 1700, keep = [], late = []; let i = 0, guard = 0;
+{ const rn = rng(77), n = 1700, keep = [], late = [], gave = []; let i = 0, guard = 0;
   while (i < n && guard++ < 40000) {
     const w = rn() < .45, x = w ? -480 + rn() * 420 : -480 + rn() * 1700, z = w ? -500 + rn() * 1000 : -900 + rn() * 1500;
     if (west(x, z) || within(YARD, x, z) || within(RIVER, x, z) || within(RIVER, x + 7, z) || within(RIVER, x - 7, z) || Math.abs(z - 38) < 40 && x > 0 || B.some(b => !b.f && Math.hypot(b.p[0] - x, b.p[1] - z) < Math.max(b.wdh[0], b.wdh[1]) * .62) || mid.some(p => Math.abs(p[0] - x) < 13 && Math.abs(p[1] - z) < 13)) continue;
-    const v = rn(); if (!onStreet(x, z) && !large.some(P => within(P, x, z))) (within(PARK.lawn, x, z) ? late : keep).push([x, z, 7 + rn() * 9, v < .4 ? 'oak' : v < .7 ? 'beech' : v < .93 ? 'birch' : 'spruce']); i++;
-  } wild = new THREE.Group(); wild.add(forest(keep, ground), forest(late, ground)); scene.add(wild); }
+    const v = rn(); if (!onStreet(x, z) && !large.some(P => within(P, x, z))) (within(PARK.lawn, x, z) ? late : inYard(x, z) ? gave : keep).push([x, z, 7 + rn() * 9, v < .4 ? 'oak' : v < .7 ? 'beech' : v < .93 ? 'birch' : 'spruce']); i++;
+  } wild = new THREE.Group(); wild.add(forest(keep, ground), forest([...late, ...gave], ground)); scene.add(wild); }
 // the wooded slope west of the Bode, in every year; the houses there belong to today only
 const recent = town([...WESTSIDE, ...CENTRE], gm(0xe8dfcc), gm(0x9b5a45), ground); scene.add(recent);
 // today's houses, split into shares that appear one after another
@@ -92,9 +86,9 @@ const life = makeLife([...B.filter(b => !b.park).map(b => [halls[b.id], b.y]), .
 // Interiors are built when first opened. They sit on camera layer 1, so the town and its light stay out of the halls.
 const inner = {}, HOME = { mill: 'bloom', steel: 'steel', sheet: 'sheet', enamel: 'enamel', vessel: 'vessel', powder: 'powder' };
 function interior(k) {
-  if (inner[k]) return inner[k]; if (!Object.keys(inner).length) setup(ren);
+  if (inner[k]) { inner[k].g.position.y = halls[k === 'mill' ? 'engine' : HOME[k]].position.y; return inner[k]; } if (!Object.keys(inner).length) setup(ren);
   const m = machines[k](ren), h = halls[HOME[k]];
-  if (k === 'mill') { m.g.position.set(F7.x, 0, F7.z); m.g.rotation.y = F7.r; m.g.scale.x = -1; } else { m.g.position.copy(h.position); m.g.rotation.copy(h.rotation); }
+  if (k === 'mill') { m.g.position.set(F7.x, halls.engine.position.y, F7.z); m.g.rotation.y = F7.r; m.g.scale.x = -1; } else { m.g.position.copy(h.position); m.g.rotation.copy(h.rotation); }
   m.g.traverse(o => o.layers.set(1)); m.g.visible = false; scene.add(m.g); m.g.updateMatrixWorld(true); return inner[k] = m;
 }
 const roomSky = new THREE.HemisphereLight(0xdfe8f2, 0x6a5a4c, 1.35), roomSun = new THREE.DirectionalLight(0xfff1dc, 1.9); roomSun.castShadow = true; roomSun.shadow.mapSize.set(2048, 2048); roomSun.shadow.bias = -.0004; roomSun.shadow.normalBias = .03;
@@ -107,6 +101,8 @@ const puffTex = (() => { const c = document.createElement('canvas'); c.width = c
 const smokeMat = Array.from({ length: 7 }, (_, i) => new THREE.SpriteMaterial({ map: puffTex, color: 0x8c8782, transparent: true, depthWrite: false, opacity: .75 * (1 - i / 7) })), smoke = new THREE.Group(); scene.add(smoke);
 B.forEach(b => (b.st || []).forEach((c, j) => { const [x, z, h] = c; for (let i = 0; i < 7; i++) { const s = new THREE.Sprite(smokeMat[i]); s.userData = { b, c, x, y: h + ground(x, z), z, i, o: j * .31 + x * .01 }; smoke.add(s); } }));
 
+for (const o of [recent, ...homes, fresh, north, wild.children[0], ...rails.filter(r => r[1] >= FROM).map(r => r[2]), ...life.parts.filter(g => g.userData.y[1] >= FROM)]) settle(o); show(real);
+
 /* ---------- state ---------- */
 const year = () => shot ? shot.y : stop >= 0 && trail[stop].y || ERAS[era].y, alive = b => year() >= b.y[0] && year() <= b.y[1];
 const shown = b => alive(b);
@@ -114,7 +110,7 @@ function apply() {
   land.year(year(), !inside, labelsOn && !shot); prop(stop >= 0 && trail[stop].prop, space); const y = year(), cutIds = inside === 'mill' ? ['engine', 'bloom'] : inside ? [inside] : [];
   B.forEach(b => { const g = halls[b.id], u = g.userData, on = cutIds.includes(b.id); g.visible = shown(b) && (!inside || on); u.cut.visible = !on; if (u.inner) u.inner.visible = on; u.stacks.children.forEach(c => { const s = c.userData.s; c.visible = !inside && y >= s[3] && y <= s[4]; }); if (b.id === 'engine') u.back.visible = !on; });
   sheds.forEach(g => { g.visible = y >= g.userData.y[0] && y <= g.userData.y[1] && !inside; });
-  kuh.visible = y >= 1993; wall.visible = y >= 2005; ditch.visible = y < 1890; lot.visible = y === 2026 && !inside; north.visible = y >= 1950; recent.visible = y === 2026 && !inside; marks.visible = y >= 1930 && !inside; waterTower.visible = y >= 1985 && !inside; life.show(y, !inside); B.forEach(b => halls[b.id].userData.year?.(y)); dawn.show(y, !inside); halls.forge.userData.furnace.visible = y < 1711; bridge.visible = y >= 1963 && y < 1992 && !inside; corner.visible = y >= 1930 && y < 1950 && !inside; grove.visible = y >= 1880 && y < 2026 && !inside; front.visible = y >= 1991; wild.children[1].visible = y < 2026; site.visible = y > 1850; site.material = y > 1994 ? meadow : yard;
+  kuh.visible = y >= 1993; wall.visible = y >= 2005; ditch.visible = y < 1890; north.visible = y >= 1950; recent.visible = y === 2026 && !inside; marks.visible = y >= 1930 && !inside; waterTower.visible = y >= 1985 && !inside; life.show(y, !inside); B.forEach(b => halls[b.id].userData.year?.(y)); dawn.show(y, !inside); halls.forge.userData.furnace.visible = y < 1711; bridge.visible = y >= 1963 && y < 1992 && !inside; corner.visible = y >= 1930 && y < 1950 && !inside; grove.visible = y >= 1880 && y < 2026 && !inside; front.visible = y >= 1991; wild.children[1].visible = y < 2026; site.visible = y > 1850 && y < FROM; site.material = y > 1994 ? meadow : yard;
   homes.forEach((g, i) => { g.visible = i <= era && y >= ERAS[0].y; }); fresh.visible = y > 2000 && !inside; rails.forEach(r => r[2].visible = y >= r[0] && y <= r[1] && !inside);
   if (inside) interior(inside); for (const k in inner) inner[k].g.visible = inside === k; mood();
   smoke.visible = !inside && !certain; smoke.children.forEach(s => { const { b, c } = s.userData; s.visible = alive(b) && y >= c[3] && y <= Math.min(1991, c[4]); });
