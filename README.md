@@ -12,6 +12,7 @@ The largest focus point is the former ironworks and enamel works, the Eisen- und
 | `ehw/tools/area-bake/` | Turns heights, map data and the survey's 3D buildings into the squares of the wider town in `ehw/site/areas/` |
 | `ehw/tools/river-bake/` | Turns the laser scan into the bed and banks of the Bode |
 | `ehw/tools/terrain-bake/` | Turns laser-scan heights, land cover and map data into `terrain-data.js` |
+| `ehw/tools/street-bake/` | Measures street widths on aerial images and turns mapped streets into carriageways, footways and kerbs in `ehw/site/streets/` |
 | `ehw/tools/teufelsmauer/` | Turns the survey's 20 cm surface and aerial image into the rocks, trees and paths of the Teufelsmauer |
 | `ehw/tools/photo-matching/` | Works out where the photographers stood, to place vanished halls |
 | `companies/` | Builds the company map: fetches open place data, joins it and applies the hand review |

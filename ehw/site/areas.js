@@ -10,6 +10,7 @@ import { forest, fell } from './trees.js';
 import { PARTS } from './town-roofs.js';
 import { small as phone } from './phone.js';
 import { inWall, HOLES } from './wall.js';
+import { plain, forget } from './paved.js';
 import { taken } from './sights-plan.js';
 import { cleared } from './clearings.js';
 
@@ -75,13 +76,13 @@ function* woods(x0, z0) {
 
 export function areas(land, ren) {
   const g = new THREE.Group(), far = new Map(), live = new Map(), failed = new Map(); let now = 2026, open = true, job = null, busy = false, asked = 0, fresh = false, look = 0, clock = 0;
-  const name = (i, j) => i + '_' + j, today = () => open && now === 2026, up = () => [...live.values()].filter(t => t.ready && t.level && today()).map(t => t.level);
+  const name = (i, j) => i + '_' + j, today = () => open && now === 2026, HOME = new Set(['-1_-1', '-1_0', '0_-1', '0_0']) /* Thale itself, in terrain.js: meets without a step */, up = () => [...live.values()].filter(t => t.ready && t.level && today()).map(t => t.level);
   const squares = () => { // after a square came or went: holes in the coarse land, stitches along the edges, simple houses hidden
-    const on = today(); land.areas(up()); for (const t of live.values()) { t.g.visible = on && t.ready; t.sides?.forEach(([s, i, j]) => { const n = live.get(name(i, j)); s.visible = !(n?.ready && n.level); }); }
+    const on = today(); land.areas(up()); for (const t of live.values()) { t.g.visible = on && t.ready; t.sides?.forEach(([s, i, j]) => { const n = live.get(name(i, j)); s.visible = !(n?.ready && n.level || HOME.has(name(i, j))); }); }
     for (const [k, f] of far) { const t = live.get(k), hide = !!(t?.ready && on); f.near.visible = !hide; if (f.fine !== hide) { f.fine = hide; if (f.part) land.simple(f.part, hide); if (t?.level || !t) f.beyond.place(); if (!hide) f.near.place(); } }
     ren.shadowMap.needsUpdate = true;
   };
-  function drop(k) { const t = live.get(k); live.delete(k); squares(); t.trees && fell(t.trees); t.g.removeFromParent(); t.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.userData.own) { o.material.map?.dispose(); o.material.dispose(); } } }); }
+  function drop(k) { const t = live.get(k); live.delete(k); forget(k); squares(); t.trees && fell(t.trees); t.g.removeFromParent(); t.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.userData.own) { o.material.map?.dispose(); o.material.dispose(); } } }); }
 
   async function overview() {
     const list = (await import('./areas/far.js')).default; for (const t of list) { const near = new THREE.Group(), a = boxes(await words(t.b)), beyond = boxes(await words(t.o)), roads = t.r.length ? bands(t.r, road, .6) : null, river = t.l.length ? bands(t.l, brook, .6) : null; near.add(a); roads && near.add(roads); river && near.add(river); near.place = () => a.place(); a.place(); beyond.place(); g.add(near, beyond); far.set(name(t.i, t.j), { k: name(t.i, t.j), i: t.i, j: t.j, near, beyond, a, roads, fine: false, x: (t.i + .5) * T, z: (t.j + .5) * T }); }
@@ -99,7 +100,7 @@ export function areas(land, ren) {
     try {
       put(yield* houses(home, x0, z0)); yield;
       if (level) {
-        for (const [m, list, h] of [[road, d.r.filter(r => r[0] >= 6), .4], [street, d.r.filter(r => r[0] >= 5 && r[0] < 6), .4], [track, d.r.filter(r => r[0] < 5), .35], [rail, d.t.map(l => [4, ...l]), .5], [brook, d.l, .4]]) for (let q = 0; q < list.length; q += 40) { put(bands(list.slice(q, q + 40), m, h)); yield; }
+        for (const [m, list, h] of [[road, d.r.filter(r => r[0] >= 6), .4], [street, d.r.filter(r => r[0] >= 5 && r[0] < 6), .4], [track, d.r.filter(r => r[0] < 5), .35], [rail, d.t.map(l => [4, ...l]), .5], [brook, d.l, .4]]) for (let q = 0; q < list.length; q += 40) { { const o = put(bands(list.slice(q, q + 40), m, h)); if (m === road || m === street) plain(k, o); } yield; }
         for (const [, ...c] of d.w) { put(sheet(pairs(c), blue, .4)); yield; } const bare = d.s.filter(r => !inWall(r[0], r[1])); if (bare.length) { put(outcrops(bare)); yield; } for (const a of d.d) put(dam(a));
         t.trees = yield* woods(x0, z0); t.g.add(t.trees);
       }

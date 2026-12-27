@@ -1,24 +1,29 @@
-# Works out the heights of the 20 m level "near" again in one area after FLAT in bake.py has changed, without the full bake.
-# Usage: python relevel.py <data folder with dgm1.npz and line.npz of ../river-bake> x0,x1,z0,z1      Then bake the river again.
-# Same steps as bake.py: mean of 4 x 4 laser heights per cell, lowered towards the Bode, 0 on FLAT. Points on FLAT and those that
-# come out within 0.3 m of the old height stay as they are.
-import sys, os, re, json, math, zlib, base64, numpy as np
-from scipy.ndimage import map_coordinates
-from scipy.spatial import cKDTree
-from rasterio.warp import transform
-from shapely.geometry import Point, Polygon, LineString, box
+# Last step of the bake: works out the 20 m heights again, for the level "near" of terrain-data.js, what the finer levels take over
+# from it, and the squares of the wider town in areas/. Everything else in these files stays. Then bake the river again (../river-bake).
+# Usage: python relevel.py <data folder of ../area-bake> <folder with H.npz of bake.py>
+# FLAT in bake.py says what stays level: 0 up to 30 m away from it, the real land from 70 m on.
+import sys,os,re,json,glob,zlib,base64,numpy as np
+from shapely.geometry import Point,Polygon,LineString,box
 from shapely.ops import unary_union
-D = sys.argv[1] + '/'; x0, x1, z0, z1 = map(float, sys.argv[2].split(',')); HERE = os.path.dirname(os.path.abspath(__file__)); SITE = HERE + '/../../site/'
-src = open(SITE + 'terrain-data.js').read(); m = re.search(r"\{name:'near',cx:0,cz:0,n:321,s:20,m:\d+,h:'([^']+)'", src)
-d = np.frombuffer(zlib.decompress(base64.b64decode(m[1])), '<i2').astype(int).reshape(321, 321).copy(); d[:, 0] = np.cumsum(d[:, 0]); q = np.cumsum(d, 1)
-geo, bake = open(SITE + 'geo.js').read(), open(HERE + '/bake.py').read(); arr = lambda n: json.loads(re.search(r'export const ' + n + r' = (\[.*?\]);\n', geo, re.S)[1])
-YARD = json.loads(re.search(r'YARD=(\[\[.*?\]\])', bake)[1]); RAILS = [[p for p in l if p[0] < 1700] for l in arr('RAILS')]; FLAT = eval(re.search(r'^FLAT=(.*)$', bake, re.M)[1])
-f = np.load(D + 'dgm1.npz'); A, E0, N0 = f['h'], int(f['e0']), int(f['n0']); LON, LAT = 11.028333, 51.745556; KX = 111320 * math.cos(math.radians(LAT)); KY = 111240; C, S = math.cos(math.pi / 6), .5
-def real(x, z):
-    e, n = x * C + z * S, x * S - z * C; E, N = map(np.array, transform('EPSG:4326', 'EPSG:25832', LON + e / KX, LAT + n / KY)); return map_coordinates(A, [N0 + A.shape[0] - N - .5, E - E0 - .5], order=1) - 171
-v = (np.arange(321) - 160) * 20.; X, Z = np.meshgrid(v, v); a = (X >= x0) & (X <= x1) & (Z >= z0) & (Z <= z1); x, z = X[a], Z[a]
-r = sum(real(x + (i - 1.5) * 5, z + (j - 1.5) * 5) for i in range(4) for j in range(4)) / 16
-L = np.load(D + 'line.npz'); dist, i = cKDTree(L['P']).query(np.c_[x, z]); lvl = L['lvl'][i]; s = lambda t: (lambda t: t * t * (3 - 2 * t))(np.clip(t, 0, 1))
-t = s((dist - 20) / 35); h = np.where(dist < 55, lvl * (1 - t) + np.maximum(r, lvl) * t, r) * s((np.array([FLAT.distance(Point(*p)) for p in zip(x, z)]) - 30) / 40)
-new = np.round(h * 5).astype(int); old = q[a]; keep = abs(new - old) <= 1.5; q[a] = np.where(keep, old, new); print('points changed', (~keep).sum(), 'by', (new - old)[~keep].min() / 5, 'to', (new - old)[~keep].max() / 5, 'm')
-o = q.copy(); o[:, 1:] -= q[:, :-1]; o[1:, 0] -= q[:-1, 0]; open(SITE + 'terrain-data.js', 'w').write(src[:m.start(1)] + base64.b64encode(zlib.compress(o.astype('<i2').tobytes(), 9)).decode() + src[m.end(1):])
+from scipy.ndimage import map_coordinates
+from land import Land,smooth
+HERE=os.path.dirname(os.path.abspath(__file__)); SITE=HERE+'/../../site/'
+def unpack(s,n): d=np.frombuffer(zlib.decompress(base64.b64decode(s)),'<i2').astype(int).reshape(n,n).copy(); d[:,0]=np.cumsum(d[:,0]); return np.cumsum(d,1)/5
+def pack(h): q=np.round(h*5).astype(int); o=q.copy(); o[:,1:]-=q[:,:-1]; o[1:,0]-=q[:-1,0]; return base64.b64encode(zlib.compress(o.astype('<i2').tobytes(),9)).decode()
+def tell(k,new,old): d=new-old; print(k,'changed by more than 1 m:',(abs(d)>1).sum(),'of',d.size,'points, from',d.min().round(1),'to',d.max().round(1))
+land=Land(sys.argv[1],np.load(sys.argv[2]+'/H.npz')['mid'])
+geo,bake,src=(open(f).read() for f in(SITE+'geo.js',HERE+'/bake.py',SITE+'terrain-data.js')); arr=lambda n:json.loads(re.search(r'export const '+n+r' = (\[.*?\]);\n',geo,re.S)[1])
+YARD=json.loads(re.search(r'YARD=(\[\[.*?\]\])',bake)[1]); RAILS=arr('RAILS'); FLAT=eval(re.search(r'^FLAT=(.*)$',bake,re.M)[1])
+LV={m[1]:dict(cx=int(m[2]),cz=int(m[3]),n=int(m[4]),s=int(m[5]),h=m[6]) for m in re.finditer(r"\{name:'(\w+)',cx:(-?\d+),cz:(-?\d+),n:(\d+),s:(\d+),m:\d+,h:'([^']+)'",src)}
+def posts(l): v=(np.arange(l['n'])-(l['n']-1)/2)*l['s']; return np.meshgrid(l['cx']+v,l['cz']+v)
+near=LV['near']; X,Z=posts(near); old=unpack(near['h'],near['n']); new=land.heights(X,Z)
+a=(X<1000)&(X>-600)&(abs(Z)<1000); d=np.full(X.shape,1e4); d[a]=[FLAT.distance(Point(*p)) for p in zip(X[a],Z[a])]; new=np.round(new*smooth((d-30)/40)*5)/5
+out=src.replace(near['h'],pack(new)); tell('near',new,old)
+for k in('gorge','park'): # both run out into "near" over their outer 8 cells
+    l=LV[k]; n=l['n']; x,z=posts(l); i=np.minimum(np.arange(n),np.arange(n)[::-1]); e=np.clip(np.minimum(i[None],i[:,None])/8,0,1); h=unpack(l['h'],n); at=lambda H:map_coordinates(H,[z/20+160,x/20+160],order=1)
+    q=h+(at(new)-at(old))*(1-e); out=out.replace(l['h'],pack(q)); tell(k,q,h)
+open(SITE+'terrain-data.js','w').write(out)
+for f in glob.glob(SITE+'areas/*_*.js'):
+    k=os.path.basename(f)[:-3]; s=open(f).read(); m=re.search(r'"h":"([^"]+)"',s)
+    if k.startswith('town') or not m: continue
+    i,j=map(int,k.split('_')); v=np.arange(161)*20.; X,Z=np.meshgrid(i*3200+v,j*3200+v); h=land.heights(X,Z); tell(k,h,unpack(m[1],161)); open(f,'w').write(s[:m.start(1)]+pack(h)+s[m.end(1):])

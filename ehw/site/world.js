@@ -7,6 +7,7 @@ import { plant, around } from './trees.js';
 import { motion } from './motion.js';
 import { areas } from './areas.js';
 import { sights } from './sights-plan.js';
+import { streets } from './streets.js';
 import { small } from './phone.js';
 
 export const $ = id => document.getElementById(id), root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -22,7 +23,8 @@ plant(ren); ren.domElement.addEventListener('webglcontextrestored', () => { plan
 export const land = landscape(small()); scene.add(land.g); // terrain.js: hills, river, woods, outer town
 export const moving = motion(land); scene.add(moving.g); land.solid.push(moving.g); // lifts, train and the flowing river
 export const wide = areas(land, ren); scene.add(wide.g); const famous = new THREE.Group(), known = sights(famous, () => { ren.shadowMap.needsUpdate = W.dirty = true; }); scene.add(famous); land.solid.push(famous); // the best-known buildings
-const far = (y, open) => { wide.year(y, open); known.year(y, open); }; land.also = far; // wide: the villages of the town
+export const paving = streets(wide); scene.add(paving.g); land.solid.push(paving.g); // carriageways, footways and lamps near the camera
+const far = (y, open) => { wide.year(y, open); paving.year(y, open); known.year(y, open); }; land.also = far; // wide: the villages of the town
 
 // Shared state. dirty: draw a new picture. fly: the running camera flight. view: the open view.
 export const W = { dirty: true, fly: null, view: null, lang: store.get('ehw-lang') === 'de' ? 1 : 0, sky: null, fog: null };
@@ -37,7 +39,7 @@ export const outside = () => { ctl.minDistance = 8; cam.layers.set(0); scene.bac
 
 export function theme() {
   const t = root.dataset.theme, night = t === 'dark' || !t && matchMedia('(prefers-color-scheme: dark)').matches, haze = night ? 0x1c2c4c : 0xcfe0e6; W.night = night; W.sky = new THREE.Color(haze); W.fog = new THREE.FogExp2(haze, 4.2e-5);
-  land.sky(haze, night ? 0x0b142b : 0x86b7d6); hemi.intensity = night ? .75 : 1.5; hemi.color.set(night ? 0x8fa8dd : 0xffffff); sun.intensity = night ? 1.1 : 3; sun.color.set(night ? 0xa9c0ff : 0xfff0d8); outside(); W.view?.theme?.(night); W.dirty = true;
+  land.sky(haze, night ? 0x0b142b : 0x86b7d6); hemi.intensity = night ? .75 : 1.5; hemi.color.set(night ? 0x8fa8dd : 0xffffff); sun.intensity = night ? 1.1 : 3; sun.color.set(night ? 0xa9c0ff : 0xfff0d8); outside(); paving.night(night); W.view?.theme?.(night); W.dirty = true;
 }
 new MutationObserver(theme).observe(root, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
 
@@ -58,7 +60,7 @@ ren.domElement.addEventListener('pointerdown', () => { W.fly = null; }); ren.dom
 // in view, then at about 30 pictures a second. That saves the battery.
 export function run() {
   let owed = 0, pace = 16; const loop = now => {
-    requestAnimationFrame(loop); const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = now; if (!W.fly && !W.view?.live) ctl.update(); if (wide.step(cam, ctl.target)) W.dirty = true; if (land.rocks.step(cam)) { W.dirty = true; ren.shadowMap.needsUpdate = true; }
+    requestAnimationFrame(loop); const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = now; if (!W.fly && !W.view?.live) ctl.update(); if (wide.step(cam, ctl.target) || paving.step(cam, ctl.target)) W.dirty = true; if (land.rocks.step(cam)) { W.dirty = true; ren.shadowMap.needsUpdate = true; }
     const soon = W.dirty || W.fly || W.view?.live && !still, idle = !soon && !still && moving.near(cam); owed = soon || idle ? owed + dt : 0;
     if (idle && gap < 500) pace += (gap - pace) * .05; // a slow phone gets half as many pictures, so that it stays cool and quick to touch
     if (soon || idle && owed > (pace > 34 ? .06 : .028)) { W.dirty = false; frame(still ? 0 : owed); owed = 0; }

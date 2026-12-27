@@ -46,8 +46,8 @@ o3 = np.arange(-3, 3.1, 1); lvl = np.median(np.sort(real(P[:, :1] + N[:, :1] * o
 fall = np.maximum(0, -np.gradient(gaussian_filter1d(lvl, 1.5), 4)); deep = np.clip(1.0 - 14 * gaussian_filter1d(fall, 2), .45, 1.0) # depth is assumed: shallow where steep
 print('length', round(L.length), 'level', lvl[0].round(1), lvl[-1].round(1), 'width', np.percentile(2 * hw, [5, 50, 95]).round(1))
 
-# On the edge of the detailed terrain (x = 3200 m) the land follows the coarse 80 m grid, up to 8 m above the river. Over the last
-# 90 m the bed and the water therefore rise to that land, where the river of the wider town (areas.js) goes on.
+# At x = ±3200 m the squares of the wider town (areas.js) go on, with the river as a band on a 20 m grid. Over the last 90 m the
+# bed and the water run out into that grid, so that both meet.
 def inner(X): t = np.clip((3200 - abs(X)) / 90, 0, 1); return t * t * (3 - 2 * t)
 true, lvl = lvl, None; lvl = inner(P[:, 0]) * true + (1 - inner(P[:, 0])) * (drawn(LV['near'], np.clip(P[:, 0], -3199, 3199), P[:, 1]) + .45)
 

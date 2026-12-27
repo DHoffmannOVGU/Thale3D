@@ -17,4 +17,4 @@ How it fits together: whole cells of the terrain grid along the river are cut ou
 | | Speed: worked out from slope and assumed depth (Manning, roughness 0.06) |
 | | The same bed in all years |
 
-At both ends, 3.2 km from the works, the terrain follows a coarse grid up to 8 m above the river. There the water rises to that land over 90 m. The figures on the page leave these ends out.
+At both ends, 3.2 km from the works, bed and water run out over 90 m into the 20 m grid that follows. The figures on the page leave these ends out.

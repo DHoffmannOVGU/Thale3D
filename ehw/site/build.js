@@ -116,15 +116,15 @@ export function loco() {
   for (const z of [-.72, .72]) g.add(box(11, .15, .1, M.dark, 0, .15, z)); return g;
 }
 const sleeper = new THREE.BoxGeometry(.26, .12, 2.5), SLEEPER = std(0x5f5148), ONE = new THREE.Vector3(1, 1, 1); M.rail = std(0x6d5a50, { metalness: .3, roughness: .55 });
-export function track(pts, ground) {
+export function track(pts, ground = () => 0) {
   const g = new THREE.Group(), curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], 0, p[1])), false, 'catmullrom', .15), L = curve.getLength(), n = Math.round(L / 4), rail = [], c = Math.round(L / .72), S = new THREE.InstancedMesh(sleeper, SLEEPER, c);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
   for (let i = 0; i < n; i++) {
     const a = curve.getPointAt(i / n), b = curve.getPointAt((i + 1) / n), dir = b.clone().sub(a), len = dir.length(); q.setFromUnitVectors(X, dir.normalize()); const c = a.clone().add(b).multiplyScalar(.5);
-    const place = (geo, y) => { m.compose(new THREE.Vector3(c.x, y, c.z), q, new THREE.Vector3(1, 1, 1)); geo.applyMatrix4(m); return geo; };
+    const place = (geo, y) => { m.compose(new THREE.Vector3(c.x, y + ground(c.x, c.z), c.z), q, new THREE.Vector3(1, 1, 1)); geo.applyMatrix4(m); return geo; };
     for (const z of [-.72, .72]) { const r = new THREE.BoxGeometry(len + .1, .16, .12); r.translate(0, 0, z); rail.push(place(r, .36)); }
   }
-  for (let i = 0; i < c; i++) { const u = (i + .5) / c, p = curve.getPointAt(u); q.setFromUnitVectors(X, curve.getTangentAt(u)); S.setMatrixAt(i, m.compose(p.setY(.24), q, ONE)); }
+  for (let i = 0; i < c; i++) { const u = (i + .5) / c, p = curve.getPointAt(u); q.setFromUnitVectors(X, curve.getTangentAt(u)); S.setMatrixAt(i, m.compose(p.setY(.24 + ground(p.x, p.z)), q, ONE)); }
   const r = new THREE.Mesh(mergeGeometries(rail), M.rail); S.receiveShadow = true; g.add(S, r); return g;
 }
 export function ribbon(pts, w, m, y) {
