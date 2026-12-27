@@ -38,13 +38,15 @@ const lamp = (K, x, z) => K.cyl(L.dark, .07, 6.5, x, 0, z, .11, 6).box(L.dark, 1
 /* ---------- where things stand ---------- */
 // roads of the works: [width, points]; assumed, but close to today's "An der Hütte" streets, which cross the same ground
 const ROADS = [
-  [6.5, [[20,62],[8,46],[-1,22],[22,4],[22,-52],[34,-72],[62,-78]]], [7, [[258,-14],[212,-26],[160,-66],[110,-77],[66,-78],[66,-150],[67,-204],[90,-201],[165,-199],[191,-199]]],
-  [6.5, [[191,-68],[191,-150],[192,-199],[197,-228],[225,-262],[270,-275],[328,-291],[380,-294],[476,-268]]], [6.5, [[270,-8],[272,-60],[284,-128],[298,-190],[318,-284]]], [6, [[192,-156],[246,-139],[288,-134],[388,-124]]], [5.5, [[67,-204],[48,-232],[30,-268],[70,-318],[130,-322],[215,-320],[222,-262]]], [5, [[-26,32],[-84,-24],[-92,-64],[-88,-92],[-62,-98]]]];
+  [6.5, [[0,54],[4,46],[-1,22],[6,4],[4,-40],[28,-68],[62,-74]]], [7, [[258,-14],[212,-26],[160,-62],[110,-72],[62,-74],[64,-110],[72,-170],[74,-225],[78,-258],[130,-262],[173,-256]]],
+  [6.5, [[146,-66],[153,-100],[160,-150],[167,-200],[173,-246],[200,-258],[265,-266],[296,-286],[328,-293],[380,-290],[476,-268]]], [5, [[163,-148],[200,-143.5],[246,-137.5],[290,-131.5],[330,-124],[388,-122]]], [5.5, [[78,-258],[128,-265],[139,-300],[131,-340],[143,-372],[122,-384]]], [5, [[-26,32],[-84,-24],[-92,-64],[-88,-92],[-62,-98]]]];
+// the street between the eastern halls, before and after they were rebuilt
+const EAST = [[5, [[330,-124],[317,-142],[324,-190],[329,-214]]], [6.5, [[270,-8],[272,-60],[284,-128],[298,-190],[318,-284]]]];
 const TODAY = [[6, [[-172,41],[-129,62],[-81,94]]], [6.5, [[13,-75],[14,-83],[15,-86],[32,-173],[53,-265],[68,-321],[80,-352],[99,-375],[123,-385],[148,-427],[187,-460]]], [5.5, [[-17,95],[-4,47],[-2,14],[0,-8],[7,-45],[13,-75]]], [5.5, [[-127,-9],[-96,-3],[-2,14]]], [5, [[-96,-3],[-91,-68],[-90,-92],[-83,-126],[-71,-155],[-50,-188],[-29,-215],[3,-258],[17,-267],[53,-265]]], [5, [[13,-75],[-20,-80],[-55,-86],[-90,-92]]], [5.5, [[14,-83],[60,-74],[150,-57],[198,-37],[258,-20],[274,-114],[287,-129],[301,-238],[313,-300]]], [5, [[53,-265],[87,-260],[176,-251],[301,-238]]], [5, [[287,-129],[359,-115],[397,-71],[404,-64]]], [5, [[369,-308],[469,-318],[492,-317]]], [4.5, [[168,-412],[192,-346],[212,-324],[244,-321]]], [4.5, [[258,-20],[302,-3],[333,1],[348,-11],[355,-43],[364,-63]]]];
-const LINES = { a: [[243,1],[215,-4],[186,-10],[166,-18],[157,-36],[142,-57],[115,-68],[80,-69],[60,-78],[54,-96],[54,-150],[57,-200]], b: [[403,21],[390,6],[381,-20],[376,-70],[372,-116]], c: [[215,-4],[178,-13],[166,-34],[166,-62],[174,-100],[177,-180],[184,-228],[193,-272],[212,-304],[240,-320],[272,-326]] };
+const LINES = { a: [[243,1],[215,-4],[186,-10],[166,-18],[157,-36],[142,-57],[115,-68],[80,-69],[60,-78],[54,-96],[54,-150],[57,-200]], b: [[403,21],[390,6],[381,-20],[376,-70],[372,-116]], c: [[215,-4],[178,-13],[161,-32],[149,-66],[155,-100],[162,-150],[169,-200],[176,-246],[190,-256],[228,-263],[268,-269]] };
 // chimney → the boiler or furnace house built beside it, and the flue between them
-const STOKE = [[[-38,-239],[-22,-243,18,9,6,-58]], [[-7,-282],[9,-287,17,9,6,-40]], [[35,-249],[35,-251,26,10,6.5,-4]], [[165,-249],[150,-250,17,10,6.5,0]], [[208,-247],[226,-243,16,9,6,-10]], [[175,-300],[160,-306,14,8,5.5,12]], [[202,-205],[214,-207,12,8,5.5,0]], [[277,-256],[290,-248,14,9,6,-12]], [[186,-20],[186,-32,16,9,7,0]]];
-const FLUES = [[1901,1984,[42,-147],[33,-147]], [1901,1984,[-20,-112],[-7,-112]], [1911,1963,[-54,-178],[-49,-177]], [1870,1969,[262,-30],[281,-34]], [1870,1969,[250,-62],[281,-66]], [1963,1992,[195,-359],[182,-350]], [1984,1992,[69,-224],[90,-224]]];
+const STOKE = [[[275,-236],[290,-235,24,11,8,-7]]];
+const FLUES = [[1901,1984,[31,-119],[16,-122]], [1901,1984,[-19,-128],[-6,-130]], [1907,1963,[192.5,-22],[189,-39]], [1963,1992,[195,-359],[182,-350]], [1984,1992,[69,-224],[90,-224]]];
 
 const curve = pts => new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], 0, p[1])), false, 'catmullrom', .35);
 const roads = (list, m, y) => { const g = new THREE.Group(); list.forEach(([w, p], i) => g.add(ribbon(p, w, m, y + i * .006))); return g; };
@@ -56,18 +58,18 @@ function works(late, crowd = false) { // late: 1950 to 1991, else 1896 to 1949
   // standing wagons
   [14, 23].forEach((s, i) => on(K, c, 250 + s, () => wagon.open(K, i ? L.ore : L.coal))); [262 - 170, 271 - 170, 280 - 170].forEach((s, i) => on(K, c, s, () => i === 1 ? wagon.box(K) : wagon.open(K, i ? null : L.scrap))); [60, 69.5, 79].forEach((s, i) => on(K, b, s, () => i === 2 ? wagon.box(K) : wagon.flat(K, late || i ? 'tank' : ''))); on(K, c, 330, () => wagon.tank(K));
   // coal, ore, limestone and scrap north of the steelworks, with the gantry crane over the scrap
-  K.at(0, 0); [[112,-322,8,4.6,L.coal],[96,-330,7,4,L.coal],[126,-333,7,4,L.coal],[148,-275,5,3,L.ore],[72,-345,9,3.4,L.slag],[92,-352,8,3,L.slag],[108,-262,4.5,2.6,L.sand],[246,-28,4,2.2,L.sand],[236,-13,3.6,2,L.coal],[-76,-198,4,2.4,L.coal]].forEach(([x, z, r, h, m]) => { if (late && x === 148) return; heap(K, m, r, h, x, z, rn, 1.25); });
-  K.at(168, -385, 10); scrap(K, 26, 11, 3.6, rn, -8, 0); scrap(K, 15, 10, 2.8, rn, 18, 1); for (let i = 0; i < 24; i++) K.box(L.iron, 2.2, .7, .7, -16 + (i % 8) * 2.6, Math.floor(i / 8) * .75, 10.5); if (late) gantry(K, 27, 64, 12);
+  K.at(0, 0); [[112,-322,8,4.6,L.coal],[96,-330,7,4,L.coal],[112,-346,7,4,L.coal],[118,-285,5,3,L.ore],[72,-345,9,3.4,L.slag],[92,-352,8,3,L.slag],[108,-262,4.5,2.6,L.sand],[246,-28,4,2.2,L.sand],[236,-13,3.6,2,L.coal],[-76,-198,4,2.4,L.coal]].forEach(([x, z, r, h, m]) => { if (late && x === 118) return; heap(K, m, r, h, x, z, rn, 1.25); });
+  late ? K.at(168, -385, 10) : K.at(100, -290, -35); scrap(K, 26, 11, 3.6, rn, -8, 0); scrap(K, 15, 10, 2.8, rn, 18, 1); for (let i = 0; i < 24; i++) K.box(L.iron, 2.2, .7, .7, -16 + (i % 8) * 2.6, Math.floor(i / 8) * .75, 10.5); if (late) gantry(K, 27, 64, 12);
   // ingots cooling between blooming mill and steelworks, sheet by the rolling mill
-  K.at(-19, -165, -102.5); for (let i = 0; i < 36; i++) K.box(i % 7 === 2 ? L.hot : L.iron, .7, 1.7, .7, -20 + (i % 18) * 2, 0, i < 18 ? -1 : 1); K.at(84, -57, -9); for (let i = 0; i < 9; i++) K.box(L.wood, 2.4, .15, 1.4, -40 + i * 4.4, 0, 4).box(L.steel, 2.2, .3 + rn() * .9, 1.2, -40 + i * 4.4, .15, 4);
+  K.at(44, -160, -102.5); for (let i = 0; i < 36; i++) K.box(i % 7 === 2 ? L.hot : L.iron, .7, 1.7, .7, -20 + (i % 18) * 2, 0, i < 18 ? -1 : 1); K.at(84, -57, -9); for (let i = 0; i < 9; i++) K.box(L.wood, 2.4, .15, 1.4, -40 + i * 4.4, 0, 4).box(L.steel, 2.2, .3 + rn() * .9, 1.2, -40 + i * 4.4, .15, 4);
   // baths by the foundry, drums and tanks by the vessel works, crates by the enamel works
   if (late) { K.at(410, -205, -105.7); for (let i = 0; i < 7; i++) { const r = 1.1 + (i % 3) * .45; lay(K, i % 3 ? L.steel : L.blue, r, 6.5, -46 + i * 9, r + .4, i % 2 * 4, 'z'); K.box(L.wood, 2.6, .5, .5, -46 + i * 9, 0, i % 2 * 4 - 2).box(L.wood, 2.6, .5, .5, -46 + i * 9, 0, i % 2 * 4 + 2); } K.at(280, -85, -97); for (let i = 0; i < 4; i++) { lay(K, L.blue, 1.3, 5, -16 + i * 8, 1.7, 0); } }
-  else { K.at(338, -128, -98); for (let i = 0; i < 40; i++) { K.box(L.enamel, 1.7, .5, .75, -14 + (i % 10) * 2.1, .15 + Math.floor(i / 20) * .62, (i % 20 < 10 ? 0 : 1.2)); } K.at(410, -205, -105.7); for (let i = 0; i < 12; i++) lay(K, i % 3 ? L.iron : L.steel, .9, 3.6, -34 + i * 5, 1, i % 2 * 3, 'z'); }
-  K.at(180, -120, -90); for (let i = 0; i < 26; i++) K.box(L.wood, 1.3, 1, 1.1, -30 + (i % 13) * 1.9, Math.floor(i / 13) * 1.05, 6.2);
+  else { K.at(318, -56, -7); for (let i = 0; i < 40; i++) { K.box(L.enamel, 1.7, .5, .75, -14 + (i % 10) * 2.1, .15 + Math.floor(i / 20) * .62, (i % 20 < 10 ? 0 : 1.2)); } K.at(255, -248, -7); for (let i = 0; i < 12; i++) lay(K, i % 3 ? L.iron : L.steel, .9, 3.6, -34 + i * 5, 1, i % 2 * 3, 'z'); }
+  K.at(205, -253, -7); for (let i = 0; i < 26; i++) K.box(L.wood, 1.3, 1, 1.1, -30 + (i % 13) * 1.9, Math.floor(i / 13) * 1.05, 6.2);
   // vehicles on the roads
   const go = (x, z, deg, f) => { K.at(x, z, deg); f(); };
-  if (late) { go(66, -120, 90, () => truck(K, L.green, L.scrap)); go(120, -76, 6, () => truck(K, L.blue, null)); go(191, -112, 90, () => truck(K, L.cream, L.sand)); go(300, -205, 104, () => truck(K, L.green, L.steel)); go(246, -266, -14, () => truck(K, L.red, L.wood)); go(128, -322, 0, () => truck(K, L.green, L.coal)); go(22, -30, 90, () => truck(K, L.blue, L.steel)); }
-  else { go(66, -120, 90, () => cart(K, L.coal)); go(120, -76, 6, () => cart(K, L.wood)); go(191, -112, 90, () => cart(K, L.straw)); go(300, -205, 104, () => cart(K, L.iron)); go(22, -30, 90, () => cart(K, L.wood)); go(128, -322, 0, () => cart(K, L.coal)); go(246, -266, -14, () => cart(K, null)); }
+  if (late) { go(66, -120, 90, () => truck(K, L.green, L.scrap)); go(120, -76, 6, () => truck(K, L.blue, null)); go(155, -112, 98, () => truck(K, L.cream, L.sand)); go(300, -205, 104, () => truck(K, L.green, L.steel)); go(246, -266, -14, () => truck(K, L.red, L.wood)); go(133, -330, 80, () => truck(K, L.green, L.coal)); go(5, -25, 90, () => truck(K, L.blue, L.steel)); }
+  else { go(66, -120, 90, () => cart(K, L.coal)); go(120, -76, 6, () => cart(K, L.wood)); go(155, -112, 98, () => cart(K, L.straw)); go(321, -170, 98, () => cart(K, L.iron)); go(5, -25, 90, () => cart(K, L.wood)); go(133, -330, 80, () => cart(K, L.coal)); go(246, -266, -14, () => cart(K, null)); }
   // pipe bridges and lamps
   const pipe = (p, h, q) => piperack(K, p, h, q); if (late) { pipe([[172,-322],[172,-282],[171,-216],[168,-204],[64,-208]], 6.5, [[-.8,.5],[.3,.35],[1,.2]]); pipe([[171,-216],[250,-272]], 6.5); pipe([[50,-206],[50,-96]], 6, [[-.6,.45],[.5,.3]]); pipe([[176,-34],[158,-12]], 6); } else pipe([[50,-206],[50,-96]], 6, [[0,.7]]);
   K.at(0, 0); for (const [x, z] of [[71,-100],[71,-140],[71,-180],[196,-100],[196,-140],[196,-180],[277,-60],[290,-150],[306,-200],[125,-72],[95,-72],[240,-274],[295,-289],[360,-298],[27,-20],[27,-45],[-88,-40]]) lamp(K, x, z);
@@ -83,7 +85,7 @@ function gate(late) { // wall towards the railway and the gatehouse; position as
   const K = kit(); const seg = (a, b, h = 2.4) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); K.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -Math.atan2(b[1] - a[1], b[0] - a[0]) * D).box(L.brick, l, h, .4).box(L.light, l, .15, .6, 0, h, 0); for (let i = 0; i <= l / 6; i++) K.box(L.brick, .6, h + .3, .6, -l / 2 + i * 6, 0, 0); };
   if (late) seg([330, 6], [396, 3]); seg([400, 0], [404, -122]); seg([406, -132], [478, -240]); K.at(12, 52, 30).box(L.cream, 5, 3.2, 4).hip(L.roof, 5, 4, 1.4, 0, 3.2, 0).windows(5, 3.2, 4, 0, 0, { floors: 1, bay: 1.7, wh: 1.3 }); return K.done();
 }
-function stoke() { const K = kit(); STOKE.forEach(([c, s]) => { shed(K, ...s); flue(K, c, [s[0], s[1]], 2.4); }); flue(K, [15, -249], [35, -250]); flue(K, [55, -246], [35, -250]); return K.done(); }
+function stoke() { const K = kit(); STOKE.forEach(([c, s]) => { shed(K, ...s); flue(K, c, [s[0], s[1]], 2.4); }); return K.done(); }
 
 function early() { // 1874 to 1895: a young works with horse carts, coal and pig iron
   const K = kit(), rn = rng(1880); K.at(0, 0); [[52,-150,4.5,2.6,L.coal],[60,-162,4,2.2,L.coal],[50,-176,4.5,2.4,L.ore],[258,-88,4,2.2,L.coal],[262,-104,3.6,1.8,L.sand],[-30,-60,3.4,1.8,L.coal]].forEach(([x, z, r, h, m]) => heap(K, m, r, h, x, z, rn, 1.2));
@@ -99,7 +101,7 @@ function today() { // visitors on the open ground; numbers are only illustrative
 
 // small stock along the hall walls, kept clear of buildings, roads and tracks; seeded, so it is the same on every visit
 function stock(y, solids, late) {
-  const K = kit(), P = kit(), rn = rng(y), here = solids.filter(s => y >= s.y[0] && y <= s.y[1]), lanes = [...ROADS.map(([w, p]) => [w / 2 + 1.6, curve(p).getSpacedPoints(90)]), ...Object.values(LINES).map(p => [3, curve(p).getSpacedPoints(120)])], put = [];
+  const K = kit(), P = kit(), rn = rng(y), here = solids.filter(s => y >= s.y[0] && y <= s.y[1]), lanes = [...ROADS, EAST[late ? 1 : 0]].map(([w, p]) => [w / 2 + 1.6, curve(p).getSpacedPoints(90)]).concat(Object.values(LINES).map(p => [3, curve(p).getSpacedPoints(120)])), put = [];
   const free = (x, z, r) => !here.some(s => { const X = x - s.x, Z = z - s.z, c = Math.cos(s.r), n = Math.sin(s.r); return Math.abs(X * c - Z * n) < s.w / 2 + r && Math.abs(X * n + Z * c) < s.d / 2 + r; }) && !lanes.some(([w, q]) => q.some(p => Math.hypot(p.x - x, p.z - z) < w + r)) && !put.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2] + r + .8) && z < 2 && x + z * -.42 > -118 && !(x > 398 && z > -130);
   const kinds = [
     [1.9, () => { for (let i = 0; i < 5; i++) K.box(L.wood, 1, .8, .9, -1.1 + (i % 3) * 1.1, i > 2 ? .82 : 0, i > 2 ? 0 : (i % 2) * .15); }], [1.6, () => { for (let i = 0; i < 6; i++) K.cyl(late ? i % 2 ? L.blue : L.red : L.wood, .3, .9, -.8 + (i % 3) * .75, 0, i > 2 ? .4 : -.4, .3, 9); }],
@@ -113,7 +115,7 @@ function stock(y, solids, late) {
 export function life(groups) {
   const solids = groups.map(([g, y]) => ({ x: g.position.x, z: g.position.z, r: g.rotation.y, w: g.userData.b.wdh[0], d: g.userData.b.wdh[1], y }));
   const root = new THREE.Group(), parts = [], add = (from, to, g, c = 'c') => { g.userData.y = [from, to]; g.userData.c = c; root.add(g); parts.push(g); return g; }, one = f => { const K = kit(); f(K); return K.done(); };
-  const early1 = [ROADS[1], ROADS[3], ROADS[4]]; add(1874, 1895, roads(early1, L.dirt, .1)); add(1896, 1949, roads(ROADS, L.cobble, .1)); add(1950, 1991, roads(ROADS, L.asphalt, .1)); add(1995, 2026, roads(TODAY, L.asphalt, .15), 'a');
+  const early1 = [ROADS[1], ROADS[3], EAST[0]]; add(1874, 1895, roads(early1, L.dirt, .1)); add(1896, 1949, roads([...ROADS, EAST[0]], L.cobble, .1)); add(1950, 1991, roads([...ROADS, EAST[1]], L.asphalt, .1)); add(1995, 2026, roads(TODAY, L.asphalt, .15), 'a');
   add(1896, 1992, track(LINES.a)); add(1896, 1992, track(LINES.b)); add(1896, 1992, track(LINES.c));
   add(1874, 1895, early()); add(1896, 1949, works(false)); add(1950, 1991, works(true)); add(1896, 1932, works(false, true)); add(1950, 1991, works(true, true)); // no figures in the war years: nothing is known that could be shown honestly
   add(1896, 1949, gate(false)); add(1950, 1991, gate(true)); add(1896, 1962, stoke()); add(2026, 2026, today()); FLUES.forEach(([a, b, p, q]) => add(a, b, one(K => flue(K, p, q)), 'c'));

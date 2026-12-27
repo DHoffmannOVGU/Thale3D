@@ -4,33 +4,42 @@
 // the Harz, bake another square (terrain-bake/bake.py) after the level that holds it; mesh, ground() and textures follow.
 import * as THREE from './vendor/three.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
-import { LEVELS, MORE, ROADS, RAILS2, WATERS, BODEGAP, ROCKS } from './terrain-data.js';
+import { LEVELS, MORE, ROADS, RAILS2, WATERS, ROCKS } from './terrain-data.js';
 import { west, WESTSIDE, RIVER } from './geo.js';
+import { painted, MARK } from './ground.js';
 import { forest, stand } from './trees.js';
+import { underLift, LIFT_FROM } from './lifts.js';
+import { WALL, HOLES, RIVER as BODE, inWall, fit, wall } from './wall.js';
+import { fine, onRiver, line } from './bed.js';
+import { taken, clear, levelled } from './sights-plan.js';
 
 export const SEA = 171; // height of y = 0 above sea level
 const LON = 11.028333, LAT = 51.745556, KX = 111320 * Math.cos(LAT * Math.PI / 180), KY = 111240, C = Math.cos(Math.PI / 6), S = Math.sin(Math.PI / 6);
 export const toWorld = (lon, lat) => { const e = (lon - LON) * KX, n = (lat - LAT) * KY; return [e * C + n * S, e * S - n * C]; };
 export const toLonLat = (x, z) => [LON + (x * C + z * S) / KX, LAT + (x * S - z * C) / KY];
 
-const bytes = async s => { const b = Uint8Array.from(atob(s), c => c.charCodeAt(0)); return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); };
-const L = await Promise.all(LEVELS.map(async l => {
+export const bytes = async s => { const b = Uint8Array.from(atob(s), c => c.charCodeAt(0)); return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); };
+export const grid = async l => { // unpacks a square of heights and land cover
   const d = new Int16Array(await bytes(l.h)), n = l.n, H = new Float32Array(n * n); let row = 0;
   for (let j = 0; j < n; j++) { let v = row += d[j * n]; H[j * n] = v / 5; for (let i = 1; i < n; i++) { v += d[j * n + i]; H[j * n + i] = v / 5; } }
   const half = (n - 1) * l.s / 2; return { ...l, H, K: new Uint8Array(await bytes(l.c)), x0: l.cx - half, z0: l.cz - half, x1: l.cx + half, z1: l.cz + half };
-}));
+};
+const L = await Promise.all(LEVELS.map(grid)), AREAS = []; for (const l of L) if (l.s < 20) for (let i = 0; i < l.H.length; i++) l.H[i] = levelled(l.x0 + i % l.n * l.s, l.z0 + Math.floor(i / l.n) * l.s, l.H[i]); // AREAS: finer squares further out, loaded when needed (areas.js)
+const MINE = await grid(WALL); // the square of the Teufelsmauer (wall.js), finer than all others there
 const HOMES = new Int16Array(await bytes(MORE));
-const levelAt = (x, z) => { for (let k = L.length - 1; k >= 0; k--) { const l = L[k]; if (x >= l.x0 && x <= l.x1 && z >= l.z0 && z <= l.z1) return l; } return null; };
+const levelAt = (x, z, all = true) => { if (all && inWall(x, z)) return MINE; for (let k = L.length + AREAS.length - 1; k >= 0; k--) { const l = k > 1 + AREAS.length ? L[k - AREAS.length] : k > 1 ? AREAS[k - 2] : L[k]; if (x >= l.x0 && x <= l.x1 && z >= l.z0 && z <= l.z1) return l; } return null; };
 const sample = (l, x, z) => { const n = l.n, u = (x - l.x0) / l.s, v = (z - l.z0) / l.s, i = Math.min(n - 2, Math.floor(u)), j = Math.min(n - 2, Math.floor(v)), a = u - i, b = v - j, H = l.H, p = j * n + i;
   return a + b <= 1 ? H[p] + a * (H[p + 1] - H[p]) + b * (H[p + n] - H[p]) : H[p + n + 1] + (1 - a) * (H[p + n] - H[p + n + 1]) + (1 - b) * (H[p + 1] - H[p + n + 1]); };
-// Height of the land at a point, on the drawn surface. Exactly 0 on the works site, the park, the station and the railway.
-export const ground = (x, z) => { const l = levelAt(x, z); return l ? sample(l, x, z) : 0; };
+const join = () => fit(MINE, (x, z) => sample(levelAt(x, z, false), x, z)); join();
+// Height of the land at a point, on the drawn surface, with the finer bed and banks of the Bode (bed.js). Exactly 0 on the works site, the park, the station and the railway.
+export const ground = (x, z) => { const l = levelAt(x, z); return l ? sample(l, x, z) + fine(l, x, z) : 0; };
+export const coarse = sample; // the same without the river, for one level: river.js cuts its bed into it
 // Land cover: 1 forest, 2 grass, 3 fields, 4 built-up, 5 bare, 6 water
 export const cover = (x, z) => { const l = levelAt(x, z); if (!l) return 2; const t = (l.x1 - l.x0) / l.m, i = Math.min(l.m - 1, Math.floor((x - l.x0) / t)), j = Math.min(l.m - 1, Math.floor((z - l.z0) / t)); return l.K[j * l.m + i]; };
 // Lift instances or plain vertices that were built at y = 0 onto the land
 export const lift = o => { o.traverse(m => { if (m.isInstancedMesh) { const a = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) a[i * 16 + 13] += ground(a[i * 16 + 12], a[i * 16 + 14]); m.instanceMatrix.needsUpdate = true; } }); return o; };
 
-const std = (color, o) => new THREE.MeshStandardMaterial({ color, roughness: 1, ...o }), rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+export const std = (color, o) => new THREE.MeshStandardMaterial({ color, roughness: 1, ...o }), rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const hash = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const noise = (x, z) => { const i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
 const RGB = h => [h >> 16, h >> 8 & 255, h & 255];
@@ -41,24 +50,27 @@ const LAKES = (x, z) => { const [a, b] = toLonLat(x, z); return a > 10.83 && a <
 // Open fields north of the Bode on the 1930 photo, wooded or built over today
 const OPEN = (x, z) => x > -150 && x < 900 && z < -450 && z > -1700;
 
-function paint(l, past, old, open) { // past: before today's houses west of the Bode; old: before the town and the reservoirs
-  const near = l.s <= 30, k = l.s < 20 ? 4 : near ? 2 : 1, n = l.m * k, t = (l.x1 - l.x0) / n, a = new Uint8Array(n * n * 4), rot = 1.1;
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+function* painting(l, past, old, open, rough) { // in steps, so that a large picture can be spread over several frames; rough: fewer points, for the first picture of the start page; past: before today's houses west of the Bode; old: before the town and the reservoirs
+  const near = l.s <= 30, k = rough ? 1 : l.s < 20 ? 4 : near ? 2 : 1, n = l.m * k, t = (l.x1 - l.x0) / n, a = new Uint8Array(n * n * 4), rot = 1.1;
+  for (let j = 0; j < n; j++) { if (j % 16 === 15) yield; for (let i = 0; i < n; i++) {
     const x = l.x0 + (i + .5) * t, z = l.z0 + (j + .5) * t, w = near ? 12 : 0, X = x + (hash(i, j) - .5) * w, Z = z + (hash(j, i + 9) - .5) * w;
     const ii = Math.max(0, Math.min(l.m - 1, Math.floor((X - l.x0) / t / k))), jj = Math.max(0, Math.min(l.m - 1, Math.floor((Z - l.z0) / t / k))); let c = l.K[jj * l.m + ii];
     if (near && c === 4 && past && west(x, z)) c = 1; if (near && c === 4 && old) c = 2; if (near && open && c === 1 && OPEN(x, z)) c = hash(Math.floor((x + z * .3) / 90), Math.floor((z - x * .3) / 160)) < .6 ? 3 : 2; if (near && c === 6) c = 2; if (c === 6 && old && LAKES(x, z)) c = 1;
     let q = c === 1 ? (near && Math.max(Math.abs(x), Math.abs(z)) < 2100 ? FOREST : WOOD) : c === 3 ? FIELD[Math.floor(hash(Math.floor((x * Math.cos(rot) + z * Math.sin(rot)) / (open ? 210 : 420)), Math.floor((z * Math.cos(rot) - x * Math.sin(rot)) / (open ? 60 : 170))) * 5)] : c === 4 ? TOWN : c === 5 ? BARE : c === 6 ? WATER : LAWN, r = 0;
     if (near && c === 1 || near && c === 2) { const h = sample(l, x, z), D = l.s * 1.01, gx = (sample(l, x + D > l.x1 ? x - D : x + D, z) - h) / D, gz = (sample(l, x, z + D > l.z1 ? z - D : z + D) - h) / D; r = Math.max(0, Math.min(1, (Math.hypot(gx, gz) - .85 + (noise(x / 25, z / 25) - .5) * .5) * 2.6)); }
-    const v = .86 + .16 * noise(x / (t * 9), z / (t * 9)) + .1 * hash(i + 3, j), p = (j * n + i) * 4; for (let m = 0; m < 3; m++) a[p + m] = Math.min(255, (q[m] * (1 - r) + CLIFF[m] * r) * v); a[p + 3] = 255;
-  }
+    const v = .86 + .16 * noise(x / (t * 9), z / (t * 9)) + .1 * hash(i + 3, j), p = (j * n + i) * 4; for (let m = 0; m < 3; m++) a[p + m] = Math.min(255, (q[m] * (1 - r) + CLIFF[m] * r) * v); a[p + 3] = MARK[c]; /* for ground.js */
+  } }
   const T = new THREE.DataTexture(a, n, n); T.colorSpace = THREE.SRGBColorSpace; T.magFilter = THREE.LinearFilter; T.minFilter = THREE.LinearMipmapLinearFilter; T.generateMipmaps = true; T.anisotropy = 8; T.needsUpdate = true; return T;
 }
-function surface(l, child) {
-  const n = l.n, P = new Float32Array(n * n * 3), N = new Float32Array(n * n * 3), U = new Float32Array(n * n * 2), I = [], H = l.H;
+const paint = (...a) => { const p = painting(...a); let r; do r = p.next(); while (!r.done); return r.value; };
+export const picture = l => painting(l, false, false, false); // today
+// Triangles of a square, without the cells that a finer square covers
+const cells = (l, child) => { const n = l.n, I = []; for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const x = l.x0 + (i + .5) * l.s, z = l.z0 + (j + .5) * l.s, p = j * n + i; if (child.some(c => x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1)) continue; I.push(p, p + n, p + 1, p + 1, p + n, p + n + 1); } return I; };
+export function surface(l, child) {
+  const n = l.n, P = new Float32Array(n * n * 3), N = new Float32Array(n * n * 3), U = new Float32Array(n * n * 2), H = l.H;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const p = j * n + i, a = H[p + (i < n - 1 ? 1 : 0)] - H[p - (i ? 1 : 0)], b = H[p + (j < n - 1 ? n : 0)] - H[p - (j ? n : 0)], q = 1 / Math.hypot(a, b, 2 * l.s); P.set([l.x0 + i * l.s, H[p], l.z0 + j * l.s], p * 3); N.set([-a * q, 2 * l.s * q, -b * q], p * 3); U.set([i / (n - 1), j / (n - 1)], p * 2); }
-  for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const x = l.x0 + (i + .5) * l.s, z = l.z0 + (j + .5) * l.s, p = j * n + i; if (child.some(c => x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1)) continue; I.push(p, p + n, p + 1, p + 1, p + n, p + n + 1); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(I);
-  const o = new THREE.Mesh(g, std(0xffffff)); o.receiveShadow = l.s <= 30; o.frustumCulled = false; return o;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(cells(l, child));
+  const o = new THREE.Mesh(g, painted(std(0xffffff), l.s > 30)); o.receiveShadow = l.s <= 30; o.frustumCulled = false; o.renderOrder = 1; /* after trees and houses: hidden ground costs nothing */ return o;
 }
 // Outline laid over the land. P: [[x, z], …], up: height above the land (0.12 on level ground)
 //: triangles are split until they follow it
@@ -73,7 +85,9 @@ export function sheet(P, m, up) {
 export function bands(list, m, up) {
   const v = [], idx = [];
   for (const [w, ...c] of list) { const P = []; for (let i = 0; i < c.length; i += 2) { if (i) { const n = Math.ceil(Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1]) / Math.min(9, levelAt(c[i], c[i + 1])?.s || 9)); for (let k = 1; k <= n; k++) P.push([c[i - 2] + (c[i] - c[i - 2]) * k / n, c[i - 1] + (c[i + 1] - c[i - 1]) * k / n]); } else P.push([c[0], c[1]]); }
-    P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * w / 2, nz = (b[0] - a[0]) / l * w / 2, k = v.length / 3; for (const s of [1, -1]) { const x = p[0] + nx * s, z = p[1] + nz * s, h = ground(x, z); v.push(x, h + (Math.abs(h) < .01 ? .09 : up), z); } if (i) idx.push(k - 2, k, k - 1, k - 1, k, k + 1); }); }
+    const wet = P.map(p => { const o = onRiver(...p); return o && o.d < 2.5 ? o : null; }), Y = P.map(p => ground(...p)); // a bridge: straight from bank to bank, clear of the water
+    for (let i = 0; i < P.length; i++) if (wet[i]) { let j = i; while (wet[j + 1]) j++; const clear = k => line.y[wet[k].i] + 1.8, a = Y[i - 1] ?? Y[j + 1] ?? clear(i), b = Y[j + 1] ?? a; for (let k = i; k <= j; k++) Y[k] = Math.max(a + (b - a) * (k - i + 1) / (j - i + 2), clear(k)); i = j; }
+    P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * w / 2, nz = (b[0] - a[0]) / l * w / 2, k = v.length / 3; for (const s of [1, -1]) { const x = p[0] + nx * s, z = p[1] + nz * s, h = wet[i] ? Y[i] : ground(x, z); v.push(x, h + (Math.abs(h) < .01 ? .09 : up), z); } if (i) idx.push(k - 2, k, k - 1, k - 1, k, k + 1); }); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(v.map((_, k) => k % 3 === 1 ? 1 : 0), 3)); g.setIndex(idx); m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -2; const o = new THREE.Mesh(g, m); o.receiveShadow = true; return o;
 }
 const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
@@ -84,38 +98,33 @@ const TENDED = [[-160, 40], [-160, 110], [-95, 175], [-85, 270], [-40, 360], [95
 // Which trees are conifers is assumed: more of them on the high ground.
 function woods(small) {
   const all = new THREE.Group(), young = new THREE.Group(), later = new THREE.Group(), rn = rng(411), homes = WESTSIDE.map(P => { const x = P.reduce((s, p) => s + p[0], 0) / P.length, z = P.reduce((s, p) => s + p[1], 0) / P.length; return [x, z, Math.max(...P.map(p => Math.hypot(p[0] - x, p[1] - z))) + 8]; });
-  const lists = [0, 1, 2].map(() => [[], []]); // each: near the works (casts shadows), further out
+  const before = { hexe: new THREE.Group(), ross: new THREE.Group() }; // trees that had to go when a lift was built
+  const lists = [0, 1, 2, 3, 4].map(() => [[], []]); // each: near the works (casts shadows), further out
   const bode = []; for (let i = 0; i < RIVER.length; i++) { const a = RIVER[i], b = RIVER[(i + 1) % RIVER.length], n = Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / 8); for (let k = 0; k < n; k++) bode.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } const wet = new Set(bode.flatMap(p => [-1, 0, 1].flatMap(i => [-1, 0, 1].map(j => Math.round(p[0] / 8 + i) + ',' + Math.round(p[1] / 8 + j)))));
   // rows: spacing, from, to (metres from the works), mean tree height. The outer rows stand wider apart, with broader crowns.
-  [[11, 0, 1250, 21], [15, 1250, 2100, 23], [23, 2100, 3190, 26]].forEach(([d, r0, r1, h0], ring) => { if (small) d *= 1.3; for (let gx = -r1; gx < r1; gx += d) for (let gz = -r1; gz < r1; gz += d) { const x = gx + rn() * d * .8, z = gz + rn() * d * .8, m = Math.max(Math.abs(x), Math.abs(z)), s = .78 + rn() * .45; if (m < r0 || m > r1) continue;
-    const c = cover(x, z), w = west(x, z), y = ground(x, z); if (Math.abs(y) < .01 && !w || wet.has(Math.round(x / 8) + ',' + Math.round(z / 8)) || inside(RIVER, x, z) || Math.abs((x + 164) * -.438 + (z + 88) * .899) < 52 && Math.abs((x + 164) * .899 + (z + 88) * .438) < 17) continue;
-    if (inside(TENDED, x, z)) continue; const steep = ring < 2 ? Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8 : 0; if (steep > .95 && rn() < .75) continue;
+  // the steps that fill the groups; they take a while, so the start page runs them after the first picture (see world.js)
+  const rows = [[11, 0, 1250, 21], [15, 1250, 2100, 23], [23, 2100, 3190, 26]].map(([d, r0, r1, h0], ring) => () => { if (small) d *= 1.3; for (let gx = -r1; gx < r1; gx += d) for (let gz = -r1; gz < r1; gz += d) { const x = gx + rn() * d * .8, z = gz + rn() * d * .8, m = Math.max(Math.abs(x), Math.abs(z)), s = .78 + rn() * .45; if (m < r0 || m > r1) continue;
+    const c = cover(x, z), w = west(x, z), y = ground(x, z); if (Math.abs(y) < .01 && !w || wet.has(Math.round(x / 8) + ',' + Math.round(z / 8)) || inWall(x, z) || inside(RIVER, x, z) || Math.abs((x + 164) * -.438 + (z + 88) * .899) < 52 && Math.abs((x + 164) * .899 + (z + 88) * .438) < 17) continue;
+    if (inside(TENDED, x, z) || clear(x, z)) continue; const water = onRiver(x, z); if (water && water.d < 5) continue; const steep = ring < 2 ? Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8 : 0; if (steep > .95 && rn() < .75) continue;
     const h = w && homes.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]), list = c === 1 && !h ? OPEN(x, z) ? 2 : 0 : w && x > -700 && (c === 4 || h) ? 1 : -1; if (list < 0) continue;
     const high = Math.max(0, y - 80), k = rn() < .08 + high / 480 ? 'spruce' : steep > .7 && rn() < .4 || rn() < .06 ? 'birch' : rn() < .62 - high / 700 ? 'oak' : 'beech', tall = h0 * s * (steep > .5 ? .72 : 1) * (k === 'spruce' ? 1.12 : k === 'birch' ? .85 : 1);
-    lists[list][ring ? 1 : 0].push([x, z, tall, k, d * (k === 'spruce' ? .62 : k === 'birch' ? .72 : 1.05) * (ring < 2 ? s : 1)]); } });
-  lists.forEach((l, i) => l.forEach((t, far) => [all, young, later][i].add(forest(t, ground, { shadow: !far }))));
-  all.add(young, later, stand); return { all, young, later };
+    const lift = list === 0 && underLift(x, z, y + tall); if (list === 1 && underLift(x, z, y + tall)) continue;
+    lists[lift ? lift === 'hexe' ? 3 : 4 : list][ring ? 1 : 0].push([x, z, tall, k, d * (k === 'spruce' ? .62 : k === 'birch' ? .72 : 1.05) * (ring < 2 ? s : 1)]); } });
+  const plant = lists.flatMap((l, i) => l.map((t, far) => () => { if (t.length) [all, young, later, before.hexe, before.ross][i].add(forest(t, ground, { shadow: !far })); }));
+  all.add(young, later, before.hexe, before.ross, stand); return { all, young, later, before, rest: [...rows, ...plant] };
 }
 // Houses further out, from today's outlines: position and size are real, height, roof and colour are assumed
 function outskirts() {
   const wallG = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), s = new THREE.Shape([[-.5, 0], [.5, 0], [0, 1]].map(p => new THREE.Vector2(...p))), roofG = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }).translate(0, 0, -.5).rotateY(Math.PI / 2), rn = rng(1938), sets = {}, M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color(), W = [0xe9dec8, 0xdccdb0, 0xd4c8b6, 0xe6dbcf, 0xc9b592], R = [0x9e5140, 0x8c4638, 0xa65d44, 0x744740, 0x565e66], since = [1686, 1862, 1912, 1930, 1985], share = [.05, .1, .34, .7, .95], g = new THREE.Group();
-  for (let i = 0; i < HOMES.length; i += 5) { const [x, z, w10, d10, a] = HOMES.subarray(i, i + 5), w = w10 / 10, d = d10 / 10, A = w * d, slab = w > 34 && d < 17, big = A > 400, v = rn(); let y = slab || big ? 1985 : since[Math.max(0, share.findIndex(k => v <= k))] || 1985; if (v > .95) y = 1994; if (x < 600 && z < -430 && y < 1950) y = 1950; if (west(x, z) && x > -650) y = 2026; (sets[y] ||= []).push([x, z, w, d, a / 1000, slab ? 15 : big ? 7.5 : A < 55 ? 2.8 : 5.6 + v, slab || big]); }
+  for (let i = 0; i < HOMES.length; i += 5) { const [x, z, w10, d10, a] = HOMES.subarray(i, i + 5), w = w10 / 10, d = d10 / 10, A = w * d, slab = w > 34 && d < 17, big = A > 400, v = rn(); if (x > 2150 && z > 2350 /* Stecklenberg: areas.js */ || Math.hypot(x + 573, z - 1025) < 5 || Math.hypot(x + 518, z - 859) < 8 || taken(x, z)) continue; /* top station: lifts.js; a pylon that the map data takes for a house */ let y = slab || big ? 1985 : since[Math.max(0, share.findIndex(k => v <= k))] || 1985; if (v > .95) y = 1994; if (x < 600 && z < -430 && y < 1950) y = 1950; if (west(x, z) && x > -650) y = 2026; (sets[y] ||= []).push([x, z, w, d, a / 1000, slab ? 15 : big ? 7.5 : A < 55 ? 2.8 : 5.6 + v, slab || big]); }
   for (const y in sets) { const l = sets[y], pit = l.filter(h => !h[6]), wall = new THREE.InstancedMesh(wallG, std(0xffffff), l.length), roof = new THREE.InstancedMesh(roofG, std(0xffffff), pit.length || 1); roof.count = pit.length; const set = (o, i, [x, z, w, d, a], y0, h, e, col) => { M.compose(new THREE.Vector3(x, ground(x, z) + y0, z), q.setFromAxisAngle(up, a), new THREE.Vector3(w + e, h, d + e)); o.setMatrixAt(i, M); o.setColorAt(i, c.setHex(col)); };
     l.forEach((h, i) => set(wall, i, h, -3, h[5] + 3, 0, h[6] ? 0xd3cec2 : W[Math.floor(rn() * 5)])); pit.forEach((h, i) => set(roof, i, h, h[5], h[3] * .42, .8, R[Math.floor(rn() * 5)])); const u = new THREE.Group(); u.add(wall, roof); u.userData.y = +y; g.add(u); }
   return g;
 }
-// Sandstone ribs of the Teufelsmauer and other outcrops mapped in OpenStreetMap; their heights are assumed
+// Small outcrops mapped in OpenStreetMap; their heights are assumed. The Teufelsmauer itself is in wall.js.
 function ribs() {
-  const geos = ROCKS.map((r, k) => { const P = []; for (let i = 0; i < r.length; i += 2) P.push(new THREE.Vector2(r[i], -r[i + 1])); const A = Math.abs(THREE.ShapeUtils.area(P)), big = A > 900, top = big ? 17 : 6, g = new THREE.ExtrudeGeometry(new THREE.Shape(P), { depth: 1, steps: 2, bevelEnabled: false }); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); p.setY(i, ground(x, z) + (y < .01 ? -6 : y * top * (.45 + .9 * noise(x / 9 + k, z / 9)))); } g.deleteAttribute('uv'); g.computeVertexNormals(); return g; });
+  const geos = ROCKS.filter(r => !inWall(r[0], r[1])).map((r, k) => { const P = []; for (let i = 0; i < r.length; i += 2) P.push(new THREE.Vector2(r[i], -r[i + 1])); const A = Math.abs(THREE.ShapeUtils.area(P)), big = A > 900, top = big ? 17 : 6, g = new THREE.ExtrudeGeometry(new THREE.Shape(P), { depth: 1, steps: 2, bevelEnabled: false }); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); p.setY(i, ground(x, z) + (y < .01 ? -6 : y * top * (.45 + .9 * noise(x / 9 + k, z / 9)))); } g.deleteAttribute('uv'); g.computeVertexNormals(); return g; });
   const o = new THREE.Mesh(mergeGeometries(geos), std(0xa79c86, { flatShading: true })); o.castShadow = true; return o;
-}
-// Cable car to the Hexentanzplatz (1970) and chair lift to the Roßtrappe (1980), on their mapped lines
-function lift2(a, b, py, cabins, col) {
-  const g = new THREE.Group(), A = toWorld(...a), B = toWorld(...b), pts = [A, ...py.map(p => toWorld(...p)).sort((p, q) => Math.hypot(p[0] - A[0], p[1] - A[1]) - Math.hypot(q[0] - A[0], q[1] - A[1])), B], steel = std(0x6f7b83, { roughness: .6 }), top = pts.map((p, i) => new THREE.Vector3(p[0], ground(...p) + (i && i < pts.length - 1 ? 17 : 7), p[1])), cab = std(col, { roughness: .4 });
-  const dir = new THREE.Vector3(B[0] - A[0], 0, B[1] - A[1]).normalize(), side = new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(2.6);
-  top.slice(1, -1).forEach(t => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.5, .8, 19, 8), steel); m.position.copy(t).y -= 9.5; const arm = new THREE.Mesh(new THREE.BoxGeometry(.5, .5, 6), steel); arm.position.copy(t); arm.rotation.y = Math.atan2(side.x, side.z); g.add(m, arm); });
-  for (const s of [-1, 1]) { const c = new THREE.CurvePath(); for (let i = 1; i < top.length; i++) { const p = top[i - 1].clone().addScaledVector(side, s), q = top[i].clone().addScaledVector(side, s), m = p.clone().lerp(q, .5); m.y -= p.distanceTo(q) * .035; c.add(new THREE.QuadraticBezierCurve3(p, m, q)); } const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getSpacedPoints(80)), new THREE.LineBasicMaterial({ color: 0x3b444a })); g.add(line); for (let i = 0; i < cabins; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2, 1.8), cab); m.position.copy(c.getPointAt((i + .5) / cabins)).y -= 3; g.add(m); } }
-  return g;
 }
 const PLACES = [['Brocken 1141 m', 10.6156, 51.7991, 90], ['Hexentanzplatz 454 m', 11.0252, 51.7328, 55], ['Roßtrappe 403 m', 11.0187, 51.7352, 45], ['Teufelsmauer', 11.0835, 51.7577, 50], ['Viktorshöhe', 11.0689, 51.6836, 60], ['Quedlinburg', 11.147, 51.789, 60], ['Blankenburg', 10.955, 51.79, 60], ['Halberstadt', 11.05, 51.895, 80]];
 const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
@@ -125,18 +134,24 @@ function names() {
 }
 
 export function landscape(small) {
-  const g = new THREE.Group(), land = L.map((l, k) => { const o = surface(l, L.slice(k + 1)); g.add(o); return o; }), tex = {};
-  const blue = std(0x5b93ab, { roughness: .25, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), pair = a => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
-  const river = new THREE.Group(), ponds = new THREE.Group(); WATERS.forEach(([r, ...c]) => (r ? river : ponds).add(sheet(pair(c), blue, .4))); river.add(bands(BODEGAP.map(l => [15, ...l]), blue.clone(), .4)); g.add(river, ponds);
+  const g = new THREE.Group(), land = L.map((l, k) => { const o = surface(l, [...L.slice(k + 1), ...HOLES]); g.add(o); return o; }), tex = {};
+  const blue = std(0x5b93ab, { roughness: .5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), pair = a => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
+  const ponds = new THREE.Group(); WATERS.forEach(([r, ...c]) => { if (!r) ponds.add(sheet(pair(c), blue, .4)); }); g.add(ponds); // the Bode: river.js
   const big = bands(ROADS.filter(r => r[0] >= 6), std(0x9c9b97), .4), streets = bands(ROADS.filter(r => r[0] >= 5 && r[0] < 6), std(0xaaa79f), .4), tracks = bands(ROADS.filter(r => r[0] < 5), std(0xb9ab88), .35), rail = bands(RAILS2.map(l => [4, ...l]), std(0x6f675e), .5); g.add(big, streets, tracks, rail);
-  const { all, young, later } = woods(small), homes = outskirts(), rope = lift2([11.0264, 51.7414], [11.0286, 51.735], [[11.0265, 51.7411], [11.0268, 51.7403], [11.0281, 51.7365], [11.0284, 51.7355]], 6, 0xc9362b), chair = lift2([11.0261, 51.7427], [11.0175, 51.7414], [[11.0258, 51.7426], [11.0243, 51.7424], [11.0238, 51.7423], [11.0219, 51.742], [11.0209, 51.7419], [11.02, 51.7417], [11.0188, 51.7415], [11.0178, 51.7414]], 12, 0xe9b21a), tags = names(); g.add(all, homes, ribs(), rope, chair, tags);
+  const { all, young, later, before, rest } = woods(small), homes = outskirts(), tags = names(), field = surface(MINE, [BODE]), rocks = wall(field, ground, cover); field.material.map = paint(MINE, false, false, false, true); rest.push(() => { field.material.map = paint(MINE, false, false, false); }); g.add(all, homes, ribs(), rocks, tags);
   // sky: paler towards the horizon
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() } }, vertexShader: 'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 a,b;varying vec3 v;void main(){gl_FragColor=vec4(mix(a,b,smoothstep(0.,.55,normalize(v).y)),1.);\n#include <colorspace_fragment>\n}' })); dome.renderOrder = -9; dome.frustumCulled = false; dome.scale.setScalar(5000); dome.onBeforeRender = (r, s, cam) => { dome.position.copy(cam.position); dome.updateMatrixWorld(); dome.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, dome.matrixWorld); }; g.add(dome);
-  let dug = false; const this_ = { g, tags,
+  let dug = false, last = []; const rough = new Set(), this_ = { g, tags, rest,
+    // Paints the ground coarsely at first. Returns the steps that make it fine again, one for each level
+    quick() { return L.flatMap((l, k) => l.s > 30 ? [] : (rough.add(k), () => { rough.delete(k); this_.year(...last); })); }, rocks, levels: L.map((l, k) => ({ l, mesh: land[k] })),
     year(y, open, labels) { // open: false while a hall is opened up
-      g.visible = true; const past = y < 2026, old = y < 1880, open30 = y < 1950, key = +past + 2 * +old + 4 * +open30; land.forEach((o, k) => { o.visible = open || L[k].s <= 30; const id = L[k].s <= 30 ? key : 8 + +(y < 1959) + 2 * +open30, n = k + ':' + id, t = tex[n] ||= paint(L[k], past, L[k].s <= 30 ? old : y < 1959, open30); if (o.material.map !== t) { const first = !o.material.map; o.material.map = t; if (first) o.material.needsUpdate = true; } });
-      young.visible = past; later.visible = !open30; homes.children.forEach(h => h.visible = open && y >= h.userData.y); streets.visible = open && y >= 1912; big.visible = open && y >= 1800; tracks.visible = open; rail.visible = y >= 1862; all.visible = open; rope.visible = open && y >= 1970; chair.visible = open && y >= 1980; tags.visible = open && labels; ponds.visible = y >= 1900; },
+      last = [y, open, labels]; g.visible = true; const past = y < 2026, old = y < 1880, open30 = y < 1950, key = +past + 2 * +old + 4 * +open30; land.forEach((o, k) => { o.visible = open || L[k].s <= 30; const id = L[k].s <= 30 ? key : 8 + +(y < 1959) + 2 * +open30, r = rough.has(k), n = k + ':' + id + (r ? 'r' : ''), t = tex[n] ||= paint(L[k], past, L[k].s <= 30 ? old : y < 1959, open30, r); if (o.material.map !== t) { const first = !o.material.map; o.material.map = t; if (first) o.material.needsUpdate = true; } });
+      young.visible = past; later.visible = !open30; homes.children.forEach(h => h.visible = open && y >= h.userData.y); streets.visible = open && y >= 1912; big.visible = open && y >= 1800; tracks.visible = open; rail.visible = y >= 1862; all.visible = rocks.visible = open; before.hexe.visible = y < LIFT_FROM.hexe; before.ross.visible = y < LIFT_FROM.ross; this_.also?.(y, open); tags.visible = open && labels; ponds.visible = y >= 1900; },
     sky(low, high) { dome.material.uniforms.a.value.set(low); dome.material.uniforms.b.value.set(high); },
+    ramp: null, // called with the lowered heights of a photo view (river.js does the same to its bed)
+    also: null, // called with every change of year, for what moves (motion.js)
+    areas(list, drawn = list) { AREAS.splice(0, AREAS.length, ...list); land[1].geometry.setIndex(cells(L[1], [L[2], ...HOLES, ...drawn])); join(); rocks.rim(MINE); }, // squares of finer land; the drawn ones take the place of the 80 m grid
+    coarse: (x, z) => sample(L[1], x, z),
     solid: [], // further groups to cut open in photo views
     leafy: [], // those of them that are trees
     // Keeps the camera above the land
@@ -151,9 +166,10 @@ export function landscape(small) {
   }
   function dig(cam) {
     const D = 430; let planes = null; dug = !!cam; const p = cam && cam.position, f = cam && cam.getWorldDirection(new THREE.Vector3()).setY(0).normalize(), top = cam && p.y - 24;
-    L.forEach((l, n) => { if (l.s > 20) return; const a = land[n].geometry.attributes.position; for (let i = 0; i < l.H.length; i++) { let y = l.H[i]; if (cam) { const t = (a.array[i * 3] - p.x) * f.x + (a.array[i * 3 + 2] - p.z) * f.z; if (t < D && t > -500) y = Math.min(y, Math.max(0, top - top / D * t)); } a.array[i * 3 + 1] = y; } a.needsUpdate = true; });
+    const low = cam ? (x, y, z) => { const t = (x - p.x) * f.x + (z - p.z) * f.z; return t < D && t > -500 ? Math.min(y, Math.max(0, top - top / D * t)) : y; } : (x, y) => y; this_.ramp?.(low);
+    L.forEach((l, n) => { if (l.s > 20) return; const a = land[n].geometry.attributes.position; for (let i = 0; i < l.H.length; i++) a.array[i * 3 + 1] = low(a.array[i * 3], l.H[i], a.array[i * 3 + 2]); a.needsUpdate = true; });
     if (cam) planes = [new THREE.Plane().setFromNormalAndCoplanarPoint(f, p.clone().addScaledVector(f, D))];
-    for (const q of [river, big, streets, tracks, all, homes, rope, chair, ...this_.solid, ...this_.leafy]) q.traverse(m => { if (m.material) { m.material.clippingPlanes = planes; m.material.clipShadows = true; } });
+    for (const q of [big, streets, tracks, all, homes, ...this_.solid, ...this_.leafy]) q.traverse(m => { if (m.material) { m.material.clippingPlanes = planes; m.material.clipShadows = true; } });
   }
   return this_;
 }

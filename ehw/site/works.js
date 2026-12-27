@@ -44,7 +44,11 @@ const skins = {
   smart(K, w, d) { gable(K, W.white, W.pale, w, -d / 2, 6, 8.4, 2.6); K.prism(W.white, [[6, 0], [6, 6.4], [d / 2, 4.4], [d / 2, 0]], w); slab(K, W.teal, [6, 6.4], [d / 2 + .6, 4.35], w + 1); K.box(M.glass, w - 3, 1.5, .4, 0, 6.8, 6.05).windows(w, 4.4, .4, 0, d / 2, { floors: 1, bay: 4.4, ww: 2.8, wh: 1.4, sides: 's' }); gate(K, w / 2, -10, 4.5, 4.5, 'e'); },
   btz(K, w, d, h) { K.box(W.beige, w, h, d).box(W.roof, w + .6, .6, d + .6, 0, h, 0).windows(w, h, d, 0, 0, { floors: 3, bay: 3.3, ww: 2.1, wh: 1.7 }); },
   foundry(K) { barrel(K, W.pale, W.roof, 84, -21, 1, 7.5, 4.4); for (let i = 0; i < 7; i++) K.prism(W.sky, [[-14.6, 11.35], [-10, 12.1], [-10, 12.6], [-14.6, 11.85]], 6, -36 + i * 12).prism(W.sky, [[-9.6, 12.1], [-5, 11.35], [-5, 11.85], [-9.6, 12.6]], 6, -36 + i * 12); gable(K, W.pale, W.roof, 84, 1, 21, 7, 4); monitor(K, W.roof, 60, 11, 9.8, 3, 1.6); for (const s of [-1, 1]) for (let z = -20; z < 21; z += 3.4) K.box(C.wood, .3, 7.4, .3, s * 42.1, 0, z); K.windows(84, 7, .4, 0, 21, { floors: 1, bay: 4.4, ww: 2.6, wh: 3, sides: 's' }).windows(84, 7, .4, 0, -21, { floors: 1, bay: 4.4, ww: 2.6, wh: 3, sides: 'n' }).windows(.4, 7, 40, 42.1, 0, { floors: 1, bay: 5, ww: 2.4, wh: 2.8, sides: 'e' }); },
-  machine(K, w, d) { K.box(W.plaster, w, 7, d); teeth(K, 8, w, d, 7, 3, W.plaster, W.roof, W.rust); K.windows(w, 7, d, 0, 0, { floors: 1, bay: 4.2, ww: 2.4, wh: 3 }); },
+  // roofs known from above on the 1953 aerial photo; walls after the 1930 photo
+  lights(K, w, d, h) { for (const s of [-1, 1]) { const z = s * d / 4; gable(K, W.plaster, W.roof, w, z - d / 4, z + d / 4, h - 2, 3.4, 0, .1); for (let i = 0, n = Math.round(w / 10); i < n; i++) K.box(M.glass, 1.6, 1.5, d * .3, -w / 2 + (i + .5) * w / n, h, z).box(W.roof, 2.2, .25, d * .33, -w / 2 + (i + .5) * w / n, h + 1.5, z); } K.windows(w, h - 2, d, 0, 0, { floors: 1, bay: 4.4, ww: 2.6, wh: 3 }); gate(K, w / 2, d / 4, 5, 5, 'e'); },
+  bigsaw(K, w, d, h) { K.box(W.plaster, w, h, d); teeth(K, Math.round(w / 8), w, d, h, 3.2, W.plaster, W.roof, W.teal); K.windows(w, h, d, 0, 0, { floors: 1, bay: 4.6, ww: 2.6, wh: 3 }); gate(K, w / 4, d / 2, 5, 5); },
+  ridges(K, w, d, h) { const n = Math.round(d / 14), s = d / n; for (let i = 0; i < n; i++) { const z = -d / 2 + (i + .5) * s; gable(K, W.plaster, i % 2 ? W.rust : W.roof, w, z - s / 2, z + s / 2, h - 2, 3, 0, .1); if (i % 2) monitor(K, W.roof, w - 8, z, h + .4, 2.4, 1.2); } K.windows(w, h - 2, d, 0, 0, { floors: 1, bay: 4.4, ww: 2.6, wh: 3 }); gate(K, w / 2, 0, 5, 5, 'e'); },
+  cottage(K, w, d, h) { gable(K, W.plaster, W.rust, w, -d / 2, d / 2, h, 3.4, 0, .4); K.windows(w, h, d, 0, 0, { floors: 2, bay: 3, ww: 1.1, wh: 1.4 }); },
   lantern(K, w, d, h) { gable(K, W.brown, W.roof, w, -d / 2, d / 2, h - 1.6, 4); monitor(K, W.roof, w - 8, 0, h + 1.2, 5, 1.7); K.windows(w, h - 2, d, 0, 0, { floors: 1, bay: 3.2, ww: 2, wh: 1.7 }); gate(K, w / 2, 0, 4.6, 4.6, 'e'); gate(K, -w / 2, 0, 4.6, 4.6, 'e'); },
   // unnamed neighbours
   patch(K, w, d, h) { const m = [[2, 2, 2, 0, 0, 0], [0, 0, 1, 1, 2, 2], [2, 0, 0, 0, 1, 1], [1, 1, 1, 0, 0, 2], [0, 2, 2, 2, 0, 0]], sheet = [W.rust, W.sky, W.roof]; for (let b = 0; b < 5; b++) { const z0 = -d / 2 + b * d / 5, z1 = z0 + d / 5, c = (z0 + z1) / 2, e = h - 2 + (b % 2) * 1.2; gable(K, b % 2 ? W.plaster : W.brown, W.rust, w, z0, z1, e, 2.6, 0, .1); for (let i = 0; i < 6; i++) for (const s of [0, 1]) { const k = sheet[m[(b + s * 2) % 5][i]]; s ? slab(K, k, [c + .2, e + 2.7], [z1 - .4, e + .25], w / 6 - .5, -w / 2 + (i + .5) * w / 6, .35) : slab(K, k, [z0 + .4, e + .25], [c - .2, e + 2.7], w / 6 - .5, -w / 2 + (i + .5) * w / 6, .35); } } K.windows(w, h - 2, d, 0, 0, { floors: 1, bay: 4.4, ww: 2.6, wh: 3, trim: W.brownDark }); },
@@ -54,9 +58,10 @@ const skins = {
   cube(K, w, d, h) { K.box(W.brown, w, h, d).box(W.roof, w + .6, .5, d + .6, 0, h, 0).box(W.white, w + .2, 3.4, d + .2).windows(w, h, d, 0, 0, { floors: 3, bay: 3.4, ww: 1.8, wh: 1.5 }); },
   block(K, w, d, h) { K.box(W.white, w, h, d).box(W.roof, w + .6, .5, d + .6, 0, h, 0).windows(w, h, d, 0, 0, { floors: 3, bay: 3.1, ww: 2, wh: 1.6 }); }
 };
+skins.machine = skins.ridges; skins.vessel1 = skins.lights; skins.saw = skins.bigsaw;
 export const skinned = id => id in skins;
 // Replace the plain roof and front walls of a hall by its skin; the plain back walls stay for the cut-away views only
-export function dress(g, id) { const u = g.userData, K = kit(); skins[id](K, ...u.b.wdh); u.cut.clear(); u.cut.add(K.done()); u.inner = u.shell.children[0]; u.inner.visible = false; return g; }
+export function dress(g, id) { const u = g.userData, K = kit(), [w, d, h] = u.b.wdh, [bw, bd] = u.b.base || [w, d]; skins[id](K, bw, bd, h); u.cut.clear(); u.cut.scale.set(w / bw, 1, d / bd); u.cut.add(K.done()); u.inner = u.shell.children[0]; u.inner.visible = false; return g; }
 
 // Pipe bridge along the river front (1985 photo)
 export function pipes() {

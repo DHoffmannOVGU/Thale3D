@@ -7,6 +7,7 @@ import { forest } from './trees.js';
 import { $, stage, scene, cam, land, light, W, goto, follow, outside, root, size } from './world.js';
 import { today } from './thale.js';
 import { FOCUS } from './focus.js';
+import { clear as built } from './sights-plan.js';
 import { side, small, folding, folded } from './phone.js';
 import { COUNTS, TO, BACK, TREES, GROUND } from './forest-data.js';
 
@@ -41,8 +42,9 @@ let all, lost, cleared, mapped, now = 3, mark = true, box;
 function build() {
   all = new THREE.Group(); all.name = 'forest'; const N = trees.length / 4, hash = i => (Math.imul(i, 2654435761) >>> 0) / 4294967296, sets = {}; let i = 0;
   for (const k in COUNTS) for (sets[k] = []; sets[k].length < COUNTS[k]; i++) sets[k].push([trees[i] / 10, trees[N + i] / 10, trees[2 * N + i] / 10, trees[3 * N + i] / 10, hash(i + 1)]);
+  const free = t => !built(t[0], t[1]); // not inside the buildings that are modelled one by one
   const wood = (l, kind, wide) => forest(l.map(t => [t[0], t[1], t[2], kind(t), wide(t)]), ground, { size: 500, shadow: !small() }), fir = () => 'spruce', slim = t => Math.min(t[2] * .36, t[3] || 4.6);
-  all.add(wood(sets.leaf, t => t[4] < .55 ? 'oak' : 'beech', t => Math.max(2.5, Math.min(t[3], t[2] * .95))), wood(sets.needle, fir, slim)); // which broadleaf tree is which is not known, see about()
+  all.add(wood(sets.leaf.filter(free), t => t[4] < .55 ? 'oak' : 'beech', t => Math.max(2.5, Math.min(t[3], t[2] * .95))), wood(sets.needle.filter(free), fir, slim)); // which broadleaf tree is which is not known, see about()
   const stems = new THREE.InstancedMesh(new THREE.CylinderGeometry(.08, .28, 1, 5).translate(0, .5, 0), new THREE.MeshStandardMaterial({ color: 0x9a9285, roughness: 1 }), sets.dead.length), m = new THREE.Matrix4(); // dead, still standing
   sets.dead.forEach(([x, z, h], j) => stems.setMatrixAt(j, m.makeScale(1, h, 1).setPosition(x, ground(x, z), z))); stems.castShadow = true; stems.computeBoundingSphere(); all.add(stems);
   lost = ['gone16', 'gone18', 'gone24'].map((k, j) => { const g = wood(sets[k], fir, slim); g.userData.until = j; all.add(g); return g; }); // shown up to this date

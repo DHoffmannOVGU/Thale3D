@@ -1,0 +1,192 @@
+{
+ "date": "2025-02-09",
+ "solar_end_of_year": [
+  {
+   "year": 1960,
+   "new": 1,
+   "systems": 1,
+   "buildings_kwp": 6,
+   "open_land_kwp": 0
+  },
+  {
+   "year": 2002,
+   "new": 1,
+   "systems": 2,
+   "buildings_kwp": 8,
+   "open_land_kwp": 0
+  },
+  {
+   "year": 2005,
+   "new": 2,
+   "systems": 4,
+   "buildings_kwp": 21,
+   "open_land_kwp": 0
+  },
+  {
+   "year": 2006,
+   "new": 3,
+   "systems": 7,
+   "buildings_kwp": 29,
+   "open_land_kwp": 0
+  },
+  {
+   "year": 2007,
+   "new": 2,
+   "systems": 9,
+   "buildings_kwp": 62,
+   "open_land_kwp": 0
+  },
+  {
+   "year": 2008,
+   "new": 4,
+   "systems": 13,
+   "buildings_kwp": 79,
+   "open_land_kwp": 0
+  },
+  {
+   "year": 2009,
+   "new": 13,
+   "systems": 26,
+   "buildings_kwp": 184,
+   "open_land_kwp": 0
+  },
+  {
+   "year": 2010,
+   "new": 13,
+   "systems": 39,
+   "buildings_kwp": 385,
+   "open_land_kwp": 0
+  },
+  {
+   "year": 2011,
+   "new": 23,
+   "systems": 62,
+   "buildings_kwp": 2185,
+   "open_land_kwp": 0
+  },
+  {
+   "year": 2012,
+   "new": 22,
+   "systems": 84,
+   "buildings_kwp": 2466,
+   "open_land_kwp": 1837
+  },
+  {
+   "year": 2013,
+   "new": 35,
+   "systems": 119,
+   "buildings_kwp": 2817,
+   "open_land_kwp": 2090
+  },
+  {
+   "year": 2014,
+   "new": 14,
+   "systems": 133,
+   "buildings_kwp": 3037,
+   "open_land_kwp": 2090
+  },
+  {
+   "year": 2015,
+   "new": 7,
+   "systems": 140,
+   "buildings_kwp": 3075,
+   "open_land_kwp": 2090
+  },
+  {
+   "year": 2016,
+   "new": 7,
+   "systems": 147,
+   "buildings_kwp": 3142,
+   "open_land_kwp": 2090
+  },
+  {
+   "year": 2017,
+   "new": 10,
+   "systems": 157,
+   "buildings_kwp": 3270,
+   "open_land_kwp": 2090
+  },
+  {
+   "year": 2018,
+   "new": 17,
+   "systems": 174,
+   "buildings_kwp": 3707,
+   "open_land_kwp": 2090
+  },
+  {
+   "year": 2019,
+   "new": 17,
+   "systems": 191,
+   "buildings_kwp": 4358,
+   "open_land_kwp": 2090
+  },
+  {
+   "year": 2020,
+   "new": 40,
+   "systems": 231,
+   "buildings_kwp": 6163,
+   "open_land_kwp": 2090
+  },
+  {
+   "year": 2021,
+   "new": 74,
+   "systems": 305,
+   "buildings_kwp": 7496,
+   "open_land_kwp": 2835
+  },
+  {
+   "year": 2022,
+   "new": 98,
+   "systems": 403,
+   "buildings_kwp": 8463,
+   "open_land_kwp": 2835
+  },
+  {
+   "year": 2023,
+   "new": 295,
+   "systems": 698,
+   "buildings_kwp": 12045,
+   "open_land_kwp": 2846
+  },
+  {
+   "year": 2024,
+   "new": 263,
+   "systems": 961,
+   "buildings_kwp": 14435,
+   "open_land_kwp": 26974
+  },
+  {
+   "year": 2025,
+   "new": 7,
+   "systems": 968,
+   "buildings_kwp": 14592,
+   "open_land_kwp": 26974
+  }
+ ],
+ "hydro": [
+  {
+   "kw": 4500.0,
+   "since": "1970"
+  },
+  {
+   "kw": 921.0,
+   "since": "1996"
+  },
+  {
+   "kw": 733.0,
+   "since": "2009"
+  },
+  {
+   "kw": 99.0,
+   "since": "2005"
+  },
+  {
+   "kw": 95.0,
+   "since": "1995"
+  },
+  {
+   "kw": 37.0,
+   "since": "2015"
+  }
+ ]
+}
