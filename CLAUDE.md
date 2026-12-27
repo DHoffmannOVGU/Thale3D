@@ -3,6 +3,7 @@
 - The repository is public. No private details, and only material whose licence allows publishing. Add each new source to `CREDITS.md` and to the Sources panel in `ehw/site/data.js`.
 - Work on your own branch and open a pull request into `main`. Run `node scripts/check.mjs` first, and look at the page in a browser.
 - The published page is a copy of `ehw/site/`. Change the repository first, then publish the changed files from `main`. Never edit only the published page.
+- The page opens on the general view of Thale. New subjects are focus points: see `docs/focus-points.md`. Keep the start light, since most visitors use a phone, and keep existing addresses such as `#tour-1` working.
 - Large data: follow `docs/data.md`.
 - Keep facts honest: mark what is documented, estimated or assumed. The 1944 view shows no people on purpose, because the sources say too little about the forced labourers.
 - Put new features in their own file and connect them to `app.js` and `data.js` with few lines, since several people edit those two.

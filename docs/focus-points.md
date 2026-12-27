@@ -1,0 +1,24 @@
+# Focus points
+
+The page opens on Thale today. Each subject is a focus point that is opened from there.
+
+| File in `ehw/site/` | Role |
+|---|---|
+| `main.js` | Start, addresses, language, Sources window |
+| `world.js` | The shared renderer, camera, light, sky, landscape and drawing loop |
+| `focus.js` | The list of focus points |
+| `thale.js` | The general view, and the panel for places in the landscape |
+| `app.js` | The ironworks, loaded only when opened |
+
+## Add a place in the landscape
+
+Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in English and German, sources (`s`) and a line on what is real in the model (`real`). Nothing else is needed.
+
+## Add a subject with its own content
+
+1. Write a module whose default export is a view: `{ show(hash, ms), hide(), frame(clock, dt), place(), size(w, h), text(), theme(night), about(), live }`. `show`, `hide` and `about` are needed.
+2. Put all its objects into one group and add that to `scene` from `world.js`. `hide()` makes the group invisible and undoes changes to the camera or controls.
+3. Set `live: true` only if something moves all the time. Otherwise set `W.dirty = true` when the picture has to be drawn again.
+4. Add an entry to `FOCUS` with `load: () => import('./your-module.js')`, `routes` for its addresses, and `title`. The module and its data load only when someone opens it.
+
+Only list a focus point once it has real content.
