@@ -158,7 +158,7 @@ const inks = () => { ink = { brand: colour('--brand') }; const s = getComputedSt
 const n = k => firms().filter(k).length;
 const view = {
   show(h, ms) {
-    if (!box) make(); root.classList.add('firms'); outside(); today(true); land.year(2026, true, true); light(700, -100, 1700); W.dirty = true; land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); });
+    if (!box) make(); root.classList.add('firms'); outside(); today(true); land.year(2026, true, true); for (const f of FIRMS) f.y = ground(f.x, f.z) + 6; light(700, -100, 1700); W.dirty = true; land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); });
     const c = h.split('-')[1], t = VISIT.includes(c) || h === 'visit' ? 'visit' : 'companies'; if (t !== tab || !F.on.size) { tab = t; sel = group = null; F.on = new Set(TABS[t]); F.cats.clear(); F.part = -1; F.sure = 0; F.q = ''; } if (CAT[c]) { F.on = new Set([groupOf(c)]); F.cats = new Set(GROUPS[c] ? [] : [c]); F.part = -1; F.sure = 0; F.q = ''; } shell(); inks(); size(); fit(firms().filter(f => !f.p && f.st < 4 && Math.hypot(f.x - 900, f.z) < 1500), ms);
   },
   hide() { root.classList.remove('firms'); today(false); land.tags.children.forEach(s => { s.visible = true; }); g.clearRect(0, 0, 1e5, 1e5); dots = []; ren.domElement.style.cursor = ''; },

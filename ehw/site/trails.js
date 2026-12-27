@@ -3,6 +3,7 @@
 import * as THREE from './vendor/three.js';
 import { SRC } from './data.js';
 import { ground, SEA } from './terrain.js';
+import { relief } from './relief.js';
 import { FOCUS } from './focus.js';
 import { TRAILS, NET, STATE } from './trails-data.js';
 import { course, ribbon } from './trails-line.js';
@@ -73,7 +74,7 @@ function build() {
   const h = TRAILS.find(t => t.id === 'hexenstieg').c[0], end = TRAILS.find(t => t.id === 'hexenstieg').at.find(a => a[0] === 'Teufelsbrücke')[1], t = FOCUS.find(f => f.id === 'treseburg').at; let from = 0, d = 1e9; h.forEach(p => { const q = Math.hypot(p[0] - t[0], p[1] - t[1]); if (q < d) { d = q; from = p[2]; } });
   const c = h.filter(p => p[2] >= from && p[2] <= end); shut = [ribbon([c], { color: '#ffffff', wide: 9, order: 9 }), ribbon([c], { color: '#e0120a', wide: 6, dash: 90, order: 10 })]; g.add(...shut);
 }
-function lay() { const now = wide.squares.join(); if (now === laid) return; laid = now; for (const o of g.children) o.lay(); W.dirty = true; } // finer land has come or gone
+function lay() { const now = relief.real + wide.squares.join(); if (now === laid) return; laid = now; for (const o of g.children) o.lay(); W.dirty = true; } // finer land has come or gone, or the works yard has changed its ground
 function paint() {
   const on = new Set(shown()), k = small() ? .8 : 1; for (const t of TRAILS) { const me = t === open; if (open ? me : on.has(t)) { t.edge.set((me ? 9 : 4.5) * k, me ? 1 : .85); t.line.set((me ? 5.5 : 2.6) * k, 1); } else { t.edge.set(0, 0); t.line.set(2 * k, open && on.has(t) ? .45 : 0); } t.line.renderOrder = me ? 8 : 6; t.edge.renderOrder = me ? 7 : 5; }
   for (const o of shut) o.visible = winter() && (open ? !!STORY[open.id]?.closed : !kind || kind === 'l'); W.dirty = true;

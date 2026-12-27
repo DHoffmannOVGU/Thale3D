@@ -6,6 +6,7 @@
 import * as THREE from './vendor/three.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { ground, drape, std, bytes } from './terrain.js';
+import { actual, settle, leave } from './relief.js';
 import { onRiver, line } from './bed.js';
 import { small as phone } from './phone.js';
 import { pave } from './paved.js';
@@ -53,7 +54,7 @@ export function* build(d, i, j) {
 export function streets(wide) {
   const g = new THREE.Group(), live = new Map(), failed = new Map(); let now = 2026, open = true, job = null, busy = null, look = 0, fresh = false; g.visible = true;
   const show = () => { const on = open && now >= 1912; g.visible = on; for (const [k, t] of live) { pave(k, on); t.g.traverse(o => { const u = o.userData; if (u.way) o.material = now < 1950 ? old : way; if (u.lot) o.visible = now >= 1985; if (u.line || u.lamp) o.visible = now >= 1950; }); } };
-  const drop = k => { const t = live.get(k); live.delete(k); pave(k, false); t.g.removeFromParent(); t.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh) o.geometry.dispose(); }); };
+  const drop = k => { const t = live.get(k); live.delete(k); pave(k, false); leave(t.g); t.g.removeFromParent(); t.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh) o.geometry.dispose(); }); };
   const land = k => { const [i, j] = k.split('_').map(Number); return core((i + .5) * T, (j + .5) * T) || wide.squares.includes(k); }; // the finer land has to be there first
   async function load(k) {
     busy = k; try { const d = { ...(await import(`./streets/${k}.js`)).default }; for (const q of 'asgpfkm') d[q] = await bytes(d[q]); job = build(d, ...k.split('_').map(Number)); } catch { failed.set(k, performance.now() + 30000); busy = null; }
@@ -62,7 +63,7 @@ export function streets(wide) {
     // Called with every frame; true if there is something new to draw
     step(cam, target) {
       const t0 = performance.now();
-      if (job) { if (!land(busy)) { job = busy = null; return false; } let r; do r = job.next(); while (!r.done && performance.now() - t0 < SPARE); if (r.done) { live.set(busy, { g: r.value, used: t0 }); g.add(r.value); job = busy = null; show(); return true; } return false; }
+      if (job) { if (!land(busy)) { job = busy = null; return false; } let r; do r = actual(() => job.next()); while (!r.done && performance.now() - t0 < SPARE); if (r.done) { live.set(busy, { g: r.value, used: t0 }); g.add(settle(r.value, true, UP - .1)); job = busy = null; show(); return true; } return false; }
       if (fresh) { fresh = false; return true; } if (busy || t0 < look || !open || now < 1912) return false; look = t0 + 300; for (const k of [...live.keys()]) if (!land(k)) { drop(k); fresh = true; }
       const p = cam.position, high = p.y - ground(p.x, p.z); if (high > HIGH) return fresh; const far = p.distanceTo(target), at = far < 2600 ? target : p;
       const want = SQUARES.map(k => { const [i, j] = k.split('_').map(Number), gap = q => Math.hypot(Math.max(0, Math.abs(q.x - (i + .5) * T) - T / 2), Math.max(0, Math.abs(q.z - (j + .5) * T) - T / 2)); return [Math.min(gap(p), gap(at)), k]; }).filter(([d, k]) => d < REACH && land(k)).sort((a, b) => a[0] - b[0]).slice(0, KEEP);
