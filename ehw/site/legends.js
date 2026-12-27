@@ -5,7 +5,7 @@ import * as THREE from './vendor/three.js';
 import { SRC } from './data.js';
 import { ground } from './terrain.js';
 import { glade } from './trees.js';
-import { $, stage, scene, cam, ctl, land, light, W, follow, outside, ren, root, size, still, theme, mood, wide, paving } from './world.js';
+import { $, stage, scene, cam, ctl, land, light, W, follow, outside, ren, root, size, still, theme, mood, wide, paving, plots } from './world.js';
 import { today } from './thale.js';
 import { folding, folded, side, small } from './phone.js';
 import { SCENES } from './legends-scenes.js';
@@ -70,7 +70,7 @@ const LEGENDS = [
 ];
 const T = {
   h: ['Legends', 'Sagen'], big: ['Six stories, told where they are set', 'Sechs Geschichten, erzählt an ihren Orten'], p: ['Choose a legend. The film runs by itself, and you can look around while it plays.', 'Wählen Sie eine Sage. Der Film läuft von selbst, und Sie können sich dabei umsehen.'],
-  play: ['Play', 'Abspielen'], pause: ['Pause', 'Anhalten'], again: ['Play again', 'Noch einmal'], next: ['Next legend', 'Nächste Sage'], all: ['All', 'Alle'], cam: ['Back to the film camera', 'Zurück zur Filmkamera'], part: ['Part', 'Teil'], step: ['Next part', 'Nächster Teil'],
+  play: ['Play', 'Abspielen'], pause: ['Pause', 'Anhalten'], again: ['Play again', 'Noch einmal'], next: ['Next', 'Nächste'], all: ['All', 'Alle'], cam: ['Back to the film camera', 'Zurück zur Filmkamera'], part: ['Part', 'Teil'], step: ['Next part', 'Nächster Teil'],
   behind: ['What lies behind it', 'Was dahintersteckt'], wait: ['The stage is being set …', 'Die Bühne wird aufgebaut …'], fail: ['This legend could not be loaded. Check the connection and try again.', 'Diese Sage ließ sich nicht laden. Bitte Verbindung prüfen und noch einmal versuchen.'],
   note: ['The legends are retold in our own words after the sources given. The landscape is measured; figures, buildings and events in the films are invented by eye, like pictures in a book. For the films some trees are left out.', 'Die Sagen sind mit eigenen Worten nach den genannten Quellen erzählt. Die Landschaft ist vermessen; Figuren, Bauten und Ereignisse in den Filmen sind frei erfunden, wie Bilder in einem Buch. Für die Filme fehlen einige Bäume.']
 };
@@ -115,7 +115,7 @@ function choose(id) { const h = id ? 'legends-' + id : 'legends'; try { history.
 
 /* ---------- film ---------- */
 function paint(dt = 0) {
-  if (!film) return; if (SCENES[cur.id].square) paving.g.visible = false; film.act(t, lamp); sky(film.mood(t)); tell(); heaven.position.copy(cam.position);
+  if (!film) return; if (SCENES[cur.id].square) paving.g.visible = plots.g.visible = false; film.act(t, lamp); sky(film.mood(t)); tell(); heaven.position.copy(cam.position);
   if (!free) { const [p, q] = film.film(t), k = cam.aspect < 1.15 ? Math.min(1.75, Math.pow(1.15 / cam.aspect, .75)) : 1; p.sub(q).multiplyScalar(k).add(q); p.y = Math.max(p.y, ground(p.x, p.z) + .7); cam.position.copy(p); ctl.target.copy(q); cam.lookAt(q); }
   else { const d = cam.position.distanceTo(ctl.target); follow(Math.max(.05, Math.min(2, d * .05))); cam.position.y = Math.max(cam.position.y, ground(cam.position.x, cam.position.z) + .7); }
   const d = cam.position.distanceTo(ctl.target), n = Math.max(.05, Math.min(3, d * .04)); if (Math.abs(cam.near / n - 1) > .15) { cam.near = n; cam.updateProjectionMatrix(); }
@@ -136,9 +136,9 @@ const view = {
   get live() { return on && !!film; },
   show(h, ms) {
     if (!box) make(); turn++; clear(); open = true; cur = LEGENDS.find(o => 'legends-' + o.id === h) || null; root.classList.add('legends'); outside(); set.visible = true; heaven.visible = false; t = 0; draw(); if (cur) { start(); return; }
-    theme(); glade([]); wide.bare(false); paving.g.visible = true; today(true); land.year(2026, true, false); light(-1000, 900, 2600); const c = new THREE.Vector3(side() ? -900 : -500, 60, 1000), p = c.clone().add(v.set(.25, .62, 1).normalize().multiplyScalar(side() ? 10500 : 13500)); if (still || !ms) { cam.position.copy(p); ctl.target.copy(c); } else W.fly = { a: cam.position.clone(), b: p, c: ctl.target.clone(), d: c, s: performance.now(), ms }; W.dirty = true;
+    theme(); glade([]); wide.bare(false); paving.g.visible = plots.g.visible = true; today(true); land.year(2026, true, false); light(-1000, 900, 2600); const c = new THREE.Vector3(side() ? -500 : -900, 60, 900), p = c.clone().add(v.set(side() ? .25 : 1, .75, side() ? 1 : .28).normalize().multiplyScalar(side() ? 12000 : 11000)); if (still || !ms) { cam.position.copy(p); ctl.target.copy(c); } else W.fly = { a: cam.position.clone(), b: p, c: ctl.target.clone(), d: c, s: performance.now(), ms }; W.dirty = true;
   },
-  hide() { open = false; turn++; clear(); set.visible = false; root.classList.remove('legends'); cur = null; glade([]); wide.bare(false); paving.g.visible = true; today(false); land.year(2026, true, true); theme(); },
+  hide() { open = false; turn++; clear(); set.visible = false; root.classList.remove('legends'); cur = null; glade([]); wide.bare(false); paving.g.visible = plots.g.visible = true; today(false); land.year(2026, true, true); theme(); },
   text: () => draw(), theme() { if (film) { lit = ''; sky(film.mood(t)); } },
   frame(_, dt) { if (!film) return cur ? undefined : follow(0); if (on && !document.hidden) { t = Math.min(SCENES[cur.id].D, t + dt); if (over()) on = false; } paint(dt); },
   size(a, b) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); if (side()) cam.setViewOffset(a, b, folded() ? 0 : -(p.right - s.left) / 2, 0, a, b); else cam.setViewOffset(a, b, 0, (s.bottom - p.top) / 2, a, b); },
@@ -146,7 +146,7 @@ const view = {
     if (cur) return; const w = ren.domElement.clientWidth, h = ren.domElement.clientHeight, s = stage.getBoundingClientRect(), rect = id => { const q = $(id).getBoundingClientRect(); return [q.left - s.left, q.top - s.top, q.right - s.left, q.bottom - s.top]; }, used = [rect('legends'), rect('tools')];
     for (const g of tags) { const [x, z] = SCENES[g.o.id].at; v.set(x, ground(x, z) + 10, z); g.d = v.distanceTo(cam.position); v.project(cam); g.x = (v.x + 1) / 2 * w; g.y = (1 - v.y) / 2 * h; g.ok = v.z < 1; }
     for (const g of [...tags].sort((a, b) => a.d - b.d)) { let r, up, dx, ok = false; for (let i = 0; i < 60 && !ok; i++) { up = 8 + Math.floor(i / 3) * 10; dx = [0, -.4, .4][i % 3] * g.w; r = [g.x + dx - g.w / 2 - 3, g.y - g.h - up, g.x + dx + g.w / 2 + 3, g.y - up]; ok = g.ok && r[0] > 0 && r[2] < w && r[1] > 0 && g.y < h && !used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] + 5 && r[3] > u[1] - 5); }
-      g.el.style.visibility = ok ? '' : 'hidden'; if (ok) { used.push(r); g.el.style.setProperty('--stem', up + 'px'); g.el.style.setProperty('--sx', `calc(50% - ${Math.round(dx)}px)`); g.el.style.transform = `translate(${Math.round(g.x + dx - g.w / 2)}px,${Math.round(g.y - g.h - up)}px)`; } }
+      g.el.style.visibility = ok ? '' : 'hidden'; g.el.style.zIndex = 99999 - Math.round(g.d); if (ok) { used.push(r); g.el.style.setProperty('--stem', up + 'px'); g.el.style.setProperty('--sx', `calc(50% - ${Math.round(dx)}px)`); g.el.style.transform = `translate(${Math.round(g.x + dx - g.w / 2)}px,${Math.round(g.y - g.h - up)}px)`; } }
   },
   about: () => `<h2>${L('h')}</h2><p>${L('note')}</p>${LEGENDS.map(o => `<p><b>${o.n[W.lang]}:</b> ${o.b[W.lang]}</p>`).join('')}<ul>${[...new Set(['osm', 'lvgeo', ...LEGENDS.flatMap(o => o.s)])].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`,
   seek(at) { on = false; free = false; t = at; paint(); }, get film() { return film; } // for pictures of single moments

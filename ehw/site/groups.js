@@ -12,7 +12,7 @@ const DEF = [
     list: [['sachsenwall', ['age unsure', 'Alter offen']], ['wendhusen-1', ['c. 825', 'um 825']], ['ehw', ['1686', '1686']], ['railway', ['1862', '1862']], ['bergtheater-1', ['1903', '1903']], ['flood-1925', ['1925', '1925']], ['seilbahn-1', ['1970', '1970']]], top: ['ehw', 'railway'],
     slide: { at: [90, -140], k: ['1686', '1686'], kl: ['the ironworks begins', 'beginnt das Eisenhüttenwerk'], years: [1880, 1912, 1985, 2026], yl: ['the halls of this year in today’s town', 'die Hallen dieses Jahres in der heutigen Stadt'], view: [[-.5, .42, .9], 960] } },
   { id: 'tales', n: ['Legends', 'Sagen'], list: ['legends'], top: ['legends'],
-    slide: { at: [-1040, 860], g: 'leap', k: ['6', '6'], kl: ['animated legends, told where they are set', 'animierte Sagen, erzählt an ihren Orten'], view: [[.86, .42, .1], 1150], wide: 900 } },
+    slide: { at: [-1330, 830], g: 'leap', k: ['6', '6'], kl: ['animated legends, told where they are set', 'animierte Sagen, erzählt an ihren Orten'], view: [[.86, .42, .1], 1150], wide: 900 } },
   { id: 'businesses', n: ['Businesses', 'Unternehmen'], list: ['companies'], top: ['companies'],
     slide: { at: [900, -160], g: 'firms', k: ['450', '450'], kl: ['businesses and industrial firms', 'Betriebe und Industriefirmen'], view: [[-.42, .8, .72], 2100], wide: 1500 } },
   { id: 'towns', n: ['Towns', 'Orte'], p: ['Thale, its landmarks and its villages.', 'Thale, seine Wahrzeichen und seine Dörfer.'], at: [-1500, 200], view: [[.5, .62, -.6], 11500], tall: [[.85, .8, -.42], 9700],

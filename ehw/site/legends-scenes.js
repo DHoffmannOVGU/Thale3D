@@ -26,13 +26,14 @@ const from = (p, u, n) => (a, b, h) => V(p.x + u.x * a + n.x * b, p.y + h, p.z +
 /* ---------- 1: the leap ---------- */
 const A = [-925, 1069], B = [-1155, 657], SPAN = hypot(B[0] - A[0], B[1] - A[1]), U = V((B[0] - A[0]) / SPAN, 0, (B[1] - A[1]) / SPAN), N = V(-U.z, 0, U.x), HEAD = atan2(U.z, U.x);
 const way = s => [A[0] + U.x * s, A[1] + U.z * s];
+let sr = 0; const ford = () => { if (!sr) for (let s = 100, low = 1e9; s < SPAN; s += 2) { const y = ground(...way(s)); if (y < low) { low = y; sr = s; } } return sr; }; // metres along the way of the leap to the river
 async function leap(g) {
   const W = (await horse('white'))(1), K = (await horse('black'))(2.3), she = await person('princess'), he = await person('giant'); W.carry(she); K.carry(he);
   const veil = pin(she, 'head', cloth(.42, 1.25, 0xf7f3ea, { see: .82 }), -.09, 1.7, 0), cape = pin(he, 'chest', cloth(.75, 1.25, 0x5e1f1a), -.13, 1.4, 0), worn = pin(she, 'head', crown(), -.012, 1.745, 0), lost = crown(), shine = glow(0xffc23a, 6), club = new THREE.Mesh(new THREE.CylinderGeometry(.09, .035, 1.1, 10), new THREE.MeshStandardMaterial({ color: 0x5a4028, roughness: 1 })); club.castShadow = true; pin(he, 'faR', club, .35, .97, .185 * 1.32 + .4); club.rotation.z = -1.3; lost.scale.setScalar(2.2); lost.add(shine);
-  const slab = block(4, 3.4, 1.3, 2.8), print = new THREE.Group(), dark = new THREE.MeshStandardMaterial({ color: 0x2a2620, roughness: 1 }), rim = new THREE.Mesh(new THREE.TorusGeometry(.24, .055, 8, 24, TAU * .8).rotateX(PI / 2).rotateY(TAU * .1), dark), bed = new THREE.Mesh(new THREE.CircleGeometry(.23, 24).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ color: 0x3d372e, roughness: 1 })), hot = glow(0xffa040, .9, .8); bed.position.y = -.01; hot.position.y = .15; print.add(rim, bed, hot);
+  const slab = block(4, 3.4, 1.3, 2.8), print = new THREE.Group(), mark = (geo, color, k) => new THREE.Mesh(geo.rotateX(-PI / 2).scale(1.12, 1, 1), new THREE.MeshStandardMaterial({ color, roughness: 1, polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -k })), rim = mark(new THREE.RingGeometry(.15, .27, 40, 1, PI * 1.2, TAU * .8), 0x241f18, 2), bed = mark(new THREE.CircleGeometry(.16, 32), 0x6d5f4a, 1), hot = glow(0xffa040, .9, .8); hot.position.y = .15; print.add(rim, bed, hot);
   const dust = points('burst', 70, { r: .6, size: 1.3, hot: 0xb9a88a, cool: 0x8b7d68, up: 2.2, out: 2.6, fall: 2, life: 1.7, solid: true }), spark = points('burst', 110, { r: .2, size: .16, hot: 0xfff0b0, cool: 0xff7a1a, up: 6, out: 4.5, life: 1.3 }), dust2 = points('burst', 90, { r: 1.5, size: 2.6, hot: 0xb9a88a, cool: 0x8b7d68, up: 3, out: 4, fall: 2, life: 2, solid: true }), splash = points('burst', 260, { r: 5, size: 3.4, hot: 0xeaf4f6, cool: 0xbfd6dc, up: 26, out: 7, life: 3.6, solid: true });
   g.add(W.g, K.g, lost, slab, print, dust, spark, dust2, splash);
-  const yA = ground(...A), yB = ground(...B), E = t => clamp((t - 19) / 8), hoof = on(...way(SPAN + 2.1)), SR = (() => { let b = [1e9, 268]; for (let r = 2500; r < 3500; r += 4) { const q = riverAt(r), dx = q.x - A[0], dz = q.z - A[1], s = dx * U.x + dz * U.z, d = abs(dx * U.z - dz * U.x); if (s > 100 && s < SPAN && d < b[0]) b = [d, s]; } return b[1]; })(), river = on(...way(SR)); // where the way of the leap crosses the river
+  const yA = ground(...A), yB = ground(...B), E = t => clamp((t - 19) / 8), hoof = on(...way(SPAN + 2.1)), SR = ford(), river = on(...way(SR)); // where the way of the leap crosses the river
   const she_s = t => t < 9 ? -215 + 13 * t : t < 15 ? -98 + 95.5 * (1 - (1 - (t - 9) / 6) ** 1.6) : t < 19 ? -2.5 : t < 27 ? mix(-2.5, SPAN, E(t)) : SPAN + 10 * (1 - (1 - clamp((t - 27) / 3)) ** 2), her = t => { const s = she_s(t), [x, z] = way(s), e = E(t); return V(x, e > 0 && e < 1 ? mix(yA, yB, e) + 46 * 4 * e * (1 - e) : ground(x, z), z); };
   const he_s = t => t < 9 ? -285 + 14 * t : t < 19 ? mix(-159, -42, (t - 9) / 10) : t < 27 ? mix(-42, -7, soft(19, 25, t)) : -7, fall = t => clamp((t - 37) / 7), him = t => { const k = fall(t), s = he_s(t) + (SR + 7) * k, [x, z] = way(s); return k ? V(x, k < 1 ? yA + 120 * k + (river.y - 1 - yA - 120) * k * k : -500, z) : on(x, z); };
   const last = her(23.2).add(V(0, 3, 0));
@@ -59,6 +60,7 @@ async function leap(g) {
       [31.5, u => { const f = from(hoof, U, N); return [f(-1.3 + .4 * u, -1.6, 2.1), f(0, 0, 0)]; }],
       [35, (u, t) => { const f = from(on(...way(-7)), U, N); return [f(13 + 3 * u, -11, 2.5), f(0, 0, 3.4)]; }],
       [37, (u, t) => { const q = him(min(t, 43.4)), k = clamp((t - 37) / 6.4), f = from(q, U, N); return [f(12 - 4 * k, -19 - 8 * k, 3 + 20 * k), f(0, 0, 2 * (1 - k))]; }, .8],
+      [42.4, (u, t) => { const f = from(river, U, N); return [f(5, -36 - 6 * u, 27 + 3 * u), f(0, 0, 5).lerp(him(min(t, 43.95)), .55 * (1 - soft(43.6, 44.6, t)))]; }, 1.2],
       [45, u => { const f = from(on(...B), U, N); return [f(21 + 22 * u, -8 - 18 * u, 3 + 15 * u), f(9 - 20 * u, 0, 1.2)]; }]
     ]), mood: t => [SKY.gold, SKY.day, .35]
   };
@@ -141,7 +143,7 @@ async function wall(g) {
       const cyc = ((t - 8.4) / .66 % 1 + 1) % 1, work = t > 8.2 && t < 28.3, kick = bump(35.6, 36.2, 36.7, 37.3, t), rage = bump(31.5, 32.5, 35, 35.6, t), scare = bump(29.4, 30, 31.5, 32.5, t), gone = soft(40.4, 41.3, t); D.g.visible = gone < 1; const step = soft(34.8, 35.6, t), q = at(GL / 2, mix(15, 6.5, step)); set(D, q, toWall + (t < 8 ? 2.4 * (1 - soft(6.4, 8, t)) : 0) + 2.2 * bump(29.6, 30.4, 33.4, 34.6, t)); D.g.scale.setScalar(SIZE * (1 - gone * .8)); D.walk(t * 1.6, step > 0 && step < 1 ? 1 : 0);
       if (t < 8) D.arm('R', 1.4 + .9 * sin(t * 1.3), .5, .5).arm('L', 1.1 + .7 * sin(t * 1.1 + 2), .6, .6).look(.3 * sin(t), -.15).lean(-.05 + .08 * sin(t * 1.3)); else if (work) { const s = cyc < .45 ? cyc / .45 : 1 - (cyc - .45) / .55; D.arm('R', mix(.6, 3, s), .25, mix(1.1, .1, s)).arm('L', mix(.6, 3, s), .25, mix(1.1, .1, s)).lean(mix(.55, -.2, s)).leg('R', .35, .3).leg('L', -.3, .1).look(0, -.2); } else D.arm('R', .4 + 2.4 * rage + scare, .4 + .4 * rage, .8 * rage + .3 * sin(t * 14) * rage).arm('L', .4 + 2.4 * rage + scare, .4 + .4 * rage, .8 * rage - .3 * sin(t * 14) * rage).look(0, .1).lean(-.15 * rage);
       if (kick > 0) D.leg('R', 1.7 * kick, .1).leg('L', -.2 * kick, 0).lean(-.35 * kick).arm('R', -.6, .8, .3).arm('L', .9, .9, .3);
-      const w = walk(t), w2 = walk(t + .2), sh = t > 28.3 && t < 30 ? bump(28.3, 28.8, 29.2, 30, t) : 0; she.g.visible = t > 17.5; if (t < 28.5) set(she, w, atan2(w2.z - w.z, w2.x - w.x)); else set(she, w, atan2(-GM.z - .25 * GU.z, -GM.x - .25 * GU.x)); she.walk(t * 1.35, t < 28.5 ? 1 : 0); she.lean(.75 * sh + .05).drop(-.16 * sh).arm('R', .55 + .8 * sh, .22, .9).arm('L', t > 30 ? 1.3 : .9 + .5 * sh, .45, .8).look(0, -.15 * soft(28, 29, t)); box.rotation.order = 'ZXY'; box.rotation.set(-PI / 4, 0, -1.5 - .8 * sh); const crow = max(bump(29.9, 30.3, 31.4, 31.8, t), bump(32.2, 32.5, 33.4, 33.8, t)); cock.userData.crow(crow * (.9 + .1 * sin(t * 30))); lantern.material.opacity = .9 * (1 - soft(33, 38, t));
+      const w = walk(t), w2 = walk(t + .2), sh = t > 28.3 && t < 30 ? bump(28.3, 28.8, 29.2, 30, t) : 0; she.g.visible = t > 17.5; if (t < 28.5) set(she, w, atan2(w2.z - w.z, w2.x - w.x)); else set(she, w, atan2(-GM.z - .25 * GU.z, -GM.x - .25 * GU.x)); she.walk(t * 1.35, t < 28.5 ? 1 : 0); she.lean(.75 * sh + .05).drop(-.16 * sh).arm('R', .55 + .8 * sh, .22, .9).arm('L', t > 30 ? 1.3 : .9 + .5 * sh, 1, .7).look(0, -.15 * soft(28, 29, t)); box.rotation.order = 'ZXY'; box.rotation.set(-PI / 4, 0, -1.5 - .8 * sh); const crow = max(bump(29.9, 30.3, 31.4, 31.8, t), bump(32.2, 32.5, 33.4, 33.8, t)); cock.userData.crow(crow * (.9 + .1 * sin(t * 30))); lantern.material.opacity = .9 * (1 - soft(33, 38, t));
       smoke.userData.at(t - 40.4); dust.userData.at(t - 37.1, .75); eyes.material.opacity = .8 * (1 - soft(34, 38, t)); lamp.position.copy(t < 17.5 ? q : w).add(t < 17.5 ? V(GM.x * 3.5, 5, GM.z * 3.5) : V(-GM.x * 1.5, 2, -GM.z * 1.5)); lamp.color.set(t < 17.5 ? 0xff5a20 : 0xffc060); lamp.intensity = t < 17.5 ? 190 : 9 * (1 - soft(33, 38, t)); lamp.distance = 45;
     },
     focus: () => [at(GL / 2, 14), 48],
@@ -209,11 +211,11 @@ async function fischer(g) {
     focus: t => t > 17.8 && t < 35 ? [gate, 40] : [bank, 24],
     film: film(50, [
       [0, (u, t) => { const p = R.clone().addScaledVector(dir, 17 * clamp(t / 9)); p.y = max(ground(p.x, p.z), W - .55); return [p.clone().addScaledVector(dir, 4.5).add(V(0, 1.9, 5.6 - 1.5 * u)), p.clone().add(V(0, .95, 0))]; }],
-      [9.6, u => [bank.clone().add(V(8 + 2 * u, 1.9, 1.6)), bank.clone().lerp(top, .3 * soft(0, .35, u)).add(V(0, 1.4 + 3 * soft(0, .35, u), 0))], 1.6],
+      [9.6, u => [bank.clone().add(V(13 + 2 * u, 1.3, 2.4)), bank.clone().add(V(0, 1.6 + 3.2 * soft(0, .3, u), 0))], 1.6],
       [18, u => [gate.clone().addScaledVector(BU, 13.5 - 2 * u).addScaledVector(BN, 6.5 - 2 * u).add(V(0, 3, 0)), gate.clone().addScaledVector(BU, .8).add(V(0, 1.7, 0))]],
       [29, u => { const a = gate.clone().addScaledVector(BU, 26).addScaledVector(BN, -38); a.y = top.y + 17 + 6 * u; return [a, top.clone().add(V(0, 7, 0))]; }],
       [35, u => [bank.clone().add(V(-2.4, 2, -3.9 + u)), bank.clone().add(V(.7, .9, .1))]],
-      [42.5, u => [bank.clone().add(V(8 + 4 * u, 2.2 + u, 1.8)), bank.clone().lerp(top, .3 * soft(0, .7, u)).add(V(0, 1.3 + 4 * soft(0, .7, u), 0))], 2.4]
+      [42.5, u => [bank.clone().add(V(12 + 4 * u, 1.4 + .6 * u, 2.4)), bank.clone().add(V(0, 1.3 + 3.4 * soft(0, .7, u), 0))], 2.4]
     ]), mood: t => t < 18 ? [SKY.gold, SKY.night, soft(8, 14, t)] : t < 34 ? [SKY.night, SKY.storm, .7 * bump(18, 20, 30, 33, t)] : [SKY.night, SKY.dawn, soft(34, 38, t)]
   };
 }
@@ -222,7 +224,7 @@ async function fischer(g) {
 const row = (a, b, n, r) => Array.from({ length: n }, (_, i) => [mix(a[0], b[0], i / (n - 1)), mix(a[1], b[1], i / (n - 1)), r]);
 // beats: when each part of the text begins; year: the landscape of that year (before our era: no town); glade: clearings in the wood; near: how close the camera has to come before the fine land is there
 export const SCENES = {
-  rosstrappe: { make: leap, D: 50, beats: [0, 9, 18, 27, 36], year: -600, at: [-1040, 860], glade: [...row(way(-320), way(-30), 22, 15), [A[0], A[1], 34], [B[0], B[1], 38], ...row(way(SPAN), way(SPAN + 60), 4, 24)], sun: [.75, -.35] },
+  rosstrappe: { make: leap, D: 50, beats: [0, 9, 18, 27, 36], year: -600, at: [-1040, 860], get glade() { return [[...way(ford()), 24], ...row(way(-320), way(-30), 22, 15), [A[0], A[1], 34], [B[0], B[1], 38], ...row(way(SPAN), way(SPAN + 60), 4, 24)]; }, sun: [.75, -.35] },
   krone: { make: kessel, D: 46, beats: [0, 8, 17, 26, 34], year: -600, at: [-1395, 378], glade: row([-1410, 372], [-1370, 392], 4, 9), sun: [.2, .3] },
   walpurgis: { make: walpurgis, D: 50, beats: [0, 9, 18, 27, 38], year: -600, at: F, moon: [-.2, .3, -.93], glade: [[F[0], F[1], 42], [A[0], A[1], 34], ...row(way(-90), way(-30), 4, 22)], sun: [-.3, .8] },
   teufelsmauer: { make: wall, D: 50, beats: [0, 8, 18, 29, 36], year: -600, at: [3950, 684], moon: [-.62, .33, .7], glade: [[3955, 676, 30], [3985, 668, 34]], sun: [.8, -.3] },

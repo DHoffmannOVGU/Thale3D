@@ -22,3 +22,4 @@
   #legends .where{display:none}#legends .say{font-size:16px;line-height:1.4;min-height:7em;margin:0 0 4px}#legends .parts{margin:0}#legends .behind{font-size:14px;margin-top:6px}#legends .tales{grid-template-columns:1fr 1fr}#legends .tales button{padding:8px 10px}#legends .tales small{display:none}#legends .tales b{font-size:17px}
   .fold #legends>.say,.fold #legends>.parts{display:block}.fold #legends>.parts{display:flex}.fold #legends .say{min-height:0}
 }
+@media (max-height:500px) and (orientation:landscape){#legends .say{min-height:4.3em}#legends .parts button{min-height:26px}}
