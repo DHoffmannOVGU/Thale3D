@@ -1,12 +1,13 @@
 // The ironworks in other years, for the start page: halls and chimneys grow out of the ground or sink into it, in today's town.
 // The full picture of each year, with its houses, vehicles and people, is in the ironworks itself (app.js).
 import { B } from './data.js';
+import { ground } from './terrain.js';
 import { building, SHEDS, shed } from './buildings.js';
 
 // base: the town of today from thale.js; its parts with userData.years take part. years: the years that will be shown.
 export function growth(base, years) {
   const parts = [], used = y => years.some(q => q >= y[0] && q <= y[1]), take = (o, y, k) => { o.visible = k > 0; parts.push({ o, y, k, to: k, wait: 0 }); };
-  const chimneys = o => { for (const c of [...o.userData.stacks?.children || []]) { const y = c.userData.s.slice(3); if (used(y)) { base.add(c); take(c, y, +(y[1] >= 2026)); } } };
+  const chimneys = o => { for (const c of [...o.userData.stacks?.children || []]) { const y = c.userData.s.slice(3); if (used(y)) { c.position.y = ground(c.position.x, c.position.z); base.add(c); take(c, y, +(y[1] >= 2026)); } } };
   for (const o of [...base.children]) if (o.userData.years) { take(o, o.userData.years, 1); chimneys(o); }
   const make = (o, y) => { base.add(o); take(o, y, 0); chimneys(o); };
   const todo = [...B.filter(b => b.y[1] < 2026 && used(b.y)).map(b => () => make(building(b), b.y)), ...SHEDS.filter(s => s[8] < 2026 && used(s.slice(7))).map(s => () => make(shed(s), s.slice(7)))];
