@@ -8,6 +8,7 @@ Made only from open data of the state survey: aerial images of 29 Mar 2014, 21 A
 |---|---|
 | `trees.csv.gz` | One row per tree: E, N (EPSG:25832), height, crown width, kind, status, vanished between, confidence |
 | `regrowth.csv.gz` | Cleared ground in 5 m cells: share cleared, mean height in 2024, share with plants of 1 to 5 m |
+| `growth.csv.gz`, `growth.json` | For the same cells: share green in August 2024, share with plants of 2 to 5 m; areas, kinds of standing wood and the check |
 | `summary.json`, `alignment.json`, `reliability.json` | Counts; how well the images line up; all scores per plot |
 | `plots.json`, `marks.json` | The 48 test plots (and 12 for tuning) and the crowns marked by eye |
 | `*.jpg` | Good, typical and bad places, and a map of the lost conifers |
@@ -23,7 +24,9 @@ Made only from open data of the state survey: aerial images of 29 Mar 2014, 21 A
 5. `track.py`: follows each conifer to 2024. `trees2024.py`: trees standing in 2024 from height and brightness.
 6. `result.py`, `score.py`, `pictures.py`: list, scores, pictures. `canopy2026.py`: tree cover in 2026 from colour.
 
-Order: fetch, prepare, lean, conifers, kind, plots, trees2024, sweep, kind2024, canopy2026, track, result, score, pictures. Each file starts with its call. Needs numpy, scipy, scikit-image, scikit-learn, tifffile, imagecodecs, laspy[lazrs], pillow. Scores of the two checks on lost or standing trees were judged by hand and are stored in `reliability.json`.
+7. `growth.py`: what is green again on the cleared ground, and how much of the standing wood is leafless in spring.
+
+Order: fetch, prepare, lean, conifers, kind, plots, trees2024, sweep, kind2024, canopy2026, track, result, growth, score, pictures. Each file starts with its call. Needs numpy, scipy, scikit-image, scikit-learn, tifffile, imagecodecs, laspy[lazrs], pillow. Scores of the two checks on lost or standing trees were judged by hand and are stored in `reliability.json`.
 
 ## How reliable it is
 
@@ -49,13 +52,15 @@ Lost or still standing, 60 random trees judged by eye without knowing the answer
 
 2024 to 2026: of 24 claimed losses the eye confirmed 2 and contradicted 11. The list therefore claims no losses after 2024.
 
+Green again in 2024: the limit (NDVI 0.48) was set on 48 random points and checked on 48 new ones, judged by eye before the values were seen. Of 21 points green to the eye 19 were called green, of 11 dry or dead ones 7 were called not green; 16 were in shade or unclear. The share called green is 76 % (69 to 84 % for limits of 0.50 and 0.45). Corrected for these errors it is about 73 %, or 33 ha; with so few points this is a rough figure.
+
 ## Weak points
 
 - Dense conifers and the shaded gorge in 2024: the height model runs crowns together.
 - Broadleaf crowns are often split or merged. In more than half of the plots even the eye cannot separate them.
 - Bare dead stems are too thin for the height model. Long stem shadows show that some trees listed as gone 2018-2024 still stand as bare stems.
 - Single trees lost before 2018 inside a closed stand are missed when neighbours fill the gap. How many is not measured.
-- Young trees were marked by eye on the 2026 image, but none of the 35 stands out in the 2024 heights. Only areas are given. Tall grass and bramble count as growth too.
+- Young trees were marked by eye on the 2026 image, but none of the 35 stands out in the 2024 heights. Only areas are given, and neither the species nor whether it was planted. Tall grass and bramble count as growth too.
 - About half of the conifers listed as standing in 2024 do not look like conifers in the summer image; broadleaf trees may have closed the gap. Their confidence is lowered.
 
 ## On the page

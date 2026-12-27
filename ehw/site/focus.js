@@ -29,7 +29,7 @@ export const FOCUS = [
       t: ['6,500 people worked here in the 1980s. Walk through the ironworks from 1686 to today.', 'In den 1980ern arbeiteten hier 6.500 Menschen. Gehen Sie durch das Werk von 1686 bis heute.'], view: [[-.5, .42, .9], 860] },
     load: () => import('./app.js'), routes: /^(ehw|harz|y\d{4}|step-\d|tour-\d+|photo-\d{4})$/, title: 'Eisenhüttenwerk Thale' },
   { id: 'forest', at: toWorld(11.0118, 51.7262), up: 45, n: ['Forest change', 'Waldwandel'], sub: ['Tree by tree', 'Baum für Baum'],
-    load: () => import('./forest.js'), routes: /^forest(-\d{4})?$/, title: 'Thale in 3D' },
+    load: () => import('./forest.js'), routes: /^forest(-\d{4}|-growth)?$/, title: 'Thale in 3D' },
   { id: 'bodetal', at: toWorld(11.0212, 51.7347), up: 40, view: [[.72, .52, -.5], 1250], n: ['Bode gorge', 'Bodetal'], sub: ['Granite ravine', 'Schlucht im Granit'], k: ['about 280 m deep', 'rund 280 m tief'],
     slide: { g: 'gorge', k: ['280 m', '280 m'], kl: ['deep, roughly, cut into granite', 'tief, ungefähr, in den Granit geschnitten'], t: ['Look into the ravine between Roßtrappe and Hexentanzplatz, with real heights and the flowing Bode.', 'Blicken Sie in die Schlucht zwischen Roßtrappe und Hexentanzplatz, mit echten Höhen und fließender Bode.'], wide: 900 },
     t: ['The Bode has cut deep into the hard Ramberg granite. The gorge runs about 10 km from Treseburg to Thale and is deepest here, where the river leaves the Harz. It has been a nature reserve since 1937. Sessile oak is the most common tree, and yew grows here too.',
