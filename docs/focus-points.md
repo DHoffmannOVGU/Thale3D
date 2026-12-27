@@ -26,6 +26,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `focus.js` | The list of focus points: subjects, places and tours |
 | `groups.js`, `groups.css` | The use cases: what belongs to each, its page, its teaser on the start page |
 | `forest.js` | Forest change tree by tree; its data comes from `forest/`, see the README there |
+| `forest-future.js` | The projection of the young wood to 2030, shown by `forest.js`; sources and assumptions stand at its top |
 | `clearings.js` | `cleared(x, z)`: where conifers were lost by 2024. `terrain.js` and `areas.js` leave these places open today; earlier years keep the wood |
 | `menu.js`, `menu.css` | The header: use cases side by side on wide screens, a drop-down on phones and tablets |
 | `start.js`, `start.css` | The start page: the map, its names, the teasers and the camera |

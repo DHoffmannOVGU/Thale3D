@@ -66,3 +66,15 @@ Green again in 2024: the limit (NDVI 0.48) was set on 48 random points and check
 ## On the page
 
 `page.py` writes `ehw/site/forest-data.js` from the results, and `ehw/site/forest.js` shows it as a focus point. It also writes `clearings.js`, 10 m cells that keep the cleared ground open in the general view. Rows marked *unclear* are left out there.
+
+## 2030, a projection
+
+`ehw/site/forest-future.js` carries the young wood on from August 2024 by six summers. It is not a result of the images. Start is the mean height of each 5 m square (partly grass and brambles).
+
+| Case | Growth a year | Based on | Typical height 2030 | Over 2 m | Over 5 m |
+|---|---|---|---|---|---|
+| slow | 12 to 18 cm | rowan browsed by deer in the high Harz, up to 1.86 m about 16 years after the storms of 1990 (Keidel et al. 2008) | 1.8 m | 15 ha | 0 ha |
+| middle | 30 to 45 cm | median heights 17 years after the storm Kyrill, 43 areas in the Harz, Solling and Kaufunger Wald, trees from 1.3 m (NW-FVA, WieWaKa, table 8) | 3.0 m | 32 ha | 2 ha |
+| fast | 60 to 91 cm | birch 10 m high at 10 to 12 years (FVA Baden-Württemberg 2009) | 5.0 m | 38 ha | 21 ha |
+
+Assumed: the mix of kinds (stems per hectare in the same report, without Douglas fir), a spread of ± 40 % between trees, three lost summers where nothing was green in 2024, and 7 % of the squares without trees (plots without regeneration in Potterf et al. 2026). Old trees stay as in 2024; new losses are not included.
