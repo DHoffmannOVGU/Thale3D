@@ -15,6 +15,7 @@ import * as left from './energy-left.js';
 import * as open from './energy-land.js';
 import * as wind from './energy-wind.js';
 import * as water from './energy-water.js';
+import * as lift from './energy-lift.js';
 
 Object.assign(SRC, {
   iksk: ['Stadt Thale: climate concept 2025, short version (PDF)', 'https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/iKSK_Thale_2025_-_Kurzversion.pdf'],
@@ -134,7 +135,7 @@ function make() {
   box = document.createElement('section'); box.id = 'energy'; box.tabIndex = -1; stage.append(box);
   box.addEventListener('click', e => {
     const d = e.target.closest('button')?.dataset; if (!d) return;
-    if (d.sim) sim.press(d.sim, draw); else if (d.wstep || d.wfly) wind.press(d, draw, box); else if (d.water) water.press(d, draw, box);
+    if (d.sim) sim.press(d.sim, draw); else if (d.wstep || d.wfly) wind.press(d, draw, box); else if (d.water) water.press(d, draw, box); else if (d.lift) lift.fly(+d.lift);
     else if (d.tab) { const was = tab; tab = +d.tab; if (tab === WIND && was !== WIND) { if (picked) choose(null); wind.fly(small() ? 0 : -1); } else if (tab === WATER && was !== WATER) { if (picked) choose(null); water.fly(); } else if (was === WIND && tab !== WIND || was === WATER && tab !== WATER) centre(); swap(); try { history.replaceState(null, '', '#' + TABS[tab]); } catch {} draw(); box.querySelector('.eb').scrollTop = 0; box.querySelector(`[data-tab="${tab}"]`).focus(); }
     else if (d.set) { now[d.set] = +d.i; draw(); box.querySelector(`[data-set="${d.set}"][data-i="${d.i}"]`).focus(); }
   });
@@ -147,7 +148,7 @@ function make() {
 const figure = (big, text) => `<p class="big">${big}</p><p>${text}</p>`;
 function roofTab() {
   const b = picked, house = b ? `<div class="house"><h3>${b && find.nameOf(b.square, b.place) || L('one')}</h3>${b.kwp ? `<dl><dt>${L('room')}</dt><dd>${num(b.kwp * N.keep, b.kwp < 12 ? 1 : 0)} kWp</dd><dt>${L('year')}</dt><dd>${num(Math.round(b.kwh * N.keep / 100) * 100)} kWh</dd><dt>${L('homes')}</dt><dd>${num(b.kwh * N.keep / 3500, b.kwh < 35000 ? 1 : 0)} ${L('people')}</dd></dl><p class="meta">${L('gross')} ${L('est')}</p>` : `<p>${L('none')}</p>`}${left.html(find.streetOf(b.square, b.place))}</div>` : `<p class="hint">${L('tap')}</p>`;
-  return find.field(b && find.nameOf(b.square, b.place)) + (b ? house + figure(L('roofBig'), L('roofP')) : figure(L('roofBig'), L('roofP')) + house) + `<h3>${L('key')}</h3><ul class="keys">${L('keys').map((k, i) => `<li><i style="background:${RAMP[i]}"></i>${k}</li>`).join('')}</ul><p class="meta">${L('roofNote')}</p><p class="meta load" role="status"></p>`;
+  return find.field(b && find.nameOf(b.square, b.place)) + (b ? house + figure(L('roofBig'), L('roofP')) : figure(L('roofBig'), L('roofP')) + house) + `<h3>${L('key')}</h3><ul class="keys">${L('keys').map((k, i) => `<li><i style="background:${RAMP[i]}"></i>${k}</li>`).join('')}</ul><p class="meta">${L('roofNote')}</p><p class="meta load" role="status"></p>${lift.html()}`;
 }
 const setting = () => { const c = N.choice, i = ((now.roof * c.park.length + now.park) * c.wind.length + now.wind) * c.battery.length + now.battery, gwh = { roof: c.roof[now.roof], park: c.park[now.park], wind: c.wind[now.wind] }; return { share: N.share[i], gwh, sum: gwh.roof + gwh.park + gwh.wind }; };
 const set = k => `<div class="set" role="group" aria-label="${T.sets[k][W.lang]}"><b>${T.sets[k][W.lang]}</b><span>${T.opts[k][W.lang].map((o, i) => `<button data-set="${k}" data-i="${i}" aria-pressed="${now[k] === i}">${o}</button>`).join('')}</span></div>`;
@@ -181,7 +182,7 @@ const centre = ms => goto(430, ground(430, -330) + 4, -330, [-.35, .75, .8], sma
 const view = {
   get live() { return tab === WIND && wind.turning(); },
   show(h, ms) {
-    if (!box) make(); tab = Math.max(0, TABS.indexOf(h)); root.classList.add('energy'); outside(); group.visible = true; near(); swap(); land.year(2026, true, true); light(450, -300, 1500); W.dirty = true;
+    if (!box) make(); tab = Math.max(0, TABS.indexOf(h)); root.classList.add('energy'); outside(); group.visible = true; near(); swap(); lift.show(group).catch(console.error); land.year(2026, true, true); light(450, -300, 1500); W.dirty = true;
     land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); draw(); size(); if (tab === WIND) wind.fly(small() ? 0 : -1); else if (tab === WATER) water.fly(ms); else centre(ms);
   },
   hide() { root.classList.remove('energy'); today(false); group.visible = false; sim.close(); wind.close(); water.close(); picked = sought = null; ring?.removeFromParent(); ring = null; land.tags.children.forEach(s => { s.visible = true; }); },
@@ -199,7 +200,7 @@ const view = {
       'Open land (148.5 GWh) and wind (6 turbines, 43.2 GWh) are assumptions from the town’s heat plan. Whether they may be built is open. How much land is not ruled out from the start is our own calculation: without forest and settlements for solar, and with distances to buildings, roads and water. The places in the tab Wind come from a search of our own. Two wind maps of the weather service lie far apart there, so a range is given. Limits of the power grid are not included.',
       'Water: the amounts come from the yearly accounts of the grid operator 50Hertz for 2024 and 2025, power and place from the register of power plants. We read the fall at the Therme from the laser scan and the aerial photo: water above the weir at 174.15 m, below the plant at 170.0 m above sea level.',
       'Panels so far: of 80 randomly chosen roofs with panels, 67 were among the finds. 24 unclear finds are left out. For the free area we take off the panel area found, counted as modern modules. Streets with fewer than 15 addresses or fewer than three systems get no figure of their own.'];
-    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'feedin', 'showplant', 'rappb', 'wwkw', 'hammer', 'vatten', 'lod2', 'dwd', 'quwind', 'qlb', 'windbg', 'baugb', 'bnat', 'kites', 'guide', 'rpg', 'radar', 'military', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
+    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'feedin', 'showplant', 'seilb', 'twoplants', 'rappb', 'wwkw', 'hammer', 'vatten', 'lod2', 'dwd', 'quwind', 'qlb', 'windbg', 'baugb', 'bnat', 'kites', 'guide', 'rpg', 'radar', 'military', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
   }
 };
 export default view;
