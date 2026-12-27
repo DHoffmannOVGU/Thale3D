@@ -1,5 +1,5 @@
 // Friedenspark beside the station. Outline, paths, trees, benches and the places of the sculptures come from OpenStreetMap.
-// The shapes of the sculptures and the water tower are simplified, and the smaller fill-in trees are illustrative.
+// The height of the water tower is measured (tools/heights). The shapes of the sculptures and the tower are simplified, and the smaller fill-in trees are illustrative.
 import * as THREE from './vendor/three.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { petri } from './houses.js';
@@ -49,7 +49,8 @@ export function landmarks() {
   const all = new THREE.Group(), g = new THREE.Group(), tower = new THREE.Group(); g.position.set(38.7, 0, 292); g.rotation.y = 15 * Math.PI / 180; all.add(g);
   g.add(petri());
   const w = new THREE.Group(); w.position.set(128.4, 0, 293.1); tower.add(w);
-  w.add(cyl(4.9, 2, stone, 0, 1, 0, 'y', 4.7, 24), cyl(4.3, 17, M.brick2, 0, 10, 0, 'y', 3.7, 24), cyl(3.7, 2, M.trim, 0, 19, 0, 'y', 5, 24), cyl(5, 6, M.plaster, 0, 23, 0, 'y', 5, 24), spire(5.6, 4.2, M.tile, 26, 24)); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, o = box(1, 1.8, .3, M.glass, Math.cos(a) * 5, 23.2, Math.sin(a) * 5); o.rotation.y = Math.PI / 2 - a; w.add(o); if (i % 2) { const p = box(.8, 1.6, .5, M.glass, Math.cos(a) * 4, 9, Math.sin(a) * 4); p.rotation.y = Math.PI / 2 - a; w.add(p); } }
+  // surveyed: 14.2 m to the tip, eaves at 9.7 m, about 8 m across
+  w.add(cyl(3.3, 1, stone, 0, .5, 0, 'y', 3.2, 24), cyl(3.1, 6, M.brick2, 0, 4, 0, 'y', 2.9, 24), cyl(2.9, .8, M.trim, 0, 7.2, 0, 'y', 3.7, 24), cyl(3.7, 2.2, M.plaster, 0, 8.7, 0, 'y', 3.7, 24), spire(4.2, 4.4, M.roof, 9.8, 24)); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, o = box(.8, 1, .3, M.glass, Math.cos(a) * 3.7, 8.8, Math.sin(a) * 3.7); o.rotation.y = Math.PI / 2 - a; w.add(o); if (i % 2) { const p = box(.7, 1.4, .5, M.glass, Math.cos(a) * 2.95, 4.4, Math.sin(a) * 2.95); p.rotation.y = Math.PI / 2 - a; w.add(p); } }
   return { church: all, tower };
 }
 
