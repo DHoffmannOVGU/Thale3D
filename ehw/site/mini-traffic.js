@@ -8,10 +8,10 @@ import { small } from './phone.js';
 import { VEHICLES, FOLK, CLOTHES, crowd } from './mini-folk.js';
 
 const { min, max, hypot, abs, floor, random, atan2, sqrt } = Math, UP = .45, WIDTH = [6.5, 6, 5, 5, 4.6], SPEED = [13, 12, 11, 8.3, 4], BUSY = [6, 5, 3.2, 1, .3]; // by class: main, through, country, residential, calm streets
-const MOST = small() ? 90 : 340, WALKERS = small() ? 26 : 90, PARKED = small() ? 220 : 900, FAR = small() ? 700 : 1050;
+const MOST = small() ? 90 : 340, WALKERS = small() ? 40 : 150, PARKED = small() ? 220 : 900, FAR = small() ? 700 : 1050;
 const PAINT = [0xe9e9e6, 0xe9e9e6, 0x2b3036, 0x2b3036, 0x8f979c, 0x8f979c, 0xc4c9cc, 0x1f4b86, 0x9e2822, 0x3e6b8f, 0x5b6a4a, 0xd9b13a, 0x7a4a2e];
 // kind: length, how many of 100, colours, top speed as a share, big ones stay on the larger streets
-const KINDS = [['hatch', 4.1, 34, PAINT], ['estate', 4.6, 26, PAINT], ['van', 5.4, 9, [0xf1f1ee, 0xf1f1ee, 0xe0b52c, 0x2f6b4d]], ['camper', 6.2, 5, [0x3f7fa8, 0xc9742e, 0x7c8a4a], .85], ['bus', 11.8, 5, [0x2f8f4e, 0xd8402f, 0xf0c22f], .85, true], ['lorry', 8.4, 6, [0x2f5f9e, 0xb3382f, 0x3f7f52], .85, true], ['moto', 1.9, 6, [0xb3382f, 0x22262b, 0x2f5f9e], 1.15], ['tractor', 3.8, 4, [0x3f8a3a, 0xb3382f, 0x2f5f9e], .6], ['police', 4.6, 2, [0xf1f1ee], 1.1], ['fire', 8.6, 2, [0xffffff], 1.2, true], ['wedding', 4.8, 1, [0xffffff], .7]];
+const KINDS = [['hatch', 4.1, 34, PAINT], ['estate', 4.6, 26, PAINT], ['van', 5.4, 9, [0xf1f1ee, 0xf1f1ee, 0xe0b52c, 0x2f6b4d]], ['camper', 6.2, 5, [0x3f7fa8, 0xc9742e, 0x7c8a4a], .85], ['bus', 11.8, 5, [0x2f8f4e, 0xd8402f, 0xf0c22f], .85, true], ['lorry', 8.4, 6, [0x2f5f9e, 0xb3382f, 0x3f7f52], .85, true], ['moto', 1.9, 6, [0xb3382f, 0x22262b, 0x2f5f9e], 1.15], ['tractor', 3.8, 4, [0x3f8a3a, 0xb3382f, 0x2f5f9e], .6], ['police', 4.6, 2, [0xf1f1ee], 1.1], ['ambulance', 5.8, 2, [0xffffff], 1.15], ['fire', 8.6, 2, [0xffffff], 1.2, true], ['wedding', 4.8, 1, [0xffffff], .7]];
 
 /* ---------- the network ---------- */
 const nodes = [], lanes = [], walks = []; let parked = null; // parked: places of cars, without those under the shelter in front of the Therme
@@ -48,7 +48,7 @@ const draw = (l, w) => { let s = 0; const a = l.map(q => s += w(q)); const r = r
 
 /* ---------- part of mini.js ---------- */
 export function traffic() {
-  const T = { halt: null }; let last = 0; // halt: { list: [[x, z, radius]], t }, places where cars wait
+  const T = { stops: {}, gates: [] }; let last = 0; // stops: by name { list: [[x, z, radius]], t }, places where cars wait
   const g = new THREE.Group(), cars = [], people = [], c = new THREE.Vector3(1e9, 0, 0), eye = new THREE.Vector3(), look = new THREE.Vector3(), a = [], b = []; let ready = false, near = [], paths = [], R = 0, want = 0, walking = 0, high = 0, clock = 0, seated = -1e9, spot = [1e9, 1e9], view = null, fill = true;
   const M = KINDS.map(([k, , n]) => crowd(VEHICLES[k](), Math.max(3, Math.ceil(MOST * n / 85)), false)), walkers = ['man', 'woman'].map(k => crowd(FOLK[k](), Math.ceil(WALKERS / 2) + 1)), still = ['hatch', 'estate'].map(k => crowd(VEHICLES[k](), Math.ceil(PARKED / 2) + 1, false)); M.forEach(o => { o.free = Array.from({ length: o.instanceMatrix.count }, (_, i) => i); }); g.add(...M, ...walkers, ...still);
   let asked = false; const load = () => { if (asked) return; asked = true; network().then(() => { ready = true; view = null; }).catch(e => console.error('traffic', e)); }; // the streets are fetched when the camera first comes near
@@ -73,7 +73,8 @@ export function traffic() {
       for (const [q, t] of n.hold) if (q !== o && t !== T && t.from === l && q.lane === t) { const e = rest + q.s - q.long / 2; if (e < gap) { gap = max(0, e); lead = q.v; } } // the car in front that turns off another way
       if (gap > rest) { const [e, v] = ahead(T, o, -.01); if (e < 1e8) { gap = rest + e; lead = v; } else { const [e, v] = ahead(o.next, o, -.01); if (e < 1e8) { gap = rest + T.len + e; lead = v; } } }
     } else { goal = min(goal, l.v); if (gap > 1e8) { const [e, v] = ahead(o.next, o, -.01); if (e < 1e8) { gap = rest + e; lead = v; } } }
-    if (T.halt && last - T.halt.t < .5 && o.x !== undefined) for (const [x, z, r] of T.halt.list) { const u = x - o.x, v = z - o.z, c = Math.cos(o.h), s = Math.sin(o.h), e = u * c + v * s - r; if (e > -2 && e < 50 && abs(v * c - u * s) < 2.6 && e + o.long / 2 < gap) { gap = max(0, e + o.long / 2 - 1); lead = 0; } } // the fire brigade is there
+    if (o.x !== undefined) for (const k in T.stops) if (last - T.stops[k].t < .5) for (const [x, z, r] of T.stops[k].list) { const u = x - o.x, v = z - o.z, c = Math.cos(o.h), s = Math.sin(o.h), e = u * c + v * s - r; if (e > -2 && e < 50 && abs(v * c - u * s) < 2.6 && e + o.long / 2 < gap) { gap = max(0, e + o.long / 2 - 1); lead = 0; } } // the fire brigade or a crossing
+    if (o.x !== undefined) for (const q of T.gates) { const u = q.x - o.x, v = q.z - o.z; if (abs(u) + abs(v) > 45) continue; const c = Math.cos(o.h), s = Math.sin(o.h), e = u * c + v * s - q.half - 3; if (e > 0 && abs(v * c - u * s) < 2.6 && lead < 2 && gap > e && gap - o.long / 2 < e + 2 * q.half + 8 + o.long) { gap = e + o.long / 2; lead = 0; } } // nobody stops on the tracks
     gap -= o.long / 2; const safe = 2 + o.v * 1.1 + max(0, o.v * (o.v - lead) / 6), acc = 2.4 * (1 - (o.v / max(.5, goal)) ** 4 - (gap < 1e8 ? (safe / max(.4, gap)) ** 2 : 0)); o.v = max(0, o.v + max(-9, acc) * dt); if (gap < .3) o.v = 0;
     o.stuck = o.v < .3 ? o.stuck + dt : 0; if (o.stuck > 40) { leave(o); return false; }
     o.s += o.v * dt; if (o.held.length && !cross && o.held[0] !== l.b && o.s > o.long * .6) o.held.shift().hold.delete(o);
@@ -92,7 +93,10 @@ export function traffic() {
   const stroll = first => { const w = draw(paths, w => w.len); return w && { w, s: random() * w.len, d: random() < .5 ? 1 : -1, v: 1.1 + random() * .5 }; };
   function walk(dt) {
     while (people.length < walking) { const i = people.length, k = i % 2, j = i >> 1, p = stroll(); if (!p) break; Object.assign(p, { k, j }); people.push(p); walkers[k].paint(j, CLOTHES[floor(random() * CLOTHES.length)]).pose(j, { at: random() * 6, speed: p.v * 4.3, stride: .48 }); } while (people.length > walking) { const p = people.pop(); walkers[p.k].hide(p.j); }
-    for (const p of people) { p.s += p.v * p.d * dt; if (p.s > p.w.len || p.s < 0) { p.d *= -1; p.s = max(0, min(p.w.len, p.s)); } at(p.w, p.s, a); if (hypot(a[0] - c.x, a[1] - c.z) > 420) { const q = stroll(); if (q) { p.w = q.w; p.s = q.s; } continue; } at(p.w, p.s + .5, b); walkers[p.k].place(p.j, a[0], height(a[0], a[1], p.w.S) + UP + .1, a[1], atan2(b[1] - a[1], b[0] - a[0]) + (p.d < 0 ? Math.PI : 0)); }
+    for (const p of people) {
+      if (T.gates.some(q => { if (!q.shut || !p.x || hypot(p.x - q.x, p.z - q.z) > 14) return false; const e = (p.x - q.x) * q.nx + (p.z - q.z) * q.nz, d = abs(e) - q.half; return d > .8 && d < 2.6 && e * (p.nx || 0) < 0; })) { if (!p.wait) { p.wait = true; walkers[p.k].pose(p.j, { at: p.j, speed: 1 }); } continue; } // waits at the barrier
+      if (p.wait) { p.wait = false; walkers[p.k].pose(p.j, { at: p.j, speed: p.v * 4.3, stride: .48 }); }
+      p.s += p.v * p.d * dt; if (p.s > p.w.len || p.s < 0) { p.d *= -1; p.s = max(0, min(p.w.len, p.s)); } at(p.w, p.s, a); if (hypot(a[0] - c.x, a[1] - c.z) > 420) { const q = stroll(); if (q) { p.w = q.w; p.s = q.s; } continue; } at(p.w, p.s + .5, b); const q = T.gates.find(q => hypot(a[0] - q.x, a[1] - q.z) < 14); p.x = q ? a[0] : 0; p.z = a[1]; if (q) p.nx = ((b[0] - a[0]) * q.nx + (b[1] - a[1]) * q.nz) * p.d; walkers[p.k].place(p.j, a[0], height(a[0], a[1], p.w.S) + UP + .1, a[1], atan2(b[1] - a[1], b[0] - a[0]) + (p.d < 0 ? Math.PI : 0)); }
   }
   const o = new THREE.Group(); o.userData = { reach: 1e5, ball: new THREE.Sphere(c, 900), move(t) {
     const dt = min(.1, max(0, t - last)); last = t; if (!ready) return; if (clock++ % 60 === 0 && t - seated > 2) { seated = t; stand(); }
