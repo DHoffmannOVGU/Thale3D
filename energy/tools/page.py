@@ -58,6 +58,9 @@ def houses():
     """Every house on the page: number in roofs.pkl, roof, faces, square, place in the square, position in the frame of the page."""
     from pyproj import Transformer
 
+    from no_roofs import keep
+
+    real = keep()  # no bridges, dams or buildings that are gone
     lonlat = Transformer.from_crs(25832, 4326, always_xy=True)
 
     def frame(p):
@@ -67,8 +70,8 @@ def houses():
 
     count = defaultdict(int)
     for number, roof in enumerate(load("roofs.pkl")):
-        faces = [(k, simple(f[3][0][:-1])) for k, f in enumerate(roof["faces"])]
-        if not faces or not roof["key"].startswith("15085330") or sum(f[0] for f in roof["faces"]) < 15:
+        faces = [(k, simple(f[3][0][:-1])) for k, f in enumerate(roof["faces"]) if real(number, k)]
+        if not faces or not roof["key"].startswith("15085330") or sum(roof["faces"][k][0] for k, _ in faces) < 15:
             continue
         middle = np.concatenate([p for _, p in faces]).mean(0)
         x, z = (float(v) for v in frame(middle))

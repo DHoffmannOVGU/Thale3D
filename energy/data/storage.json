@@ -384,10 +384,10 @@
     "winter_night": 0
    },
    "with": {
-    "year": 80,
+    "year": 79,
     "summer_night": 100,
-    "winter": 49,
-    "winter_night": 29
+    "winter": 48,
+    "winter_night": 28
    }
   }
  }

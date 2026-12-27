@@ -9,6 +9,8 @@ import sys
 
 import numpy as np
 
+from no_roofs import keep
+
 DATA = os.path.expanduser(os.environ.get("ENERGY_DATA", "~/energy-data")) + "/"
 
 
@@ -19,7 +21,8 @@ def load(name):
 
 # building, face, kWp, slope, direction, yield, yield without shade, yield by month, face area, visible sky
 measured = {(x[0], x[1], x[4]): x for x in load("sol_dom.pkl")}
-faces = load("sol_lod2.pkl")
+roof = keep()  # no bridges, dams or buildings that are gone
+faces = [x for x in load("sol_lod2.pkl") if roof(x[0], x[1])]
 centre = [(measured[k], x) for x in faces if (k := (x[0], x[1], x[4])) in measured]
 trees = sum(a[2] * a[5] for a, _ in centre) / sum(b[2] * b[5] for _, b in centre)
 faces = [measured.get((x[0], x[1], x[4]), x) for x in faces]
