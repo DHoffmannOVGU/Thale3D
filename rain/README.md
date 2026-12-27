@@ -44,7 +44,16 @@ A case takes about an hour on four cores.
 
 `official.py` fetches the [Hinweiskarte Starkregengefahren](https://gdz.bkg.bund.de/) of the BKG (1 m cells). It uses the same rainfall amounts, and no seepage or sewers either. `stats.py` compares the highest levels of the first two hours in the town (3.5 x 2.3 km), without buildings and rivers. "Within 6 m" is the share of one flooded area that has the other one within 6 m.
 
-TABLE
+| Case, water at or above | Ours | Theirs | Ours within 6 m of theirs | Theirs within 6 m of ours |
+|---|---|---|---|---|
+| 45 mm, 0.1 m | 172 ha | 121 ha | 83 % | 95 % |
+| 45 mm, 0.3 m | 92 ha | 43 ha | 56 % | 92 % |
+| 45 mm, 0.1 m, without the Silberbach valley | 92 ha | 78 ha | 90 % | 94 % |
+| 45 mm, 0.3 m, without the Silberbach valley | 34 ha | 26 ha | 79 % | 89 % |
+| 100 mm, 0.1 m | 230 ha | 174 ha | 85 % | 95 % |
+| 100 mm, 0.3 m | 163 ha | 83 ha | 58 % | 92 % |
+| 100 mm, 0.1 m, without the Silberbach valley | 117 ha | 108 ha | 90 % | 92 % |
+| 100 mm, 0.3 m, without the Silberbach valley | 63 ha | 49 ha | 74 % | 88 % |
 
 Ours is larger mainly because of the Silberbach. The federal map is calculated in separate blocks, and one ends on this stream west of the town (UTM 32N 638700, 5736250), so its water does not reach the town there. Ours follows it through. This has not been checked with the BKG.
 
