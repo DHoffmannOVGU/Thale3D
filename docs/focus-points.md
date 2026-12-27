@@ -13,6 +13,9 @@ The page opens on a rotation of the main subjects, which are also in the header.
 | `bode.js`, `bode.css` | The Bode gorge as a subject: places along the river, height profile, flight |
 | `areas.js`, `areas/` | The villages: simple houses from afar, finer land and measured roofs in squares of 3.2 km that load near the camera and are dropped again |
 | `villages.js` | The villages as places on the map |
+| `sights.js`, `sights-heights.js`, `sights-park.js` | The best-known buildings one by one, fetched after the first picture. `sights-kit.js` draws walls, roofs and windows on the surveyed planes in `sights-data.js` (baked by `ehw/tools/survey-buildings/bake.py`) |
+| `sights-plan.js` | Where these buildings stand: `taken(x, z)` for plain houses, `clear(x, z)` for trees, `levelled(x, z, h)` for the land under the theatre |
+| `sights-places.js` | These buildings as places on the map |
 | `focus.js` | The list of focus points |
 | `thale.js` | The general view, and the panel for places in the landscape |
 | `start.js`, `start.css` | The start page with the rotating slides, and the subjects in the header |
@@ -22,7 +25,7 @@ The page opens on a rotation of the main subjects, which are also in the header.
 
 ## Add a place in the landscape
 
-Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in English and German, sources (`s`) and a line on what is real in the model (`real`). Nothing else is needed. A village of the town also gets `village: true`, and the map lists it in a group of its own.
+Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in English and German, sources (`s`) and a line on what is real in the model (`real`). Nothing else is needed. A village of the town also gets `village: true`, and the map lists it in a group of its own. A well-known building gets `building: true` in the same way.
 
 ## Make it a main subject
 
