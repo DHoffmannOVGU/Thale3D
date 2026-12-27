@@ -1,0 +1,1338 @@
+{
+ "rule": "One mark can match one detection. A match means: the detected top lies inside the marked crown (1.5 to 5 m from its middle). False = detections inside the plot without a mark. Position tolerance is generous, so found includes some lucky hits: \"chance\" repeats the count with the detections shifted by 6 m in four directions.",
+ "groups": {
+  "conifers_2018_crowns": {
+   "plots": 14,
+   "marked": 306,
+   "found": 292,
+   "missed": 14,
+   "false": 45,
+   "detected_in_plots": 325,
+   "found_by_chance": 118,
+   "per_plot_found_missed_false": {
+    "L1": [
+     18,
+     1,
+     1
+    ],
+    "L2": [
+     15,
+     1,
+     2
+    ],
+    "L3": [
+     17,
+     0,
+     4
+    ],
+    "L4": [
+     15,
+     1,
+     2
+    ],
+    "L5": [
+     31,
+     1,
+     2
+    ],
+    "L6": [
+     26,
+     0,
+     1
+    ],
+    "L7": [
+     29,
+     4,
+     5
+    ],
+    "L8": [
+     25,
+     1,
+     1
+    ],
+    "L9": [
+     10,
+     2,
+     4
+    ],
+    "L10": [
+     29,
+     2,
+     4
+    ],
+    "L11": [
+     19,
+     0,
+     3
+    ],
+    "L12": [
+     22,
+     0,
+     1
+    ],
+    "L13": [
+     19,
+     1,
+     2
+    ],
+    "L14": [
+     17,
+     0,
+     13
+    ]
+   }
+  },
+  "conifers_2018_in_final_list": {
+   "plots": 14,
+   "marked": 306,
+   "found": 292,
+   "missed": 14,
+   "false": 45,
+   "detected_in_plots": 325,
+   "found_by_chance": 118,
+   "per_plot_found_missed_false": {
+    "L1": [
+     18,
+     1,
+     1
+    ],
+    "L2": [
+     15,
+     1,
+     2
+    ],
+    "L3": [
+     17,
+     0,
+     4
+    ],
+    "L4": [
+     15,
+     1,
+     2
+    ],
+    "L5": [
+     31,
+     1,
+     2
+    ],
+    "L6": [
+     26,
+     0,
+     1
+    ],
+    "L7": [
+     29,
+     4,
+     5
+    ],
+    "L8": [
+     25,
+     1,
+     1
+    ],
+    "L9": [
+     10,
+     2,
+     4
+    ],
+    "L10": [
+     29,
+     2,
+     4
+    ],
+    "L11": [
+     19,
+     0,
+     3
+    ],
+    "L12": [
+     22,
+     0,
+     1
+    ],
+    "L13": [
+     19,
+     1,
+     2
+    ],
+    "L14": [
+     17,
+     0,
+     13
+    ]
+   }
+  },
+  "conifers_still_standing_2018_crowns": {
+   "plots": 4,
+   "marked": 175,
+   "found": 122,
+   "missed": 53,
+   "false": 16,
+   "detected_in_plots": 136,
+   "found_by_chance": 83,
+   "per_plot_found_missed_false": {
+    "C2": [
+     29,
+     14,
+     3
+    ],
+    "C4": [
+     38,
+     12,
+     4
+    ],
+    "C6": [
+     28,
+     10,
+     3
+    ],
+    "C7": [
+     27,
+     17,
+     6
+    ]
+   }
+  },
+  "conifers_still_standing_2024_list": {
+   "plots": 4,
+   "marked": 175,
+   "found": 67,
+   "missed": 108,
+   "false": 19,
+   "detected_in_plots": 85,
+   "found_by_chance": 48,
+   "per_plot_found_missed_false": {
+    "C2": [
+     23,
+     20,
+     4
+    ],
+    "C4": [
+     14,
+     36,
+     3
+    ],
+    "C6": [
+     13,
+     25,
+     5
+    ],
+    "C7": [
+     17,
+     27,
+     7
+    ]
+   }
+  },
+  "broadleaf_2024": {
+   "plots": 5,
+   "marked": 47,
+   "found": 35,
+   "missed": 12,
+   "false": 21,
+   "detected_in_plots": 52,
+   "found_by_chance": 23,
+   "per_plot_found_missed_false": {
+    "B1": [
+     5,
+     5,
+     1
+    ],
+    "B7": [
+     8,
+     3,
+     4
+    ],
+    "B8": [
+     7,
+     1,
+     10
+    ],
+    "B11": [
+     6,
+     2,
+     2
+    ],
+    "B12": [
+     9,
+     1,
+     4
+    ]
+   }
+  },
+  "gorge_2024": {
+   "plots": 12,
+   "marked": 124,
+   "found": 68,
+   "missed": 56,
+   "false": 37,
+   "detected_in_plots": 99,
+   "found_by_chance": 43,
+   "per_plot_found_missed_false": {
+    "S1": [
+     7,
+     5,
+     0
+    ],
+    "S2": [
+     5,
+     3,
+     2
+    ],
+    "S3": [
+     4,
+     4,
+     5
+    ],
+    "S4": [
+     5,
+     8,
+     4
+    ],
+    "S5": [
+     6,
+     7,
+     3
+    ],
+    "S6": [
+     7,
+     3,
+     4
+    ],
+    "S7": [
+     8,
+     2,
+     4
+    ],
+    "S8": [
+     5,
+     4,
+     2
+    ],
+    "S9": [
+     6,
+     5,
+     6
+    ],
+    "S10": [
+     4,
+     7,
+     1
+    ],
+    "S11": [
+     4,
+     5,
+     6
+    ],
+    "S12": [
+     7,
+     3,
+     0
+    ]
+   }
+  },
+  "gorge_2024_without_doubtful_plots": {
+   "plots": 10,
+   "marked": 104,
+   "found": 57,
+   "missed": 47,
+   "false": 29,
+   "detected_in_plots": 82,
+   "found_by_chance": 36,
+   "per_plot_found_missed_false": {
+    "S1": [
+     7,
+     5,
+     0
+    ],
+    "S2": [
+     5,
+     3,
+     2
+    ],
+    "S3": [
+     4,
+     4,
+     5
+    ],
+    "S4": [
+     5,
+     8,
+     4
+    ],
+    "S5": [
+     6,
+     7,
+     3
+    ],
+    "S6": [
+     7,
+     3,
+     4
+    ],
+    "S7": [
+     8,
+     2,
+     4
+    ],
+    "S10": [
+     4,
+     7,
+     1
+    ],
+    "S11": [
+     4,
+     5,
+     6
+    ],
+    "S12": [
+     7,
+     3,
+     0
+    ]
+   }
+  }
+ },
+ "not_judgeable_by_eye_2026": [
+  "B2",
+  "B3",
+  "B4",
+  "B5",
+  "B6",
+  "B9",
+  "B10",
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "C6",
+  "C7",
+  "C8",
+  "C9",
+  "C10"
+ ],
+ "lost_or_standing_check": {
+  "how": "60 random trees, 12 per answer of the list, judged by eye on picture strips of all five dates without knowing the answer. Rows: answer of the list; columns: eye.",
+  "table": {
+   "2014-2016": {
+    "2014-2016": 8,
+    "cannot tell": 2,
+    "no conifer there in the years before": 1,
+    "2016-2018": 1
+   },
+   "2016-2018": {
+    "2016-2018": 7,
+    "cannot tell": 2,
+    "no conifer there in the years before": 3
+   },
+   "2018-2024": {
+    "2018-2024": 10,
+    "cannot tell": 2
+   },
+   "standing 2024": {
+    "cannot tell": 9,
+    "standing 2024": 3
+   },
+   "unclear": {
+    "cannot tell": 6,
+    "no conifer there in the years before": 3,
+    "2014-2016": 1,
+    "standing 2024": 1,
+    "2018-2024": 1
+   }
+  },
+  "trees": [
+   {
+    "n": 0,
+    "row": 7859.22900390625,
+    "col": 5685.2841796875,
+    "list_says": "2016-2018",
+    "eye_says": "2016-2018"
+   },
+   {
+    "n": 1,
+    "row": 3634.4345703125,
+    "col": 3339.091064453125,
+    "list_says": "2018-2024",
+    "eye_says": "2018-2024"
+   },
+   {
+    "n": 2,
+    "row": 6403.4541015625,
+    "col": 7419.03955078125,
+    "list_says": "2018-2024",
+    "eye_says": "2018-2024"
+   },
+   {
+    "n": 3,
+    "row": 9773.19140625,
+    "col": 8270.6640625,
+    "list_says": "2018-2024",
+    "eye_says": "2018-2024"
+   },
+   {
+    "n": 4,
+    "row": 6667.11962890625,
+    "col": 618.1738891601562,
+    "list_says": "unclear",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 5,
+    "row": 7712.09130859375,
+    "col": 1787.280029296875,
+    "list_says": "2014-2016",
+    "eye_says": "2014-2016"
+   },
+   {
+    "n": 6,
+    "row": 5157.17333984375,
+    "col": 3889.057861328125,
+    "list_says": "2018-2024",
+    "eye_says": "2018-2024"
+   },
+   {
+    "n": 7,
+    "row": 6675.7041015625,
+    "col": 1343.3631591796875,
+    "list_says": "2014-2016",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 8,
+    "row": 7401.6640625,
+    "col": 6119.93603515625,
+    "list_says": "unclear",
+    "eye_says": "no conifer there in the years before"
+   },
+   {
+    "n": 9,
+    "row": 6434.26708984375,
+    "col": 2126.405029296875,
+    "list_says": "2016-2018",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 10,
+    "row": 5894.8935546875,
+    "col": 6970.7587890625,
+    "list_says": "unclear",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 11,
+    "row": 9481.5947265625,
+    "col": 395.2802429199219,
+    "list_says": "standing 2024",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 12,
+    "row": 5908.91064453125,
+    "col": 5820.216796875,
+    "list_says": "unclear",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 13,
+    "row": 7549.65283203125,
+    "col": 8110.3994140625,
+    "list_says": "standing 2024",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 14,
+    "row": 6644.306640625,
+    "col": 1763.6976318359375,
+    "list_says": "unclear",
+    "eye_says": "2014-2016"
+   },
+   {
+    "n": 15,
+    "row": 7214.7021484375,
+    "col": 4408.3359375,
+    "list_says": "unclear",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 16,
+    "row": 6359.10302734375,
+    "col": 7318.65478515625,
+    "list_says": "2016-2018",
+    "eye_says": "2016-2018"
+   },
+   {
+    "n": 17,
+    "row": 9517.7685546875,
+    "col": 6535.6396484375,
+    "list_says": "standing 2024",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 18,
+    "row": 8949.9912109375,
+    "col": 371.5240173339844,
+    "list_says": "standing 2024",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 19,
+    "row": 6798.05908203125,
+    "col": 649.9371337890625,
+    "list_says": "2014-2016",
+    "eye_says": "2014-2016"
+   },
+   {
+    "n": 20,
+    "row": 8072.9677734375,
+    "col": 4579.0322265625,
+    "list_says": "2016-2018",
+    "eye_says": "2016-2018"
+   },
+   {
+    "n": 21,
+    "row": 8153.7900390625,
+    "col": 8213.7900390625,
+    "list_says": "unclear",
+    "eye_says": "no conifer there in the years before"
+   },
+   {
+    "n": 22,
+    "row": 7014.04248046875,
+    "col": 7913.80419921875,
+    "list_says": "standing 2024",
+    "eye_says": "standing 2024"
+   },
+   {
+    "n": 23,
+    "row": 7744.93798828125,
+    "col": 8108.40673828125,
+    "list_says": "standing 2024",
+    "eye_says": "standing 2024"
+   },
+   {
+    "n": 24,
+    "row": 5337.33837890625,
+    "col": 9759.57421875,
+    "list_says": "2014-2016",
+    "eye_says": "2014-2016"
+   },
+   {
+    "n": 25,
+    "row": 8466.9580078125,
+    "col": 8371.4599609375,
+    "list_says": "unclear",
+    "eye_says": "standing 2024"
+   },
+   {
+    "n": 26,
+    "row": 6785.27880859375,
+    "col": 8642.634765625,
+    "list_says": "unclear",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 27,
+    "row": 9258.81640625,
+    "col": 7894.751953125,
+    "list_says": "2016-2018",
+    "eye_says": "2016-2018"
+   },
+   {
+    "n": 28,
+    "row": 7056.060546875,
+    "col": 8356.15234375,
+    "list_says": "standing 2024",
+    "eye_says": "standing 2024"
+   },
+   {
+    "n": 29,
+    "row": 6598.62353515625,
+    "col": 7493.4521484375,
+    "list_says": "2014-2016",
+    "eye_says": "no conifer there in the years before"
+   },
+   {
+    "n": 30,
+    "row": 8421.736328125,
+    "col": 2818.49365234375,
+    "list_says": "2018-2024",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 31,
+    "row": 4518.0302734375,
+    "col": 4208.77197265625,
+    "list_says": "2018-2024",
+    "eye_says": "2018-2024"
+   },
+   {
+    "n": 32,
+    "row": 8700.33203125,
+    "col": 9513.5517578125,
+    "list_says": "2016-2018",
+    "eye_says": "no conifer there in the years before"
+   },
+   {
+    "n": 33,
+    "row": 9010.48828125,
+    "col": 482.5106506347656,
+    "list_says": "standing 2024",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 34,
+    "row": 8546.857421875,
+    "col": 428.2057189941406,
+    "list_says": "2014-2016",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 35,
+    "row": 7379.96826171875,
+    "col": 1267.642578125,
+    "list_says": "2018-2024",
+    "eye_says": "2018-2024"
+   },
+   {
+    "n": 36,
+    "row": 9078.7021484375,
+    "col": 1535.0,
+    "list_says": "unclear",
+    "eye_says": "2018-2024"
+   },
+   {
+    "n": 37,
+    "row": 9067.48046875,
+    "col": 222.7148895263672,
+    "list_says": "standing 2024",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 38,
+    "row": 6551.021484375,
+    "col": 4951.4638671875,
+    "list_says": "standing 2024",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 39,
+    "row": 4118.37646484375,
+    "col": 4270.45947265625,
+    "list_says": "2018-2024",
+    "eye_says": "2018-2024"
+   },
+   {
+    "n": 40,
+    "row": 5225.708984375,
+    "col": 2295.52392578125,
+    "list_says": "2016-2018",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 41,
+    "row": 9002.517578125,
+    "col": 400.8097229003906,
+    "list_says": "standing 2024",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 42,
+    "row": 8057.3828125,
+    "col": 1403.927001953125,
+    "list_says": "2018-2024",
+    "eye_says": "2018-2024"
+   },
+   {
+    "n": 43,
+    "row": 7123.06884765625,
+    "col": 1725.6982421875,
+    "list_says": "2014-2016",
+    "eye_says": "2014-2016"
+   },
+   {
+    "n": 44,
+    "row": 7517.21142578125,
+    "col": 1855.8857421875,
+    "list_says": "2014-2016",
+    "eye_says": "2014-2016"
+   },
+   {
+    "n": 45,
+    "row": 7214.7734375,
+    "col": 7304.77197265625,
+    "list_says": "unclear",
+    "eye_says": "no conifer there in the years before"
+   },
+   {
+    "n": 46,
+    "row": 8062.2109375,
+    "col": 2639.012939453125,
+    "list_says": "2016-2018",
+    "eye_says": "no conifer there in the years before"
+   },
+   {
+    "n": 47,
+    "row": 6090.81201171875,
+    "col": 7070.3310546875,
+    "list_says": "2016-2018",
+    "eye_says": "2016-2018"
+   },
+   {
+    "n": 48,
+    "row": 6958.4228515625,
+    "col": 1425.3599853515625,
+    "list_says": "2014-2016",
+    "eye_says": "2014-2016"
+   },
+   {
+    "n": 49,
+    "row": 8040.44873046875,
+    "col": 2163.948974609375,
+    "list_says": "2018-2024",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 50,
+    "row": 8634.9765625,
+    "col": 9596.0361328125,
+    "list_says": "2014-2016",
+    "eye_says": "2014-2016"
+   },
+   {
+    "n": 51,
+    "row": 6617.39208984375,
+    "col": 7940.3525390625,
+    "list_says": "2018-2024",
+    "eye_says": "2018-2024"
+   },
+   {
+    "n": 52,
+    "row": 7549.02880859375,
+    "col": 1139.0057373046875,
+    "list_says": "2014-2016",
+    "eye_says": "2014-2016"
+   },
+   {
+    "n": 53,
+    "row": 8927.0263671875,
+    "col": 9085.4453125,
+    "list_says": "unclear",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 54,
+    "row": 8556.59375,
+    "col": 5090.5205078125,
+    "list_says": "2018-2024",
+    "eye_says": "2018-2024"
+   },
+   {
+    "n": 55,
+    "row": 8968.048828125,
+    "col": 8170.0751953125,
+    "list_says": "2016-2018",
+    "eye_says": "no conifer there in the years before"
+   },
+   {
+    "n": 56,
+    "row": 7083.74462890625,
+    "col": 7907.82958984375,
+    "list_says": "standing 2024",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 57,
+    "row": 7496.9326171875,
+    "col": 758.6207885742188,
+    "list_says": "2014-2016",
+    "eye_says": "2016-2018"
+   },
+   {
+    "n": 58,
+    "row": 5106.93212890625,
+    "col": 4471.7900390625,
+    "list_says": "2016-2018",
+    "eye_says": "2016-2018"
+   },
+   {
+    "n": 59,
+    "row": 7779.61376953125,
+    "col": 1789.56494140625,
+    "list_says": "2016-2018",
+    "eye_says": "2016-2018"
+   }
+  ]
+ },
+ "check_2024_to_2026": {
+  "how": "60 random entries of the FIRST version of the list, judged by eye on 2018, 2024 and 2026 without knowing the answer. Because of this result losses 2024-2026 were removed from the list, and grey spots that were never evergreen are now \"unknown, unclear\".",
+  "table": {
+   "conifer, standing": {
+    "living, still there": 5,
+    "cannot tell": 5
+   },
+   "broadleaf, dead standing": {
+    "cannot tell": 3,
+    "not a tree (roof, wall, log)": 4,
+    "dead, still there": 1
+   },
+   "conifer, gone 2024-2026": {
+    "not a tree (roof, wall, log)": 1,
+    "cannot tell": 7,
+    "living, still there": 1,
+    "dead, still there": 2,
+    "gone by 2026": 1
+   },
+   "broadleaf, gone 2024-2026": {
+    "cannot tell": 4,
+    "living, still there": 7,
+    "gone by 2026": 1
+   },
+   "broadleaf, standing": {
+    "living, still there": 9,
+    "cannot tell": 1
+   },
+   "conifer, dead standing": {
+    "gone by 2026": 3,
+    "dead, still there": 4,
+    "cannot tell": 1
+   }
+  },
+  "trees": [
+   {
+    "n": 0,
+    "E": "639264.9",
+    "N": "5732693.5",
+    "list_says": "conifer, standing",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 1,
+    "E": "639005.7",
+    "N": "5733903.5",
+    "list_says": "broadleaf, dead standing",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 2,
+    "E": "638507.3",
+    "N": "5732250.0",
+    "list_says": "conifer, gone 2024-2026",
+    "eye_says": "not a tree (roof, wall, log)"
+   },
+   {
+    "n": 3,
+    "E": "639565.9",
+    "N": "5732478.5",
+    "list_says": "conifer, gone 2024-2026",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 4,
+    "E": "639772.3",
+    "N": "5733283.5",
+    "list_says": "broadleaf, gone 2024-2026",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 5,
+    "E": "638489.5",
+    "N": "5733685.5",
+    "list_says": "broadleaf, dead standing",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 6,
+    "E": "639283.5",
+    "N": "5732320.0",
+    "list_says": "broadleaf, standing",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 7,
+    "E": "638665.1",
+    "N": "5732386.5",
+    "list_says": "conifer, gone 2024-2026",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 8,
+    "E": "639277.9",
+    "N": "5733220.5",
+    "list_says": "conifer, standing",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 9,
+    "E": "638609.5",
+    "N": "5732476.0",
+    "list_says": "broadleaf, standing",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 10,
+    "E": "638583.7",
+    "N": "5732366.0",
+    "list_says": "broadleaf, gone 2024-2026",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 11,
+    "E": "639374.9",
+    "N": "5732406.5",
+    "list_says": "conifer, standing",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 12,
+    "E": "638227.7",
+    "N": "5734000.0",
+    "list_says": "broadleaf, gone 2024-2026",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 13,
+    "E": "639238.3",
+    "N": "5732433.0",
+    "list_says": "broadleaf, standing",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 14,
+    "E": "639302.3",
+    "N": "5733321.0",
+    "list_says": "broadleaf, dead standing",
+    "eye_says": "not a tree (roof, wall, log)"
+   },
+   {
+    "n": 15,
+    "E": "638596.1",
+    "N": "5732273.5",
+    "list_says": "conifer, dead standing",
+    "eye_says": "gone by 2026"
+   },
+   {
+    "n": 16,
+    "E": "639747.9",
+    "N": "5733840.0",
+    "list_says": "broadleaf, standing",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 17,
+    "E": "639617.9",
+    "N": "5732757.5",
+    "list_says": "conifer, standing",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 18,
+    "E": "639298.9",
+    "N": "5733241.0",
+    "list_says": "conifer, gone 2024-2026",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 19,
+    "E": "638044.1",
+    "N": "5732780.5",
+    "list_says": "broadleaf, standing",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 20,
+    "E": "638833.9",
+    "N": "5733023.0",
+    "list_says": "conifer, gone 2024-2026",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 21,
+    "E": "639960.3",
+    "N": "5733004.5",
+    "list_says": "broadleaf, dead standing",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 22,
+    "E": "639737.9",
+    "N": "5732657.5",
+    "list_says": "broadleaf, standing",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 23,
+    "E": "638542.7",
+    "N": "5732348.5",
+    "list_says": "conifer, standing",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 24,
+    "E": "639930.7",
+    "N": "5732816.0",
+    "list_says": "broadleaf, gone 2024-2026",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 25,
+    "E": "638553.7",
+    "N": "5733998.0",
+    "list_says": "broadleaf, gone 2024-2026",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 26,
+    "E": "639977.9",
+    "N": "5732572.0",
+    "list_says": "broadleaf, dead standing",
+    "eye_says": "dead, still there"
+   },
+   {
+    "n": 27,
+    "E": "639747.9",
+    "N": "5733779.0",
+    "list_says": "broadleaf, dead standing",
+    "eye_says": "not a tree (roof, wall, log)"
+   },
+   {
+    "n": 28,
+    "E": "639441.1",
+    "N": "5732629.0",
+    "list_says": "conifer, gone 2024-2026",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 29,
+    "E": "639910.5",
+    "N": "5733207.5",
+    "list_says": "broadleaf, dead standing",
+    "eye_says": "not a tree (roof, wall, log)"
+   },
+   {
+    "n": 30,
+    "E": "639419.1",
+    "N": "5732388.0",
+    "list_says": "conifer, gone 2024-2026",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 31,
+    "E": "639541.9",
+    "N": "5733248.0",
+    "list_says": "broadleaf, standing",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 32,
+    "E": "639521.5",
+    "N": "5733158.5",
+    "list_says": "conifer, dead standing",
+    "eye_says": "dead, still there"
+   },
+   {
+    "n": 33,
+    "E": "638244.3",
+    "N": "5732192.0",
+    "list_says": "conifer, dead standing",
+    "eye_says": "dead, still there"
+   },
+   {
+    "n": 34,
+    "E": "639928.9",
+    "N": "5732565.5",
+    "list_says": "broadleaf, standing",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 35,
+    "E": "638747.3",
+    "N": "5732396.0",
+    "list_says": "conifer, gone 2024-2026",
+    "eye_says": "dead, still there"
+   },
+   {
+    "n": 36,
+    "E": "638309.5",
+    "N": "5733647.5",
+    "list_says": "broadleaf, gone 2024-2026",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 37,
+    "E": "639771.5",
+    "N": "5733286.5",
+    "list_says": "broadleaf, gone 2024-2026",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 38,
+    "E": "638340.5",
+    "N": "5732151.0",
+    "list_says": "conifer, dead standing",
+    "eye_says": "dead, still there"
+   },
+   {
+    "n": 39,
+    "E": "639583.7",
+    "N": "5732518.0",
+    "list_says": "conifer, standing",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 40,
+    "E": "638296.9",
+    "N": "5732199.5",
+    "list_says": "conifer, dead standing",
+    "eye_says": "gone by 2026"
+   },
+   {
+    "n": 41,
+    "E": "639717.9",
+    "N": "5733579.0",
+    "list_says": "broadleaf, standing",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 42,
+    "E": "638286.5",
+    "N": "5732181.5",
+    "list_says": "conifer, gone 2024-2026",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 43,
+    "E": "639606.1",
+    "N": "5733972.5",
+    "list_says": "broadleaf, gone 2024-2026",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 44,
+    "E": "638350.9",
+    "N": "5732144.0",
+    "list_says": "conifer, standing",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 45,
+    "E": "639965.3",
+    "N": "5732803.5",
+    "list_says": "broadleaf, gone 2024-2026",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 46,
+    "E": "639215.5",
+    "N": "5732189.5",
+    "list_says": "broadleaf, gone 2024-2026",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 47,
+    "E": "639624.5",
+    "N": "5732581.5",
+    "list_says": "conifer, standing",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 48,
+    "E": "638213.5",
+    "N": "5732171.0",
+    "list_says": "conifer, dead standing",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 49,
+    "E": "638374.1",
+    "N": "5732124.0",
+    "list_says": "conifer, standing",
+    "eye_says": "cannot tell"
+   },
+   {
+    "n": 50,
+    "E": "639599.1",
+    "N": "5732579.5",
+    "list_says": "conifer, standing",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 51,
+    "E": "638823.3",
+    "N": "5732518.5",
+    "list_says": "broadleaf, standing",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 52,
+    "E": "639300.9",
+    "N": "5733307.5",
+    "list_says": "broadleaf, dead standing",
+    "eye_says": "not a tree (roof, wall, log)"
+   },
+   {
+    "n": 53,
+    "E": "638242.5",
+    "N": "5732220.5",
+    "list_says": "conifer, dead standing",
+    "eye_says": "gone by 2026"
+   },
+   {
+    "n": 54,
+    "E": "639196.5",
+    "N": "5733917.0",
+    "list_says": "broadleaf, gone 2024-2026",
+    "eye_says": "gone by 2026"
+   },
+   {
+    "n": 55,
+    "E": "639317.7",
+    "N": "5732544.5",
+    "list_says": "conifer, gone 2024-2026",
+    "eye_says": "dead, still there"
+   },
+   {
+    "n": 56,
+    "E": "639416.9",
+    "N": "5733473.5",
+    "list_says": "broadleaf, gone 2024-2026",
+    "eye_says": "living, still there"
+   },
+   {
+    "n": 57,
+    "E": "638022.7",
+    "N": "5732145.5",
+    "list_says": "conifer, dead standing",
+    "eye_says": "dead, still there"
+   },
+   {
+    "n": 58,
+    "E": "638540.3",
+    "N": "5732324.5",
+    "list_says": "conifer, gone 2024-2026",
+    "eye_says": "gone by 2026"
+   },
+   {
+    "n": 59,
+    "E": "638306.3",
+    "N": "5732172.0",
+    "list_says": "conifer, gone 2024-2026",
+    "eye_says": "cannot tell"
+   }
+  ]
+ },
+ "young_trees": {
+  "marked_by_eye_2026": 35,
+  "plots": 6,
+  "found_as_single_tops_2024": 0,
+  "note": "Median height at the marks in the 2024 model 1.3 m: too low and too smooth. Only areas are given (regrowth.csv.gz)."
+ },
+ "caution": [
+  "Marks were made by one viewer (Claude), not by a person on site.",
+  "Conifers still standing: the 2026 image cannot be separated by eye in any of 10 plots; crowns of 2018 in 4 of these plots serve as reference, assuming they still stand.",
+  "Trees that disappeared inside a closed stand between 2014 and 2018 are missed when neighbours cover the gap; how many is not measured.",
+  "Bare dead stems are too thin for the 2024 height model; some trees listed as gone 2018-2024 may still stand as bare stems."
+ ]
+}

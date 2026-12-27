@@ -1,4 +1,4 @@
-// Key graphics drawn into the landscape itself, at their true place and size. An entry with slide.g in focus.js names one of them.
+// Key graphics drawn into the landscape itself, at their true place and size. A use case with slide.g in groups.js names one of them.
 // Each function returns { g, grow(k) }: a group, and how far it has appeared, from 0 to 1.
 import * as THREE from './vendor/three.js';
 import { ground, toWorld } from './terrain.js';
