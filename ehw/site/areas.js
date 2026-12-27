@@ -74,9 +74,9 @@ function* woods(x0, z0) {
 
 export function areas(land, ren) {
   const g = new THREE.Group(), far = new Map(), live = new Map(), failed = new Map(); let now = 2026, open = true, job = null, busy = false, asked = 0, fresh = false, look = 0, clock = 0;
-  const name = (i, j) => i + '_' + j, today = () => open && now === 2026, up = () => [...live.values()].filter(t => t.ready && t.level && today()).map(t => t.level);
+  const name = (i, j) => i + '_' + j, today = () => open && now === 2026, HOME = new Set(['-1_-1', '-1_0', '0_-1', '0_0']) /* Thale itself, in terrain.js: meets without a step */, up = () => [...live.values()].filter(t => t.ready && t.level && today()).map(t => t.level);
   const squares = () => { // after a square came or went: holes in the coarse land, stitches along the edges, simple houses hidden
-    const on = today(); land.areas(up()); for (const t of live.values()) { t.g.visible = on && t.ready; t.sides?.forEach(([s, i, j]) => { const n = live.get(name(i, j)); s.visible = !(n?.ready && n.level); }); }
+    const on = today(); land.areas(up()); for (const t of live.values()) { t.g.visible = on && t.ready; t.sides?.forEach(([s, i, j]) => { const n = live.get(name(i, j)); s.visible = !(n?.ready && n.level || HOME.has(name(i, j))); }); }
     for (const [k, f] of far) { const t = live.get(k), hide = !!(t?.ready && on); f.near.visible = !hide; if (f.fine !== hide) { f.fine = hide; if (f.part) land.simple(f.part, hide); if (t?.level || !t) f.beyond.place(); if (!hide) f.near.place(); } }
     ren.shadowMap.needsUpdate = true;
   };

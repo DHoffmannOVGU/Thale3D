@@ -34,7 +34,7 @@ function build(step = f => f()) { // step: runs a part now, or puts it on the li
   for (const b of B) if (b.y[1] >= 2026) step(() => put(building(b), b.y));
   for (const s of SHEDS) if (s[8] >= 2026) step(() => put(shed(s), s.slice(7)));
   step(() => { const o = marks(); base.add(o.church, o.tower); });
-  for (const l of RAILS.filter((_, i) => STILL.includes(i)).map(l => l.filter(p => p[0] < 1700))) if (l.length > 1) base.add(track(l));
+  for (const l of RAILS.filter((_, i) => STILL.includes(i)).map(l => l.filter(p => p[0] < 1700))) if (l.length > 1) base.add(track(l, ground));
 }
 
 export const today = (on, step) => { if (on && !base) build(step); if (base) base.visible = on; return base; }; // the town of today, for focus points that need it

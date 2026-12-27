@@ -33,7 +33,7 @@ const levelAt = (x, z, all = true) => { if (all && inWall(x, z)) return MINE; fo
 const sample = (l, x, z) => { const n = l.n, u = (x - l.x0) / l.s, v = (z - l.z0) / l.s, i = Math.min(n - 2, Math.floor(u)), j = Math.min(n - 2, Math.floor(v)), a = u - i, b = v - j, H = l.H, p = j * n + i;
   return a + b <= 1 ? H[p] + a * (H[p + 1] - H[p]) + b * (H[p + n] - H[p]) : H[p + n + 1] + (1 - a) * (H[p + n] - H[p + n + 1]) + (1 - b) * (H[p + 1] - H[p + n + 1]); };
 const join = () => fit(MINE, (x, z) => sample(levelAt(x, z, false), x, z)); join();
-// Height of the land at a point, on the drawn surface, with the finer bed and banks of the Bode (bed.js). Exactly 0 on the works site, the park, the station and the railway.
+// Height of the land at a point, on the drawn surface, with the finer bed and banks of the Bode (bed.js). Exactly 0 on the works site, the station and the railway up to x = 600 m.
 export const ground = (x, z) => { const l = levelAt(x, z); return l ? sample(l, x, z) + fine(l, x, z) : 0; };
 export const coarse = sample; // the same without the river, for one level: river.js cuts its bed into it
 // Land cover: 1 forest, 2 grass, 3 fields, 4 built-up, 5 bare, 6 water
@@ -138,11 +138,23 @@ function names() {
   return g;
 }
 
+// Strips that close the step between the outer edge of a square and the coarser land around it, one for each 3.2 km of the edge.
+// Each comes with a point outside, to hide it when a finer square (areas.js) lies there. The two surfaces meet there without a step.
+function hem(l, around) {
+  const T = 3200, m = std(0x7f8f5a, { side: THREE.DoubleSide }), out = [];
+  for (const [nx, nz] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) for (let from = l.x0; from < l.x1; from += T) {
+    const v = [], idx = [], k = T / l.s, at = t => nx ? [nx < 0 ? l.x0 : l.x1, t] : [t, nz < 0 ? l.z0 : l.z1];
+    for (let q = 0; q <= k; q++) { const [x, z] = at(from + q * l.s), n = q * 2; v.push(x, sample(l, x, z), z, x, sample(around, x, z), z); if (q) idx.push(n - 2, n, n - 1, n - 1, n, n + 1); }
+    const g = new THREE.BufferGeometry(), [x, z] = at(from + T / 2); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(idx); g.computeVertexNormals(); out.push([new THREE.Mesh(g, m), x + nx * 50, z + nz * 50]);
+  }
+  return out;
+}
 export function landscape(small) {
   const g = new THREE.Group(), land = L.map((l, k) => { const o = surface(l, [...L.slice(k + 1), ...HOLES]); g.add(o); return o; }), tex = {};
   const blue = std(0x5b93ab, { roughness: .5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), pair = a => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
   const ponds = new THREE.Group(); WATERS.forEach(([r, ...c]) => { if (!r) ponds.add(sheet(pair(c), blue, .4)); }); g.add(ponds); // the Bode: river.js
   const big = bands(ROADS.filter(r => r[0] >= 6), std(0x9c9b97), .4), streets = bands(ROADS.filter(r => r[0] >= 5 && r[0] < 6 && !(r[1] === 623 && r[2] === -367) /* friedensbruecke.js */), std(0xaaa79f), .4), tracks = bands(ROADS.filter(r => r[0] < 5), std(0xb9ab88), .35), rail = bands(RAILS2.map(l => [4, ...l]), std(0x6f675e), .5); g.add(big, streets, tracks, rail);
+  const skirts = hem(L[2], L[1]); for (const [o] of skirts) land[2].add(o);
   const { all, young, later, before, rest } = woods(small), homes = outskirts(), tags = names(), field = surface(MINE, [BODE]), rocks = wall(field, ground, cover); field.material.map = paint(MINE, false, false, false, true); rest.push(() => { field.material.map = paint(MINE, false, false, false); }); g.add(all, homes, ribs(), rocks, tags);
   // sky: paler towards the horizon
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() } }, vertexShader: 'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 a,b;varying vec3 v;void main(){gl_FragColor=vec4(mix(a,b,smoothstep(0.,.55,normalize(v).y)),1.);\n#include <colorspace_fragment>\n}' })); dome.renderOrder = -9; dome.frustumCulled = false; dome.scale.setScalar(5000); dome.onBeforeRender = (r, s, cam) => { dome.position.copy(cam.position); dome.updateMatrixWorld(); dome.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, dome.matrixWorld); }; g.add(dome);
@@ -157,7 +169,7 @@ export function landscape(small) {
     sky(low, high) { dome.material.uniforms.a.value.set(low); dome.material.uniforms.b.value.set(high); },
     ramp: null, // called with the lowered heights of a photo view (river.js does the same to its bed)
     also: null, // called with every change of year, for what moves (motion.js)
-    areas(list, drawn = list) { AREAS.splice(0, AREAS.length, ...list); land[1].geometry.setIndex(cells(L[1], [L[2], ...HOLES, ...drawn])); join(); rocks.rim(MINE); }, // squares of finer land; the drawn ones take the place of the 80 m grid
+    areas(list, drawn = list) { AREAS.splice(0, AREAS.length, ...list); skirts.forEach(([o, x, z]) => { o.visible = !drawn.some(d => x > d.x0 && x < d.x1 && z > d.z0 && z < d.z1); }); land[1].geometry.setIndex(cells(L[1], [L[2], ...HOLES, ...drawn])); join(); rocks.rim(MINE); }, // squares of finer land; the drawn ones take the place of the 80 m grid
     coarse: (x, z) => sample(L[1], x, z),
     solid: [], // further groups to cut open in photo views
     leafy: [], // those of them that are trees
