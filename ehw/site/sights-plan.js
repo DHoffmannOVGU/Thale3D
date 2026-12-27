@@ -11,7 +11,8 @@ const SITES = [
   [[-162, 268], [-146, 272], [-150, 294], [-168, 290]], // sauna pavilion of the spa
   [[1826, -360], [1842, -360], [1842, -345], [1826, -345]] // a yard building of the abbey that the map draws as one long block
 ], PARK = [[-314, 312], [-262, 316], [-240, 324], [-240, 352], [-257, 368], [-262, 382], [-296, 382], [-306, 406], [-344, 404], [-346, 386], [-333, 370], [-326, 358], [-312, 330]];
-const HOUSES = HULLS.map(pairs), OPEN = [[-404, 962], [-388, 942], [-360, 950], [-326, 962], [-310, 984], [-308, 1012], [-330, 1011], [-360, 1022], [-390, 1022], [-390, 998], [-386, 980]], ROOM = [...HOUSES.map(P => grow(P, 6)), SITES[0], OPEN, ...SITES.slice(2, 4), PARK, [[-258, 274], [-240, 274], [-240, 294], [-258, 294]]].map(P => [P, Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[1]))]);
+const GLADE = Array.from({ length: 10 }, (_, i) => [-1250 + 16 * Math.cos(i * .628), 1398 + 16 * Math.sin(i * .628)]); // where wolf and bear walk (animals-wild.js)
+const HOUSES = HULLS.map(pairs), OPEN = [[-404, 962], [-388, 942], [-360, 950], [-326, 962], [-310, 984], [-308, 1012], [-330, 1011], [-360, 1022], [-390, 1022], [-390, 998], [-386, 980]], ROOM = [...HOUSES.map(P => grow(P, 6)), SITES[0], OPEN, ...SITES.slice(2, 4), PARK, [[-258, 274], [-240, 274], [-240, 294], [-258, 294]], GLADE].map(P => [P, Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[1]))]);
 // a plain house with its centre here is replaced by a model
 export const taken = (x, z) => [...HOUSES, ...SITES, PARK].some(P => hold(P, x, z));
 // no trees here
