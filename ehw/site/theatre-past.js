@@ -43,8 +43,8 @@ function huts(K, fallen) {
   if (!fallen) tower(-365.5, 981); tower(-365.5, 1015); const hut = (x, z, w, d, roof) => { K.walls([[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x - w / 2, z + d / 2]], y - 1, y + 2.7, { c: DARK, foot: [0xb9b1a2, 1.2], rows: [{ y: 2, h: 1, w: 1.1, bay: 2.6, trim: 0xb8a98c }] }); K.at(x, y + 2.7, z).hip(roof, w, d, 1.7, 0, 0, 0, .7).at(); };
   hut(-379, 984, 5, 11, 0x55565a); if (!fallen) hut(-380, 1008, 5.5, 13, TILE);
 }
-const heap = (K, x, z, r, tones, seed) => { let s = seed; const rn = () => (s = s * 16807 % 2147483647) / 2147483647, y = Math.max(ground(x, z), h(x, z)); for (let i = 0; i < r * 26; i++) { const a = rn() * 6.3, d = Math.sqrt(rn()) * r, l = .3 + rn() * 1.1; K.box(tones[i % tones.length], l, .16 + rn() * .3, .25 + rn() * .7, x + Math.cos(a) * d, y + (1 - d / r) * r * .42 * rn() - .05, z + Math.sin(a) * d, [rn() - .5, rn() * 3, rn() - .5]); } };
-function digger(K, x, z, turn, c, reach = 1) {
+export const heap = (K, x, z, r, tones, seed) => { let s = seed; const rn = () => (s = s * 16807 % 2147483647) / 2147483647, y = Math.max(ground(x, z), h(x, z)); for (let i = 0; i < r * 26; i++) { const a = rn() * 6.3, d = Math.sqrt(rn()) * r, l = .3 + rn() * 1.1; K.box(tones[i % tones.length], l, .16 + rn() * .3, .25 + rn() * .7, x + Math.cos(a) * d, y + (1 - d / r) * r * .42 * rn() - .05, z + Math.sin(a) * d, [rn() - .5, rn() * 3, rn() - .5]); } };
+export function digger(K, x, z, turn, c, reach = 1) {
   K.at(x, Math.max(ground(x, z), h(x, z)) + .05, z, turn); for (const s of [-1.15, 1.15]) K.box(0x2c2c2d, 3.6, .8, .55, 0, 0, s); K.box(c, 3, 1.3, 2.5, -.3, .95).box(0x3b3d3f, 1.2, 1, 2.4, -1.5, 1.1).box(GLASS, 1.4, 1.5, 1.05, .7, 1.7, .68).box(c, 1.5, .12, 1.15, .7, 3.2, .68);
   K.bar(c, [.9, 1.8, -.3], [3.4 * reach, 5.2, -.3], .42, .5).bar(c, [3.4 * reach, 5.2, -.3], [6.2 * reach, 3.2, -.3], .34, .4).box(0x3b3d3f, 1, .9, 1.1, 6.3 * reach, 2.1, -.3).at();
 }

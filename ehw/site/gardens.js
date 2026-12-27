@@ -54,7 +54,7 @@ export function gardens(wide) {
       const t0 = performance.now(); if (!on()) return false;
       if (job) { let r; try { do r = job.it.next(); while (!r.done && performance.now() - t0 < 4); } catch (e) { console.error(e); live.set(job.k, null); job = null; return false; } if (!r.done) return false; live.set(job.k, r.value); g.add(r.value); job = null; return true; }
       if (t0 < look) return false; look = t0 + 250; let gone = false; for (const k of [...live.keys()]) if (!land(k)) { drop(k); gone = true; }
-      const p = cam.position, high = p.y - ground(p.x, p.z); if (high > HIGH) { if (g.visible) { g.visible = false; gone = true; } return gone; } if (!g.visible) g.visible = gone = true;
+      const p = cam.position, high = p.y - ground(p.x, p.z); if (high > HIGH && p.distanceTo(target) > HIGH * 2) { if (g.visible) { g.visible = false; gone = true; } return gone; } if (!g.visible) g.visible = gone = true;
       if (!data) { if (!asked) { asked = true; import('./gardens-data.js').then(async m => { const d = {}; for (const [k, s] of Object.entries(m.default)) d[k] = new Int16Array(await bytes(s)); data = d; }).catch(() => { setTimeout(() => { asked = false; }, 30000); }); } return gone; }
       const far = p.distanceTo(target) < 1500 ? target : p, gap = (q, k) => { const [i, j] = k.split('_').map(Number); return Math.hypot(Math.max(0, Math.abs(q.x - (i + .5) * CELL) - CELL / 2), Math.max(0, Math.abs(q.z - (j + .5) * CELL) - CELL / 2)); };
       const want = Object.keys(data).map(k => [Math.min(gap(p, k), gap(far, k)), k]).filter(([d, k]) => d < REACH && land(k)).sort((a, b) => a[0] - b[0]).slice(0, KEEP).map(q => q[1]), next = want.find(k => !live.has(k));

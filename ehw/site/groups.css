@@ -1,6 +1,7 @@
 /* The use cases (groups.js): the year in front of each chapter, the group in the header whose teaser is on */
 #home .list .when{flex:none;min-width:58px;font:700 18px/1 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}#home .list .when+b{flex:1}
 #home .intro{margin-bottom:12px}#home>.list+.row{margin-top:12px}
+#home .list:has([data-go^="mini-"]){display:flex;flex-wrap:wrap}#home .list [data-go^="mini-"]{flex:0 1 auto;padding:0 12px}#home .list [data-go^="mini-"] b{font-size:16px}
 #subjects .now{box-shadow:inset 0 -4px var(--strong);border-radius:8px 8px 0 0}
 @media (max-width:760px),(max-height:500px) and (orientation:landscape){#home .list .when{min-width:0}#home .intro{display:block!important}}
 @media (max-width:1240px),(max-height:500px) and (orientation:landscape){#menu .now{box-shadow:none}}

@@ -1,5 +1,6 @@
 // Start of the page: opens the journey through the subjects (start.js) or, by address, the map with its places (thale.js) or a subject listed in focus.js.
-import { $, W, root, store, run, frame, theme, size, finish } from './world.js';
+import { $, W, root, store, run, frame, theme, size, finish, complete } from './world.js';
+import { ahead, watch } from './ahead.js';
 import { folding } from './phone.js';
 import { label } from './menu.js';
 import { FOCUS, TOURS } from './focus.js';
@@ -15,7 +16,7 @@ let turn = 0, named = null; const LOADED = [...TOURS, ...FOCUS];
 async function open(h, ms) {
   const one = GROUPS.find(g => g.id === h && target(g) !== h); if (one) { h = target(one); try { history.replaceState(null, '', '#' + h); } catch {} } // a use case with one entry
   const me = ++turn, group = GROUPS.find(g => g.id === h && g.list.length > 1), f = LOADED.find(f => f.routes?.test(h)); const spot = FOCUS.find(f => !f.load && (f.id === h || f.past?.id === h)), place = h === 'map' || group || spot; let view = place ? thale : start;
-  if (view !== start || f) finish();
+  if (f && !f.mod) ahead(h); if (view !== start || f) finish();
   if (f) { if (!f.mod) { wait(TX.wait[W.lang]); await tick(); try { f.mod = (await f.load()).default; } catch (e) { console.error(e); if (me === turn) { wait(''); if (!W.view) await open('', 0); $('note').textContent = TX.fail[W.lang]; $('note').hidden = false; } return; } if (me !== turn) return; } view = f.mod; }
   if (W.view && W.view !== view) W.view.hide?.();
   const changed = W.view !== view; W.view = view; W.fly = null; enter(f || group || spot); root.classList.toggle('home', view === thale); root.classList.toggle('start', view === start); root.dataset.view = f ? f.id : place ? h : 'start'; head(); named = f; $('note').hidden = true;
@@ -38,6 +39,7 @@ const dlg = $('about'); $('tAbout').onclick = () => { $('aboutBody').innerHTML =
 addEventListener('hashchange', () => open(location.hash.slice(1), 1000));
 addEventListener('keydown', e => { if (e.key === 'Escape' && W.view === thale && !dlg.open && location.hash.length > 1) go(''); });
 
+watch(h => { const g = GROUPS.find(g => g.id === h), f = LOADED.find(f => f.routes?.test(g ? target(g) : h)); return /import\('\.\/([^']+)'\)/.exec(f?.load)?.[1]; }, complete);
 folding(['home', 'panel'], size);
 theme(); await open(location.hash.slice(1), 0); frame(0);
 window.thale = { W, open, go, frame }; if (!new URLSearchParams(location.search).has('manual')) run();

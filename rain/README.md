@@ -21,8 +21,7 @@ python stats.py                                           # figures for the text
 python measures.py all; python measures.py basins   # the input with measures; needs the state's 3D buildings in data/rain/lod2/
 python simulate.py ../data/rain/in2_all.npz 100 1 10800 CM     # 45 mm, normal soil, with all measures
 python simulate.py ../data/rain/in2_basins.npz 100 1 10800 CB  # only basins and fields
-python simulate.py ../data/rain/in2_all.npz 100 0 10800 AM     # nothing seeps in, with all measures
-python stats.py CM CB AM
+python stats.py CM CB
 python export.py base; python export.py case C c; python export.py case CM m; python export.py measures CM
 python flood.py; python flood_stats.py; python export.py case F f   # flood of the Bode, December 1925
 ```
@@ -88,9 +87,8 @@ Kilometres of the 46 km of streets in town with this much water or more, at the 
 | Normal soil, all measures | 2.4 | 0.2 |
 | Normal soil, only basins and fields | @CB1 | @CB3 |
 | Nothing seeps in, today | 23.4 | 9.7 |
-| Nothing seeps in, all measures | @AM1 | @AM3 |
 
-A first attempt with three basins and wider outlets only brought 3.9 down to 3.0 km, because a second stream joins the Silberbach below the main basin. Part of what remains are shallow puddles, which the sewers (left out here) would partly drain. The case "nothing seeps in" is not shown in the view; it only gives two figures for the text.
+A first attempt with three basins and wider outlets only brought 3.9 down to 3.0 km, because a second stream joins the Silberbach below the main basin. Part of what remains are shallow puddles, which the sewers (left out here) would partly drain. The case "nothing seeps in" is not shown in the view; it only gives one figure for the text, and has not been calculated with the measures.
 
 ## The flood of 30 December 1925
 

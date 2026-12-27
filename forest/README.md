@@ -65,9 +65,9 @@ Green again in 2024: the limit (NDVI 0.48) was set on 48 random points and check
 
 ## On the page
 
-`page.py` writes `ehw/site/forest-data.js` from the results, and `ehw/site/forest.js` shows it as a focus point. It also writes `clearings.js`, 10 m cells that keep the cleared ground open in the general view. Rows marked *unclear* are left out there.
+`page.py` writes `ehw/site/forest-data.js` from the results, and `ehw/site/forest.js` shows it as a focus point. It also writes `clearings.js`, 10 m cells that keep the cleared ground open in the general view. Rows marked *unclear* are left out there. `forest-story.js` tells the method in steps; its plots, scores and two image parts are written to `ehw/site/forest/`. The trees of plot L5 moved by the worked out lean lie 0.3 m (median) from the crowns marked by eye.
 
-## 2030, a projection
+## 2030 to 2050, a projection
 
 `ehw/site/forest-future.js` carries the young wood on from August 2024 by six summers. It is not a result of the images. Start is the mean height of each 5 m square (partly grass and brambles).
 
@@ -78,3 +78,12 @@ Green again in 2024: the limit (NDVI 0.48) was set on 48 random points and check
 | fast | 60 to 91 cm | birch 10 m high at 10 to 12 years (FVA Baden-Württemberg 2009) | 5.0 m | 38 ha | 21 ha |
 
 Assumed: the mix of kinds (stems per hectare in the same report, without Douglas fir), a spread of ± 40 % between trees, three lost summers where nothing was green in 2024, and 7 % of the squares without trees (plots without regeneration in Potterf et al. 2026). Old trees stay as in 2024; new losses are not included.
+
+From 2030 on each tree enters a height curve of its kind at its height of 2030 and goes along it. Classes and sources are at the top of `forest-future.js`: yield tables of NW-FVA (Albert et al. 2021, mean height) for spruce, beech and oak, the national forest inventory in Bavaria (LWF) for birch, and the birch curve scaled down for rowan, which is an assumption.
+
+| Year | Typical height slow, middle, fast | Over 5 m | Over 10 m |
+|---|---|---|---|
+| 2040 | 4.1, 7.5, 11.7 m | 13, 36, 41 ha | 0, 8, 28 ha |
+| 2050 | 6.6, 12.0, 17.6 m | 29, 41, 41 ha | 8, 28, 40 ha |
+
+The authors of the tables advise against using them for more than 20 years ahead. Dying young trees, thinning and new trees on the empty 7 % are left out.

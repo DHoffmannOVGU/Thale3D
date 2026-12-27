@@ -2,6 +2,7 @@
 
 python turbines.py wind     cuts the wind maps of the weather service to Thale: ENERGY_DATA/wind/thale.npz
 python turbines.py          energy/data/turbines.json: positions, yields and how much they depend on the assumptions
+python turbines.py best     energy/data/wind_steps.json: the land left after each rule, and the best places on what is left, ten at most
 
 1. Land: a 25 m grid of the municipality without homes and a distance around them, protected areas, roads, lines and so on.
 2. Wind 200 m above ground from two maps that disagree (see energy/README.md); the search uses the mean of both.
@@ -10,9 +11,9 @@ python turbines.py          energy/data/turbines.json: positions, yields and how
    Turbines keep a distance of 5 rotors along the main wind and 3 across. Groups of fewer than three are dropped.
 
 Files in ENERGY_DATA: wide/*.geojson (Overture Maps, box 10.84 to 11.17 E, 51.62 to 51.88 N), protected/*.geojson,
-ov/division_area.geojson, dem/dgm_mid.npz, roofs.pkl, addresses.pkl, dwd/ (hourly wind of Harzgerode 02044 and Brocken 00722).
-The result is a study, no planning proposal: species, radar, low-flying military aircraft, noise, soil, access roads and
-the regional plan are not looked at.
+ov/division_area.geojson, dem/dgm_mid.npz, birds/centres_2022.geojson (kites.py), roofs.pkl, addresses.pkl, dwd/ (hourly wind of Harzgerode 02044 and Brocken 00722).
+The result is a study, no planning proposal: nests of protected birds, bats, low-flying military aircraft, noise, soil and
+access roads are not looked at. Radar: see energy/README.md.
 """
 import glob
 import json
@@ -104,6 +105,7 @@ def land():
     from rasterio.transform import from_origin
     from rasterio.warp import Resampling, reproject
 
+    from kites import MARGIN, kites
     from land import COVER, read, utm
     from roofs import ground
 
@@ -155,8 +157,8 @@ def land():
     for k, m in fits.items():
         base &= m
         steps[k] = round(float(base.sum()) * CELL**2 / 1e4)
-    return dict(e=e, n=n, base=base, steps=steps, homes=away(cells(homes)), landscape=away(cells(areas("landschaftsschutzgebiete"))),
-                forest=cover, z=ground(e, n))
+    return dict(e=e, n=n, base=base, steps=steps, fits=fits, corner=(x0, y1), town=shapely.contains_xy(town, e, n), homes=away(cells(homes)), landscape=away(cells(areas("landschaftsschutzgebiete"))),
+                forest=cover, z=ground(e, n), kites=kites(e, n) > MARGIN)
 
 
 def winds(e, n):
@@ -300,8 +302,8 @@ def groups(site, at, reach=1500):
 
 def study(job):
     """One set of rules: one search, without lone turbines. Returns places and yields for both wind maps."""
-    g, share, homes, landscape, forest, wind, least, seed = job
-    ok = g["base"] & (g["homes"] >= homes) & (bool(landscape) | (g["landscape"] > ROTOR / 2)) & (bool(forest) | (g["forest"] < 1))
+    g, share, homes, landscape, forest, wind, least, birds, seed = job
+    ok = g["base"] & (g["homes"] >= homes) & (bool(landscape) | (g["landscape"] > ROTOR / 2)) & (bool(forest) | (g["forest"] < 1)) & (g["kites"] | (not birds))
     x, y = g["e"][ok], g["n"][ok]
     out, held = dict(ha=round(float(ok.sum()) * CELL**2 / 1e4), score=0, x=[]), np.ones(len(x), bool)
     lo, hi = winds(x, y)
@@ -331,18 +333,123 @@ def ranked(site, at):
     return last[::-1]
 
 
-RULES = {  # distance to homes, landscape protection areas, forest, wind map, least yield
-    "outside_all_protected_areas": (1000, False, False, "mean", LEAST),
-    "landscape_protection_allowed": (1000, True, False, "mean", LEAST),
-    "forest_allowed_too": (1000, True, True, "mean", LEAST),
+RULES = {  # distance to homes, landscape protection areas, forest, wind map, least yield, red kite
+    "outside_all_protected_areas": (1000, False, False, "mean", LEAST, True),
+    "landscape_protection_allowed": (1000, True, False, "mean", LEAST, True),
+    "forest_allowed_too": (1000, True, True, "mean", LEAST, True),
     # how much the number depends on the assumptions, each compared with landscape_protection_allowed
-    "cautious_wind": (1000, True, False, "cautious", LEAST),
-    "favourable_wind": (1000, True, False, "favourable", LEAST),
-    "homes_800_m": (800, True, False, "mean", LEAST),
-    "homes_1200_m": (1200, True, False, "mean", LEAST),
-    "least_yield_50_percent": (1000, True, False, "mean", 0.5),
-    "least_yield_70_percent": (1000, True, False, "mean", 0.7),
+    "cautious_wind": (1000, True, False, "cautious", LEAST, True),
+    "favourable_wind": (1000, True, False, "favourable", LEAST, True),
+    "homes_800_m": (800, True, False, "mean", LEAST, True),
+    "homes_1200_m": (1200, True, False, "mean", LEAST, True),
+    "least_yield_50_percent": (1000, True, False, "mean", 0.5, True),
+    "least_yield_70_percent": (1000, True, False, "mean", 0.7, True),
+    "red_kite_left_aside": (1000, True, False, "mean", LEAST, False),
 }
+
+
+COUNT = 10  # the most that the page shows
+BLOCK = 4  # cells of 25 m to a square of 100 m on the page; coarse on purpose, see best()
+
+
+def story(g):
+    """The rules in the order in which the page tells them, each with the cells that keep to it."""
+    f, lo_hi = g["fits"], winds(g["e"], g["n"])
+    scale = np.arange(3, 14, 0.05)
+    wind = np.interp(sum(lo_hi) / 2, scale, [year(a, 0) for a in scale]) >= LEAST * REFERENCE
+    return {
+        "wind": wind,
+        "homes": (g["homes"] >= 1000) & f["500 m from any address, also of firms"] & f["300 m from other buildings"],
+        "built": f["inside the municipality"] & f["motorway 200 m, main roads and railways 150 m"] & f["power lines from 110 kV 200 m"] & f["water 50 m"] & f["slope up to 10 degrees"],
+        "nature": f["Natura 2000 and nature reserves with the rotor's reach"],
+        "forest": g["forest"] < 1,
+        "kites": g["kites"],
+    }
+
+
+def ten(job):
+    """The COUNT places with the highest yield together, in groups of at least three: takes a few away and sets them anew, again and again."""
+    site, seed, seconds = job
+    import time
+
+    rng, every, end = np.random.default_rng(seed), np.arange(len(site.x)), time.time() + seconds
+    total = lambda at: float(site.yields(at).sum())
+
+    def add(at, count):
+        for _ in range(count):
+            size = [len(p) for p in groups(site, at)] if at else []
+            open_ = every[~np.any([site.close(every, t) for t in at], 0)] if at else every
+            short = [t for p in groups(site, at) if len(p) < 3 for t in p] if at else []
+            near = short or (at if at and (min(size) < 3 or rng.random() < 0.7) else [])
+            if near:  # next to one that still lacks company, or to any
+                open_ = open_[np.any([np.hypot(site.x[open_] - site.x[t], site.y[open_] - site.y[t]) <= 1500 for t in near], 0)]
+            if not len(open_):
+                return None
+            c = rng.choice(open_, min(len(open_), 500), replace=False)
+            at = at + [int(c[np.argmax(site.gain(at, c))])] if at else [int(c[0])]
+        return at if all(len(p) >= 3 for p in groups(site, at)) else None
+
+    now = None
+    while now is None:
+        now = add([], COUNT)
+    score = total(now)
+    best, top = now, score
+    while time.time() < end:
+        heat = 0.4 * max(0.0, (end - time.time()) / seconds)  # GWh
+        if rng.random() < 0.3:  # a whole neighbourhood
+            t = now[rng.integers(COUNT)]
+            keep = [b for b in now if np.hypot(site.x[b] - site.x[t], site.y[b] - site.y[t]) > 1500]
+        else:
+            keep = list(rng.permutation(now)[rng.integers(1, 5):])
+        new = add([int(k) for k in keep], COUNT - len(keep))
+        if new is None:
+            continue
+        s = total(new)
+        if s > score or (heat and rng.random() < np.exp((s - score) / heat)):
+            now, score = new, s
+            if s > top:
+                best, top = new, s
+    return best, top
+
+
+def best(seconds=45):
+    """The story for the page. The squares say only where land is left, half a square or more, and by which rule the rest fell away.
+    They are too coarse to stand in for the outlines of the protected areas, whose licence is not cleared up."""
+    from multiprocessing import Pool
+    from pyproj import Transformer
+
+    g, share = land(), rose()
+    left, ha = g["town"].copy(), {}
+    area = lambda m: round(float(m.sum()) * CELL**2 / 1e4)
+    h, w = (v // BLOCK for v in left.shape)
+    half = lambda m: m[: h * BLOCK, : w * BLOCK].reshape(h, BLOCK, w, BLOCK).mean((1, 3)) >= 0.5
+    ha["town"], squares = area(left), half(left).astype(int)
+    for k, m in story(g).items():
+        left &= m
+        ha[k] = area(left)
+        squares += half(left)
+    ha["outside_landscape_protection"] = area(left & (g["landscape"] > ROTOR / 2))
+    lo, hi = winds(g["e"][left], g["n"][left])
+    site = Site(g["e"][left], g["n"][left], (lo + hi) / 2, share)
+    with Pool() as pool:
+        most = pool.map(study, [(g, share, *RULES["landscape_protection_allowed"], s) for s in range(8)], chunksize=1)
+        most = max(most, key=lambda r: r["score"])
+        if len(most["x"]) > COUNT:
+            runs = pool.map(ten, [(site, s, seconds) for s in range(os.cpu_count())], chunksize=1)
+        else:  # there is no choice: all that fit
+            runs = [([int(np.argmin(np.hypot(site.x - x, site.y - y))) for x, y in zip(most["x"], most["y"])], float(sum(most["gwh"])))]
+    at = ranked(site, max(runs, key=lambda r: r[1])[0])
+    lonlat = Transformer.from_crs(25832, 4326, always_xy=True).transform
+    lon, lat = lonlat(site.x[at], site.y[at])
+    out = {"land_left_ha": ha, "corner_utm32": g["corner"], "square_m": BLOCK * CELL, "gwh_together": round(float(site.yields(at).sum()), 1),
+           "gwh_in_other_runs": sorted(round(r[1], 1) for r in runs), "gwh_cautious_wind": round(float(site.yields(at, lo).sum()), 1), "gwh_favourable_wind": round(float(site.yields(at, hi).sum()), 1),
+           "best_first": [{"lon": round(p, 5), "lat": round(q, 5), "gwh": round(float(v), 1), "low": round(float(l), 1), "high": round(float(u), 1), "to_homes_m": int(d), "landscape_protection": bool(s)}
+                          for p, q, v, l, u, d, s in zip(lon, lat, site.yields(at), site.yields(at, lo), site.yields(at, hi), g["homes"][left][at], g["landscape"][left][at] <= ROTOR / 2)],
+           # 0 outside, 1 falls away by the first rule ... 7 left after all rules
+           "squares_north_to_south": ["".join(map(str, row)) for row in squares]}
+    with open(os.path.join(HERE, "..", "data", "wind_steps.json"), "w") as f:
+        json.dump(out, f, indent=1)
+    print({k: v for k, v in out.items() if k != "squares_north_to_south"})
 
 
 def main():
@@ -351,6 +458,7 @@ def main():
 
     g = land()
     steps, share = g.pop("steps"), rose()
+    del g["fits"]
     jobs = [(name, seed) for name in RULES for seed in range(8)]
     with Pool() as pool:
         found = pool.map(study, [(g, share, *RULES[name], seed) for name, seed in jobs], chunksize=1)
@@ -377,4 +485,4 @@ def main():
 
 
 if __name__ == "__main__":
-    wind_maps() if sys.argv[1:] == ["wind"] else main()
+    {"wind": wind_maps, "best": best}.get("".join(sys.argv[1:]), main)()

@@ -4,6 +4,8 @@
 import * as THREE from './vendor/three.js';
 import { ground } from './terrain.js';
 import { riverAt } from './river.js';
+import { HOOF } from './crag-data.js';
+import { rock } from './world.js';
 import { person, cloth, pin, horse, stag, hound, raven, glow, points, crown, broom, spear, cross, herb, basket, rooster, block, castle, V, TAU, soft, clamp } from './legends-cast.js';
 
 const { sin, cos, PI, max, min, abs, hypot, floor, atan2 } = Math, mix = (a, b, k) => a + (b - a) * k, UP = V(0, 1, 0);
@@ -24,30 +26,33 @@ const film = (D, shots) => t => { let i = shots.length - 1; while (i && shots[i]
 const from = (p, u, n) => (a, b, h) => V(p.x + u.x * a + n.x * b, p.y + h, p.z + u.z * a + n.z * b); // a metres forwards, b to the right, h up
 
 /* ---------- 1: the leap ---------- */
-const A = [-925, 1069], B = [-1155, 657], SPAN = hypot(B[0] - A[0], B[1] - A[1]), U = V((B[0] - A[0]) / SPAN, 0, (B[1] - A[1]) / SPAN), N = V(-U.z, 0, U.x), HEAD = atan2(U.z, U.x);
+const A = [-925, 1069], SPAN = hypot(HOOF[0] - A[0], HOOF[2] - A[1]) - 2.1, U = V((HOOF[0] - A[0]) / (SPAN + 2.1), 0, (HOOF[2] - A[1]) / (SPAN + 2.1)), B = [A[0] + U.x * SPAN, A[1] + U.z * SPAN], // the forefeet come down 2.1 m ahead of the horse, on the real print
+  N = V(-U.z, 0, U.x), HEAD = atan2(U.z, U.x);
 const way = s => [A[0] + U.x * s, A[1] + U.z * s];
 let sr = 0; const ford = () => { if (!sr) for (let s = 100, low = 1e9; s < SPAN; s += 2) { const y = ground(...way(s)); if (y < low) { low = y; sr = s; } } return sr; }; // metres along the way of the leap to the river
 async function leap(g) {
   const W = (await horse('white'))(1), K = (await horse('black'))(2.3), she = await person('princess'), he = await person('giant'); W.carry(she); K.carry(he);
   const veil = pin(she, 'head', cloth(.42, 1.25, 0xf7f3ea, { see: .82 }), -.09, 1.7, 0), cape = pin(he, 'chest', cloth(.75, 1.25, 0x5e1f1a), -.13, 1.4, 0), worn = pin(she, 'head', crown(), -.012, 1.745, 0), lost = crown(), shine = glow(0xffc23a, 6), club = new THREE.Mesh(new THREE.CylinderGeometry(.09, .035, 1.1, 10), new THREE.MeshStandardMaterial({ color: 0x5a4028, roughness: 1 })); club.castShadow = true; pin(he, 'faR', club, .35, .97, .185 * 1.32 + .4); club.rotation.z = -1.3; lost.scale.setScalar(2.2); lost.add(shine);
-  const slab = block(4, 3.4, 1.3, 2.8), print = new THREE.Group(), mark = (geo, color, k) => new THREE.Mesh(geo.rotateX(-PI / 2).scale(1.12, 1, 1), new THREE.MeshStandardMaterial({ color, roughness: 1, polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -k })), rim = mark(new THREE.RingGeometry(.15, .27, 40, 1, PI * 1.2, TAU * .8), 0x241f18, 2), bed = mark(new THREE.CircleGeometry(.16, 32), 0x6d5f4a, 1), hot = glow(0xffa040, .9, .8); hot.position.y = .15; print.add(rim, bed, hot);
+  await rock.load(); const hot = glow(0xffa040, .9, .8); // the print itself is part of the rock (crag.js)
   const dust = points('burst', 70, { r: .6, size: 1.3, hot: 0xb9a88a, cool: 0x8b7d68, up: 2.2, out: 2.6, fall: 2, life: 1.7, solid: true }), spark = points('burst', 110, { r: .2, size: .16, hot: 0xfff0b0, cool: 0xff7a1a, up: 6, out: 4.5, life: 1.3 }), dust2 = points('burst', 90, { r: 1.5, size: 2.6, hot: 0xb9a88a, cool: 0x8b7d68, up: 3, out: 4, fall: 2, life: 2, solid: true }), splash = points('burst', 260, { r: 5, size: 3.4, hot: 0xeaf4f6, cool: 0xbfd6dc, up: 26, out: 7, life: 3.6, solid: true });
-  g.add(W.g, K.g, lost, slab, print, dust, spark, dust2, splash);
-  const yA = ground(...A), yB = ground(...B), E = t => clamp((t - 19) / 8), hoof = on(...way(SPAN + 2.1)), SR = ford(), river = on(...way(SR)); // where the way of the leap crosses the river
-  const she_s = t => t < 9 ? -215 + 13 * t : t < 15 ? -98 + 95.5 * (1 - (1 - (t - 9) / 6) ** 1.6) : t < 19 ? -2.5 : t < 27 ? mix(-2.5, SPAN, E(t)) : SPAN + 10 * (1 - (1 - clamp((t - 27) / 3)) ** 2), her = t => { const s = she_s(t), [x, z] = way(s), e = E(t); return V(x, e > 0 && e < 1 ? mix(yA, yB, e) + 46 * 4 * e * (1 - e) : ground(x, z), z); };
+  g.add(W.g, K.g, lost, hot, dust, spark, dust2, splash);
+  const yA = ground(...A), yB = ground(...B), E = t => clamp((t - 19) / 8), hoof = V(...HOOF), SR = ford(), river = on(...way(SR)); // where the way of the leap crosses the river
+  const she_s = t => t < 9 ? -215 + 13 * t : t < 15 ? -98 + 95.5 * (1 - (1 - (t - 9) / 6) ** 1.6) : t < 19 ? -2.5 : t < 27 ? mix(-2.5, SPAN, E(t))  : SPAN, turn = [way(SPAN), way(SPAN + 2.4), [-1175.5, 644.6]], // after the landing: a short stop at the edge, then along the slab
+    halted = t => 1 - (1 - clamp((t - 27) / 4)) ** 2, veer = t => { const k = halted(t), [a, b, c] = turn; return atan2(mix(b[1] - a[1], c[1] - b[1], k), mix(b[0] - a[0], c[0] - b[0], k)); },
+    her = t => { if (t > 27) { const k = halted(t), [a, b, c] = turn, q = i => mix(mix(a[i], b[i], k), mix(b[i], c[i], k), k); return on(q(0), q(1)); } const s = she_s(t), [x, z] = way(s), e = E(t); return V(x, e > 0 && e < 1 ? mix(yA, yB, e) + 46 * 4 * e * (1 - e) : ground(x, z), z); };
   const he_s = t => t < 9 ? -285 + 14 * t : t < 19 ? mix(-159, -42, (t - 9) / 10) : t < 27 ? mix(-42, -7, soft(19, 25, t)) : -7, fall = t => clamp((t - 37) / 7), him = t => { const k = fall(t), s = he_s(t) + (SR + 7) * k, [x, z] = way(s); return k ? V(x, k < 1 ? yA + 120 * k + (river.y - 1 - yA - 120) * k * k : -500, z) : on(x, z); };
   const last = her(23.2).add(V(0, 3, 0));
-  slab.position.copy(hoof).y -= .38; slab.updateMatrixWorld(true); print.position.copy(hoof); { const h = new THREE.Raycaster(hoof.clone().add(V(0, 9, 0)), V(0, -1, 0)).intersectObject(slab)[0]; if (h) print.position.y = h.point.y + .02; } print.rotation.y = -HEAD;
+  hot.position.copy(hoof).y += .15;
   return {
     act(t) {
       const p = her(t), e = E(t), v = (her(t + .05).y - her(t - .05).y) / .1 / (SPAN / 8); W.g.position.copy(p); W.g.scale.setScalar(1);
-      const run = t < 15 ? 1 - soft(12.5, 15, t) * .85 : t > 27 ? 1 - soft(28, 30, t) : 0, gait = t < 27 ? (she_s(t) + 215) / 6.2 : (she_s(t) - SPAN) / 6;
-      if (t >= 19 && t < 27) { W.leap(e); face(W.g, HEAD, atan2(v, 1) * .8); } else if (t >= 16.6 && t < 19) { W.rear(bump(16.6, 17.7, 18.2, 19, t)); face(W.g, HEAD); } else { W.gallop(gait, run); face(W.g, HEAD - .5 * soft(29, 31.5, t)); W.J.neck.rotation.z += .15 * (1 - run); }
+      const run = t < 15 ? 1 - soft(12.5, 15, t) * .85 : t > 27 ? 1 - soft(28.5, 31, t) : 0, gait = t < 27 ? (she_s(t) + 215) / 6.2 : halted(t) * 11 / 6;
+      if (t >= 19 && t < 27) { W.leap(e); face(W.g, HEAD, atan2(v, 1) * .8); } else if (t >= 16.6 && t < 19) { W.rear(bump(16.6, 17.7, 18.2, 19, t)); face(W.g, HEAD); } else { W.gallop(gait, run); face(W.g, t > 27 ? veer(t) : HEAD); W.J.neck.rotation.z += .15 * (1 - run); }
       const fast = t < 27 ? max(run, e > 0 ? 1 : 0) : run; she.ride(gait, fast); if (t >= 19 && t < 27) she.lean(.5 - .5 * e).hair(-1.1); if (t > 31) she.look(.6 * soft(31, 33, t), .2).arm('L', mix(.75, 2.1, bump(33, 34, 45, 46, t)), .1, .5); veil.userData.blow(t, .12 + .85 * fast);
       worn.visible = t < 23.2; const c = clamp((t - 23.2) / 4.6); lost.visible = c > 0 && c < 1; if (lost.visible) { lost.position.set(last.x + U.x * 26 * c, mix(last.y, 22, c * c), last.z + U.z * 26 * c); lost.rotation.set(t * 3, t * 2, t); shine.scale.setScalar(2 + 5 * c); }
       const q = him(t), k = fall(t); K.g.position.copy(q); K.g.visible = k < 1; const steps = (he_s(t) + 285) / 14, halt = t < 19 ? 1 : 1 - soft(22, 25.5, t); if (k > 0) { K.leap(min(.6, k * 1.6)); face(K.g, HEAD, .2 - 2.6 * k * k, .5 * k); he.ride(0, 0).arm('R', 2.4, .5, .3).arm('L', 2 + sin(t * 9) * .5, .6, .2); } else { if (t > 34.5) K.rear(bump(34.5, 35.6, 36, 37, t)); else K.gallop(steps, halt); face(K.g, HEAD); he.ride(steps, halt).arm('R', 2.2 + .35 * sin(t * 3), .35, .5); } cape.userData.blow(t, .15 + .7 * max(halt, k > 0 ? 1 : 0));
       dust.position.copy(on(...way(-3))); dust.userData.at(t - 19); dust2.position.copy(on(...way(-8))); dust2.userData.at(t - 37); spark.position.copy(hoof); spark.userData.at(t - 27); splash.position.copy(river); splash.userData.at(t - 43.7);
-      print.visible = slab.visible = true; rim.visible = bed.visible = t > 27; hot.visible = t > 27; hot.material.opacity = .9 * (1 - soft(28, 33, t));
+      rock.print(t > 27, true); hot.visible = t > 27; hot.material.opacity = .9 * (1 - soft(28, 33, t));
     },
     focus: t => t < 27 ? [her(t), 26] : t > 35 && t < 45 ? [him(min(t, 43.4)), 40] : [on(...B), 34],
     film: film(50, [
@@ -56,7 +61,7 @@ async function leap(g) {
       [9, (u, t) => { const f = from(her(t), U, N); return [f(-9.5, 3.5, 3.8), f(12, -1, .6 - 1.6 * u)]; }],
       [15.4, (u, t) => { const f = from(on(...way(-2.5)), U, N); return [f(-3.5 - u, -9.5, 2.1), f(1.5, 0, 1.7)]; }],
       [19, (u, t) => { const f = from(her(t), U, N); return [f(mix(-2, 13, u), mix(-9, -15, u), mix(1.6, -2.4, u) + 3.5 * sin(u * PI)), f(1, 0, 1.2)]; }, .8],
-      [26.8, (u, t) => { const f = from(on(...B), U, N); return [f(20, -11, 3.8), her(t).add(V(0, 1.2, 0)).lerp(f(3, 0, .6), .35)]; }],
+      [26.8, (u, t) => { const f = from(on(...B), U, N); return [f(13, -8.5, 3.2), her(t).add(V(0, 1.2, 0)).lerp(f(3, 0, .6), .35)]; }],
       [31.5, u => { const f = from(hoof, U, N); return [f(-1.3 + .4 * u, -1.6, 2.1), f(0, 0, 0)]; }],
       [35, (u, t) => { const f = from(on(...way(-7)), U, N); return [f(13 + 3 * u, -11, 2.5), f(0, 0, 3.4)]; }],
       [37, (u, t) => { const q = him(min(t, 43.4)), k = clamp((t - 37) / 6.4), f = from(q, U, N); return [f(12 - 4 * k, -19 - 8 * k, 3 + 20 * k), f(0, 0, 2 * (1 - k))]; }, .8],

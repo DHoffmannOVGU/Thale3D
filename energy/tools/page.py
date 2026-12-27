@@ -7,7 +7,7 @@ python page.py numbers      ehw/site/energy/numbers.js: need against supply for 
 The squares of 3.2 km are the same as in ehw/site/areas/. The page fetches them only near the camera.
 Roof yields are estimates from the shape of the roof. Which house already has panels is not written, nor any owner; sums by street and district come from left.py.
 python page.py land         ehw/site/energy/land.js: open land that is not ruled out for solar parks and wind, sums only
-python page.py turbines     ehw/site/energy/turbines.js: places for wind turbines
+python page.py wind         ehw/site/energy/wind-steps.js: land left after each rule, and the places for wind turbines
 python page.py hours        ehw/site/energy/year.js: one measured year, hour by hour, for the simulation
 """
 import base64
@@ -151,22 +151,57 @@ def land():
           "export default " + json.dumps(out) + ";\n")
 
 
-def turbines():
-    with open(os.path.join(HERE, "..", "data", "turbines.json")) as f:
-        rules = json.load(f)["rules"]
-    out = []
-    for name in list(rules)[:3]:
-        r, places = rules[name], []
-        for p in r["places_best_first"]:
-            e, n = (p["lon"] - LON) * KX, (p["lat"] - LAT) * KY
-            places.append([round(e * C + n * S), round(e * S - n * C), p["gwh"], p["low"], p["high"], round(p["to_homes_m"], -1)])
-        out.append({"ha": r["land_ha"], "sums": r["gwh_of_the_best"], "places": places})
-    write("turbines.js", "// Written by energy/tools/page.py from energy/data/turbines.json, best places first. places: x and z in the frame of the page, GWh a year,\n"
-          "// the same with cautious and favourable wind, m to the next home; sums: GWh of the best 1, 2, 3 ... places alone\n"
-          "// Three sets of rules: outside all protected areas; landscape protection areas allowed; forest allowed too\n"
-          "export default " + json.dumps(out) + ";\n"
-          "// how many there would be with 800 m and 1,200 m to homes, and if the cautious wind map is right\n"
-          "export const OTHER = " + json.dumps({"near": rules["homes_800_m"]["turbines"], "far": rules["homes_1200_m"]["turbines"], "cautious": rules["cautious_wind"]["turbines"]}) + ";\n")
+def official(frame):
+    """Wind areas of the regional plan (draft) near Thale, in the frame of the page. ENERGY_DATA/plan/Windgebiete_2Entwurf.geojson"""
+    import shapely
+    from pyproj import Transformer
+
+    from land import read
+
+    town = shapely.unary_union([g for g, p in read("ov/division_area.geojson") if p["names"] == "Thale" and p["subtype"] == "locality"])
+    turn, out = Transformer.from_crs(25832, 4326, always_xy=True).transform, []
+    with open(DATA + "plan/Windgebiete_2Entwurf.geojson") as f:
+        for area in json.load(f)["features"]:
+            g = shapely.geometry.shape(area["geometry"])  # UTM 32 already
+            if g.distance(town) < 10000:
+                print(area["properties"]["BEZEICH"], round(g.distance(town)), "m from Thale", round(g.intersection(town).area / 1e4, 2), "ha in Thale")
+                for part in getattr(g, "geoms", [g]):
+                    ring = shapely.get_coordinates(part.simplify(15).exterior)[:-1]
+                    out.append([area["properties"]["BEZEICH"], round(g.distance(town) / 1000, 1), [round(float(v)) for x, y in ring for v in frame(*turn(x, y))]])
+    return sorted(out, key=lambda a: a[1])
+
+
+def wind():
+    """The story of the tab Wind: land left after each rule, the best places, and how much the search depends on its assumptions."""
+    from pyproj import Transformer
+
+    def load_json(name):
+        with open(os.path.join(HERE, "..", "data", name)) as f:
+            return json.load(f)
+
+    def frame(lon, lat):
+        e, n = (lon - LON) * KX, (lat - LAT) * KY
+        return e * C + n * S, e * S - n * C
+
+    s, rules = load_json("wind_steps.json"), load_json("turbines.json")["rules"]
+    places = [[*(round(v) for v in frame(p["lon"], p["lat"])), p["gwh"], p["low"], p["high"], round(p["to_homes_m"], -1)] for p in s["best_first"]]
+    rows, (x, y), d = s["squares_north_to_south"], s["corner_utm32"], s["square_m"]
+    turn = Transformer.from_crs(25832, 4326, always_xy=True).transform
+    at = lambda i, j: np.array(frame(*turn(x + i * d, y - j * d)))
+    w, h = len(rows[0]), len(rows)
+    corners = [at(0, 0), at(w, 0), at(0, h), at(w, h)]
+    assert np.hypot(*(sum(corners) / 4 - at(w / 2, h / 2))) < 10  # m: between the corners the page may count in straight lines
+    squares = np.array([[int(c) for c in r] for r in rows], np.uint8)
+    assert all(p["landscape_protection"] for p in s["best_first"])  # the page says so
+    out = {"ha": list(s["land_left_ha"].values()), "places": places, "sum": [s["gwh_together"], s["gwh_cautious_wind"], s["gwh_favourable_wind"]],
+           "near": rules["homes_800_m"]["turbines"], "far": rules["homes_1200_m"]["turbines"], "kites": rules["red_kite_left_aside"]["turbines"], "official": official(frame),
+           "grid": {"w": w, "h": h, "corners": [[round(v) for v in c] for c in corners], "squares": base64.b64encode(zlib.compress(squares.tobytes(), 9)).decode()}}
+    write("wind-steps.js", "// Written by energy/tools/page.py from energy/data/wind_steps.json and turbines.json. ha: land of the municipality, then what is left after each rule,\n"
+          "// at last outside landscape protection areas. places, best first: x, z, GWh a year, the same with cautious and favourable wind, m to the next home.\n"
+          "// near, far: how many places with 800 m and 1,200 m to homes; kites: without the rule for the red kite.\n"
+          "// official: wind areas of the regional plan within 10 km of Thale: nearest first: name, km to Thale, outline as x, z, x, z ... Sachlicher Teilplan Erneuerbare Energien - Windenergienutzung, 2. Entwurf vom 26.02.2026, © Regionale Planungsgemeinschaft Harz / 2026, dl-de/by-2-0, simplified to 15 m.\n"
+          "// grid: corners NW, NE, SW, SE, squares of 100 m; 0 outside, 1 to 6 the rule by which most of it falls away, 7 left. Coarse on purpose, no outlines of protected areas.\n"
+          "export default " + json.dumps(out) + ";\n")
 
 
 def addresses():
@@ -211,4 +246,4 @@ def hours():
 
 
 if __name__ == "__main__":
-    {"roofs": roofs, "addresses": addresses, "numbers": numbers, "land": land, "turbines": turbines, "hours": hours}[sys.argv[1]]()
+    {"roofs": roofs, "addresses": addresses, "numbers": numbers, "land": land, "wind": wind, "hours": hours}[sys.argv[1]]()

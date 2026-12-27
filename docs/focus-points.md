@@ -10,6 +10,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `ground.js` | The painted ground of the land: rock, scree, forest floor, grass, fields, blended in the shader by slope and land cover. `painted(material, far)` gives it to any land mesh |
 | `river.js`, `bed.js`, `bode-data.js` | The Bode: `bed.js` holds the finer ground along it, `river.js` draws bed, flowing water, boulders and bridges. `riverAt(s)` gives the point s metres down the river; `waterMaterial()` serves other running water too |
 | `rock.js` | Granite for boulders and rock faces: `rocky(material, moss)` |
+| `crag.js`, `crag-data.js`, `crag-detail.js` | The Roßtrappe: cliffs, the slab with the hoofprint, railings; the fine rock loads near the camera. Baked by `ehw/tools/rosstrappe/bake.py` |
 | `bode.js`, `bode.css` | The Bode gorge as a subject: places along the river, height profile, flight |
 | `animals.js`, `animals.css` | The animals as a subject: list, texts, sources, camera that follows an animal |
 | `animals-wild.js` | Where each animal lives in the landscape and how it moves; built only when the camera comes near |
@@ -27,17 +28,23 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `trails.js`, `trails.css` | The hiking trails as a subject: list, texts, height profile, walk along a trail |
 | `trails-line.js` | Lines on the land that stay equally wide on the screen: `ribbon(courses, look)`, also for other routes |
 | `trails-data.js` | Courses, heights, signs and places of the trails, baked by `ehw/tools/trail-bake` |
+| `trails-own.js` | Our own suggested walks, put together from mapped ways: from the lifts to the Bodetor, along the west bank to the Waldkater, and up the Präsidentenweg to the Roßtrappe; baked by `ehw/tools/bodetor-bake/bake.py` |
+| `westbank.js`, `westbank-data.js` | The path on the west bank of the Bode, through the gorge to Treseburg, and the Präsidentenweg with its steps, drawn on the land; baked by the same script |
+| `waldkater.js`, `bodetor.js` | The youth hostel (old Großer Waldkater), the Kleiner Waldkater, the granite towers and the lookout of the Bodetor; measured data in `waldkater-data.js` and `bodetor-data.js`, baked by `ehw/tools/bodetor-bake/bake.py` |
 | `areas.js`, `areas/` | The villages: simple houses from afar, finer land and measured roofs in squares of 3.2 km that load near the camera and are dropped again |
 | `town-roofs.js` | Surveyed heights and roofs of the houses in Thale, used by `town()` in `build.js` and `outskirts()` in `terrain.js` |
 | `villages.js` | The villages as places on the map |
-| `sights.js`, `sights-heights.js`, `sights-park.js`, `eisalm.js` | The best-known buildings one by one, fetched after the first picture. `sights-kit.js` draws walls, roofs and windows on the surveyed planes in `sights-data.js` (baked by `ehw/tools/survey-buildings/bake.py`) |
+| `sights.js`, `sights-heights.js`, `sights-park.js`, `eisalm.js`, `feuerwehr.js`, `therme.js`, `museum.js` | The best-known buildings one by one, fetched after the first picture. `sights-kit.js` draws walls, roofs and windows on the surveyed planes in `sights-data.js` (baked by `ehw/tools/survey-buildings/bake.py`) |
 | `sights-plan.js` | Where these buildings stand: `taken(x, z)` for plain houses, `clear(x, z)` for trees, `levelled(x, z, h)` for the land under the theatre |
 | `zoo.js`, `zoo-data.js`, `zoo-land.js` | The Tierpark Hexentanzplatz: enclosures, aviaries, huts and paths; measured trees and the finer ground of the bear forest, baked by `ehw/tools/zoo-bake/bake.py`. Its animals are the entries from `zoo` on in `animals-wild.js`; kinds that only live there are in `animals-zoo.js` |
 | `sights-places.js` | These buildings as places on the map |
 | `focus.js` | The list of focus points: subjects, places and tours |
 | `groups.js`, `groups.css` | The use cases: what belongs to each, its page, its teaser on the start page |
+| `energy.js`, `energy-*.js` | Sun, wind and water: one file for each tab |
+| `hydro.js` | The show power plant by the Therme; `inside(true)` opens the house so that wheel and screw can be seen. Its pit is dug by `pit()` in `sights-plan.js`, and `garden()` there levels the garden of the Therme |
 | `forest.js` | Forest change tree by tree; its data comes from `forest/`, see the README there |
-| `forest-future.js` | The projection of the young wood to 2030, shown by `forest.js`; sources and assumptions stand at its top |
+| `forest-story.js` | How the forest results were made, in steps on the map (`#forest-how`, `#forest-how-5`); test plots and images in `forest/` come from `forest/page.py` |
+| `forest-future.js` | The projection of the young wood to 2030, 2040 and 2050, shown by `forest.js`; sources and assumptions stand at its top |
 | `clearings.js` | `cleared(x, z)`: where conifers were lost by 2024. `terrain.js` and `areas.js` leave these places open today; earlier years keep the wood |
 | `menu.js`, `menu.css` | The header: use cases side by side on wide screens, a drop-down on phones and tablets |
 | `start.js`, `start.css` | The start page: the map, its names, the teasers and the camera |
@@ -54,8 +61,11 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `railway.js` | The eight stops of the railway tour, with sources and a line on what is assumed |
 | `lift-tour.js` | The same for the history of the cable car and the chair lift (`#seilbahn-1` to `#seilbahn-8`) |
 | `theatre-tour.js`, `theatre-past.js` | The same for the Bergtheater (`#bergtheater-1` to `#bergtheater-7`), and the theatre in its earlier stages, fetched only for those years |
+| `cinema-tour.js`, `cinema.js`, `cinema-past.js`, `cinema-hall.js` | The same for the Central-Theater (`#central-theater-1` to `#central-theater-6`): the house, its earlier fronts and the hall from inside, the last two fetched only when shown |
+| `plateau-tour.js`, `plateau-past.js`, `plateau-new.js` | The building history of the Hexentanzplatz (`#hexentanzplatz-1` to `#hexentanzplatz-8`) and the Roßtrappe (`#rosstrappe-1` to `#rosstrappe-7`), the earlier houses by year, and the car park deck and Winzenburg tower of today |
 | `wendhusen-walls.js` | The stone walls around the abbey, from the map and aerial photos (`ehw/tools/wendhusen/walls.py`), and the plan of the old church in its lawn |
 | `wendhusen-tour.js`, `wendhusen.js`, `wendhusen-past.js` | The same for Kloster Wendhusen (`#wendhusen-1` to `#wendhusen-8`), its buildings of today, and the church in its stages from 825 to 1540, fetched only for those years |
+| `war-end.js` | The same for the end of the war in 1945 (`#war-end-1` to `#war-end-5`), with the aerial photo of that year laid over the land at stop 4. No soldiers, camps or figures |
 | `rampart.js`, `rampart-past.js`, `rampart-data.js` | The Sachsenwall on the Hexentanzplatz as it is, and a possible look of the wall when it stood (`#sachsenwall-then`), fetched only then; measured data for it and for the theatre baked by `ehw/tools/hexentanzplatz/bake.py` |
 
 ## Add a place in the landscape
@@ -94,7 +104,7 @@ The start has to be quick. `world.js` first builds the land, the river and the o
 
 ## Add a tour
 
-`app.js` shows five tours with the same panel: `tour.js`, `railway.js`, `lift-tour.js`, `theatre-tour.js` and `wendhusen-tour.js`. A stop names a year (`era`, or `y` for a year between the dates), a building (`b`) and a camera (`view`). `cue` lets the train arrive, wait, turn its engine or leave when the stop opens (see `train.js`), and `a` says what is assumed. `tall` is the camera for upright phones, `wide` the metres around the view that get shadows, and `prop` something that stands only at this stop, such as the building site of 1969 (add it to `PROPS` in `lift-tour.js`). Buildings that stood only in some years go into a file of their own on the list `PAST` in `sights-plan.js`. A further tour needs a list like `RAILWAY`, a line in `TRAILS` in `app.js`, its address in `route()`, and an entry in `focus.js`. If the place itself keeps its own address, as `#seilbahn` does, the tour goes on the list `TOURS` there, and the field `tour` puts a button on the panel of the place.
+`app.js` shows nine tours with the same panel: `tour.js`, `railway.js`, `lift-tour.js`, `theatre-tour.js`, `wendhusen-tour.js`, `war-end.js`, `cinema-tour.js` and the two of `plateau-tour.js`. A stop names a year (`era`, or `y` for a year between the dates), a building (`b`) and a camera (`view`). `hall` opens the hall of the Central-Theater. `cue` lets the train arrive, wait, turn its engine or leave when the stop opens (see `train.js`), and `a` says what is assumed, and `go` links to another tour that tells more (`[address, [English, German]]`). `tall` is the camera for upright phones, `wide` the metres around the view that get shadows, and `prop` something that stands only at this stop, such as the building site of 1969 (add it to `PROPS` in `lift-tour.js`). Buildings that stood only in some years go into a file of their own on the list `PAST` in `sights-plan.js`. A further tour needs a list like `RAILWAY`, a line in `TRAILS` in `app.js`, its address in `route()`, and an entry in `focus.js`. If the place itself keeps its own address, as `#seilbahn` does, the tour goes on the list `TOURS` there, and the field `tour` puts a button on the panel of the place.
 
 ## Colours
 
@@ -110,9 +120,11 @@ Only list a focus point once it has real content.
 
 The miniature life (cars, people, the wedding, the shows) belongs to today's town only and is invented. `mini.js` runs it and holds the on and off switch, `mini-traffic.js` the streets, `mini-folk.js` the figures and vehicles. It is hidden in every historical view and while a legend is open.
 
-1. Add an entry to `mini-places.js`: id beginning with `mini-`, place, size, distance from which it is there, camera and both languages. It then appears on `#mini` by itself. `secret: true` leaves it off the list.
-2. Add a function with the same id to `SCENES` in `mini-scenes.js`. It gets an empty group and returns `{ seat, move }`: `seat()` puts things on the ground and runs again if the ground changes, `move(t)` moves them, `t` in seconds.
+1. Add an entry to `mini-places.js`: id beginning with `mini-`, place, size, distance from which it is there, camera and both languages. It then appears on `#mini` by itself. `secret: true` leaves it off the list, `out: true` puts it under the villages, `more: true` says that it is built in `mini-more.js`, `town: true` in `mini-town.js` (lantern procession, Thalix, kindergarten and police, change of shift, teddy clinic, day out, school class).
+2. Add a function with the same id to `SCENES` in `mini-more.js` (the first eight and the UFO are in `mini-scenes.js`). It gets an empty group and returns `{ seat, move }`: `seat()` puts things on the ground and runs again if the ground changes, `move(t)` moves them, `t` in seconds.
 3. Say what is real and what is invented (`real`). Do not stage a real person, a real company or a real event.
+
+Nothing hangs or glows above a scene; its figures are only a touch warmer in colour (`warm()` in `mini-folk.js`). `mini-rescue.js` is the fire brigade's round: a list of chapters (`STORY`), each a drive or a rescue; `rides: true` lets the camera go along, `glade` opens the trees in the way. Every story should end well and give hope. A scene that needs the cars to wait puts its stretch of road into `traffic.stops` under its own name. Thalix is an own drawing, not the original figure. `gates.js` holds the level crossings: the barriers follow `train.due(x, t, seconds)`, cars wait through `traffic.stops`, walkers through `traffic.gates`; a new crossing is one line in `LIST`.
 
 A scene is built only when the camera comes near. Draw many figures with `crowd()`, which needs one draw call per kind.
 

@@ -24,11 +24,11 @@ export function fine(l, x, z) {
   return a + b <= 1 ? D[q] + a * (D[q + 1] - D[q]) + b * (D[q + p.nx] - D[q]) : D[q + p.nx + 1] + (1 - a) * (D[q + p.nx] - D[q + p.nx + 1]) + (1 - b) * (D[q + 1] - D[q + p.nx + 1]);
 }
 // Course points in squares of 32 m, to find the nearest one quickly
-const near = [new Map(), new Map()]; for (let i = 0; i < all; i++) { const m = near[+(i >= n)], k = Math.floor(line.x[i] / 32) * 4096 + Math.floor(line.z[i] / 32); m.has(k) ? m.get(k).push(i) : m.set(k, [i]); }
-function beside(m, x, z, from, to) {
-  let best = 1e9, at = -1; const a = Math.floor(x / 32), b = Math.floor(z / 32); for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) for (const k of m.get(i * 4096 + j) || []) { const q = (line.x[k] - x) ** 2 + (line.z[k] - z) ** 2; if (q < best) { best = q; at = k; } }
+const near = [new Map(), new Map()], close = [new Set(), new Set()]; /* close: squares with a point in them or beside them */ for (let i = 0; i < all; i++) { const m = near[+(i >= n)], k = Math.floor(line.x[i] / 32) * 4096 + Math.floor(line.z[i] / 32); if (m.has(k)) m.get(k).push(i); else { m.set(k, [i]); for (const a of [-4096, 0, 4096]) for (const b of [-1, 0, 1]) close[+(i >= n)].add(k + a + b); } }
+function beside(w, x, z, from, to) {
+  const a = Math.floor(x / 32), b = Math.floor(z / 32); if (!close[w].has(a * 4096 + b)) return null; const m = near[w]; let best = 1e9, at = -1; for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) for (const k of m.get(i * 4096 + j) || []) { const q = (line.x[k] - x) ** 2 + (line.z[k] - z) ** 2; if (q < best) { best = q; at = k; } }
   if (at < 0) return null; let d = Math.sqrt(best); for (const o of [at - 1, at + 1]) if (o >= from && o < to) { const ux = line.x[o] - line.x[at], uz = line.z[o] - line.z[at], t = Math.max(0, Math.min(1, ((x - line.x[at]) * ux + (z - line.z[at]) * uz) / (ux * ux + uz * uz || 1))); d = Math.min(d, Math.hypot(line.x[at] + ux * t - x, line.z[at] + uz * t - z)); }
   return { i: at, d: d - line.w[at] };
 }
 // Where a point lies on the river or its side arm: { i: course point, d: metres from the edge of the water, negative inside }, or null if further than about 30 m
-export function onRiver(x, z) { const a = beside(near[0], x, z, 0, n), b = beside(near[1], x, z, n, all); return a && b ? a.d <= b.d ? a : b : a || b; }
+export function onRiver(x, z) { const a = beside(0, x, z, 0, n), b = beside(1, x, z, n, all); return a && b ? a.d <= b.d ? a : b : a || b; }

@@ -6,9 +6,17 @@ import { VILLAGE } from './sights-data.js';
 import { ground, bands, std } from './terrain.js';
 import { zoo } from './zoo.js';
 import { paint, faces, GLASS } from './sights-kit.js';
-import { theatre, hexentanz, witches, walpurgis, rosstrappe } from './sights-heights.js';
+import { theatre, hexentanz, plateau, homburg, witches, upside, walpurgis, rosstrappe } from './sights-heights.js';
+import { deck, winzenburg } from './plateau-new.js';
 import { leisure } from './sights-park.js';
 import { eisalm } from './eisalm.js';
+import { therme } from './therme.js';
+import { museum } from './museum.js';
+import { feuerwehr } from './feuerwehr.js';
+import { hostel, waldkater, inns } from './waldkater.js';
+import { towers, lookout } from './bodetor.js';
+import { westbank } from './westbank.js';
+import { cinema } from './cinema.js';
 import { tower, house, estate } from './wendhusen.js';
 import { walls, plan } from './wendhusen-walls.js';
 
@@ -51,37 +59,6 @@ function klubhaus() {
   return K.done();
 }
 
-// Spa: a high glazed hall towards the river between flat wings
-function therme() {
-  const K = paint(), wall = 0xf4f4f0, grey = 0x7d8488, timber = 0xa9774a;
-  const H = K.survey('therme', { edge: 0xd8d8d2, thick: .35, wall: w => {
-    if (w.y1 > 12) return { c: 0x59626a, rows: [.3, 3.1, 5.9].map(y => ({ y, h: 2.6, w: 1.85, bay: 1.95, pad: .3, trim: 0x4b5359, cross: false })).concat({ y: 8.7, h: 2.6, w: 1.85, bay: 1.95, pad: .3, trim: 0x4b5359, cross: false }) };
-    if (w.y1 > 9) return { c: wall, rows: [{ y: .9, h: 1.7, w: 1.7, bay: 4.2, trim: grey }, { y: 6.1, h: 1.2, w: 1.5, bay: 1.8, trim: grey, cross: false, pad: 5 }] };
-    return { c: wall, rows: [{ y: 1, h: 1.9, w: 2.1, bay: 3, trim: grey }] };
-  }, roof: p => p.y > 12 ? null : p.y > 10 ? 0xa9b0b5 : 0x8a7a63 });
-  { const p = H.R.find(p => Math.max(...p.map(q => q[1])) > H.y + 12), m = [0, 2].map(k => p.reduce((s, q) => s + q[k], 0) / p.length); K.roof(0x8d99a4, p.map(q => [m[0] + (q[0] - m[0]) * 1.16, q[1] + .1, m[1] + (q[2] - m[1]) * 1.16]), 0xb9c0c5, .4); } // the wide wing of a roof over the glass hall
-  // sauna pavilion above the river
-  { const P = [[-159, 272], [-149.4, 274.8], [-153.6, 289.4], [-163.4, 286.4]], y = Math.max(...P.map(p => ground(...p))), O = [[-161, 270], [-147.4, 274], [-152.6, 291.4], [-165.6, 287.4]]; K.walls(P, y, y + 3.1, { c: wall, rows: [{ y: .3, h: 2.4, w: 1.8, bay: 2.1, pad: .4, trim: 0x4b5359 }] }).slab(0xe9e9e4, O, y + 3.1, y + 3.5, 0x8a7a63).poly(0xe9e9e4, O.map(p => [p[0], y + 3.1, p[1]])); }
-  // timber canopy at the entrance
-  const y = ground(-90, 203); for (let i = 0; i < 6; i++) K.bar(timber, [-90 - i * .75, y + 4.4, 197.5 + i * 2.4], [-83 - i * .75, y + 5, 199.5 + i * 2.4], .22, .4); for (const [x, z] of [[-83.6, 199.8], [-85.6, 206.2], [-86.9, 210.6]]) K.bar(timber, [x, y - .5, z], [x, y + 4.9, z], .3); K.bar(timber, [-83.3, y + 4.7, 198.8], [-87.4, y + 4.7, 212.1], .25, .3);
-  // pools outside
-  for (const [x, z, w, d, t] of [[-127, 227, 13, 8, 28], [-132, 290, 10, 7, -17]]) { const g = Math.max(...[[-5, 0], [5, 0], [0, 4], [0, -4], [0, 0]].map(q => ground(x + q[0], z + q[1]))); K.at(x, g, z, t).box(0xcfcabd, w + 2.4, 1.6, d + 2.4, 0, -1.4).box(0x4fa6bd, w, .1, d, 0, .16).at(); }
-  return K.done();
-}
-
-// Central-Theater, the cinema opposite the station
-function central() {
-  const K = paint(), stone = 0xa86e52, plaster = 0xb9b5ab;
-  const H = K.survey('central', { edge: 0x7d3a2e, wall: w => {
-    if (w.y1 > 11) return { c: plaster, foot: [stone, 2.6], bands: [[0xd9d5ca, 7.6, 7.9, .12], [0xd9d5ca, 2.6, 2.8, .1]], rows: [{ y: .5, h: 1.7, bay: 2.9, trim: WHITE, skip: (i, m) => faces(w, 175) && i === m - 1 }, { y: 3.4, h: 1.7, w: 1.15, bay: 2.3, trim: WHITE }, { y: 5.7, h: 1.6, w: 1.15, bay: 2.3, trim: WHITE }, { y: 8.4, h: 1.4, w: 1, bay: 2.9, trim: WHITE }] };
-    return { c: 0xc7c0b0, foot: [stone, 1], rows: [{ y: 2.2, h: 1.4, bay: 3.2, trim: WHITE }] };
-  }, roof: p => p.up > .985 ? 0x8f8c86 : TILE });
-  const x = 229.6, z = 93, y = H.y; K.box(plaster, 1.1, 5, 4.4, x - .3, y + 2.8, z).box(0xd9d5ca, 1.4, .25, 4.8, x - .3, y + 7.8, z); for (const q of [3.4, 5.7]) for (const s of [-1.3, 0, 1.3]) K.window([x - .86, y + q, z + s], [0, 1], [-1, 0], .95, 1.6, { trim: WHITE });
-  for (const s of [-1.1, 1.1]) K.window([x - .1, y + .1, z + s], [0, 1], [-1, 0], 1.5, 2.2, { door: 0x5b3a2a, trim: 0xd9d5ca });
-  K.box(0x2f3a44, .16, .9, 5.8, x - 1, y + 2.35, z).text(0xf3d27a, 'CENTRAL THEATER', [x - 1.12, y + 2.62, z - 2.55], [0, 1], .42);
-  return K.done();
-}
-
 // Ferienhausdorf Thale. Outlines are mapped, ridge heights measured; which house has which colour is assumed.
 const LANES = [[5, -165, -173.3, -162.5, -181.3, -153.3, -185.8, -130, -191.7, -120, -203.3, -106.7, -236.7, -101.3, -255, -104.2, -265.8, -115.8, -270.3], [5, -31.7, -318.3, -63.3, -285.8, -76.7, -276.3, -86.7, -272.7, -123.3, -271, -135, -265.8, -150, -254.7, -171.7, -226.7, -183.3, -208.3, -182.5, -198.3, -176.7, -190.8, -163.3, -183.3], [5, -186.7, -201.3, -200, -202.5, -225, -214.2, -231.7, -213.3, -250, -195, -259.2, -178.3, -265, -161.7], [5, -230, -214.7, -222.5, -235, -205, -251.7, -180, -276.7, -160.8, -290.3, -138.3, -268], [4, -248.3, -187.5, -230, -178, -238.3, -161.7, -249.2, -139.2], [5, -165, -173.3, -170.8, -165, -180, -146.7, -186.7, -128.3]];
 const COATS = [0xe0b54a, 0x6e9a58, 0x3f6f9e, 0x9cc3d8, 0x8b2f2c, 0x2f3236, 0xe0b54a, 0x9cc3d8, 0x8b2f2c, 0x6e9a58];
@@ -105,6 +82,6 @@ function village() {
   const g = K.done(); g.add(bands(LANES, std(0xa3a09a), .14)); return g;
 }
 
-// first year each is shown; earlier stages are only modelled for the theatre (theatre-past.js) and Wendhusen (wendhusen-past.js)
-const LIST = [[2026, rathaus], [1912, klubhaus], [2026, therme], [1944, central], [1541, tower], [1541, walls], [2026, plan], [1700, house], [1786, estate], [2026, village], [2026, leisure], [2026, eisalm], [2026, theatre], [0, rampart], [1912, hexentanz], [2026, witches], [1912, walpurgis], [1912, rosstrappe], [2026, zoo]];
+// first year each is shown; earlier stages are only modelled for the theatre (theatre-past.js), the two heights (plateau-past.js), Wendhusen (wendhusen-past.js) and the cinema (cinema-past.js)
+const LIST = [[2026, rathaus], [1912, klubhaus], [2026, therme], [2019, cinema], [1541, tower], [1541, walls], [2026, plan], [1700, house], [1786, estate], [2026, village], [2026, leisure], [2026, eisalm], [2026, feuerwehr], [2019, museum], [2026, hostel], [2026, waldkater], [1862, inns], [0, towers], [1912, lookout], [1912, westbank], [2026, theatre], [0, rampart], [1912, hexentanz], [1970, plateau], [1901, homburg], [2018, upside], [2024, witches], [2024, deck], [1901, walpurgis], [1889, winzenburg], [1912, rosstrappe], [2026, zoo]];
 export async function sights(root, pause) { for (const [y, make] of LIST) { const g = make(); g.name = make.name; g.userData.y = y; g.traverse(o => { if (o.isMesh) { o.matrixAutoUpdate = false; o.updateMatrix(); } }); root.add(g); await pause(); } }

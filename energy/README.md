@@ -1,7 +1,7 @@
 # Energy for Thale
 
 What Thale needs, what it already produces and what solar roofs, open-land solar and wind could add.
-On the page: the focus point "Solar and wind" (`ehw/site/energy.js`).
+On the page: the focus point "Sun, wind and water" (`ehw/site/energy.js`).
 
 ## Figures so far
 
@@ -28,9 +28,29 @@ On the page: the focus point "Solar and wind" (`ehw/site/energy.js`).
 ### Open questions for the town
 
 - Does the hydropower figure of 88,756 MWh include electricity that the pumped-storage plant fed back?
-  We ask because the register lists 6.4 MW of other hydropower in Thale, which could give at most about 56,000 MWh a year. We may be missing plants or a different way of counting.
+  We ask because the other plants in Thale fed in 14,860 MWh in 2024 and 5,680 MWh in 2025 (see "Water power"), far less than that figure.
 - Is the difference between the two industry figures all electricity used by the plant?
 - How would the 53 % look with the pumped-storage plant left out on both sides?
+
+### Water power
+
+Fed in by year, from the accounts of the grid operator 50Hertz under the Renewable Energy Sources Act (`tools/hydro.py`, results in `data/hydro.json`):
+
+| Plant | Power | 2024 | 2025 |
+|---|---|---|---|
+| Rappbode dam, large turbine | 4,500 kW | 6,121 MWh | 2,316 MWh |
+| Rappbode dam, drinking water | 921 kW | 5,131 MWh | 1,425 MWh, listed for January to March only |
+| Wendefurth dam | 733 kW | 2,943 MWh | 1,557 MWh |
+| Show plant by the Therme ("Hammergraben") | 99 kW | 59 MWh | not listed |
+| Two small private plants, sum only | 132 kW | 607 MWh | 386 MWh |
+| **All** | **6,385 kW** | **14,861 MWh** | **5,683 MWh** |
+
+- Power, place and first year come from the register of February 2025. Since June 2026 the drinking water plant has a second turbine; 9,600 instead of 6,000 MWh a year are expected ([dpa](https://www.news.de/wirtschaft/859705684/rappbodetalsperre-liefert-mehr-klimafreundlichen-strom-news-aus-sachsen-anhalt-harz-wendefurth-zu-energie-und-erneuerbare-energie-dpa-st/1/)).
+- Electricity that an owner uses on site can be missing. For the show plant an average of 60 kW is [reported](https://www.harzlife.de/harzrand/schauwasserkraftwerk-thale.html), about 530 MWh a year, nine times what was fed in in 2024. Why is open: own use by the lifts, or a standstill. Ask the operator.
+- Fall at the show plant: 4.1 m, from the state survey's laser scan: water at 174.15 m above the weir and 170.0 m below the plant. With the reported 4 m³/s that is 160 kW in the water, which fits a plant of 99 to 130 kW.
+- Only two years are published at the moment, one with much water and one with little, so there is no long-term mean.
+- The pumped-storage plant Wendefurth (80 MW) is a store and not counted.
+- Not in `balance.py` yet: mix and simulation run without water power.
 
 ### Potentials
 
@@ -146,7 +166,7 @@ Within 200 m of a motorway a solar park needs no development plan (section 35 Ba
 | 800 m | 1,494 ha | 945 ha | 101 ha |
 | 1,000 m | 1,041 ha | 604 ha | 26 ha |
 
-Wind turbines may stand in landscape protection areas until the wind area targets are met, and in designated wind areas after that (section 26 BNatSchG). Wind speed, species protection, the regional plan and radar are not included yet.
+Wind turbines may stand in landscape protection areas until the wind area targets are met, and in designated wind areas after that (section 26 BNatSchG). Wind speed, species protection, the regional plan and radar are not part of these figures; see the search below.
 
 **Assumed:** 750 kWp a hectare and 1,000 kWh per kWp, as in the town's heat plan; slopes up to 15 degrees, no north slopes over 5 degrees for solar; 30 m from buildings, 20 m from water; patches of at least 2 ha (wind: 10 ha). For wind also 100 m from any building and 150 m from main roads and railways.
 The nature park, protected biotopes and soil quality are not included. Calculated by `tools/land.py`, result in `data/land.json`; `tools/page.py land` writes the sums for the page. The outlines of the protected areas are not in the repository, because their licence is stated in two ways.
@@ -157,24 +177,53 @@ A study, no planning proposal. How many places there are is a result of the sear
 
 | Where turbines may stand | Land left | Places | Yield a year (cautious to favourable wind) |
 |---|---|---|---|
-| Outside all protected areas | 23 ha | 0, no room for a group of three | |
-| **Landscape protection areas too, no forest** | 290 ha | **22** | 485 GWh (395 to 563) |
-| Forest too | 634 ha | 42 | 880 GWh (795 to 953) |
+| Outside all protected areas | 0 ha | 0 | |
+| **Landscape protection areas too, no forest** | 85 ha | **7** | 159 GWh (149 to 168) |
+| Forest too | 419 ha | 28 | 574 GWh (567 to 579) |
 
-The 22 places lie north of Westerhausen (7), around Warnstedt (8) and between Allrode and Friedrichsbrunn (7). These are the same two parts of the municipality that the town's heat plan names for its 6 turbines of 4 MW and 43 GWh. The best four alone would yield about 98 GWh, more than the 77.9 GWh of electricity Thale needs in a year, on paper.
+All 7 places lie around Allrode, in the direction of Friedrichsbrunn and of Hasselfelde, and all in landscape protection areas. On paper they yield twice the 77.9 GWh of electricity that Thale needs in a year.
+The town's heat plan sketches its 6 turbines (4 MW each, 43 GWh together; figure 44) in two parts of the municipality: three between Allrode and Friedrichsbrunn, where our search ends up too, and three between Westerhausen and Warnstedt, which now lie inside the density centre of the red kite.
+
+The page shows ten places at most (`turbines.py best`). While no more than ten fit, it shows all of them.
+
+It tells the rules one after the other, with the land that is left after each:
+
+| Step | Land left |
+|---|---|
+| The municipality | 13,782 ha |
+| Enough wind (16.6 GWh a year for each turbine, mean of both maps) | 13,779 ha |
+| 1,000 m to homes, 500 m to any address, 300 m to other buildings | 3,200 ha |
+| Roads, railways, power lines, water, slopes, boundary of the municipality | 1,605 ha |
+| Nature reserves and Natura 2000 | 634 ha |
+| Forest | 290 ha |
+| Density centre of the red kite with 500 m around it | 85 ha |
+| Radar | 85 ha |
+| For comparison: also outside landscape protection areas | 0 ha |
+
+The map on the page shows squares of 100 m of which at least half is left, and by which rule the others fell away. The outlines of the protected areas are not published; landscape protection areas are given as a number only.
+The distance of 1,000 m is our choice. It is the most that a state may prescribe (section 249 (9) BauGB); twice the height, here 570 m, usually rules out a looming effect (section 249 (10) BauGB).
 
 **How the number depends on the assumptions** (each changes one thing in the middle row):
 
 | Change | Places |
 |---|---|
-| Only the cautious wind map is right | 11 |
-| Only the favourable wind map is right | 21 |
-| 800 m to homes instead of 1,000 m | 38 |
-| 1,200 m to homes | 14 |
-| Least yield 50 % instead of 60 % | 23 |
-| Least yield 70 % | 22 |
+| Rule for the red kite left aside | 22 (485 GWh) |
+| Only the cautious wind map is right | 7 |
+| Only the favourable wind map is right | 6 |
+| 800 m to homes instead of 1,000 m | 8 |
+| 1,200 m to homes | 3 |
+| Least yield 50 % or 70 % instead of 60 % | 7 |
 
-So 22 is no fixed number: with the distance to homes or the wind it lies between 11 and 38.
+**Red kite** (`tools/kites.py`). The state's guideline on wind turbines and protected species (2018, sections 2.2 and 4.1) asks to keep the density centres of the red kite free of further turbines. It is a guideline for authorities, no law.
+We use the centres of the second state-wide count of 2021/22: 17.6 pairs per 100 km² or more, counted over 10 km around each nest (Hartmann, Kolbe & Steinborn 2023, Berichte des LAU 1/2023, p. 69, fig. 9). The boundary was traced in the printed map and fitted to the state boundary: 53 m off at the median, 122 m for nine points out of ten. The line itself is about 680 m wide, so we add 500 m.
+All former places near Westerhausen and Warnstedt lie inside. In the older map (count of 2011 to 2013, Nagel et al. 2019, also in annex 7 of the guideline) the centre ended about 3 to 9 km north and east of them. So this result hangs on the newer count; the exact outlines are with the state agency. The tracing is not in the repository, and nests are neither used nor shown.
+The places around Allrode are 8 to 12 km from the centre. Nests of red kites, black storks or eagle owls there are not known to us and could rule places out: the law sets 500 m around a red kite's nest as the closest zone and has 1,200 and 3,500 m checked (annex 1 to section 45b BNatSchG).
+
+**Radar.** No land falls away. The weather service keeps 5 km around its weather radars free (15 km until the end of 2023); the nearest, Ummendorf (52.1601 N, 11.1761 E), is 55 to 57 km from the places. The armed forces check turbines within 50 km of the 18 air defence radars. We have no official list with coordinates; the nearest sites we know of, Auenhausen near Brakel and Gleina near Altenburg, are both more than 100 km away.
+Routes for low-flying aircraft are not public.
+
+**Regional plan.** The second draft of the sectoral plan for wind (26 February 2026) names 15 priority areas in the Harz region. None lies in Thale. The nearest are Siptenfelde-Güntersberge (78 ha, 1.4 km from the boundary), Wegeleben-Harsleben (4.5 km), Sargstedt-Aspenstedt-Halberstadt (9.1 km) and Badeborn-Quedlinburg (9.6 km).
+Once the area target of the state or the region is met, turbines outside such areas are only allowed as an exception (section 249 (2) BauGB); a municipality may still designate areas of its own (section 249 (4)). The plan is a draft and may change. We show it and do not use it as a rule, since it would leave nothing.
 
 **Wind.** Two maps of the German weather service, which disagree:
 the project QuWind100 (1981 to 2010, 100 m grid, 200 m above ground) gives about 8.2 m/s on this land, the older statistical wind field model (1981 to 2000, 200 m grid, up to 100 m, carried up to 199 m with its own increase from 50 to 100 m) about 6.5 m/s. We take the mean for the search and show both as the range.
@@ -184,14 +233,13 @@ QuWind100 itself was 12 to 16 % too low at a measuring mast in Hamburg, which sa
 **Turbine.** 172 m rotor, 199 m hub, 285 m high, 7.2 MW: the type that the draft development plan no. 74 of Quedlinburg (March 2026) assumes. General power curve, not the maker's; 12 % losses assumed.
 
 **Search.** A turbine is added, moved or removed as long as this raises the sum of yield minus 60 % of the yield at the reference site of the EEG (16.6 GWh). Outside southern Germany the support per kWh rises no further below 60 % (section 36h EEG).
-The yield counts what turbines take from each other (Jensen wake model, 36 wind directions from the stations Harzgerode and Brocken): 5 % for the 22 places. They stand at least 5 rotors apart along the main wind (240 degrees) and 3 across. Groups of fewer than three are dropped.
-Eight searches with different starts all found 22 places; with forest they found 38 to 42.
+The yield counts what turbines take from each other (Jensen wake model, 36 wind directions from the stations Harzgerode and Brocken): 5 % for the 7 places. They stand at least 5 rotors apart along the main wind (240 degrees) and 3 across. Groups of fewer than three are dropped.
+Eight searches with different starts all found 7 places; with forest they found 24 to 28.
 
-**Ruled out:** 1,000 m around homes, also those of neighbouring towns; 500 m around any address; 300 m around other buildings; nature reserves and Natura 2000 with 86 m for the rotor; 200 m along the motorway and power lines from 110 kV; 150 m along main roads and railways; 50 m around water; slopes over 10 degrees. Felled and dead forest counts as forest, and so do glades.
+**Ruled out:** 1,000 m around homes, also those of neighbouring towns; 500 m around any address; 300 m around other buildings; nature reserves and Natura 2000 with 86 m for the rotor; 200 m along the motorway and power lines from 110 kV; 150 m along main roads and railways; 50 m around water; slopes over 10 degrees; the density centre of the red kite with 500 m around it. Felled and dead forest counts as forest, and so do glades.
 Saxony-Anhalt has allowed wind turbines in forests again since July 2024. Landscape protection areas are open to them for now (section 26 BNatSchG).
 
-**Not checked:** protected birds and bats (the red kite above all), weather radar, low-flying military aircraft, noise and shadow, monuments and the World Heritage town of Quedlinburg (5 to 9 km from the northern places), the view from the Teufelsmauer, soil, access roads, free capacity of the power grid and the owners.
-The priority areas of the regional plan (second draft, 2026) are not included, because their maps cannot be read automatically.
+**Not checked:** nests of protected birds, bats, low-flying military aircraft, noise and shadow, monuments, soil, access roads, free capacity of the power grid and the owners.
 
 ## Tools
 
@@ -199,7 +247,8 @@ The priority areas of the regional plan (second draft, 2026) are not included, b
 - `tools/weather.py`, `lod2.py`, `roofs.py`, `summary.py` calculate the roof potential, in this order; `balance.py` then compares need and supply (`data/balance.json`). Result: `data/roofs.json`. Input files go to the folder named in `ENERGY_DATA`. Results for single houses stay out of the repository.
 - `tools/panels.py` searches for solar panels in the aerial images. Result: `data/panels.json`, sums only.
 - `tools/land.py` finds open land that is not ruled out for solar parks or wind. Result: `data/land.json`.
-- `tools/turbines.py` searches for places for wind turbines (needs numba). Result: `data/turbines.json`; `tools/page.py turbines` writes the page's copy.
+- `tools/turbines.py` searches for places for wind turbines (needs numba). Result: `data/turbines.json`; `tools/turbines.py best` writes the steps and the best places, ten at most, to `data/wind_steps.json`, and `tools/page.py wind` the page's copy of both.
+- `tools/kites.py` fits the traced density centre of the red kite to coordinates, for `turbines.py`.
 - `tools/left.py` takes the found panels off the well-suited roofs. Results: `data/left.json` and `ehw/site/energy/left.js`, sums by street and district only.
 - `tools/sample.py` draws the random modules for the check of chimneys and windows.
 - `tools/page.py` writes the data of the page to `ehw/site/energy/`.
@@ -210,3 +259,13 @@ The priority areas of the regional plan (second draft, 2026) are not included, b
 - [Climate concept 2025, short version](https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/iKSK_Thale_2025_-_Kurzversion.pdf)
 - [Heat plan, final report of 11 December 2025](https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/251211_Abschlussbericht_KWP_Thale.pdf)
 - [Regional wind plan, second draft](https://www.rpgharz.de/seite/844435/laufende-aufstellungsverfahren.html)
+
+## The cable car as an example
+
+`tools/lift.py`, result in `ehw/site/energy/lift.js`, shown in the tab "Roofs" (`ehw/site/energy-lift.js`).
+
+- **Documented:** both stations of the cable car carry solar panels in the aerial photo of 29 May 2026. The main motor has 198 kW ([operator](https://www.seilbahnen-thale.de/bodetal/kabinenbahn)). The operator also runs two water power plants ([Volksstimme, advertisement](https://www.volksstimme.de/varia/anzeige-unvergessliche-erlebnisse-bei-der-seilbahnen-thale-erlebniswelt-4108559)).
+- **Measured:** about 850 m² of panels, 830 to 900 depending on how dark a cell must be to count.
+- **Estimated:** 145 to 190 kWp (0.17 to 0.22 kWp/m²) and 110 to 170 MWh a year (750 to 900 kWh/kWp, assumed for flat roofs in a gorge). Divided by 198 kW: 550 to 850 hours at full power. The real need of the cable car is not known.
+- **Not known:** how much of its electricity comes from these panels, who owns them, and since when they are there. The register of 9 February 2025 lists no system at the stations, so they are probably newer. The operator's page "Ökologischer Fußabdruck" gave a server error on 27 December 2026; read it once it works again.
+- In the model the panels of the valley station sit 2.6 m further up the slope than in the photo, because the modelled hall is a little shorter there. The top station was rebuilt from the photo and the laser surface model (DOM1, 2024).

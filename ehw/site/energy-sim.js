@@ -1,5 +1,5 @@
 // The simulation of "Solar and wind": one measured year, hour by hour, for the mix chosen in the panel. The town gets the light
-// of the hour, the roofs in the mix carry panels that glow with their output, and windows are lit at night.
+// of the hour, the roofs in the mix carry panels whose colour shows their output, from red (none) to green (full), and windows are lit at night.
 // Which roofs carry panels is drawn by chance. Wind turbines are not shown, because no places for them are settled.
 import * as THREE from './vendor/three.js';
 import { bytes, ground } from './terrain.js';
@@ -9,12 +9,14 @@ import N from './energy/numbers.js';
 const T = {
   day: ['Day', 'Tag'], week: ['Week', 'Woche'], year: ['Year', 'Jahr'], play: ['Play', 'Abspielen'], stop: ['Pause', 'Anhalten'], when: ['Time in the year', 'Zeitpunkt im Jahr'],
   sunny: ['Sunniest week', 'Sonnigste Woche'], dark: ['Darkest week', 'Dunkelste Woche'], own: ['of the need comes from Thale right now', 'des Bedarfs kommen gerade aus Thale'],
+  glow: ['Colour of the roof panels: their output right now', 'Farbe der Dachmodule: ihre Leistung gerade'], none: ['no power', 'kein Strom'], most: ['full power', 'volle Leistung'],
   need: ['Need', 'Bedarf'], roof: ['Solar on roofs', 'Solar auf Dächern'], park: ['Solar on open land', 'Solar auf Freiflächen'], wind: ['Wind', 'Wind'], bat: ['From batteries', 'Aus Speichern'], buy: ['Bought', 'Zugekauft'], sell: ['Surplus', 'Überschuss'], full: ['Battery level', 'Speicherstand'],
   chart: { day: ['Power through the day, in MW', 'Leistung über den Tag, in MW'], week: ['Power through the week, in MW', 'Leistung über die Woche, in MW'], year: ['Daily average through the year, in MW', 'Tagesmittel über das Jahr, in MW'] },
   sum: ['In the whole year: %o from Thale, %b GWh bought, %s GWh surplus.', 'Im ganzen Jahr: %o aus Thale, %b GWh zugekauft, %s GWh Überschuss.'], wait: ['Loading the year …', 'Das Jahr wird geladen …'], fail: ['The year could not be loaded.', 'Das Jahr ließ sich nicht laden.'],
-  note: ['Sun and wind are measured hours of %y, a year close to the average of 2010 to 2021, so the shares differ a little from the tab Mix. The need is an assumed daily course. Panels on the houses are placed by chance and do not show real systems. Wind turbines are left out in the model, because their places are open. Batteries can charge and discharge at any speed, with a tenth lost. All times are winter time.', 'Sonne und Wind sind gemessene Stunden aus %y, einem Jahr nah am Mittel von 2010 bis 2021, daher weichen die Anteile etwas vom Reiter Mischung ab. Der Bedarf folgt einem angenommenen Tagesverlauf. Die Module auf den Häusern sind zufällig verteilt und zeigen keine echten Anlagen. Windräder fehlen im Modell, weil ihre Standorte offen sind. Speicher laden und entladen beliebig schnell, ein Zehntel geht verloren. Alle Zeiten sind Winterzeit.']
+  note: ['Sun and wind are measured hours of %y, a year close to the average of 2010 to 2021, so the shares differ a little from the tab Mix. The need is an assumed daily course. Panels on the houses are placed by chance and do not show real systems. Wind turbines are left out in the model, because their places are open. Batteries can charge and discharge at any speed, with a tenth lost. All times are winter time.', 'Sonne und Wind sind gemessene Stunden aus %y, einem Jahr nah am Mittel von 2010 bis 2021, daher weichen die Anteile etwas vom Reiter Mix ab. Der Bedarf folgt einem angenommenen Tagesverlauf. Die Module auf den Häusern sind zufällig verteilt und zeigen keine echten Anlagen. Windräder fehlen im Modell, weil ihre Standorte offen sind. Speicher laden und entladen beliebig schnell, ein Zehntel geht verloren. Alle Zeiten sind Winterzeit.']
 };
 const L = k => T[k][W.lang], num = (v, d = 0) => v.toLocaleString(W.lang ? 'de' : 'en', { maximumFractionDigits: d, minimumFractionDigits: d }), pct = v => num(v) + (W.lang ? ' %' : '%');
+export const SCALE = ['#0a8f5b', '#ffd84a', '#ff9a2e', '#a5170f']; // much to no solar power, for roofs and simulation: green is good (David, 2026-12-27); the four stay apart for colour-blind eyes
 export const HUES = { roof: '#d97b00', park: '#a83c7c', wind: '#1583c4', bat: '#5d8a00', buy: '#b4bab0' };
 const H = 8760, SPAN = { day: 24, week: 168, year: H }, PACE = { day: 1.5, week: 5, year: 110 }; // hours a second
 const KEYS = ['roof', 'park', 'wind', 'bat', 'buy'];
@@ -38,7 +40,9 @@ function simulate(c) {
 function week(best) { let sum = 0, top = null, i0 = 0; const s = h => R.roof[h] + R.park[h] + R.wind[h]; for (let h = 0; h < 168; h++) sum += s(h); for (let d = 0; ; d++) { if (top === null || (best ? sum > top : sum < top)) { top = sum; i0 = d * 24; } if ((d + 8) * 24 > H) break; for (let h = 0; h < 24; h++) sum += s((d + 7) * 24 + h) - s(d * 24 + h); } return i0; }
 
 // ---- the town
-const cellBlue = new THREE.MeshStandardMaterial({ color: 0x16294f, roughness: .35, metalness: .25, emissive: 0xffb300, emissiveIntensity: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), lamp = new THREE.PointsMaterial({ color: 0xffd48a, size: 4.2, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false });
+const cells = new THREE.MeshStandardMaterial({ roughness: .45, metalness: .1, emissiveIntensity: .3, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), lamp = new THREE.PointsMaterial({ color: 0xffd48a, size: 4.2, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false });
+const STEPS = SCALE.map(c => new THREE.Color(c)).reverse(); // from none to full
+function shade(k) { const f = k * (STEPS.length - 1), i = Math.min(STEPS.length - 2, Math.floor(f)); cells.color.copy(STEPS[i]).lerp(STEPS[i + 1], f - i); cells.emissive.copy(cells.color); const m = box?.querySelector('.scale b'); if (m) m.style.left = k * 100 + '%'; }
 const hash = n => { let x = Math.imul(n + 1, 2654435761 | 0); x ^= x >>> 15; x = Math.imul(x, 2246822519 | 0); return ((x ^ x >>> 13) >>> 0) / 4294967296; };
 const TILE = new THREE.Color(0xa08a80), WALL = new THREE.Color(0xe9e4d8);
 export function dress(mesh) { // plain roofs, panels and windows of one square of houses
@@ -46,7 +50,7 @@ export function dress(mesh) { // plain roofs, panels and windows of one square o
   if (!mesh.plain) { const a = mesh.tint.array, b = new Float32Array(a.length); for (let i = 0; i < a.length; i += 3) (Math.abs(a[i] - WALL.r) + Math.abs(a[i + 2] - WALL.b) < .01 ? WALL : TILE).toArray(b, i); mesh.plain = new THREE.BufferAttribute(b, 3); }
   mesh.geometry.setAttribute('color', mesh.plain); const share = Math.min(1, N.choice.roof[choice.roof] / N.choice.roof.at(-1)), g = new THREE.Group(), P = [];
   for (const [owner, p] of mesh.solar) if (hash(owner) < share) for (let i = 0; i < 9; i += 3) P.push(p[i], p[i + 1] + .18, p[i + 2]);
-  if (P.length) { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.computeVertexNormals(); g.add(new THREE.Mesh(q, cellBlue)); }
+  if (P.length) { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.computeVertexNormals(); g.add(new THREE.Mesh(q, cells)); }
   const w = mesh.panes.map((p, i) => [hash(i * 7 + 3), p]).sort((a, b) => a[0] - b[0]).flatMap(p => p[1]), q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(w, 3)); const l = new THREE.Points(q, lamp); l.total = w.length / 3; l.userData.lamps = true; g.add(l); mesh.add(g); mesh.dressed = g; drawn = -1;
 }
 export function undress(mesh) { const g = mesh.dressed; if (!g) return; g.children.forEach(o => o.geometry.dispose()); g.removeFromParent(); mesh.dressed = null; mesh.geometry.setAttribute('color', mesh.tint); }
@@ -64,7 +68,7 @@ function scenery(group) {
   mix(high, NIGHT[0], DAY[0], day); mix(low, NIGHT[1], DAY[1], day); high.lerp(c1.setHex(DULL[0]), day * (1 - clear) * .8); low.lerp(c1.setHex(DULL[1]), day * (1 - clear) * .8); land.sky(low, high); W.sky.copy(low); W.fog.color.copy(low);
   const s = y > .03 ? [x, Math.max(y, .12), z] : [.4, .8, .45], o = lit.sun.target.position, m = Math.hypot(...s), r = 2100; // the moon stands still
   if (!lit.shade || Math.hypot(s[0] / m - lit.shade[0], s[1] / m - lit.shade[1], s[2] / m - lit.shade[2]) > (mode === 'year' ? .05 : .035)) { lit.shade = s.map(v => v / m); lit.sun.position.set(o.x + lit.shade[0] * r, lit.shade[1] * r, o.z + lit.shade[2] * r); ren.shadowMap.needsUpdate = true; }
-  const most = .72 * N.choice.roof[choice.roof], out = mode === 'year' ? average(R.roof, i - 83, 168) * 3 : R.roof[i] * (1 - k) + R.roof[j] * k; cellBlue.emissiveIntensity = .62 * clamp(out / most);
+  const most = .72 * N.choice.roof[choice.roof], out = mode === 'year' ? average(R.roof, i - 83, 168) * 3 : R.roof[i] * (1 - k) + R.roof[j] * k; shade(most ? clamp(out / most) : 0);
   const dark = mode === 'year' ? 0 : 1 - clamp(day * 1.6), hour = (h + 1) % 24, awake = hour < 5 ? .12 : hour < 7 ? .12 + .3 * (hour - 5) : hour < 21 ? .75 : .75 - .21 * (hour - 21); lamp.opacity = dark; for (const q of group.children) for (const l of q.dressed?.children || []) if (l.userData.lamps) { l.visible = dark > .02; l.geometry.setDrawRange(0, Math.round(l.total * awake)); }
 }
 const average = (a, from, n = 24) => { let s = 0; for (let h = from; h < from + n; h++) s += a[(h + H) % H]; return s / n; };
@@ -77,6 +81,7 @@ export function html(settings) {
   return `<div class="simh"><button data-sim="play" class="play"></button><div><b class="now"></b><span class="et">${['day', 'week', 'year'].map(m => `<button data-sim="${m}" aria-pressed="${mode === m}">${L(m)}</button>`).join('')}</span></div></div>
     <input type="range" min="0" max="${H - 1}" step="1" aria-label="${L('when')}">
     <p class="ownrow"><b class="own"></b> ${L('own')}</p>
+    <h3>${L('glow')}</h3><div class="scale" aria-hidden="true"><span style="background:linear-gradient(90deg,${[...SCALE].reverse().join()})"><b></b></span><small>${L('none')}</small><small>${L('most')}</small></div>
     <h3>${T.chart[mode][W.lang]}</h3><div class="plot"><svg class="simc" viewBox="0 0 322 150" aria-hidden="true"></svg></div><div class="flows">${row('need')}${KEYS.map(row).join('')}${row('sell')}</div>${R.size ? `<div class="level"><span>${L('full')}</span><span class="bar"><i></i></span><b></b></div>` : ''}
     <div class="row2"><button data-sim="sunny">${L('sunny')}</button><button data-sim="dark">${L('dark')}</button></div><p class="total">${L('sum').replace('%o', pct(s.own)).replace('%b', num(s.buy, 1)).replace('%s', num(s.sell, 1))}</p>${settings}<p class="meta">${L('note').replace('%y', YEAR)}</p>`;
 }
