@@ -20,7 +20,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `areas.js`, `areas/` | The villages: simple houses from afar, finer land and measured roofs in squares of 3.2 km that load near the camera and are dropped again |
 | `town-roofs.js` | Surveyed heights and roofs of the houses in Thale, used by `town()` in `build.js` and `outskirts()` in `terrain.js` |
 | `villages.js` | The villages as places on the map |
-| `sights.js`, `sights-heights.js`, `sights-park.js` | The best-known buildings one by one, fetched after the first picture. `sights-kit.js` draws walls, roofs and windows on the surveyed planes in `sights-data.js` (baked by `ehw/tools/survey-buildings/bake.py`) |
+| `sights.js`, `sights-heights.js`, `sights-park.js`, `eisalm.js` | The best-known buildings one by one, fetched after the first picture. `sights-kit.js` draws walls, roofs and windows on the surveyed planes in `sights-data.js` (baked by `ehw/tools/survey-buildings/bake.py`) |
 | `sights-plan.js` | Where these buildings stand: `taken(x, z)` for plain houses, `clear(x, z)` for trees, `levelled(x, z, h)` for the land under the theatre |
 | `sights-places.js` | These buildings as places on the map |
 | `focus.js` | The list of focus points: subjects, places and tours |

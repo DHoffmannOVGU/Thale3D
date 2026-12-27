@@ -7,6 +7,7 @@ import { ground, bands, std } from './terrain.js';
 import { paint, faces, GLASS } from './sights-kit.js';
 import { theatre, hexentanz, witches, walpurgis, rosstrappe } from './sights-heights.js';
 import { leisure } from './sights-park.js';
+import { eisalm } from './eisalm.js';
 import { tower, house, estate } from './wendhusen.js';
 import { walls, plan } from './wendhusen-walls.js';
 
@@ -105,5 +106,5 @@ function village() {
 }
 
 // first year each is shown; earlier stages are only modelled for the theatre (theatre-past.js) and Wendhusen (wendhusen-past.js)
-const LIST = [[2026, rathaus], [1912, klubhaus], [2026, therme], [1944, central], [1541, tower], [1541, walls], [2026, plan], [1700, house], [1786, estate], [2026, village], [2026, leisure], [2026, theatre], [0, rampart], [1912, hexentanz], [2026, witches], [1912, walpurgis], [1912, rosstrappe]];
+const LIST = [[2026, rathaus], [1912, klubhaus], [2026, therme], [1944, central], [1541, tower], [1541, walls], [2026, plan], [1700, house], [1786, estate], [2026, village], [2026, leisure], [2026, eisalm], [2026, theatre], [0, rampart], [1912, hexentanz], [2026, witches], [1912, walpurgis], [1912, rosstrappe]];
 export async function sights(root, pause) { for (const [y, make] of LIST) { const g = make(); g.name = make.name; g.userData.y = y; g.traverse(o => { if (o.isMesh) { o.matrixAutoUpdate = false; o.updateMatrix(); } }); root.add(g); await pause(); } }
