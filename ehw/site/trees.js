@@ -131,6 +131,8 @@ export function plant(ren) {
 }
 
 const quad = new THREE.PlaneGeometry(2, 2), blocks = [], dark = new THREE.Color();
+// Takes a forest away again and frees its memory
+export function fell(g) { g.removeFromParent(); g.traverse(o => { const i = blocks.indexOf(o); if (i < 0) return; blocks.splice(i, 1); const q = o.geometry; for (const n of ['position', 'normal', 'uv']) q.deleteAttribute(n); q.setIndex(null); q.dispose(); }); } // the shared card stays
 export function forest(list, ground, { size = 800, shadow = true, seed = 7 } = {}) {
   const g = new THREE.Group(), rn = rng(seed), cells = new Map(); for (const t of list) { const k = Math.floor(t[0] / size) + ',' + Math.floor(t[1] / size); cells.get(k)?.push(t) ?? cells.set(k, [t]); }
   for (const l of cells.values()) {
