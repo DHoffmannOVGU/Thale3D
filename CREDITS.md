@@ -12,6 +12,7 @@ The project's own code, texts and 3D models: © 2026 Thale 3D contributors, [CC 
 | Ground heights, resampled | `ehw/site/terrain-data.js` | © LGLN Niedersachsen, via Mapterhorn | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Land cover, resampled | `ehw/site/terrain-data.js` | © ESA WorldCover 2021, contains modified Copernicus Sentinel data (2021) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Facts in the texts of the landscape focus points, in our own words | `ehw/site/focus.js` | Wikipedia (Bode Gorge, Hexentanzplatz, Roßtrappe, Teufelsmauer) and Regionalverband Harz, Natura-Tipp 4; linked at each point | Facts only, no text taken over |
+| Colour values of the page | `ehw/site/colors.css` | Website of the town of Thale, stadt.bodetal.de, read on 27 December 2026 | Colours only; the town's coat of arms, logo and typeface are not used |
 | three.js r160 with OrbitControls and BufferGeometryUtils | `ehw/site/vendor/` | © three.js authors | MIT, see `three-LICENSE.txt` |
 
 The photo files carry their credit inside the image file as well. Keep it there.

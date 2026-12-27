@@ -7,6 +7,7 @@ import { SRC } from './data.js';
 import { toWorld } from './terrain.js';
 
 Object.assign(SRC, {
+  stadt: ['Stadt Thale: website, source of the colours', 'https://stadt.bodetal.de/'],
   whexe: ['Wikipedia: Hexentanzplatz (Harz)', 'https://en.wikipedia.org/wiki/Hexentanzplatz_(Harz)'],
   wross: ['Wikipedia: Roßtrappe', 'https://en.wikipedia.org/wiki/Ro%C3%9Ftrappe'],
   wbode: ['Wikipedia: Bode Gorge', 'https://en.wikipedia.org/wiki/Bode_Gorge'],
