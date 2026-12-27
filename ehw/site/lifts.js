@@ -105,6 +105,7 @@ function course(S) {
   for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], l = b.d - a.d, n = Math.max(2, Math.ceil(l / 3)), s = S.sag * (l / 455) ** 2; for (let k = i > 1 ? 1 : 0; k <= n; k++) { const t = k / n; pts.push(V(A.x + dir.x * (a.d + l * t), a.y + (b.y - a.y) * t - 4 * s * t * (1 - t), A.z + dir.z * (a.d + l * t))); } }
   return S.course = { p, dir, side, pts, run };
 }
+export const hexe = () => course(SYSTEMS[0]); // today's cable car, for the drawing on the start page
 // True where a tree reaching up to `top` would stand in the way of a cabin or a station
 export const LIFT_FROM = { hexe: 1970, ross: 1980 };
 export function underLift(x, z, top) {

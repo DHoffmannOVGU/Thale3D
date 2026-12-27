@@ -2,7 +2,7 @@
 
 3D models and maps about the history and landscape of Thale in the Harz.
 
-The page opens on a general view of Thale today. From there visitors open focus points: the Bode gorge, Hexentanzplatz, Roßtrappe, Teufelsmauer, and the ironworks. All of them share one landscape.
+The page opens on a rotation of the main subjects, such as the ironworks, the Bode gorge and the cable car. A map shows all places, from the Hexentanzplatz to the Teufelsmauer. All of them share one landscape.
 
 The largest focus point is the former ironworks and enamel works, the Eisen- und Hüttenwerke Thale (EHW): seven dates from 1686 to today, production steps with moving machines, a guided tour, historical works photos over the model, and the real landscape around it. The page is in English and German.
 
@@ -11,7 +11,7 @@ The largest focus point is the former ironworks and enamel works, the Eisen- und
 | `ehw/site/` | The page itself. Plain JavaScript modules, no build step; three.js is in `vendor/` |
 | `ehw/tools/terrain-bake/` | Turns laser-scan heights, land cover and map data into `terrain-data.js` |
 | `ehw/tools/photo-matching/` | Works out where the photographers stood, to place vanished halls |
-| `docs/focus-points.md` | How the general view works and how to add a focus point |
+| `docs/focus-points.md` | How the start page and the map work and how to add a focus point |
 | `sources/` | Catalogue of open data on Thale, with fetch script and small results |
 | `docs/data.md` | Where large data lives |
 | `scripts/check.mjs` | Checks before a merge |

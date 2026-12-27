@@ -1,6 +1,6 @@
 # Focus points
 
-The page opens on Thale today. Each subject is a focus point that is opened from there.
+The page opens on a rotation of the main subjects, which are also in the header. The map (`#map`) shows every place.
 
 | File in `ehw/site/` | Role |
 |---|---|
@@ -8,13 +8,29 @@ The page opens on Thale today. Each subject is a focus point that is opened from
 | `world.js` | The shared renderer, camera, light, sky, landscape and drawing loop |
 | `trees.js` | All trees: real shapes near the camera, flat pictures further away. `forest([[x, z, height, kind, crown width], …], ground)` also takes single measured trees |
 | `focus.js` | The list of focus points |
-| `thale.js` | The general view, and the panel for places in the landscape |
-| `buildings.js` | The buildings, shared by the general view and the ironworks |
+| `start.js`, `start.css` | The start page with the rotating slides, and the subjects in the header |
+| `thale.js` | The map with all places, and the panel for places in the landscape |
+| `buildings.js` | The buildings, shared by the map and the ironworks |
 | `app.js` | The ironworks, loaded only when opened |
 
 ## Add a place in the landscape
 
-Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in English and German, sources (`s`) and a line on what is real in the model (`real`). Nothing else is needed.
+Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in English and German, sources (`s`) and a line on what is real in the model (`real`). Nothing else is needed. A village of the town also gets `village: true`, and the map lists it in a group of its own.
+
+## Make it a main subject
+
+An entry with `slide` appears in the header and in the rotation. Use it for the few big subjects only; everything else belongs on the map.
+
+| Field in `slide` | Meaning |
+|---|---|
+| `h` | Headline, if it differs from the name `n` |
+| `k`, `kl` | Key figure and what it counts, for example `6,500` and `people worked here in the 1980s`. It needs a source, as everywhere |
+| `t` | One sentence |
+| `g` | Key graphic: the name of a function in `GRAPHICS` in `start.js` that returns an SVG. Draw it from the data of the model |
+| `view`, `tall`, `wide` | Camera behind the slide, the same for upright phones, and the metres around it that get shadows |
+| `years` | Pictures instead of the live scene, one per year. Those of the ironworks come from `ehw/tools/start-pictures/render.cjs`; run it again when the works model changes |
+
+The view behind a slide is the town of today. A subject with its own 3D content only loads when it is opened.
 
 ## Add a subject with its own content
 
