@@ -1,6 +1,7 @@
 // The town's best-known buildings, one by one. Outlines, heights and roof planes are surveyed (sights-data.js); windows, colours and
 // ornaments are read by eye from published photos. What no photo shows, mostly the backs, is assumed. Buildings on the Hexentanzplatz
 // and the Roßtrappe are in sights-heights.js. sights-plan.js lists which plain houses and trees make room.
+import { rampart } from './rampart.js';
 import { VILLAGE } from './sights-data.js';
 import { ground, bands, std } from './terrain.js';
 import { paint, faces, GLASS } from './sights-kit.js';
@@ -116,5 +117,5 @@ function village() {
 }
 
 // first year each is shown; earlier stages are not modelled
-const LIST = [[2026, rathaus], [1912, klubhaus], [2026, therme], [1944, central], [0, kloster], [2026, village], [2026, leisure], [2026, theatre], [1912, hexentanz], [2026, witches], [1912, walpurgis], [1912, rosstrappe]];
+const LIST = [[2026, rathaus], [1912, klubhaus], [2026, therme], [1944, central], [0, kloster], [2026, village], [2026, leisure], [2026, theatre], [0, rampart], [1912, hexentanz], [2026, witches], [1912, walpurgis], [1912, rosstrappe]];
 export async function sights(root, pause) { for (const [y, make] of LIST) { const g = make(); g.name = make.name; g.userData.y = y; g.traverse(o => { if (o.isMesh) { o.matrixAutoUpdate = false; o.updateMatrix(); } }); root.add(g); await pause(); } }
