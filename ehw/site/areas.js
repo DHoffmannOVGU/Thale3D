@@ -10,6 +10,7 @@ import { forest, fell } from './trees.js';
 import { PARTS } from './town-roofs.js';
 import { small as phone } from './phone.js';
 import { inWall, HOLES } from './wall.js';
+import { plain, forget } from './paved.js';
 import { taken } from './sights-plan.js';
 
 const T = 3200, REACH = phone() ? 1500 : 2400, KEEP = phone() ? 3 : 7, SPARE = phone() ? 5 : 9; // metres to the camera; squares in memory; milliseconds of work per frame
@@ -80,7 +81,7 @@ export function areas(land, ren) {
     for (const [k, f] of far) { const t = live.get(k), hide = !!(t?.ready && on); f.near.visible = !hide; if (f.fine !== hide) { f.fine = hide; if (f.part) land.simple(f.part, hide); if (t?.level || !t) f.beyond.place(); if (!hide) f.near.place(); } }
     ren.shadowMap.needsUpdate = true;
   };
-  function drop(k) { const t = live.get(k); live.delete(k); squares(); t.trees && fell(t.trees); t.g.removeFromParent(); t.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.userData.own) { o.material.map?.dispose(); o.material.dispose(); } } }); }
+  function drop(k) { const t = live.get(k); live.delete(k); forget(k); squares(); t.trees && fell(t.trees); t.g.removeFromParent(); t.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.userData.own) { o.material.map?.dispose(); o.material.dispose(); } } }); }
 
   async function overview() {
     const list = (await import('./areas/far.js')).default; for (const t of list) { const near = new THREE.Group(), a = boxes(await words(t.b)), beyond = boxes(await words(t.o)), roads = t.r.length ? bands(t.r, road, .6) : null, river = t.l.length ? bands(t.l, brook, .6) : null; near.add(a); roads && near.add(roads); river && near.add(river); near.place = () => a.place(); a.place(); beyond.place(); g.add(near, beyond); far.set(name(t.i, t.j), { k: name(t.i, t.j), i: t.i, j: t.j, near, beyond, a, roads, fine: false, x: (t.i + .5) * T, z: (t.j + .5) * T }); }
@@ -98,7 +99,7 @@ export function areas(land, ren) {
     try {
       put(yield* houses(home, x0, z0)); yield;
       if (level) {
-        for (const [m, list, h] of [[road, d.r.filter(r => r[0] >= 6), .4], [street, d.r.filter(r => r[0] >= 5 && r[0] < 6), .4], [track, d.r.filter(r => r[0] < 5), .35], [rail, d.t.map(l => [4, ...l]), .5], [brook, d.l, .4]]) for (let q = 0; q < list.length; q += 40) { put(bands(list.slice(q, q + 40), m, h)); yield; }
+        for (const [m, list, h] of [[road, d.r.filter(r => r[0] >= 6), .4], [street, d.r.filter(r => r[0] >= 5 && r[0] < 6), .4], [track, d.r.filter(r => r[0] < 5), .35], [rail, d.t.map(l => [4, ...l]), .5], [brook, d.l, .4]]) for (let q = 0; q < list.length; q += 40) { { const o = put(bands(list.slice(q, q + 40), m, h)); if (m === road || m === street) plain(k, o); } yield; }
         for (const [, ...c] of d.w) { put(sheet(pairs(c), blue, .4)); yield; } const bare = d.s.filter(r => !inWall(r[0], r[1])); if (bare.length) { put(outcrops(bare)); yield; } for (const a of d.d) put(dam(a));
         t.trees = yield* woods(x0, z0); t.g.add(t.trees);
       }
