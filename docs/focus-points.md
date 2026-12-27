@@ -30,6 +30,9 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `clearings.js` | `cleared(x, z)`: where conifers were lost by 2024. `terrain.js` and `areas.js` leave these places open today; earlier years keep the wood |
 | `menu.js`, `menu.css` | The header: use cases side by side on wide screens, a drop-down on phones and tablets |
 | `start.js`, `start.css` | The start page: the map, its names, the teasers and the camera |
+| `roam.js`, `roam.css` | Free movement on the start page, without names and teasers |
+| `nearby.js` | The card there for the place in the middle of the picture; places with a `view` in `focus.js` appear by themselves |
+| `limits.js` | How close, flat and low people can move the camera by hand. A view may open closer; it needs nothing for that, and `edge.set()` gives a view limits of its own |
 | `companies.js`, `company-tabs.js` | The map with filters for two tabs: businesses, and places to stay and eat |
 | `overlays.js` | Key graphics drawn into the landscape, such as the section across the gorge |
 | `years.js` | The halls of the ironworks in other years, for the start page |
