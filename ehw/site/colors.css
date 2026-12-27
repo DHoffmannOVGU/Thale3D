@@ -1,0 +1,28 @@
+/* Colours of the page, in one place: green and white. Use these names everywhere: CSS var(--brand), in 3D code
+   getComputedStyle(document.documentElement).getPropertyValue('--thale-green').
+   The thale-* values are the ones the town of Thale uses on stadt.bodetal.de (custom properties of its stylesheets,
+   theme-color of its pages), read on 27 December 2026. No published style guide was found.
+   Only colours are taken over, not the coat of arms, logo or typeface: this is not a page of the town.
+   The town's bright green is the main colour and white the second one, as on the town's own site. White on this green
+   has little contrast (2:1), so such text is always bold, at least 16px, and has the soft dark edge --edge. Everything
+   smaller, and all running text, is dark on white. Panels stay white on dark devices too, where only the 3D scene turns
+   to night. */
+:root {
+  color-scheme: light;
+  --thale-white: #f7f7f7;      /* color-1 */
+  --thale-light: #d1e17b;      /* color-5 */
+  --thale-green: #a5c400;      /* color-6 and theme-color */
+  --thale-forest: #163104;     /* bg-color-default, text-color-default */
+
+  --brand: var(--thale-green); --on-brand: #ffffff;                /* header, buttons, focus point labels */
+  --edge: 0 0 3px #3f4c00, 0 1px 2px #3f4c00b0;                    /* text-shadow for white text on --brand */
+  --strong: #ffffff; --on-strong: var(--thale-forest);             /* the chosen button in the header; outline and stem of labels */
+  --accent: #ffffff; --on-accent: var(--thale-forest);             /* the selected thing on the map: white, outlined in --brand */
+  --bg: var(--thale-white);
+  --card: #ffffff;
+  --ink: var(--thale-forest);
+  --soft: #566049;                                                /* a grey towards the green */
+  --line: #d5dbc8;                                                /* a tint of the green */
+  --mark: var(--thale-green);                                      /* underline of links */
+  --figure: var(--thale-forest);                                 /* large figures */
+}

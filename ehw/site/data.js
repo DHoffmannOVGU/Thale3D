@@ -3,6 +3,7 @@
 // Origin = 51.745556 N 11.028333 E. Outlines of standing buildings: OpenStreetMap. Vanished halls: back-projected
 // from the museum's works photos of 1930, 1985 and 1994 after fitting each camera to mapped buildings.
 // cert: 'a' outline on today's map, 'b' placed from the photos (about 20 m), 'c' place assumed.
+// Chimneys known only from the 1930 photo are shown as 'd', about 20 to 40 m.
 // rot = degrees about the vertical, f = frame of engine no. 7, st = chimneys [x, z, height, from, to] in world metres,
 // yt = text shown instead of the years when the building date is unknown.
 const P30 = ['on the 1930 photo', 'auf dem Foto von 1930'], P85 = ['on the 1985 photo', 'auf dem Foto von 1985'], MAP = ['date not yet known', 'Baujahr noch offen'];
@@ -150,7 +151,7 @@ export const UI = {
   works:['The works','Das Werk'], prod:['Production','Produktion'], about:['Sources','Quellen'],
   inside:['Look inside','Hineinschauen'], back:['Back to the works','Zurück zum Werk'], prev:['Back','Zurück'], next:['Next','Weiter'],
   cert:['Show certainty','Sicherheit zeigen'], labels:['Labels','Namen'],
-  a:['Outline from today’s map','Umriss aus der heutigen Karte'], b:['Placed from works photos, about 20 m','Nach Werksfotos verortet, etwa 20 m'], c:['Place assumed','Lage angenommen'],
+  a:['Outline from today’s map','Umriss aus der heutigen Karte'], b:['Placed from works photos, about 20 m','Nach Werksfotos verortet, etwa 20 m'], d:['Seen on the 1930 photo only, about 20 to 40 m','Nur auf dem Foto von 1930, etwa 20 bis 40 m'], c:['Place assumed','Lage angenommen'],
   photo:['Compare with the photo','Mit dem Foto vergleichen'], photos:['Photos','Fotos'], fade:['Fade','Überblenden'], wipe:['Wipe','Schieben'],
   model:['Model','Modell'], pic:['Photo','Foto'], credit:['Photo: Hüttenmuseum Thale via museum-digital, CC BY-NC-SA','Foto: Hüttenmuseum Thale über museum-digital, CC BY-NC-SA'],
   harz:['Harz view','Harz-Blick'],
@@ -170,7 +171,7 @@ export const UI = {
 
 // Camera fits: x, height, z, yaw, pitch, roll, focal length / 1000 px, picture width and height.
 export const PHOTOS = [
-  {y:1930, era:3, c:[-188.58,139.5,748.67,-1.22,-0.12,-0.02,2.01], w:1200, h:621, s:'p30', t:['Seen from the south. The tall hall ringed by chimneys on the left is read here as the steelworks.','Blick von Süden. Die hohe Halle zwischen den Schornsteinen links ist hier als Stahlwerk gedeutet.']},
-  {y:1985, era:5, c:[-593.11541, 182.48256, 244.7831, -0.53969, -0.21081, -0.02542, 1.73447], w:1200, h:895, s:'p85', t:['Seen from the slope to the south-west. The tall chimney belongs to the central boiler house, as read here.','Blick vom Hang im Südwesten. Der hohe Schornstein ist hier dem zentralen Kesselhaus zugeordnet.']},
-  {y:1994, era:6, c:[-641.17999, 201.29863, 102.19708, -0.31691, -0.25156, 0.01001, 2.15795], w:1200, h:847, s:'p94', t:['About 1994, after the clean-up. The lone brick house on the cleared ground is the engine house of no. 7.','Um 1994, nach der Sanierung. Das einzelne Backsteinhaus auf der freien Fläche ist das Maschinenhaus der Nr. 7.']}
+  {y:1930, era:3, c:[-152.293,147.9,640.131,-1.22,-0.146,0.01,1.657], w:1200, h:621, s:'p30', t:['Seen from the south. The tall hall ringed by chimneys on the left is read here as the steelworks.','Blick von Süden. Die hohe Halle zwischen den Schornsteinen links ist hier als Stahlwerk gedeutet.']},
+  {y:1985, era:5, c:[-595.1596, 189.6681, 242.1931, -0.5358, -0.2208, -0.0086, 1.7394], w:1200, h:895, s:'p85', t:['Seen from the slope to the south-west. The tall chimney belongs to the central boiler house, as read here.','Blick vom Hang im Südwesten. Der hohe Schornstein ist hier dem zentralen Kesselhaus zugeordnet.']},
+  {y:1994, era:6, c:[-625.2027, 198.6826, 93.6279, -0.3123, -0.2553, 0.0326, 2.1155], w:1200, h:847, s:'p94', t:['About 1994, after the clean-up. The lone brick house on the cleared ground is the engine house of no. 7.','Um 1994, nach der Sanierung. Das einzelne Backsteinhaus auf der freien Fläche ist das Maschinenhaus der Nr. 7.']}
 ];

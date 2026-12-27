@@ -32,7 +32,7 @@ def grid(name):
     return a,get
 def mesh(cx,cz,n,s): v=(np.arange(n)-(n-1)/2)*s; X,Z=np.meshgrid(cx+v,cz+v); return X,Z
 def bil(H,cx,cz,s,X,Z): n=H.shape[0]; return map_coordinates(H,[(Z-cz)/s+(n-1)/2,(X-cx)/s+(n-1)/2],order=1,mode='nearest')
-LV=[('far',0,0,321,320),('mid',0,0,321,80),('near',0,0,321,20),('gorge',-1000,640,241,8)]
+LV=[('far',0,0,321,320),('mid',0,0,321,80),('near',0,0,321,20),('gorge',-1000,640,241,8),('park',200,200,97,5)]
 ov=lambda n:json.load(open(D+'ov/'+n+'.geojson'))['features']
 line=lambda g:LineString(np.column_stack(xz(*np.array(g.coords)[:,:2].T)))
 def poly(g): g=max(g.geoms,key=lambda q:q.area) if g.geom_type=='MultiPolygon' else g; return Polygon(np.column_stack(xz(*np.array(g.exterior.coords)[:,:2].T)))
@@ -43,7 +43,8 @@ RAILS=[[p for p in l if p[0]<1700] for l in arr('RAILS')]
 YARD=[[-158,58],[-150,-60],[-112,-150],[-60,-235],[15,-330],[110,-440],[230,-470],[400,-432],[490,-345],[480,-240],[405,-130],[400,5],[150,12],[22,56],[-50,95],[-96,90]]
 flat=[Point(-125,-20).buffer(50),Point(-60,110).buffer(45),Polygon(YARD).buffer(30),box(150,20,260,215),Polygon([[-125,80],[-95,150],[-70,260],[-20,330],[90,335],[150,320],[180,200],[180,60]]).buffer(15),box(355,-700,620,-455)]+[LineString(l).buffer(14) for l in RAILS if len(l)>1]
 from shapely.ops import unary_union
-FLAT=unary_union(flat)
+CLEAR=unary_union(flat) # no filled-in houses here
+FLAT=unary_union([Polygon(YARD).buffer(6),Point(-125,-20).buffer(50),box(60,20,290,85),box(355,-700,620,-455)]+[LineString(l).buffer(8) for l in RAILS if len(l)>1])
 # river
 W=ov('water'); bode=linemerge([line(shape(f['geometry'])) for f in W if f['properties']['names']=='Bode' and f['geometry']['type']=='LineString'])
 bode=max(bode.geoms,key=lambda g:g.length) if bode.geom_type!='LineString' else bode
@@ -64,11 +65,11 @@ for name,cx,cz,n,s in LV:
         from scipy.spatial import cKDTree
         d,i=cKDTree(P).query(np.column_stack([X.ravel(),Z.ravel()])); d=d.reshape(X.shape); i=i.reshape(X.shape); w0,w1=(20,35) if s==20 else (10,14); t=np.clip((d-w0)/w1,0,1); t=t*t*(3-2*t); h=np.where(d<w0+w1,q[i]*(1-t)+np.maximum(h,q[i])*t,h)
         if name=='near': print('real height in yard',np.percentile(h[[[Polygon(YARD).contains(Point(a,b)) for a,b in zip(r,w)] for r,w in zip(X,Z)]],[5,25,50,75,95]))
-        dist=np.array([[FLAT.distance(Point(a,b)) if abs(a)<2200 and abs(b)<1200 else 1e4 for a,b in zip(r,w)] for r,w in zip(X,Z)]); t=np.clip((dist-30)/110,0,1); t=t*t*(3-2*t); h=h*t
+        dist=np.array([[FLAT.distance(Point(a,b)) if abs(a)<2200 and abs(b)<1200 else 1e4 for a,b in zip(r,w)] for r,w in zip(X,Z)]); m0,m1={20:(30,40),8:(12,22),5:(7.5,20)}[s]; t=np.clip((dist-m0)/m1,0,1); t=t*t*(3-2*t); h=h*t
     if H:
-        pc=LV[list(H).index(list(H)[-1])]; e=np.minimum(np.minimum(np.arange(n),np.arange(n)[::-1])[None],np.minimum(np.arange(n),np.arange(n)[::-1])[:,None])/8; e=np.clip(e,0,1); h=h*e+bil(H[pc[0]],pc[1],pc[2],pc[4],X,Z)*(1-e)
+        pc=LV[2] if s<20 else LV[list(H).index(list(H)[-1])]; e=np.minimum(np.minimum(np.arange(n),np.arange(n)[::-1])[None],np.minimum(np.arange(n),np.arange(n)[::-1])[:,None])/8; e=np.clip(e,0,1); h=h*e+bil(H[pc[0]],pc[1],pc[2],pc[4],X,Z)*(1-e)
     H[name]=h
-    m=640 if s>8 else 192; ts=(n-1)*s/m; XX,ZZ=mesh(cx,cz,m,ts); cl=wg(*ll(XX,ZZ),0)
+    m={8:192,5:48}.get(s,640); ts=(n-1)*s/m; XX,ZZ=mesh(cx,cz,m,ts); cl=wg(*ll(XX,ZZ),0)
     code=np.zeros(cl.shape,np.uint8)
     for k,v in {10:1,20:2,30:2,40:3,50:4,60:5,70:5,80:6,90:2,95:1,100:2}.items(): code[cl==k]=v
     q=np.round(h*5).astype(np.int32); print(name,h.min(),h.max(),'classes',np.bincount(code.ravel()))
@@ -79,7 +80,7 @@ np.savez(D+'H.npz',**H)
 B=box(-3190,-3190,3190,3190); hb=(-3190,-3190,3190,3190)
 old=arr('HOUSES')+arr('NEW'); oc=[Polygon(p).buffer(0).representative_point() for p in old]
 from shapely.strtree import STRtree
-ot=STRtree([Polygon(p).buffer(2) for p in old]); clear=unary_union([Polygon(YARD),FLAT]); rec=[]
+ot=STRtree([Polygon(p).buffer(2) for p in old]); clear=unary_union([Polygon(YARD),CLEAR]); rec=[]
 for f in ov('building'):
     p=poly(shape(f['geometry'])); a=p.area; c=p.centroid
     if a<32 or not B.contains(c) or clear.contains(c) or len(ot.query(p,predicate='intersects')): continue
@@ -122,3 +123,6 @@ s+=f"];\nexport const MORE = '{houses}';\nexport const ROADS = {j(roads)};\nexpo
 open(OUT,'w').write(s); print('size',len(s))
 for k,(la,lo) in {'Hexentanzplatz':(51.7328,11.0252),'Rosstrappe':(51.7355,11.0170),'Berghotel R':(51.7399,11.02),'Brocken':(51.7991,10.6156),'Königstein':(51.7577,11.0830),'Viktorshöhe':(51.6836,11.0689),'cam85':ll(-593,245)[::-1],'cam94':ll(-641,102)[::-1],'cam30':ll(-189,749)[::-1],'petri':(51.74346,11.03094)}.items():
     x,zz=xz(lo,la); L=[l for l in LV if abs(x-l[1])<(l[3]-1)*l[4]/2 and abs(zz-l[2])<(l[3]-1)*l[4]/2][-1]; print(k,'laser',round(float(laser('mid',np.array([lo]),np.array([la]))[0])),round(float(x)),round(float(zz)),L[0],round(float(bil(H[L[0]],L[1],L[2],L[4],np.array([x]),np.array([zz]))[0]+Y0)))
+
+for n,(x,zz) in {'park centre':(45,193),'St. Petri':(39,292),'water tower':(128,293),'Zehnpfund':(212,160),'Herz-Jesu':(-88,128),'chapel':(-113,103),'Bodetal stn':(-62,190),'path':(-40,120),'station':(194,67),'forecourt S':(194,84),'museum':(-76,69),'admin':(-31,63),'z95':(150,95),'z105':(150,105),'z115':(150,115)}.items():
+    L=[l for l in LV if abs(x-l[1])<=(l[3]-1)*l[4]/2 and abs(zz-l[2])<=(l[3]-1)*l[4]/2][-1]; print(n,(x,zz),L[0],'model %.1f laser %.1f'%(bil(H[L[0]],L[1],L[2],L[4],np.array([x]),np.array([zz]))[0],laser('near',*[np.array([v]) for v in ll(np.float64(x),np.float64(zz))])[0]-Y0))

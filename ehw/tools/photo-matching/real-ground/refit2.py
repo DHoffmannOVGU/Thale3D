@@ -22,7 +22,7 @@ def fit(y,C,real=True,above=True):
     return best.x,best.cost,np.round(proj(best.x,P,W_,H_)-Q)
 
 from PIL import Image
-im=np.array(Image.open('t/photos/1930.jpg').convert('L').resize((1200,621))).astype(float)
+im=np.array(Image.open(os.path.join(HERE,'../../../site/photos/1930.jpg')).convert('L').resize((1200,621))).astype(float)
 def sky(u): # first lasting darkening from the sky down
     c=gaussian_filter(im[:,max(0,u-3):u+4].mean(1),1.5); b=c[25:45].mean(); 
     for v in range(45,130):

@@ -1,0 +1,38 @@
+// The focus points of the general view. To add one:
+// - a place in the landscape: an entry with at, view, k, t, s and real.
+// - a subject with its own 3D content: an entry with load, which fetches a module whose default export is a view (see world.js),
+//   and routes, the addresses that belong to it. The module is only loaded when someone opens it.
+// Only list what has real content. Every sentence needs a source in s.
+import { SRC } from './data.js';
+import { toWorld } from './terrain.js';
+
+Object.assign(SRC, {
+  stadt: ['Stadt Thale: website, source of the colours', 'https://stadt.bodetal.de/'],
+  whexe: ['Wikipedia: Hexentanzplatz (Harz)', 'https://en.wikipedia.org/wiki/Hexentanzplatz_(Harz)'],
+  wross: ['Wikipedia: Roßtrappe', 'https://en.wikipedia.org/wiki/Ro%C3%9Ftrappe'],
+  wbode: ['Wikipedia: Bode Gorge', 'https://en.wikipedia.org/wiki/Bode_Gorge'],
+  natura: ['Regionalverband Harz: Natura-Tipp 4, Bodetal (PDF)', 'https://harzregion.de/files/rvh/content/download/natur_erleben/natura-tipp/NATURA_Tipp_4_Bodetal_und_Laubwaelder_des_Harzrandes_bei_Thale.pdf'],
+  wmauer: ['Wikipedia: Teufelsmauer', 'https://en.wikipedia.org/wiki/Teufelsmauer']
+});
+
+// at = [x, z] on the ground and up = height of the label above it; view = [direction to the camera, distance]; tag = start of its name in terrain.js
+export const FOCUS = [
+  { id: 'ehw', at: [90, -140], up: 60, n: ['Ironworks', 'Eisenhüttenwerk'], sub: ['1686 to today', '1686 bis heute'],
+    load: () => import('./app.js'), routes: /^(ehw|harz|y\d{4}|step-\d|tour-\d+|photo-\d{4})$/, title: 'Eisenhüttenwerk Thale' },
+  { id: 'bodetal', at: toWorld(11.0212, 51.7347), up: 40, view: [[.72, .52, -.5], 1250], n: ['Bode gorge', 'Bodetal'], sub: ['Granite ravine', 'Schlucht im Granit'], k: ['about 280 m deep', 'rund 280 m tief'],
+    t: ['The Bode has cut deep into the hard Ramberg granite. The gorge runs about 10 km from Treseburg to Thale and is deepest here, where the river leaves the Harz. It has been a nature reserve since 1937. Sessile oak is the most common tree, and yew grows here too.',
+        'Die Bode hat sich tief in den harten Ramberg-Granit eingeschnitten. Die Schlucht zieht sich rund 10 km von Treseburg bis Thale und ist hier am tiefsten, wo der Fluss den Harz verlässt. Seit 1937 ist sie Naturschutzgebiet. Am häufigsten wächst die Traubeneiche, auch Eiben kommen vor.'], s: ['wbode', 'natura'],
+    real: ['Heights are measured by laser scan. The trees stand where woods are mapped, but not one by one.', 'Die Höhen sind per Laserscan gemessen. Bäume stehen dort, wo Wald kartiert ist, aber nicht einzeln vermessen.'] },
+  { id: 'hexentanzplatz', tag: 'Hexentanzplatz', at: toWorld(11.0252, 51.7328), up: 45, view: [[.5, .42, -.8], 900], n: ['Hexentanzplatz', 'Hexentanzplatz'], sub: ['Plateau, 454 m', 'Plateau, 454 m'], k: ['454 m', '454 m'],
+    t: ['The “witches’ dance floor” is a plateau high above the gorge. Remains of the Sachsenwall, a wall of granite blocks more than 1,500 years old, lie above it. The open-air theatre was founded in 1903 by Ernst Wachler and has 1,350 seats. A gondola lift runs up from Thale.',
+        'Der Hexentanzplatz ist ein Plateau hoch über der Schlucht. Oberhalb liegen Reste des Sachsenwalls, einer über 1.500 Jahre alten Mauer aus Granitblöcken. Das Bergtheater gründete Ernst Wachler 1903, es hat 1.350 Plätze. Von Thale fährt eine Kabinenbahn hinauf.'], s: ['whexe', 'osm'],
+    real: ['Heights are measured, and the gondola lift follows its mapped line. The theatre and the Sachsenwall are not modelled yet.', 'Die Höhen sind gemessen, die Kabinenbahn folgt ihrer kartierten Linie. Bergtheater und Sachsenwall sind noch nicht modelliert.'] },
+  { id: 'rosstrappe', tag: 'Roßtrappe', at: toWorld(11.0187, 51.7352), up: 40, view: [[.86, .42, .1], 850], n: ['Roßtrappe', 'Roßtrappe'], sub: ['Granite crag, 403 m', 'Granitfelsen, 403 m'], k: ['403 m', '403 m'],
+    t: ['A granite crag opposite the Hexentanzplatz. In the legend a king’s daughter flees from the giant Bodo. Her horse leaps across the gorge and leaves a hoofprint in the rock, while Bodo falls into the depths. A chair lift goes up from Thale.',
+        'Ein Granitfelsen gegenüber dem Hexentanzplatz. In der Sage flieht eine Königstochter vor dem Riesen Bodo. Ihr Pferd springt über die Schlucht und hinterlässt einen Hufabdruck im Fels, Bodo stürzt in die Tiefe. Von Thale fährt ein Sessellift hinauf.'], s: ['wross', 'osm'],
+    real: ['Heights are measured, and the chair lift follows its mapped line. The hotel at the top is not modelled in detail.', 'Die Höhen sind gemessen, der Sessellift folgt seiner kartierten Linie. Das Berghotel ist nicht im Detail modelliert.'] },
+  { id: 'teufelsmauer', tag: 'Teufelsmauer', at: toWorld(11.0835, 51.7577), up: 45, view: [[.82, .3, -.5], 620], n: ['Teufelsmauer', 'Teufelsmauer'], sub: ['Sandstone ribs', 'Sandsteinrippen'], k: ['protected in 1852', '1852 geschützt'],
+    t: ['Hard sandstone from the Late Cretaceous, tilted upright when the Harz rose. The softer rock around it wore away and left ribs up to 20 m high. In 1852 the district administrator protected them from quarrying. The part near Weddersleben has been a nature reserve since 1935, one of the oldest in Germany.',
+        'Harter Sandstein aus der Oberkreide, steil gestellt, als sich der Harz hob. Das weichere Gestein ringsum wurde abgetragen, übrig blieben Rippen bis 20 m Höhe. 1852 schützte der Landrat sie vor dem Abbau. Der Abschnitt bei Weddersleben ist seit 1935 Naturschutzgebiet, eines der ältesten in Deutschland.'], s: ['wmauer', 'osm'],
+    real: ['The outlines of the rocks are mapped, their heights in the model are assumed.', 'Die Umrisse der Felsen sind kartiert, ihre Höhen im Modell sind angenommen.'] }
+];

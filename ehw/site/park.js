@@ -3,35 +3,20 @@
 import * as THREE from './vendor/three.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { petri } from './houses.js';
-import { M, box, cyl, area, rng } from './build.js';
+import { M, box, cyl, rng } from './build.js';
 import { PARK } from './geo.js';
+import { forest } from './trees.js';
+import { ground, sheet, bands } from './terrain.js';
 
 const mat = (color, o) => new THREE.MeshStandardMaterial({ color, roughness: .95, ...o });
-const lawn = mat(0x86a257), gravel = mat(0xd9cba9), kerb = mat(0xa89f8a), asphalt = mat(0x96989a), bark = mat(0x6b5140), oak = mat(0x8d6238), stone = mat(0xa9a59b), rubble = mat(0xa58f74);
+const lawn = mat(0x86a257), gravel = mat(0xd9cba9), kerb = mat(0xa89f8a), asphalt = mat(0x96989a), oak = mat(0x8d6238), stone = mat(0xa9a59b), rubble = mat(0xa58f74);
 
 const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 const toLine = (l, x, z) => { let best = 1e9, dir = 0; for (let i = 1; i < l.length; i++) { const [ax, az] = l[i - 1], dx = l[i][0] - ax, dz = l[i][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(ax + t * dx - x, az + t * dz - z); if (d < best) { best = d; dir = Math.atan2(az + t * dz - z, ax + t * dx - x); } } return [best, dir]; };
 const nearest = (x, z) => PARK.paths.map(p => toLine(p[1], x, z)).sort((a, b) => a[0] - b[0])[0];
 
-// Flat path with round joints, so corners stay closed
-function way(pts, w, m, y) {
-  const geos = [];
-  pts.forEach((p, i) => {
-    const c = new THREE.CircleGeometry(w / 2, 14); c.rotateX(-Math.PI / 2); c.translate(p[0], y, p[1]); geos.push(c);
-    if (!i) return; const q = pts[i - 1], dx = p[0] - q[0], dz = p[1] - q[1], s = new THREE.PlaneGeometry(Math.hypot(dx, dz), w); s.rotateX(-Math.PI / 2); s.rotateY(-Math.atan2(dz, dx)); s.translate((p[0] + q[0]) / 2, y, (p[1] + q[1]) / 2); geos.push(s);
-  });
-  const o = new THREE.Mesh(mergeGeometries(geos), m); o.receiveShadow = true; return o;
-}
-
-// Broadleaf trees: a trunk and a crown of several leaf masses
-export function trees(list) {
-  const g = new THREE.Group(), rn = rng(1913), per = 6, crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), mat(0xffffff, { flatShading: true }), list.length * per), trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.6, 1, 1, 8), bark, list.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
-  list.forEach(([x, z, h], i) => {
-    const hue = .2 + rn() * .08, light = .11 + rn() * .06, r = h * .3; m.compose(new THREE.Vector3(x, h * .24, z), q.identity(), new THREE.Vector3(h * .035, h * .48, h * .035)); trunk.setMatrixAt(i, m);
-    for (let k = 0; k < per; k++) { const a = k * 1.26 + rn(), d = k ? r * .55 : 0, s = r * (k ? .52 + rn() * .2 : .85); e.set(rn() * 3, rn() * 3, 0); m.compose(new THREE.Vector3(x + Math.cos(a) * d, h * (k ? .52 + rn() * .2 : .72), z + Math.sin(a) * d), q.setFromEuler(e), new THREE.Vector3(s, s * .85, s)); crown.setMatrixAt(i * per + k, m); crown.setColorAt(i * per + k, c.setHSL(hue, .46, light + (k ? rn() * .03 : .04))); }
-  });
-  crown.castShadow = trunk.castShadow = crown.receiveShadow = true; g.add(trunk, crown); return g;
-}
+// Park trees: mostly wide broadleaf crowns, with a few birches and spruces. The kinds are assumed.
+export function trees(list) { const rn = rng(1913); return forest(list.map(([x, z, h]) => { const v = rn(); return [x, z, h, v < .45 ? 'oak' : v < .82 ? 'beech' : v < .94 ? 'birch' : 'spruce']; }), ground); }
 
 function bench(x, z, ry) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry;
@@ -69,20 +54,21 @@ export function landmarks() {
 }
 
 export function park(b) {
-  const g = new THREE.Group(), at = new THREE.Group(), add = (o, x, z, ry = 0, s = 1) => { o.position.set(x, 0, z); o.rotation.y = ry; o.scale.setScalar(s); at.add(o); }; g.position.set(b.p[0], 0, b.p[1]); at.position.set(-b.p[0], 0, -b.p[1]); g.add(at);
-  at.add(area(PARK.lawn, lawn, .07)); PARK.paths.forEach(([k, l]) => { const w = k === 1 ? 4.2 : 3; at.add(way(l, w + .7, kerb, .1), way(l, w, k === 1 ? asphalt : gravel, .13)); });
+  const g = new THREE.Group(), at = new THREE.Group(), add = (o, x, z, ry = 0, s = 1) => { o.position.set(x, ground(x, z) + .3, z); o.rotation.y = ry; o.scale.setScalar(s); at.add(o); }; g.position.set(b.p[0], 0, b.p[1]); at.position.set(-b.p[0], 0, -b.p[1]); g.add(at);
+  const strips = (list, m, up) => at.add(bands(list.map(([w, l]) => [w, ...l.flat()]), m, up)), wide = k => k === 1 ? 4.2 : 3;
+  at.add(sheet(PARK.lawn, lawn, .3)); strips(PARK.paths.map(([k, l]) => [wide(k) + .7, l]), kerb, .36); strips(PARK.paths.filter(p => p[0] === 1).map(([k, l]) => [wide(k), l]), asphalt, .42); strips(PARK.paths.filter(p => p[0] !== 1).map(([k, l]) => [wide(k), l]), gravel, .42);
   // small round place where the main paths cross
-  for (const [r, m, y] of [[8.2, kerb, .115], [7.8, gravel, .14]]) at.add(way([[45.5, 193]], r * 2, m, y));
+  const ring = r => Array.from({ length: 28 }, (_, i) => [45.5 + Math.cos(i * Math.PI / 14) * r, 193 + Math.sin(i * Math.PI / 14) * r]); at.add(sheet(ring(8.2), kerb, .39), sheet(ring(7.8), gravel, .45));
   // open-air stage in the "Kaffeeloch": gravel floor, retaining wall, rising rows of seats
-  at.add(area(PARK.stage, gravel, .12)); { const a = [120.5, 228.4], c = [144.1, 234.1], L = Math.hypot(c[0] - a[0], c[1] - a[1]), ry = -Math.atan2(c[1] - a[1], c[0] - a[0]); const w = box(L, 1.6, .6, stone, (a[0] + c[0]) / 2, .8, (a[1] + c[1]) / 2); w.rotation.y = ry; at.add(w); for (let i = 0; i < 4; i++) { const s = box(L - 5 - i * 3, .45 + i * .4, 1, i % 2 ? stone : rubble, 136 + i * .8 + .5, (.45 + i * .4) / 2, 217 - i * 2.4); s.rotation.y = ry; at.add(s); } }
+  at.add(sheet(PARK.stage, gravel, .4)); { const up = ground(133, 224); const a = [120.5, 228.4], c = [144.1, 234.1], L = Math.hypot(c[0] - a[0], c[1] - a[1]), ry = -Math.atan2(c[1] - a[1], c[0] - a[0]); const w = box(L, 1.6, .6, stone, (a[0] + c[0]) / 2, up + .8, (a[1] + c[1]) / 2); w.rotation.y = ry; at.add(w); for (let i = 0; i < 4; i++) { const s = box(L - 5 - i * 3, .45 + i * .4, 1, i % 2 ? stone : rubble, 136 + i * .8 + .5, up + (.45 + i * .4) / 2, 217 - i * 2.4); s.rotation.y = ry; at.add(s); } }
   const things = [[86.4, 176.4], [21.4, 189.4], [36.3, 198.7], [65.7, 175.7]], busy = (x, z) => nearest(x, z)[0] < 4 || things.some(t => Math.hypot(t[0] - x, t[1] - z) < 9) || inside(PARK.stage, x, z) || Math.hypot(x - 39, z - 292) < 24 || Math.hypot(x - 128, z - 293) < 11 || Math.hypot(x - 50, z - 304) < 13 || Math.hypot(x - 45, z - 193) < 11;
   const rn = rng(1945), list = PARK.trees.map(([x, z]) => [x, z, 13 + rn() * 7]); let guard = 0; while (list.length < PARK.trees.length + 55 && guard++ < 6000) { const x = -60 + rn() * 230, z = 125 + rn() * 215; if (inside(PARK.lawn, x, z) && !busy(x, z) && [[4, 0], [-4, 0], [0, 4], [0, -4]].every(k => inside(PARK.lawn, x + k[0], z + k[1])) && list.every(t => Math.hypot(t[0] - x, t[1] - z) > 8)) list.push([x, z, 7 + rn() * 6]); }
-  at.add(trees(list));
+  const leaves = trees(list); at.add(leaves); b.lift = ground(...b.p);
   PARK.benches.forEach(([x, z]) => add(bench(0, 0, 0), x, z, Math.PI / 2 - nearest(x, z)[1], 1.25));
   add(sleipnir(), 86.4, 176.4, .35, 1.5); add(norns(), 21.4, 189.4, 0, 1.4); add(serpents(), b.bench[0], b.bench[1], Math.PI / 2 - nearest(...b.bench)[1], 1.5);
   { const s = new THREE.Group(); s.add(box(4, .4, 3, stone, 0, .2, 0), box(1.7, 3.2, .7, stone, 0, 2, 0)); add(s, 36.3, 201, 0); }
   // bus shelters on the station side
   for (const [x, z] of [[50.9, 117.1], [33.2, 119.3], [69.5, 114.4]]) { const s = new THREE.Group(); s.add(box(7.6, .25, 2.6, M.roof, 0, 2.8, 0), box(7.4, 2, .08, M.glass, 0, 1.4, 1.1)); for (const k of [-3.5, 0, 3.5]) s.add(box(.12, 2.7, .12, M.dark, k, 1.35, 1)); add(s, x, z, .1); }
   at.children.slice(1).forEach(o => o.traverse(c => { c.userData.keep = true; })); // the certainty colours mark only the lawn
-  const none = () => new THREE.Group(); g.userData = { b, shell: at, cut: none(), back: none(), stacks: none() }; return g;
+  const none = () => new THREE.Group(); g.userData = { b, trees: leaves, shell: at, cut: none(), back: none(), stacks: none() }; return g;
 }
