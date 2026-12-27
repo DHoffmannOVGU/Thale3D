@@ -11,7 +11,7 @@ def one(p):
         if st('xmin').min<=B[2] and st('xmax').max>=B[0] and st('ymin').min<=B[3] and st('ymax').max>=B[1]: g.append(r)
     out=[]
     for r in g:
-        cols=[c for c in ['geometry','bbox','names','subtype','class','height','num_floors','sources'] if c in f.schema_arrow.names]
+        cols=[c for c in ['geometry','bbox','names','subtype','class','subclass','road_surface','road_flags','width_rules','surface','height','num_floors','sources'] if c in f.schema_arrow.names]
         t=f.read_row_group(r,columns=cols); b=t['bbox'].combine_chunks()
         m=pc.and_(pc.and_(pc.less_equal(b.field('xmin'),B[2]),pc.greater_equal(b.field('xmax'),B[0])),pc.and_(pc.less_equal(b.field('ymin'),B[3]),pc.greater_equal(b.field('ymax'),B[1])))
         for q in t.filter(m).to_pylist():

@@ -7,7 +7,7 @@ import { kit, paint } from './lifts.js';
 import { ground, sheet } from './terrain.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), DECK = -9.68, WALK = DECK + .15, WATER = -14.05;
-const ROAD = 0x9c9b97, STONE = 0xc4beb1, CONCRETE = 0xb3ada0, PIER = 0x9b9587, STEEL = 0x5d6a63, LAMP = 0x6f7672, WHITE = 0xf2f0ea;
+const ROAD = 0x8d8c89, STONE = 0xc4beb1, CONCRETE = 0xb3ada0, PIER = 0x9b9587, STEEL = 0x5d6a63, LAMP = 0x6f7672, WHITE = 0xf2f0ea;
 // Outer edges of the deck and the kerbs, from south to north; the west side swings out into the street along the Bode
 const WEST = [[599.3, -324.9], [604.9, -340.5], [611.1, -355.4], [612, -360.4], [610.1, -365.2], [604.2, -369.1]], KERB_W = [[601.7, -324.9], [612.6, -350.4], [614.3, -359], [612.4, -366.2], [605.4, -371.2]], EAST = [[610.5, -321.3], [617.2, -337.2], [625.4, -358.7]], KERB_E = [[608.4, -321.3], [623.3, -358.7]];
 const LAMPS = [[601.4, -327.2, 1], [609.1, -351.2, 1], [609.4, -363.4, 1], [614.4, -333.4, -1], [621, -349.2, -1], [625.2, -359.1, -1]];

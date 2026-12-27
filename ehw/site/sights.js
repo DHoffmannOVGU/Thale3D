@@ -1,12 +1,13 @@
 // The town's best-known buildings, one by one. Outlines, heights and roof planes are surveyed (sights-data.js); windows, colours and
 // ornaments are read by eye from published photos. What no photo shows, mostly the backs, is assumed. Buildings on the Hexentanzplatz
-// and the Roßtrappe are in sights-heights.js. sights-plan.js lists which plain houses and trees make room.
+// and the Roßtrappe are in sights-heights.js, Kloster Wendhusen in wendhusen.js. sights-plan.js lists which plain houses and trees make room.
 import { rampart } from './rampart.js';
 import { VILLAGE } from './sights-data.js';
 import { ground, bands, std } from './terrain.js';
 import { paint, faces, GLASS } from './sights-kit.js';
 import { theatre, hexentanz, witches, walpurgis, rosstrappe } from './sights-heights.js';
 import { leisure } from './sights-park.js';
+import { tower, house, estate } from './wendhusen.js';
 
 const WHITE = 0xf3f1ea, CREAM = 0xefe3c4, GREY = 0x8f9498, SLATE = 0x565c63, TILE = 0xa8503a, STONE = 0xa99f8d, DARK = 0x3a3634, WOOD = 0x7a5a3f;
 
@@ -79,20 +80,6 @@ function central() {
   return K.done();
 }
 
-// Wendhusen Abbey: the medieval tower with its two red gables, the half-timbered house and the yard
-function kloster() {
-  const K = paint(), blue = 0x3f9a94, white = 0xf0ece0;
-  K.survey('kloster', { edge: 0x8d3d2c, wall: w => {
-    if (w.y1 > 16 || w.y0 > 6.9 || w.L < 7.5 && w.z < -293 && w.x < 1846 && Math.abs(Math.abs(w.az) - 54) < 3) return { c: white, rows: [{ y: 13.4, h: 1.5, w: .75, bay: 2.6, arch: true, trim: 0xb9ab93 }, { y: 9.6, h: 1.1, w: .6, bay: 5, arch: true, trim: 0xb9ab93 }, { y: 17.9, h: 1, w: .6, bay: 9, arch: true, trim: 0xb9ab93, pad: 0, n: 1 }] };
-    if (w.y1 < 4) return { c: 0xb8a888 };
-    return { c: 0xefe4c8, foot: [STONE, 1], beams: { c: 0x6d4a36, y: 3.4, step: 1.35, rail: 1.7 }, rows: [{ y: 1.3, h: 1.3, bay: 2.8, trim: WHITE, shut: blue }, { y: 4.4, h: 1.3, bay: 2.8, trim: WHITE, shut: blue }] };
-  }, roof: p => p.y > 17 ? 0xb2452f : 0x9a4433 });
-  K.survey('klosterWing', { edge: 0x9a4a2e, wall: () => ({ c: 0xa85b44, foot: [STONE, .8], rows: [{ y: 1.4, h: 1.5, bay: 3, trim: WHITE, shut: blue }, { y: 4.4, h: 1.4, bay: 3, trim: WHITE, shut: blue }] }), roof: 0xc0643f });
-  K.survey('klosterHouse', { edge: 0x8d3d2c, wall: () => ({ c: 0xe9dcc0, foot: [STONE, .8], rows: [{ y: 1.2, h: 1.4, bay: 3, trim: WHITE }, { y: 4, h: 1.4, bay: 3, trim: WHITE }] }), roof: 0xa9503a });
-  for (const n of ['klosterBarn', 'klosterYard']) K.survey(n, { edge: 0x8d3d2c, wall: () => ({ c: 0xb8a888, foot: [STONE, .6], rows: [{ y: 1.6, h: .9, w: .7, bay: 4.4, trim: 0x8c7f68, cross: false }] }), roof: 0xa9583f });
-  return K.done();
-}
-
 // Ferienhausdorf Thale. Outlines are mapped, ridge heights measured; which house has which colour is assumed.
 const LANES = [[5, -165, -173.3, -162.5, -181.3, -153.3, -185.8, -130, -191.7, -120, -203.3, -106.7, -236.7, -101.3, -255, -104.2, -265.8, -115.8, -270.3], [5, -31.7, -318.3, -63.3, -285.8, -76.7, -276.3, -86.7, -272.7, -123.3, -271, -135, -265.8, -150, -254.7, -171.7, -226.7, -183.3, -208.3, -182.5, -198.3, -176.7, -190.8, -163.3, -183.3], [5, -186.7, -201.3, -200, -202.5, -225, -214.2, -231.7, -213.3, -250, -195, -259.2, -178.3, -265, -161.7], [5, -230, -214.7, -222.5, -235, -205, -251.7, -180, -276.7, -160.8, -290.3, -138.3, -268], [4, -248.3, -187.5, -230, -178, -238.3, -161.7, -249.2, -139.2], [5, -165, -173.3, -170.8, -165, -180, -146.7, -186.7, -128.3]];
 const COATS = [0xe0b54a, 0x6e9a58, 0x3f6f9e, 0x9cc3d8, 0x8b2f2c, 0x2f3236, 0xe0b54a, 0x9cc3d8, 0x8b2f2c, 0x6e9a58];
@@ -116,6 +103,6 @@ function village() {
   const g = K.done(); g.add(bands(LANES, std(0xa3a09a), .14)); return g;
 }
 
-// first year each is shown; earlier stages are not modelled
-const LIST = [[2026, rathaus], [1912, klubhaus], [2026, therme], [1944, central], [0, kloster], [2026, village], [2026, leisure], [2026, theatre], [0, rampart], [1912, hexentanz], [2026, witches], [1912, walpurgis], [1912, rosstrappe]];
+// first year each is shown; earlier stages are only modelled for the theatre (theatre-past.js) and Wendhusen (wendhusen-past.js)
+const LIST = [[2026, rathaus], [1912, klubhaus], [2026, therme], [1944, central], [1541, tower], [1700, house], [1786, estate], [2026, village], [2026, leisure], [2026, theatre], [0, rampart], [1912, hexentanz], [2026, witches], [1912, walpurgis], [1912, rosstrappe]];
 export async function sights(root, pause) { for (const [y, make] of LIST) { const g = make(); g.name = make.name; g.userData.y = y; g.traverse(o => { if (o.isMesh) { o.matrixAutoUpdate = false; o.updateMatrix(); } }); root.add(g); await pause(); } }
