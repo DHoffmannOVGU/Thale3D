@@ -152,7 +152,7 @@ function make() {
   box = document.createElement('section'); box.id = 'energy'; box.tabIndex = -1; stage.append(box);
   box.addEventListener('click', e => {
     const d = e.target.closest('button')?.dataset; if (!d) return;
-    if (d.sim) sim.press(d.sim, draw); else if (d.wstep || d.wfly) wind.press(d, draw, box); else if (d.water || d.wpart || d.wset || d.wmore) water.press(d, draw, box); else if (d.bat || d.bpart || d.site) battery.press(d, draw, box); else if (d.lift) lift.fly(+d.lift);
+    if (d.sim) sim.press(d.sim, draw); else if (d.wstep || d.wfly) wind.press(d, draw, box); else if (d.water || d.wpart || d.wset || d.wmore) water.press(d, draw, box); else if (d.bat || d.bpart || d.site || d.sstep) battery.press(d, draw, box); else if (d.lift) lift.fly(+d.lift);
     else if (d.tab) { const was = tab; tab = +d.tab; if (tab === WIND && was !== WIND) { if (picked) choose(null); wind.fly(small() ? 0 : -1); } else if (tab === WATER && was !== WATER) { if (picked) choose(null); water.fly(); } else if (tab === BATTERY && was !== BATTERY && battery.sites()) battery.fly(); else if (was !== tab && (was === WIND || was === WATER || was === BATTERY && battery.moved())) centre(); swap(); try { history.replaceState(null, '', '#' + TABS[tab]); } catch {} draw(); box.querySelector('.eb').scrollTop = 0; box.querySelector(`[data-tab="${tab}"]`).focus(); }
     else if (d.set) { now[d.set] = +d.i; draw(); box.querySelector(`[data-set="${d.set}"][data-i="${d.i}"]`).focus(); }
   });

@@ -339,7 +339,19 @@ Question: wind power is unlikely in Thale; could a solar park of the town with a
 `tools/sites.py`, results in `data/sites.json`, shown in the tab "Battery", part "Sites for the park" (`ehw/site/energy-sites.js`). A first look, no planning proposal.
 
 Open land (grass, cropland, bare ground) on a grid of 10 m, without protected areas of any kind (landscape protection included), roads, water, pits, landfills, solar parks, slopes over 15 degrees and north slopes over 5 degrees; 100 m to homes and 30 m to other buildings (our choice).
-Fields less than 70 m apart form one site. Four sites have 40 ha or more:
+Land left after each rule, shown on the page step by step with a map in squares of 100 m (each square counts for the rule by which most of it falls away):
+
+| Rule | ha left |
+|---|---|
+| All of Thale | 13,779 |
+| Open land, no settlements, farmyards or pits | 4,930 |
+| Without roads, water, solar parks, steep slopes and north slopes | 3,719 |
+| Without nature reserves and Natura 2000 | 3,208 |
+| Without landscape protection areas | 579 |
+| 100 m to homes, 30 m to other buildings | 425 |
+| Connected areas of 40 ha or more | 342 |
+
+Fields less than about 70 m apart form one site. Four sites have 40 ha or more:
 
 | Site | ha (300 m from homes) | MWp | Homes within 500 m | See at least half, of homes within 2 km | Teufelsmauer: distance, share seen | 110 kV substation |
 |---|---|---|---|---|---|---|
