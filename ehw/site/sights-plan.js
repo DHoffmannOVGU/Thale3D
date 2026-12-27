@@ -15,7 +15,8 @@ const HOUSES = HULLS.map(pairs), OPEN = [[-404, 962], [-388, 942], [-360, 950], 
 // a plain house with its centre here is replaced by a model
 export const taken = (x, z) => [...HOUSES, ...SITES, PARK].some(P => hold(P, x, z));
 // no trees here
-export const clear = (x, z) => ROOM.some(([P, a, b, c, d]) => x > a && x < b && z > c && z < d && hold(P, x, z));
+const BRIDGE = [[594, -327], [605, -369], [630, -362], [617, -318], [613, -303], [592, -276], [577, -291], [590, -308]]; // Friedensbrücke with the roundabout
+export const clear = (x, z) => hold(BRIDGE, x, z) || ROOM.some(([P, a, b, c, d]) => x > a && x < b && z > c && z < d && hold(P, x, z));
 
 // The measured land under the theatre is older than its rebuilding of 2025: the stage lies level now and the slope follows the rows
 const STAGE = [[-345, 960], [-326, 960], [-304, 986], [-303, 1016], [-334, 1013], [-338, 1000], [-339, 984]];
