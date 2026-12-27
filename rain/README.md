@@ -1,6 +1,6 @@
 # Heavy rain and flood in Thale
 
-Calculates where water runs and collects in Thale during a cloudburst, and makes the files for the focus point "Rain and flood" (`ehw/site/rain/`). It is an illustration, not an official hazard map, and says nothing reliable about a single house.
+Calculates where water runs and collects in Thale during a cloudburst, and makes the files for the focus points "Heavy rain" (Nature) and "The flood of 1925" (History), both in `ehw/site/rain/`. The rain view runs in three short steps: the rain today, what helps, and the same rain with these measures. It is an illustration, not an official hazard map, and says nothing reliable about a single house.
 
 ## Run it
 
@@ -18,7 +18,11 @@ python simulate.py ../data/rain/in2.npz 100 1 10800 C     # 45 mm, normal soil
 python simulate.py ../data/rain/in2.npz extreme 0 10800 B # 100 mm, nothing seeps in
 python official.py                                        # federal map for the comparison
 python stats.py                                           # figures for the texts in ehw/site/rain/cases.js, and the comparison
-python export.py base; python export.py case A a; python export.py case C c; python export.py case B b
+python measures.py all; python measures.py basins   # the input with measures; needs the state's 3D buildings in data/rain/lod2/
+python simulate.py ../data/rain/in2_all.npz 100 1 10800 CM     # 45 mm, normal soil, with all measures
+python simulate.py ../data/rain/in2_basins.npz 100 1 10800 CB  # only basins and fields
+python stats.py CM CB
+python export.py base; python export.py case C c; python export.py case CM m; python export.py measures CM
 python flood.py; python flood_stats.py; python export.py case F f   # flood of the Bode, December 1925
 ```
 
@@ -56,6 +60,35 @@ A case takes about an hour on four cores.
 | 100 mm, 0.3 m, without the Silberbach valley | 63 ha | 49 ha | 74 % | 88 % |
 
 Ours is larger mainly because of the Silberbach. The federal map is calculated in separate blocks, and one ends on this stream west of the town (UTM 32N 638700, 5736250), so its water does not reach the town there. Ours follows it through. This has not been checked with the BKG.
+
+## The measures
+
+`measures.py` changes the input of the case "45 mm, normal soil"; the calculation stays the same. Places, sizes and shares are our own ideas, not a plan of the town. Nobody has checked the ground, the owners, nature protection or the stability of a dam.
+
+- Five dry basins: earth dams (crest 4 m wide, slopes 1 in 2.5) with a pipe as outlet. No house stands in any of them.
+
+| Dam | Height | Outlet | Holds | Most held in the calculation |
+|---|---|---|---|---|
+| Silberbach, north-west | 6 m | 0.30 m | 55,000 m³ | 25,800 m³ |
+| Stream from the south to the Silberbach | 6 m | 0.25 m | 20,300 m³ | 15,200 m³ |
+| Silberbach, just west of the town | 5 m | 0.30 m | 16,300 m³ | 9,500 m³ |
+| Steinbach | 3.5 m | 0.30 m | 9,900 m³ | 4,900 m³ |
+| Stream in the east | 5 m | 0.30 m | 7,100 m³ | 2,100 m³ |
+
+- Half of the 22 ha of flat roofs over 200 m² (from the state's 3D buildings) turn green and shed 30 % of the rain. Half of the other roofs drain to gardens or cisterns that keep 30 of the 45 mm.
+- A third of streets, yards and car parks take in water like a lawn (curve number 74).
+- Fields are ploughed along the slope with stubble left on (curve number 77, TR-55, soil group C).
+
+Kilometres of the 46 km of streets in town with this much water or more, at the highest level:
+
+| Case | 10 cm | 30 cm |
+|---|---|---|
+| Normal soil, today | 3.9 | 0.8 |
+| Normal soil, all measures | 2.4 | 0.2 |
+| Normal soil, only basins and fields | 3.0 | 0.3 |
+| Nothing seeps in, today | 23.4 | 9.7 |
+
+A first attempt with three basins and wider outlets only brought 3.9 down to 3.0 km, because a second stream joins the Silberbach below the main basin. Part of what remains are shallow puddles, which the sewers (left out here) would partly drain. The case "nothing seeps in" is not shown in the view; it only gives one figure for the text, and has not been calculated with the measures.
 
 ## The flood of 30 December 1925
 
