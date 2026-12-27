@@ -133,7 +133,8 @@ for i, g in sorted(G.items()):
     lead = next((r for r in g if r['id'][:6] == i), g[0]); n = s.get('n') or tidy(lead['names']['primary'], lead['sources'][0]['dataset'] == 'BrightQuery')
     st = int(s['st']) if 'st' in s else 1 if src & {'u', 'a'} and not closed else 4 if closed or src == {'f'} else 2 if len(src) > 1 else 3
     street, no, at = lead['street'], lead['no'], lead['at']
-    if 'a' in s: street, no = split(s['a']); at = locate(street, no)[:2]
+    if 'a' in s: street, no = split(s['a']); at = (locate(street, no) or at)[:2]
+    if 'pos' in s: at = tuple(map(float, s['pos'].split(',')))
     if not re.search('[a-z]', street) or re.search(r'\+|unnamed|^L\d|^B\d', street, re.I): street = no = ''
     firm = re.search(COMPANY, n, re.I); door = any(k in OPEN_DOOR for k in kinds)
     home = st != 1 and not firm and (c == 'let' or re.search(ALONE, n, re.I) or c in ('craft', 'svc', 'auto', 'farm', 'make') and not door or any(k in AT_HOME for k in kinds) or c in ('shop', 'fun') and st > 2 and not any(r['websites'] for r in g))
