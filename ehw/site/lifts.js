@@ -147,6 +147,7 @@ function pylon(k, S, q, c, i) {
 }
 
 // ---- Stations ----
+export const TOP = { low: 6.2, rise: .215 }; // top station: height of the big roof at its low edge, and how it rises to the other side, in metres
 const LEAF = 0xdde2a6, BERRY = 0x7c1f45, BROWN = 0x5a4238, PANE = 0x40525c;
 // Valley station of the cable car, 1970, painted as today: gabled hall facing the town, a lower front, an open hall towards the mountain
 function valley(k, c, past) {
@@ -172,11 +173,14 @@ function station(k, h, r, len, yellow) {
     for (const s of [-1, 1]) for (let x = 1; x < len; x += .75) k.wheel(RUBBER, .3, .12, x, h + .95, s * r); for (let i = 1; i < 12; i++) { const a = -Math.PI / 2 - i / 12 * Math.PI; k.add(new THREE.CylinderGeometry(.3, .3, .12, 10).rotateX(Math.PI / 2).rotateY(-a - Math.PI / 2), RUBBER, new THREE.Matrix4().makeTranslation(Math.cos(a) * r, h + .95, Math.sin(a) * r)); }
     for (const x of [2, len - 1]) k.bar(0xc9cfd2, V(x, h + 1.3, -r), V(x, h + 1.3, r), .12); }
 }
-// Top station of the cable car: outline from the map, look simplified
+// Top station of the cable car: outline from the aerial photo of 2026, roof heights from the laser surface model of 2024, walls and windows assumed
 function summit(k, c, past) {
-  const b = c.pts.at(-1), y = ground(b.x, b.z), wall = past ? 0xe4dcc6 : LEAF; k.base.makeRotationY(Math.atan2(c.dir.z, -c.dir.x)).setPosition(b.x, y, b.z); // x towards the valley
-  const h = b.y - y; k.box(0xb9b7ae, 31, 9.4, 15, 9.5, -4, 0).box(0x7d918c, 30.6, .06, 14.6, 9.5, .73, 0); for (const s of [-1, 1]) { k.box(wall, 15, 8, .4, 1.5, 4.6, s * 7.4); for (let i = 0; i < 5; i++) k.box(PANE, 1.9, 3.4, .5, -4 + i * 2.8, 5.2, s * 7.4); for (const x of [13, 18.5, 24]) k.bar(0xe7e9e8, V(x, .7, s * 7), V(x, 8.4, s * 7), .16); }
-  k.box(wall, .4, 8, 15, -6, 4.6, 0).box(PANE, .5, 3, 9, -6, 4.4, 0); for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(34, .35, 9), BROWN, new THREE.Matrix4().makeRotationX(s * .2).setPosition(9.5, 9.4, s * 4.3)); k.box(wall, 15, 8, 15, -9, 3.4, -13).box(BROWN, 16, .4, 16, -9, 7.6, -13); for (let i = 0; i < 4; i++) k.box(PANE, 2.2, 2.6, .5, -14 + i * 3.4, 4.6, -20.4);
+  const b = c.pts.at(-1), y = ground(b.x, b.z), wall = past ? 0xe4dcc6 : LEAF, roof = past ? BROWN : 0x7f8488; k.base.makeRotationY(Math.atan2(c.dir.z, -c.dir.x)).setPosition(b.x, y, b.z); // x towards the valley
+  const h = b.y - y, prism = (col, x0, x1, p) => k.add(new THREE.ExtrudeGeometry(new THREE.Shape(p.map(([z, v]) => new THREE.Vector2(-z, v))), { depth: x1 - x0, bevelEnabled: false }).rotateY(Math.PI / 2), col, new THREE.Matrix4().makeTranslation(x0, 0, 0)), up = z => TOP.low + (z + 18.7) * TOP.rise;
+  const part = (x0, x1, z0, z1) => prism(wall, x0, x1, [[z0, -3], [z1, -3], [z1, up(z1)], [z0, up(z0)]]); // the big house under one slanting roof; open in front, where the cabins turn
+  part(-17, -6, -18.7, 6); part(-6, 6.8, -18.7, -8.2); part(-6, 6.8, 5.4, 6); prism(roof, -17.4, 7.2, [[-19.1, up(-19.1)], [6.4, up(6.4)], [6.4, up(6.4) + .35], [-19.1, up(-19.1) + .35]]); prism(wall, -17, 6.8, [[6, -3], [15, -3], [15, 7.4], [6, 7.4]]); prism(roof, -17.3, 7.1, [[6, 7.4], [15.3, 7.4], [15.3, 7.7], [6, 7.7]]);
+  for (let i = 0; i < 5; i++) k.box(PANE, .3, 2.6, 2.6, -17.05, 4, -15.5 + i * 4.2).box(PANE, 2.6, 2.4, .3, -14 + i * 4.4, 3.6, -18.75); for (const z of [-16, -11.5]) k.box(PANE, .3, 2.6, 2.6, 6.85, 3.8, z);
+  k.box(0xb9b7ae, 34, 9.4, 13.4, 11, -4, -1.4).box(0x7d918c, 33.6, .06, 13, 11, .73, -1.4); for (let x = 9; x < 28; x += 6) for (const z of [-7.8, 5]) k.bar(0xe7e9e8, V(x, .7, z), V(x, 8.7, z), .16); prism(roof, 6.8, 28.2, [[-8.4, 8.4], [-1.4, 9.6], [5.6, 8.6], [5.6, 8.9], [-1.4, 9.95], [-8.4, 8.7]]);
   station(k, h, c.gauge / 2, 15); k.base.identity();
 }
 // Chair lift: open ends with the big yellow wheel on a concrete floor and a small wooden shelter; the buildings beside them come from the map
