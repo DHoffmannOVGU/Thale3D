@@ -23,6 +23,9 @@ Object.assign(SRC, {
   dwd: ['Deutscher Wetterdienst: hourly sun, wind and temperature, changed (CC BY 4.0)', 'https://opendata.dwd.de/'],
   quwind: ['Deutscher Wetterdienst: wind maps QuWind100 and 1981 to 2000, evaluated (CC BY 4.0)', 'https://opendata.dwd.de/climate_environment/CDC/grids_germany/multi_annual/wind_parameters/'],
   qlb: ['Quedlinburg: draft development plan no. 74, March 2026, for the type of turbine (PDF)', 'https://quedlinburg.de/PDF/Entwurf_der_Begr%C3%BCndung.PDF?ObjSvrID=3771&ObjID=3543&ObjLa=1&Ext=PDF'],
+  windbg: ['Wind area targets of the federal states (WindBG)', 'https://www.gesetze-im-internet.de/windbg/anlage.html'],
+  baugb: ['Distance of wind turbines to homes (section 249 BauGB)', 'https://www.gesetze-im-internet.de/bbaug/__249.html'],
+  bnat: ['Wind turbines in landscape protection areas (section 26 BNatSchG)', 'https://www.gesetze-im-internet.de/bnatschg_2009/__26.html'],
   lau: ['Landesamt für Umweltschutz Sachsen-Anhalt: protected areas, used for the calculation only', 'https://lau.sachsen-anhalt.de/'],
   cover: ['Land cover: © ESA WorldCover 2021, contains modified Copernicus Sentinel data (CC BY 4.0)', 'https://esa-worldcover.org/'],
   bdappv: ['BDAPPV: labelled images of solar roofs, used to train the search (CC BY 4.0)', 'https://zenodo.org/records/7358126'],
@@ -120,7 +123,7 @@ function make() {
   box = document.createElement('section'); box.id = 'energy'; box.tabIndex = -1; stage.append(box);
   box.addEventListener('click', e => {
     const d = e.target.closest('button')?.dataset; if (!d) return;
-    if (d.sim) sim.press(d.sim, draw); else if (d.wrule || d.wfly) { wind.press(d, draw); box.querySelector(`[data-${d.wrule ? 'wrule' : 'wfly'}="${d.wrule || d.wfly}"]`)?.focus(); }
+    if (d.sim) sim.press(d.sim, draw); else if (d.wstep || d.wfly) wind.press(d, draw, box);
     else if (d.tab) { const was = tab; tab = +d.tab; if (tab === WIND && was !== WIND) { if (picked) choose(null); wind.fly(small() ? 0 : -1); } else if (was === WIND && tab !== WIND) centre(); try { history.replaceState(null, '', '#' + TABS[tab]); } catch {} draw(); box.querySelector('.eb').scrollTop = 0; box.querySelector(`[data-tab="${tab}"]`).focus(); }
     else if (d.set) { now[d.set] = +d.i; draw(); box.querySelector(`[data-set="${d.set}"][data-i="${d.i}"]`).focus(); }
   });
@@ -158,7 +161,7 @@ function draw() {
   const y = box.querySelector('.eb')?.scrollTop || 0, wide = box.querySelector('details')?.open;
   box.innerHTML = `<h2>${L('h')}</h2><div class="et" role="group" aria-label="${L('h')}">${L('tabs').map((t, i) => `<button data-tab="${i}" aria-pressed="${tab === i}">${t}</button>`).join('')}</div><div class="eb">${[roofTab, wind.html, mixTab, () => sim.html(Object.keys(now).map(set).join('')), oldTab][tab]()}</div>`;
   if (!box.dataset.fold) { box.dataset.fold = 1; folding(['energy'], size); } box.querySelector('.eb').scrollTop = y; if (wide && box.querySelector('details')) box.querySelector('details').open = true; note();
-  if (!tab) find.wire(box, seek); if (tab === WIND && group.visible) { wind.open(scene); wind.wire(box); } else wind.close();
+  if (!tab) find.wire(box, seek); if (tab === WIND && group.visible) wind.open(scene); else wind.close();
   if (tab !== LIVE) sim.close(); else if (group.visible && !sim.ready(now)) sim.open(box, group, { ...now }, draw); else sim.mount();
 }
 const note = () => { const p = box?.querySelector('.load'); if (p) p.textContent = failed ? L('fail') : ready() ? '' : L('wait'); };
@@ -183,7 +186,7 @@ const view = {
       'Roofs: the state survey measures roof shapes from the air. We lay panels of real size on every face and calculate shade and sun for every hour of 2010 to 2021. Well suited means at least 750 kWh a year for each kWp here. Trees are included in the town centre only.',
       'Open land (148.5 GWh) and wind (6 turbines, 43.2 GWh) are assumptions from the town’s heat plan. Whether they may be built is open. How much land is not ruled out from the start is our own calculation: without forest and settlements for solar, and with distances to buildings, roads and water. The places in the tab Wind come from a search of our own. Two wind maps of the weather service lie far apart there, so a range is given. Limits of the power grid are not included.',
       'Panels so far: of 80 randomly chosen roofs with panels, 67 were among the finds. 24 unclear finds are left out. For the free area we take off the panel area found, counted as modern modules. Streets with fewer than 15 addresses or fewer than three systems get no figure of their own.'];
-    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'lod2', 'dwd', 'quwind', 'qlb', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
+    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'lod2', 'dwd', 'quwind', 'qlb', 'windbg', 'baugb', 'bnat', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
   }
 };
 export default view;
