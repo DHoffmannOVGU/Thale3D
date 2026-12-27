@@ -28,6 +28,7 @@ Object.assign(SRC, {
 // t = text, tag = its name on the map while no trail is chosen, closed = part of it is shut in winter, go = [another trail, label of the button]
 const DETOUR = ['32c', ['Winter diversion', 'Winterumleitung']];
 const STORY = {
+  bodetal: { tag: 1, closed: 1, go: DETOUR, src: ['hhexe', 'bodetal', 'osm'], t: ['Through the gorge itself, along the Bode between the crags of the Hexentanzplatz and the Roßtrappe. It is the last stretch of the Harzer-Hexen-Stieg, walked upstream.', 'Durch die Schlucht selbst, an der Bode entlang zwischen den Felsen von Hexentanzplatz und Roßtrappe. Es ist das letzte Stück des Harzer-Hexen-Stiegs, flussaufwärts gegangen.'] },
   hexenstieg: { tag: 1, closed: 1, go: DETOUR, src: ['hhexe', 'hwinter'], t: ['The best-known long trail of the Harz runs about 97 km from Osterode to Thale. Its last part follows the Bode past Altenbrak and Treseburg and through the gorge. A branch runs further south, by way of Hasselfelde.', 'Der bekannteste Weitwanderweg des Harzes führt rund 97 km von Osterode bis Thale. Sein letztes Stück folgt der Bode über Altenbrak und Treseburg durch die Schlucht. Ein Zweig verläuft weiter südlich über Hasselfelde.'] },
   het: { closed: 1, go: DETOUR, src: ['osm'], t: ['It comes from Hörschel in Thuringia by way of the Eichsfeld and Schierke, and ends in Thale. Near Thale it shares its path with the Hexen-Stieg.', 'Er kommt aus Hörschel in Thüringen über das Eichsfeld und Schierke und endet in Thale. Bei Thale teilt er sich den Weg mit dem Hexen-Stieg.'] },
   teufelsmauerstieg: { tag: 1, src: ['hteufel'], t: ['From Blankenburg to Ballenstedt along the ridge of sandstone rocks at the edge of the Harz, about 25 km in all. It passes the Hamburger Wappen near Timmenrode, the Papensteine near Warnstedt, and the Mittelsteine and Königstein near Weddersleben.', 'Von Blankenburg nach Ballenstedt, immer an den Sandsteinfelsen am Harzrand entlang, insgesamt rund 25 km. Er führt vorbei am Hamburger Wappen bei Timmenrode, an den Papensteinen bei Warnstedt und an Mittelsteinen und Königstein bei Weddersleben.'] },
@@ -43,15 +44,24 @@ const STORY = {
   kaiserweg: { src: ['osm'], t: ['One stretch of a network of trails that links places of the medieval German rulers in the Harz. It has several branches near Thale; the figures are for the longest one.', 'Ein Stück aus einem Wegenetz, das Orte der mittelalterlichen Könige und Kaiser im Harz verbindet. Bei Thale hat es mehrere Zweige; die Zahlen gelten für den längsten.'] }
 };
 const GROUPS = { l: ['Long distance', 'Weitwanderwege', '#c8321e'], r: ['Round trails', 'Rundwege', '#1d62b8'], p: ['Place to place', 'Von Ort zu Ort', '#7a3f9d'] }; // the third entry is the colour of the line
+// Which trails to show, one at a time: name, what stands beside their number, test. The page opens with the first.
+const AREAS = {
+  home: [['Around Thale', 'Rund um Thale'], ['trails around Thale', 'Wege rund um Thale'], t => t.home],
+  out: [['Villages', 'Ortsteile'], ['trails around the villages', 'Wege rund um die Ortsteile'], t => !t.home && t.g !== 'l'],
+  loop: [['Round trails', 'Rundwege'], ['round trails', 'Rundwege'], t => t.g === 'r'],
+  long: [['Long distance', 'Weitwanderwege'], ['long-distance trails', 'Weitwanderwege'], t => t.g === 'l'],
+  all: [['All', 'Alle'], ['trails in and near the town', 'Wege in der Stadt und nahebei'], () => true]
+};
+const LENGTHS = { any: [['Any', 'Alle'], 0, 1e9], short: [['up to 4 km', 'bis 4 km'], 0, 4000], mid: [['4 to 7 km', '4 bis 7 km'], 4000, 7000], far: [['over 7 km', 'über 7 km'], 7000, 1e9] };
 const T = {
-  h: ['Hiking trails', 'Wanderwege'], big: [`${NET} km`, `${NET} km`], bigs: ['of marked paths in the town of Thale', 'markierte Wege in der Stadt Thale'],
+  h: ['Hiking trails', 'Wanderwege'], which: ['Trails', 'Wege'], long: ['Length', 'Länge'], none: ['No trail of this length here. Try another length or “All”.', 'Hier gibt es keinen Weg dieser Länge. Versuchen Sie eine andere Länge oder „Alle“.'],
   p: ['Through the gorge, up to the crags, along the Teufelsmauer and from village to village. Choose a trail here or tap its line on the map.', 'Durch die Schlucht, hinauf zu den Felsen, an der Teufelsmauer entlang und von Dorf zu Dorf. Wählen Sie einen Weg hier oder tippen Sie auf seine Linie in der Karte.'],
-  here: ['here', 'hier'], all: ['All trails', 'Alle Wege'], any: ['All', 'Alle'], fly: ['Walk along', 'Mitwandern'], stop: ['Stop', 'Anhalten'], turn: ['Other way', 'Gegenrichtung'], sign: ['Sign on the way', 'Zeichen am Weg'], up: ['up', 'hinauf'], down: ['down', 'hinab'], about: ['about', 'etwa'], loop: ['Round trail', 'Rundweg'], branch: ['plus branches', 'dazu Zweige'],
+  here: ['here', 'hier'], all: ['All trails', 'Alle Wege'], fly: ['Walk along', 'Mitwandern'], stop: ['Stop', 'Anhalten'], turn: ['Other way', 'Gegenrichtung'], sign: ['Sign on the way', 'Zeichen am Weg'], up: ['up', 'hinauf'], down: ['down', 'hinab'], about: ['about', 'etwa'], loop: ['Round trail', 'Rundweg'], branch: ['plus branches', 'dazu Zweige'],
   prof: ['Heights along the way', 'Höhen entlang des Wegs'], way: ['Along the way', 'Unterwegs'], cut: ['Drawn is the part in and near the town of Thale; the trail goes on beyond it. The figures are for the part drawn.', 'Gezeichnet ist das Stück in und nahe der Stadt Thale, der Weg führt weiter. Die Zahlen gelten für das gezeichnete Stück.'],
   shut: ['Closed now, in winter', 'Jetzt gesperrt, im Winter'], shutT: ['Between the Teufelsbrücke and Treseburg the gorge is closed (dashed red). It usually opens again at the beginning of April.', 'Zwischen Teufelsbrücke und Treseburg ist die Schlucht gesperrt (rot gestrichelt). In der Regel öffnet sie wieder Anfang April.'],
   open: ['Closed every winter', 'Jeden Winter gesperrt'], openT: ['From about November to the end of March the gorge is closed between the Teufelsbrücke and Treseburg.', 'Etwa von November bis Ende März ist die Schlucht zwischen Teufelsbrücke und Treseburg gesperrt.'],
   check: ['Before you go, check for closures', 'Vor dem Start Sperrungen prüfen'],
-  note: ['Courses and signs come from OpenStreetMap, heights from the state’s laser scan. Climb and walking time are calculated: 4 km an hour, 300 m up or 500 m down an hour, without breaks. This map does not replace the signs on site.', 'Verläufe und Zeichen stammen aus OpenStreetMap, Höhen aus dem Laserscan des Landes. Anstieg und Gehzeit sind berechnet: 4 km pro Stunde, 300 m hinauf oder 500 m hinab pro Stunde, ohne Pausen. Diese Karte ersetzt nicht die Schilder vor Ort.'],
+  note: [`The town has ${NET} km of marked paths in all. Courses and signs come from OpenStreetMap, heights from the state’s laser scan. Climb and walking time are calculated: 4 km an hour, 300 m up or 500 m down an hour, without breaks. This map does not replace the signs on site.`, `Insgesamt hat die Stadt ${NET} km markierte Wege. Verläufe und Zeichen stammen aus OpenStreetMap, Höhen aus dem Laserscan des Landes. Anstieg und Gehzeit sind berechnet: 4 km pro Stunde, 300 m hinauf oder 500 m hinab pro Stunde, ohne Pausen. Diese Karte ersetzt nicht die Schilder vor Ort.`],
   state: ['State of the map', 'Stand der Karte'], osm: ['This trail in OpenStreetMap', 'Dieser Weg in OpenStreetMap']
 };
 const L = k => T[k][W.lang], esc = s => s.replace(/&/g, '&amp;'), dec = v => W.lang ? v.toFixed(1).replace('.', ',') : v.toFixed(1), links = s => s.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join('');
@@ -64,20 +74,22 @@ const saying = t => W.lang ? `${WORD[t.sign[1]][1]}, ${WORD[t.sign[0]][1]}` : `$
 
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'trails.css'; const styled = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css); await styled;
 
-let box = null, pins = null, pic = null, tags = [], open = null, kind = '', walk = null, here = 0, back = false, g = null, laid = '', shut = null, scroll = 0; const v = new THREE.Vector3(), aim = new THREE.Vector3(), eye = new THREE.Vector3();
-const shown = () => TRAILS.filter(t => !kind || t.g === kind);
+let box = null, pins = null, pic = null, tags = [], open = null, area = 'home', span = 'any', walk = null, here = 0, back = false, g = null, laid = '', shut = null, scroll = 0; const v = new THREE.Vector3(), aim = new THREE.Vector3(), eye = new THREE.Vector3();
+const fits = (t, a = area, s = span) => AREAS[a][2](t) && t.len > LENGTHS[s][1] && t.len <= LENGTHS[s][2], shown = () => TRAILS.filter(t => fits(t));
 
 /* ---------- lines ---------- */
 function build() {
   g = new THREE.Group(); scene.add(g);
-  for (const t of TRAILS) { t.c = t.p.map(course); t.edge = ribbon(t.c, { color: '#ffffff', order: 5 }); t.line = ribbon(t.c, { color: GROUPS[t.g][2], order: 6 }); g.add(t.edge, t.line); }
-  const h = TRAILS.find(t => t.id === 'hexenstieg').c[0], end = TRAILS.find(t => t.id === 'hexenstieg').at.find(a => a[0] === 'Teufelsbrücke')[1], t = FOCUS.find(f => f.id === 'treseburg').at; let from = 0, d = 1e9; h.forEach(p => { const q = Math.hypot(p[0] - t[0], p[1] - t[1]); if (q < d) { d = q; from = p[2]; } });
+  const hex = TRAILS.find(t => t.id === 'hexenstieg'), h = course(hex.p[0]), end = hex.at.find(a => a[0] === 'Teufelsbrücke')[1], t = FOCUS.find(f => f.id === 'treseburg').at; let from = 0, d = 1e9; h.forEach(p => { const q = Math.hypot(p[0] - t[0], p[1] - t[1]); if (q < d) { d = q; from = p[2]; } });
   const c = h.filter(p => p[2] >= from && p[2] <= end); shut = [ribbon([c], { color: '#ffffff', wide: 9, order: 9 }), ribbon([c], { color: '#e0120a', wide: 6, dash: 90, order: 10 })]; g.add(...shut);
+}
+function lines(t) { // the lines of a trail, made when it is shown for the first time
+  if (t.line) return; t.c = t.p.map(course); t.edge = ribbon(t.c, { color: '#ffffff', order: 5 }); t.line = ribbon(t.c, { color: GROUPS[t.g][2], order: 6 }); g.add(t.edge, t.line);
 }
 function lay() { const now = relief.real + wide.squares.join(); if (now === laid) return; laid = now; for (const o of g.children) o.lay(); W.dirty = true; } // finer land has come or gone, or the works yard has changed its ground
 function paint() {
-  const on = new Set(shown()), k = small() ? .8 : 1; for (const t of TRAILS) { const me = t === open; if (open ? me : on.has(t)) { t.edge.set((me ? 9 : 4.5) * k, me ? 1 : .85); t.line.set((me ? 5.5 : 2.6) * k, 1); } else { t.edge.set(0, 0); t.line.set(2 * k, open && on.has(t) ? .45 : 0); } t.line.renderOrder = me ? 8 : 6; t.edge.renderOrder = me ? 7 : 5; }
-  for (const o of shut) o.visible = winter() && (open ? !!STORY[open.id]?.closed : !kind || kind === 'l'); W.dirty = true;
+  const on = new Set(shown()), k = small() ? .8 : 1; for (const t of TRAILS) { if (!t.line) continue; const me = t === open; if (open ? me : on.has(t)) { t.edge.set((me ? 9 : 4.5) * k, me ? 1 : .85); t.line.set((me ? 5.5 : 2.6) * k, 1); } else { t.edge.set(0, 0); t.line.set(2 * k, open && on.has(t) ? .45 : 0); } t.line.renderOrder = me ? 8 : 6; t.edge.renderOrder = me ? 7 : 5; }
+  for (const o of shut) o.visible = winter() && (open ? !!STORY[open.id]?.closed : shown().some(t => STORY[t.id]?.closed)); W.dirty = true;
 }
 const at = (t, s) => { const c = t.c[0], n = c.length; let a = 0, b = n - 1; s = Math.max(0, Math.min(c[b][2], s)); while (b - a > 1) { const m = a + b >> 1; if (c[m][2] <= s) a = m; else b = m; } const k = (s - c[a][2]) / (c[b][2] - c[a][2] || 1); return [c[a][0] + (c[b][0] - c[a][0]) * k, c[a][1] + (c[b][1] - c[a][1]) * k]; };
 const end = t => t.c[0].at(-1)[2];
@@ -93,7 +105,8 @@ const mark = t => { const i = here / end(t) * 80; return `cx="${t.px(i).toFixed(
 const name = t => { if (!back || !t.n[W.lang].includes(' – ')) return t.n[W.lang]; return t.n[W.lang].split(' – ').reverse().join(' – '); };
 function draw() {
   const l = W.lang, y = box.scrollTop, t = open, st = t && STORY[t.id];
-  if (!t) box.innerHTML = `<h2>${L('h')}</h2><p class="big">${L('big')} <small>${L('bigs')}</small></p><p class="lead2">${L('p')}</p><div class="kinds" role="group" aria-label="${L('h')}">${[['', T.any], ...Object.entries(GROUPS)].map(([k, n]) => `<button data-kind="${k}" aria-pressed="${k === kind}">${k ? `<i style="background:${n[2]}"></i>` : ''}${n[l]}</button>`).join('')}</div><div class="list">${shown().map(t => `<button data-trail="${t.id}">${blaze(t)}<b>${t.n[l]}</b><small>${dec(t.len / 1000)} km${t.cut ? ' ' + L('here') : ''}</small></button>`).join('')}</div><p class="meta">${L('note')} ${L('state')}: ${new Date(STATE).toLocaleDateString(l ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.</p><p class="src">${links(['hmeld', 'osm', 'dav'])}</p>`;
+  const count = (a, k) => TRAILS.filter(t => fits(t, a, k)).length, pick = (key, now, all) => `<label>${L(key)}<select id="trails-${key}">${Object.entries(all).map(([k, a]) => `<option value="${k}"${k === now ? ' selected' : ''}>${a[0][l]} (${key === 'which' ? count(k, span) : count(area, k)})</option>`).join('')}</select></label>`, list = shown(); for (const o of list) lines(o); if (t) lines(t);
+  if (!t) box.innerHTML = `<h2>${L('h')}</h2><p class="big">${list.length} <small>${area === 'loop' && list.length === 1 ? L('loop') : AREAS[area][1][l]}</small></p><p class="lead2">${L('p')}</p><div class="picks">${pick('which', area, AREAS)}${pick('long', span, LENGTHS)}</div>${list.length ? '' : `<p>${L('none')}</p>`}<div class="list">${list.map(t => `<button data-trail="${t.id}">${blaze(t)}<b>${t.n[l]}</b><small>${dec(t.len / 1000)} km${t.cut ? ' ' + L('here') : ''}</small></button>`).join('')}</div><p class="meta">${L('note')} ${L('state')}: ${new Date(STATE).toLocaleDateString(l ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.</p><p class="src">${links(['hmeld', 'osm', 'dav'])}</p>`;
   else {
     const up = back ? t.down : t.up, down = back ? t.up : t.down, places = t.at.map(a => [a[0], back ? end(t) - a[1] : a[1]]).sort((a, b) => a[1] - b[1]);
     box.innerHTML = `<h2>${name(t)}</h2><p class="big">${dec(t.len / 1000)} km <small>${t.cut ? L('here') + ', ' : ''}${L('about')} ${time({ len: t.len, up, down })}</small></p><p class="facts"><span>↑ ${up} m ${L('up')}</span><span>↓ ${down} m ${L('down')}</span>${t.loop ? `<span>${L('loop')}</span>` : ''}${t.p.length > 1 ? `<span>${L('branch')}</span>` : ''}</p>${profile(t)}`
@@ -102,7 +115,7 @@ function draw() {
       + `<p class="src"><a href="https://www.openstreetmap.org/relation/${t.osm}" target="_blank" rel="noopener">${L('osm')}</a>${links([...new Set([...(st?.src || []), 'hmeld'])].filter(k => k !== 'osm'))}</p><div class="row">${still ? '' : `<button data-walk>${L(walk ? 'stop' : 'fly')}</button>`}${st?.go ? `<button class="alt" data-trail="${st.go[0]}">${st.go[1][l]}</button>` : ''}<button class="alt" data-turn>${L('turn')}</button><button class="alt" data-trail="">${L('all')}</button></div>`;
   }
   box.scrollTop = walk ? y : t ? 0 : scroll;
-  const names = t ? t.at.map(a => ({ n: a[0], p: at(t, a[1]) })) : TRAILS.filter(t => STORY[t.id]?.tag && (!kind || kind === t.g)).map(t => ({ n: t.n[l], p: at(t, end(t) * (t.id === 'hexenstieg' ? .78 : .45)), id: t.id }));
+  const names = t ? t.at.map(a => ({ n: a[0], p: at(t, a[1]) })) : list.filter(t => STORY[t.id]?.tag).map(t => ({ n: t.n[l], p: at(t, end(t) * (t.id === 'hexenstieg' ? .78 : .45)), id: t.id }));
   if (!t) for (const f of FOCUS) if (f.village) names.push({ n: f.n[l], p: f.at, far: true }); if (t) for (const id of ['treseburg', 'altenbrak', 'friedrichsbrunn', 'allrode', 'stecklenberg', 'neinstedt', 'weddersleben']) { const f = FOCUS.find(f => f.id === id); if (t.c[0].some(q => Math.hypot(q[0] - f.at[0], q[1] - f.at[1]) < 500)) names.push({ n: f.n[l], p: f.at, far: true }); }
   pins.innerHTML = names.map(o => o.id ? `<button class="tag main" data-trail="${o.id}">${o.n}</button>` : `<span class="tag">${o.n}</span>`).join(''); tags = [...pins.children].map((el, i) => ({ el, o: names[i], w: el.offsetWidth, h: el.offsetHeight })); size(); W.dirty = true;
 }
@@ -110,7 +123,8 @@ function make() {
   build(); box = document.createElement('section'); box.id = 'trails'; box.tabIndex = -1; pins = document.createElement('div'); pins.id = 'trailPins'; pic = document.createElement('div'); pic.id = 'walker'; pic.hidden = true; pic.setAttribute('aria-hidden', 'true');
   pic.innerHTML = '<svg viewBox="0 0 40 40"><circle class="disc" cx="20" cy="20" r="18"/><g class="man" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="leg" d="M20 23V31"/><path class="leg two" d="M20 23V31"/><path d="M20 14V23M20 16L25 20"/><path class="stick" d="M26 18L28 31"/><path class="pack" d="M16.5 15v5.5"/><circle class="head" cx="21" cy="9.6" r="2.6"/></g></svg>';
   stage.append(pins, pic, box); folding(['trails'], size);
-  const tap = e => { const b = e.target.closest('button'); if (!b || b.classList.contains('folder')) return; const d = b.dataset; if ('kind' in d) { kind = d.kind; scroll = 0; draw(); paint(); overview(1400); } else if ('walk' in d) walk ? halt() : start(); else if ('turn' in d) { walk = null; back = !back; here = 0; draw(); } else if ('trail' in d) to(d.trail); };
+  const tap = e => { const b = e.target.closest('button'); if (!b || b.classList.contains('folder')) return; const d = b.dataset; if ('walk' in d) walk ? halt() : start(); else if ('turn' in d) { walk = null; back = !back; here = 0; draw(); } else if ('trail' in d) to(d.trail); };
+  box.addEventListener('change', e => { const id = e.target.id; if (id === 'trails-which') area = e.target.value; else if (id === 'trails-long') span = e.target.value; else return; scroll = 0; draw(); paint(); overview(1400); $(id).focus({ preventScroll: true }); });
   box.addEventListener('click', tap); pins.addEventListener('click', tap);
   const c = ren.domElement; let down = null; c.addEventListener('pointerdown', e => { if (W.view !== view) return; if (walk) halt(); down = [e.clientX, e.clientY, e.isPrimary]; }); c.addEventListener('wheel', () => { if (W.view === view && walk) halt(); }, { passive: true });
   c.addEventListener('pointerup', e => { if (W.view !== view || !down?.[2] || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; const r = c.getBoundingClientRect(), t = hit(e.clientX - r.left, e.clientY - r.top, e.pointerType === 'mouse' ? 9 : 20); if (t && t !== open) to(t.id); });
@@ -136,7 +150,7 @@ function frame(P, ms) {
   }
   const { D, dir, at } = best; light(at.x, at.z, Math.min(1500, Math.max(500, D * .5))); travel(at.clone().addScaledVector(dir, D), at, ms);
 }
-const overview = ms => frame(kind === 'r' ? shown().flatMap(t => t.c[0]) : [[-7600, -3600], [-7600, 5200], [-1800, 6000], [5200, 3600], [5200, -2600], [0, -3600]], ms);
+const overview = ms => frame((area === 'home' || area === 'loop' || span !== 'any') && area !== 'long' && shown().length ? shown().flatMap(t => t.c[0]) : [[-7600, -3600], [-7600, 5200], [-1800, 6000], [5200, 3600], [5200, -2600], [0, -3600]], ms);
 function start() { if (here > end(open) - 50) here = 0; walk = { ease: 0, lit: -1e9, v: Math.max(22, Math.min(170, end(open) / 95)) }; W.fly = null; pic.hidden = false; draw(); }
 function halt() { walk = null; draw(); }
 function glide(dt) { // behind the walker and above the trees; looks at the walker
@@ -149,7 +163,7 @@ function glide(dt) { // behind the walker and above the trees; looks at the walk
 const view = {
   get live() { return !!walk; },
   show(h, ms) {
-    if (!box) make(); walk = null; here = 0; back = false; open = TRAILS.find(t => 'trails-' + t.id === h) || null; if (open && kind && open.g !== kind) kind = ''; g.visible = true; root.classList.add('trails'); outside(); today(true); land.year(2026, true, true); land.tags.children.forEach(s => { s.visible = false; }); draw(); lay(); paint(); if (open) frame(open.c[0], ms); else overview(ms);
+    if (!box) make(); walk = null; here = 0; back = false; open = TRAILS.find(t => 'trails-' + t.id === h) || null; if (open && !fits(open)) { span = 'any'; if (!fits(open)) area = open.g === 'l' ? 'long' : open.home ? 'home' : 'out'; } g.visible = true; root.classList.add('trails'); outside(); today(true); land.year(2026, true, true); land.tags.children.forEach(s => { s.visible = false; }); draw(); lay(); paint(); if (open) frame(open.c[0], ms); else overview(ms);
   },
   hide() { root.classList.remove('trails'); walk = null; if (g) g.visible = false; today(false); land.tags.children.forEach(s => { s.visible = true; }); },
   text: () => draw(), frame(_, dt) { if (walk) glide(dt); follow(0); lay(); },
