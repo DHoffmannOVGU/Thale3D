@@ -7,6 +7,7 @@ The project's own code, texts and 3D models: © 2026 Thale 3D contributors, [CC 
 | What | Where | Source | Licence |
 |---|---|---|---|
 | Works photos of 1930, 1985 and about 1994, unchanged | `ehw/site/photos/` | © Hüttenmuseum Thale, via museum-digital, objects 2406 to 2408 | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
+| Places and sizes of halls and chimneys, measured on an aerial photo of 1953 | `ehw/site/data.js`, `ehw/site/buildings.js`, `ehw/tools/photo-matching/aerial-1953/` | © GeoBasis-DE / LVermGeo ST, aerial photo 153-7/5071; measured and changed | [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) |
 | Outlines of buildings, river, railway, park, roads and rock | `ehw/site/geo.js`, `ehw/site/terrain-data.js` | © OpenStreetMap contributors, via Overture Maps | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 | Ground heights, resampled | `ehw/site/terrain-data.js` | © LVermGeo Sachsen-Anhalt and © GDI-Th, via Mapterhorn | [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) |
 | Ground heights, resampled | `ehw/site/terrain-data.js` | © LGLN Niedersachsen, via Mapterhorn | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
