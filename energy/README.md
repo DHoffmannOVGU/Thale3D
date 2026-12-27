@@ -287,7 +287,7 @@ The test is rough: road lines are good to about a metre, the shapes of the two v
 
 ## Battery and a solar park of the town
 
-`tools/battery.py`, results in `data/battery.json`, shown in the tab "Battery" (`ehw/site/energy-battery.js`). A study of sizes, no planning for a site.
+`tools/battery.py`, results in `data/battery.json`, shown in the tab "Battery" (`ehw/site/energy-battery.js`). A study of sizes; sites are in the next section.
 Question: wind power is unlikely in Thale; could a solar park of the town with a large battery take its place?
 
 **Coverage.** Share of the 77.9 GWh covered at the moment it is needed, battery run for the town, mean of 2010 to 2021. The solar systems of early 2025 are always included.
@@ -334,6 +334,27 @@ Question: wind power is unlikely in Thale; could a solar park of the town with a
 
 **Prices:** Bundesnetzagentur | SMARD.de, CC BY 4.0. The agency is checking the licence of the exchange prices, so only sums are in the repository; `battery.py fetch` loads the hours.
 
+## Sites for the solar park
+
+`tools/sites.py`, results in `data/sites.json`, shown in the tab "Battery", part "Sites for the park" (`ehw/site/energy-sites.js`). A first look, no planning proposal.
+
+Open land (grass, cropland, bare ground) on a grid of 10 m, without protected areas of any kind (landscape protection included), roads, water, pits, landfills, solar parks, slopes over 15 degrees and north slopes over 5 degrees; 100 m to homes and 30 m to other buildings (our choice).
+Fields less than 70 m apart form one site. Four sites have 40 ha or more:
+
+| Site | ha (300 m from homes) | MWp | Homes within 500 m | See at least half, of homes within 2 km | Teufelsmauer: distance, share seen | 110 kV substation |
+|---|---|---|---|---|---|---|
+| North of Warnstedt, by the gravel pit | 63 (63) | 47 | 0 | 0 of 889 | 2.8 km, 52 % | 3.2 km |
+| Between Thale and Warnstedt | 158 (99) | 118 | 358 | 290 of 2,876 | 1.9 km, 33 % | 0.9 km, a line crosses it |
+| North-east of Weddersleben | 74 (74) | 55 | 1 | 243 of 754 | 2.1 km, 100 % | 3.2 km |
+| By the railway at Neinstedt | 48 (36) | 36 | 43 | 495 of 1,018 | 1.0 km, 99 % | 1.9 km |
+
+- **The town marks the same four areas** in its heat plan (p. 63, figure 41, "Potenzielle Freiflächen für Photovoltaik"), compared by eye. The two searches are separate, though both leave out protected land. The plan says it has not yet checked spatial planning (section 4.9) and wants to look into solar parks from 2026 to 2029 (measure A.3).
+- **The order is our judgement**, from the view of homes, the view from the Teufelsmauer and the way to the grid.
+- **Motorway:** 167 ha within 200 m of the A 36 would suit, all of it in landscape protection areas. The plots of the solar park at Westerhausen were first taken out of one.
+- **Gravel pit Warnstedt-Timmenrode:** a landfill for inert waste of 19.5 ha is planned there, for 25 to 30 years ([notice of the district](https://stadt.bodetal.de/fileadmin/user_upload/Dokumente/Bauamt/Bauamt_Bekanntmachungen/Bekanntmachung_Auslegung.pdf)). Its study names midwife toad, sand lizard and other animals of the pit.
+- **View:** lines of sight over the Copernicus height model of 30 m with trees and houses, from 4 m above it at every address and 6 m at Königstein and Mittelsteine to 2.5 m high panels. An estimate: single hedges are missing, and in the largest site a park would fill only a third.
+- **Not checked:** owners, soil quality (about 97 to 99 % is cropland), priority areas for farming in the regional plan, free capacity in the grid, floods, protected animals, whether the site can get support payments.
+
 ## Tools
 
 - `tools/register.py` counts systems by year. Result: `data/register.json`. It writes sums only, because small systems belong to private homes.
@@ -342,6 +363,7 @@ Question: wind power is unlikely in Thale; could a solar park of the town with a
 - `tools/land.py` finds open land that is not ruled out for solar parks or wind. Result: `data/land.json`.
 - `tools/turbines.py` searches for places for wind turbines (needs numba). Result: `data/turbines.json`; `tools/turbines.py best` writes the steps and the best places, ten at most, to `data/wind_steps.json`, and `tools/page.py wind` the page's copy of both.
 - `tools/battery.py` calculates a battery with a solar park of the town: coverage and money. Result: `data/battery.json`; `tools/page.py battery` writes the page's copy.
+- `tools/sites.py` finds sites for that solar park. Result: `data/sites.json`; `tools/page.py sites` writes the page's copy.
 - `tools/kites.py` fits the traced density centre of the red kite to coordinates, for `turbines.py`.
 - `tools/roads.py` checks four ways to Allrode for blade transports. Result: `data/roads.json`.
 - `tools/left.py` takes the found panels off the well-suited roofs. Results: `data/left.json` and `ehw/site/energy/left.js`, sums by street and district only.

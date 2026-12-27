@@ -54,6 +54,8 @@ Object.assign(SRC, {
   packs: ['Announced cost of large batteries in Germany (overview)', 'https://batteriespeicher-report.de/markt/grossspeicher-kosten'],
   parks: ['Fraunhofer ISE: cost of electricity from solar parks and batteries, 2024 (PDF)', 'https://www.ise.fraunhofer.de/content/dam/ise/de/documents/publications/studies/DE2024_ISE_Studie_Stromgestehungskosten_Erneuerbare_Energien.pdf'],
   tender: ['Tender for solar parks of December 2026: 4.48 cents per kWh', 'https://www.solarserver.de/2026/12/22/solar-ausschreibung-der-bundesnetzagentur-zuschlagswert-sinkt-auf-448-cent-pro-kilowattstunde'],
+  dump: ['Landkreis Harz: planned landfill in the gravel pit Warnstedt-Timmenrode', 'https://stadt.bodetal.de/fileadmin/user_upload/Dokumente/Bauamt/Bauamt_Bekanntmachungen/Bekanntmachung_Auslegung.pdf'],
+  cop: ['Heights around the sites: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved', 'https://registry.opendata.aws/copernicus-dem/'],
   eeg27: ['New Renewable Energy Act from 2027: solar parks feed in 70% at most', 'https://www.cleanthinking.de/bundestag-beschliesst-eeg-netzpaket'],
   energy: ['How this was calculated, with all limits (GitHub)', 'https://github.com/DHoffmannOVGU/thale3d/tree/main/energy']
 });
@@ -144,14 +146,14 @@ function choose(b) {
 }
 
 // ---- panel
-let box, tab = 0; const now = { roof: 0, park: 0, wind: 0, battery: 0 }, TABS = ['energy', 'energy-wind', 'energy-water', 'energy-battery', 'energy-mix', 'energy-live', 'energy-panels'], WIND = 1, WATER = 2, LIVE = 5;
+let box, tab = 0; const now = { roof: 0, park: 0, wind: 0, battery: 0 }, TABS = ['energy', 'energy-wind', 'energy-water', 'energy-battery', 'energy-mix', 'energy-live', 'energy-panels'], WIND = 1, WATER = 2, BATTERY = 3, LIVE = 5;
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'energy.css'; const styled = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css); await styled;
 function make() {
   box = document.createElement('section'); box.id = 'energy'; box.tabIndex = -1; stage.append(box);
   box.addEventListener('click', e => {
     const d = e.target.closest('button')?.dataset; if (!d) return;
-    if (d.sim) sim.press(d.sim, draw); else if (d.wstep || d.wfly) wind.press(d, draw, box); else if (d.water || d.wpart || d.wset || d.wmore) water.press(d, draw, box); else if (d.bat) battery.press(d, draw, box); else if (d.lift) lift.fly(+d.lift);
-    else if (d.tab) { const was = tab; tab = +d.tab; if (tab === WIND && was !== WIND) { if (picked) choose(null); wind.fly(small() ? 0 : -1); } else if (tab === WATER && was !== WATER) { if (picked) choose(null); water.fly(); } else if (was === WIND && tab !== WIND || was === WATER && tab !== WATER) centre(); swap(); try { history.replaceState(null, '', '#' + TABS[tab]); } catch {} draw(); box.querySelector('.eb').scrollTop = 0; box.querySelector(`[data-tab="${tab}"]`).focus(); }
+    if (d.sim) sim.press(d.sim, draw); else if (d.wstep || d.wfly) wind.press(d, draw, box); else if (d.water || d.wpart || d.wset || d.wmore) water.press(d, draw, box); else if (d.bat || d.bpart || d.site) battery.press(d, draw, box); else if (d.lift) lift.fly(+d.lift);
+    else if (d.tab) { const was = tab; tab = +d.tab; if (tab === WIND && was !== WIND) { if (picked) choose(null); wind.fly(small() ? 0 : -1); } else if (tab === WATER && was !== WATER) { if (picked) choose(null); water.fly(); } else if (tab === BATTERY && was !== BATTERY && battery.sites()) battery.fly(); else if (was !== tab && (was === WIND || was === WATER || was === BATTERY && battery.moved())) centre(); swap(); try { history.replaceState(null, '', '#' + TABS[tab]); } catch {} draw(); box.querySelector('.eb').scrollTop = 0; box.querySelector(`[data-tab="${tab}"]`).focus(); }
     else if (d.set) { now[d.set] = +d.i; draw(); box.querySelector(`[data-set="${d.set}"][data-i="${d.i}"]`).focus(); }
   });
   const tip = e => { const m = e.target.closest?.('[data-tip]'), t = box.querySelector('.tip'); if (!t) return; t.hidden = !m; if (m) { t.innerHTML = m.dataset.tip; const b = m.getBoundingClientRect(), p = t.parentElement.getBoundingClientRect(); t.style.left = Math.max(0, Math.min(p.width - t.offsetWidth, b.left + b.width / 2 - p.left - t.offsetWidth / 2)) + 'px'; } };
@@ -188,7 +190,7 @@ function draw() {
   const y = box.querySelector('.eb')?.scrollTop || 0, wide = box.querySelector('details')?.open;
   box.innerHTML = `<h2>${L('h')}</h2><div class="et" role="group" aria-label="${L('h')}">${L('tabs').map((t, i) => `<button data-tab="${i}" aria-pressed="${tab === i}">${t}</button>`).join('')}</div><div class="eb">${[roofTab, wind.html, water.html, battery.html, mixTab, () => sim.html(Object.keys(now).map(set).join('')), oldTab][tab]()}</div>`;
   if (!box.dataset.fold) { box.dataset.fold = 1; folding(['energy'], size); } box.querySelector('.eb').scrollTop = y; if (wide && box.querySelector('details')) box.querySelector('details').open = true; note();
-  if (!tab) find.wire(box, seek); if (tab === WIND && group.visible) wind.open(scene); else wind.close(); if (tab === WATER && group.visible) water.open(scene); else water.close();
+  if (!tab) find.wire(box, seek); if (tab === WIND && group.visible) wind.open(scene); else wind.close(); if (tab === WATER && group.visible) water.open(scene); else water.close(); if (tab === BATTERY && group.visible) battery.open(scene); else battery.close();
   if (tab !== LIVE) sim.close(); else if (group.visible && !sim.ready(now)) sim.open(box, group, { ...now }, draw); else sim.mount();
 }
 const note = () => { const p = box?.querySelector('.load'); if (p) p.textContent = failed ? L('fail') : ready() ? '' : L('wait'); };
@@ -198,10 +200,10 @@ const view = {
   get live() { return tab === WIND && wind.turning() || tab === WATER && water.moving(); },
   show(h, ms) {
     if (!box) make(); tab = Math.max(0, TABS.indexOf(h)); root.classList.add('energy'); outside(); group.visible = true; near(); swap(); lift.show(group).catch(console.error); land.year(2026, true, true); light(450, -300, 1500); W.dirty = true;
-    land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); draw(); size(); if (tab === WIND) wind.fly(small() ? 0 : -1); else if (tab === WATER) water.fly(ms); else centre(ms);
+    land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); draw(); size(); if (tab === WIND) wind.fly(small() ? 0 : -1); else if (tab === WATER) water.fly(ms); else if (tab === BATTERY && battery.sites()) battery.fly(ms); else centre(ms);
   },
-  hide() { root.classList.remove('energy'); today(false); group.visible = false; sim.close(); wind.close(); water.close(); picked = sought = null; ring?.removeFromParent(); ring = null; land.tags.children.forEach(s => { s.visible = true; }); },
-  text: draw, frame(t, dt) { follow(0); near(); wind.step(dt); if (tab === WATER) water.step(dt); },
+  hide() { root.classList.remove('energy'); today(false); group.visible = false; sim.close(); wind.close(); water.close(); battery.close(); picked = sought = null; ring?.removeFromParent(); ring = null; land.tags.children.forEach(s => { s.visible = true; }); },
+  text: draw, frame(t, dt) { follow(0); near(); wind.step(dt); if (tab === WATER) water.step(dt); if (tab === BATTERY) battery.step(); },
   size(w, h) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
   about() {
     const P = W.lang ? [
@@ -217,7 +219,7 @@ const view = {
       'Water: the amounts come from the yearly accounts of the grid operator 50Hertz for 2024 and 2025, power and place from the register of power plants. We read the fall at the Therme from the laser scan and the aerial photo: water above the weir at 174.15 m, below the plant at 170.0 m above sea level.',
       'Wendefurth: hours and prices come from SMARD.de, the data platform of the Federal Network Agency, for all pumped-storage plants in the 50Hertz area together. We calculate Thale’s share covered for every hour of 2015 with the sun and the need of the tab Simulation, today’s solar parks, no wind turbines, and a store that takes 76% of the electricity back out. Further places: the fall of the Bode comes from the state survey’s height model, the yield from the plant by the Therme as a yardstick. Weirs and side streams were not looked at on site.',
       'Panels so far: of 80 randomly chosen roofs with panels, 67 were among the finds. 24 unclear finds are left out. For the free area we take off the panel area found, counted as modern modules. Streets with fewer than 15 addresses or fewer than three systems get no figure of their own.'];
-    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'feedin', 'showplant', 'seilb', 'twoplants', 'rappb', 'wwkw', 'hammer', 'vatten', 'smard', 'packs', 'parks', 'tender', 'eeg27', 'psw', 'algo', 'riedl', 'eeg40', 'floeck', 'lod2', 'dwd', 'quwind', 'qlb', 'windbg', 'baugb', 'bnat', 'blades', 'bast', 'osm', 'kites', 'guide', 'rpg', 'radar', 'military', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
+    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'feedin', 'showplant', 'seilb', 'twoplants', 'rappb', 'wwkw', 'hammer', 'vatten', 'smard', 'packs', 'parks', 'tender', 'eeg27', 'dump', 'cop', 'psw', 'algo', 'riedl', 'eeg40', 'floeck', 'lod2', 'dwd', 'quwind', 'qlb', 'windbg', 'baugb', 'bnat', 'blades', 'bast', 'osm', 'kites', 'guide', 'rpg', 'radar', 'military', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
   }
 };
 export default view;
