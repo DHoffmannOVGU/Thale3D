@@ -31,7 +31,7 @@ export const levelled = (x, z, h) => { const w = near(x, z); if (w && w.i > 4) {
 
 // Fetches the models after the first picture and shows each from its first year on, and earlier stages until their last year.
 // Those are fetched only when one of their years is shown: first year, last year, file
-const PAST = [[1903, 2025, () => import('./theatre-past.js')], [825, 1540, () => import('./wendhusen-past.js')]];
+const PAST = [[-1e4, -1, () => import('./rampart-past.js')], [1903, 2025, () => import('./theatre-past.js')], [825, 1540, () => import('./wendhusen-past.js')]];
 export function sights(scene, done) {
   let year = 2026, wide = true; const show = () => scene.children.forEach(g => { g.visible = wide && year >= g.userData.y && year <= (g.userData.to ?? 1e4); }), past = () => { for (const [a, b, load] of PAST) if (wide && year >= a && year <= b) load().then(m => { if (m.past(scene, year)) { show(); done(); } }).catch(e => console.error(e)); };
   const idle = () => new Promise(r => setTimeout(r, 30)); setTimeout(() => import('./sights.js').then(m => m.sights(scene, () => { show(); done(); return idle(); })).catch(e => console.error(e)), 400);

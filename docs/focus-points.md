@@ -37,11 +37,13 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `lift-tour.js` | The same for the history of the cable car and the chair lift (`#seilbahn-1` to `#seilbahn-8`) |
 | `theatre-tour.js`, `theatre-past.js` | The same for the Bergtheater (`#bergtheater-1` to `#bergtheater-7`), and the theatre in its earlier stages, fetched only for those years |
 | `wendhusen-tour.js`, `wendhusen.js`, `wendhusen-past.js` | The same for Kloster Wendhusen (`#wendhusen-1` to `#wendhusen-8`), its buildings of today, and the church in its stages from 825 to 1540, fetched only for those years |
-| `rampart.js`, `rampart-data.js` | The Sachsenwall on the Hexentanzplatz; measured data for it and for the theatre baked by `ehw/tools/hexentanzplatz/bake.py` |
+| `rampart.js`, `rampart-past.js`, `rampart-data.js` | The Sachsenwall on the Hexentanzplatz as it is, and a possible look of the wall when it stood (`#sachsenwall-then`), fetched only then; measured data for it and for the theatre baked by `ehw/tools/hexentanzplatz/bake.py` |
 
 ## Add a place in the landscape
 
 Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in English and German, sources (`s`) and a line on what is real in the model (`real`). Nothing else is needed. A village of the town also gets `village: true`, and the map lists it in a group of its own. A well-known building gets `building: true` in the same way.
+
+A place can have a second look from long ago: `past: { id, y, k, t, s, real }`. The panel then gets a switch between then and now, `id` is the address of the older look, and the land and the models are shown as in the year `y` (see the Sachsenwall in `sights-places.js`).
 
 ## Put it into a use case
 

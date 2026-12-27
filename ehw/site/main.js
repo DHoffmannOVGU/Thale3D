@@ -14,7 +14,7 @@ let turn = 0; const LOADED = [...TOURS, ...FOCUS];
 
 async function open(h, ms) {
   const one = GROUPS.find(g => g.id === h && target(g) !== h); if (one) { h = target(one); try { history.replaceState(null, '', '#' + h); } catch {} } // a use case with one entry
-  const me = ++turn, group = GROUPS.find(g => g.id === h && g.list.length > 1), f = LOADED.find(f => f.routes?.test(h)); const spot = FOCUS.find(f => !f.load && f.id === h), place = h === 'map' || group || spot; let view = place ? thale : start;
+  const me = ++turn, group = GROUPS.find(g => g.id === h && g.list.length > 1), f = LOADED.find(f => f.routes?.test(h)); const spot = FOCUS.find(f => !f.load && (f.id === h || f.past?.id === h)), place = h === 'map' || group || spot; let view = place ? thale : start;
   if (view !== start || f) finish();
   if (f) { if (!f.mod) { wait(TX.wait[W.lang]); await tick(); try { f.mod = (await f.load()).default; } catch (e) { console.error(e); if (me === turn) { wait(''); if (!W.view) await open('', 0); $('note').textContent = TX.fail[W.lang]; $('note').hidden = false; } return; } if (me !== turn) return; } view = f.mod; }
   if (W.view && W.view !== view) W.view.hide?.();

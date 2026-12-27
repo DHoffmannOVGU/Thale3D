@@ -18,12 +18,13 @@ const T = {
   own: ['An independent project, not a page of the town of Thale.', 'Ein unabhängiges Projekt, keine Seite der Stadt Thale.'],
   colours: ['The colours are based on the town’s website. The project is independent and does not speak for the town.', 'Die Farben orientieren sich an der städtischen Website. Das Projekt ist unabhängig und spricht nicht für die Stadt.'],
   villages: ['Villages', 'Ortsteile'], sights: ['Landmarks', 'Wahrzeichen'], all: ['All places', 'Alle Orte'], prev: ['Previous place', 'Voriger Ort'], next: ['Next place', 'Nächster Ort'],
+  now: ['Now', 'Heute'], then: ['Then', 'Früher'], both: ['Time', 'Zeit'],
   aboutH: ['About this model', 'Über dieses Modell'],
   about: ['The general view shows Thale today. Heights come from laser scans, and houses, roads, river and railway follow mapped outlines. Heights and roof shapes of most houses come from the state survey’s 3D buildings; where it lacks a house they are assumed, as all colours are. The widths of about two fifths of the streets, in the centre of Thale nearly four fifths, are measured on the state survey’s aerial images of 2014 to 2026; elsewhere the usual width for the kind of road is used. Lamps, centre lines and small bridges are assumed. Trees stand where woods are mapped, not one by one. Around the Bode gorge the ground is open where conifers were lost by August 2024, as found in aerial images. Their kinds (oak, beech, birch and spruce), heights and shapes are assumed. The ironworks opens with its own notes on what is known and what is guessed.',
     'Die Übersicht zeigt Thale heute. Die Höhen stammen aus Laserscans, Häuser, Straßen, Fluss und Bahn folgen kartierten Umrissen. Höhen und Dachformen der meisten Häuser stammen aus den 3D-Gebäuden der Landesvermessung; wo ein Haus dort fehlt, sind sie angenommen, ebenso alle Farben. Die Breite von rund zwei Fünfteln der Straßen, im Zentrum von Thale fast vier Fünfteln, ist auf Luftbildern der Landesvermessung von 2014 bis 2026 gemessen, anderswo gilt die übliche Breite der Straßenart. Laternen, Mittellinien und kleine Brücken sind angenommen. Bäume stehen dort, wo Wald kartiert ist, nicht einzeln vermessen. Rund um das Bodetal ist der Boden offen, wo bis August 2024 Nadelbäume verschwunden sind, so wie es Luftbilder zeigen. Ihre Art (Eiche, Buche, Birke und Fichte), Höhe und Form sind angenommen. Das Eisenhüttenwerk hat eigene Hinweise, was belegt ist und was geschätzt.']
 };
 const L = k => T[k][W.lang], places = FOCUS.filter(f => !f.load);
-let open = null, tags = [], go = () => {};
+let open = null, was = null, tags = [], go = () => {};
 export const onGo = f => { go = f; };
 
 let base = null; // built when the general view is first shown, so that a link into the works does not wait for it
@@ -44,8 +45,9 @@ const list = (a, g) => `<div class="list">${a.map(f => `<button data-go="${addre
 // The lists of one use case, or of all of them on the map. The towns are split into landmarks and villages
 const parts = g => g.id === 'towns' ? `<h3>${L('sights')}</h3>${list(g.list.filter(f => !f.village))}<h3>${L('villages')}</h3>${list(g.list.filter(f => f.village))}` : list(g.list, g);
 function draw() {
-  const p = $('home'), l = W.lang, g = here.g, near = g ? g.list : places, shown = g ? g.list : FOCUS;
-  p.innerHTML = open ? `<h2>${open.n[l]}</h2><p class="big">${open.k[l]}</p><p>${open.t[l]}</p><p class="meta">${open.real[l]}</p>${links(open.s)}<div class="row">${open.tour ? `<button data-go="${open.tour[0]}">${open.tour[1][l]}</button>` : ''}<button ${open.tour ? 'class="alt" ' : ''}data-go="${g ? g.id : 'map'}">${g ? g.n[l] : L('all')}</button><button class="alt" data-go="${address(near[(near.indexOf(open) + 1) % near.length])}">${L('next')}</button></div>`
+  const p = $('home'), l = W.lang, g = here.g, near = g ? g.list : places, shown = was ? [open] : g ? g.list : FOCUS;
+  const o = was || open; // was: the place as it may have looked long ago, with a switch between then and now
+  p.innerHTML = open ? `<h2>${open.n[l]}</h2>${open.past ? `<div class="then" role="group" aria-label="${L('both')}">${[['then', open.past.id, !!was], ['now', open.id, !was]].map(([k, id, on]) => `<button data-go="${id}" aria-pressed="${on}">${L(k)}</button>`).join('')}</div>` : ''}<p class="big">${o.k[l]}</p><p>${o.t[l]}</p><p class="meta">${o.real[l]}</p>${links(o.s)}<div class="row">${open.tour ? `<button data-go="${open.tour[0]}">${open.tour[1][l]}</button>` : ''}<button ${open.tour ? 'class="alt" ' : ''}data-go="${g ? g.id : 'map'}">${g ? g.n[l] : L('all')}</button><button class="alt" data-go="${address(near[(near.indexOf(open) + 1) % near.length])}">${L('next')}</button></div>`
     : g ? `<h2>${g.n[l]}</h2><p class="intro">${g.p[l]}</p>${parts(g)}<div class="row"><button class="alt" data-go="map">${L('all')}</button></div>`
     : `<h2>${L('h')}</h2><p>${L('p')}</p>${GROUPS.map(g => (g.id === 'towns' ? '' : `<h3>${g.n[l]}</h3>`) + parts(g)).join('')}<p class="meta hint drag">${L('hint')}</p><p class="meta hint own">${L('own')}</p>`;
   p.scrollTop = 0; $('pins').innerHTML = shown.map(f => `<button class="tag" data-go="${address(f)}" ${f === open ? 'aria-current="true"' : ''}>${f.n[l]}</button>`).join('');
@@ -56,10 +58,11 @@ for (const id of ['home', 'pins']) $(id).onclick = e => { const b = e.target.clo
 const v = new THREE.Vector3();
 export default {
   show(h, ms) {
-    open = places.find(f => f.id === h) || null; if (!base) build(); base.visible = true; outside(); land.year(2026, true, true); land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); });
-    draw(); if (open) { const [x, z] = open.at; light(x, z, 900); goto(x, ground(x, z), z, ...open.view, ms); } else if (here.g) { const [x, z] = here.g.at; light(x, z, 1500); goto(x, ground(x, z), z, ...(side() ? here.g.view : here.g.tall), ms); } else { light(-250, 150, 1500); goto(...(side() ? [-420, 60, 420, [.62, .42, -.72], 3600] : [-520, 60, 620, [.62, .5, -.72], 3300]), ms); }
+    const before = open; open = places.find(f => f.id === h || f.past?.id === h) || null; const same = ms && open?.past && open === before; was = open?.past?.id === h ? open.past : null;
+    if (!base) build(); base.visible = !was; outside(); land.year(was ? was.y : 2026, true, true); land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); });
+    draw(); if (same) { W.dirty = true; } /* then and now from the same spot */ else if (open) { const [x, z] = open.at; light(x, z, 900); goto(x, ground(x, z), z, ...(!side() && open.tall || open.view), ms); } else if (here.g) { const [x, z] = here.g.at; light(x, z, 1500); goto(x, ground(x, z), z, ...(side() ? here.g.view : here.g.tall), ms); } else { light(-250, 150, 1500); goto(...(side() ? [-420, 60, 420, [.62, .42, -.72], 3600] : [-520, 60, 620, [.62, .5, -.72], 3300]), ms); }
   },
-  hide() { base.visible = false; land.tags.children.forEach(s => { s.visible = true; }); },
+  hide() { base.visible = false; if (was) land.year(2026, true, true); open = was = null; land.tags.children.forEach(s => { s.visible = true; }); },
   text: draw, frame: () => follow(0),
   about: () => `<h2>${L('aboutH')}</h2><p>${L('about')}</p><p>${L('colours')}</p><p>${UI.aboutP[W.lang].at(-1)}</p><ul>${[...new Set(['osm', 'stadt', ...places.flatMap(f => f.s)])].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`,
   size(w, h) { const p = $('home').getBoundingClientRect(), s = $('stage').getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
