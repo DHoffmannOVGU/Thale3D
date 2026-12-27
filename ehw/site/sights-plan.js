@@ -3,6 +3,7 @@ import { HULLS } from './sights-hulls.js';
 import { AXIS, BASE } from './rampart-data.js';
 import { ZOO } from './zoo-data.js';
 import { PATH } from './bodetor-data.js';
+import { WEST, GORGE, CLIMB } from './westbank-data.js';
 
 const pairs = a => a.flatMap((v, i) => i % 2 ? [] : [[v, a[i + 1]]]), hold = (P, x, z) => { const b = P.frame ||= [0, 1].flatMap(k => [Math.min(...P.map(p => p[k])), Math.max(...P.map(p => p[k]))]); if (x < b[0] || x > b[1] || z < b[2] || z > b[3]) return false; let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 const grow = (P, d) => { const x = P.reduce((s, p) => s + p[0], 0) / P.length, z = P.reduce((s, p) => s + p[1], 0) / P.length; return P.map(p => { const l = Math.hypot(p[0] - x, p[1] - z) || 1; return [p[0] + (p[0] - x) / l * d, p[1] + (p[1] - z) / l * d]; }); };
@@ -39,7 +40,10 @@ export const taken = (x, z) => ZOO_HOUSE(x, z) || [...HOUSES, ...SITES, PARK].so
 const BRIDGE = [[594, -327], [605, -369], [630, -362], [617, -318], [613, -303], [592, -276], [577, -291], [590, -308]]; // Friedensbrücke with the roundabout
 const LOOKOUT = [[-746, 742], [-728, 736], [-708, 750], [-710, 764], [-722, 767], [-740, 759]], TRACK = pairs(PATH); // the Bodetor and the footpath up to it
 const onPath = (x, z) => x > -775 && x < -655 && z > 700 && z < 772 && TRACK.some((p, i) => { const q = TRACK[i + 1]; if (!q) return false; const u = q[0] - p[0], v = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * u + (z - p[1]) * v) / (u * u + v * v || 1))); return Math.hypot(p[0] + u * t - x, p[1] + v * t - z) < 2; });
-export const clear = (x, z) => hold(BRIDGE, x, z) || hold(LOOKOUT, x, z) || onPath(x, z) || Math.abs(near(x, z)?.d ?? 9) < 7.5 || ROOM.some(([P, a, b, c, d]) => x > a && x < b && z > c && z < d && hold(P, x, z));
+// the paths on the west bank, through the gorge and up to the Roßtrappe, as squares of 2 m that they and their edges touch
+const TROD = new Set(), square = (x, z) => Math.floor(x / 2) * 4096 + Math.floor(z / 2);
+for (const P of [WEST, GORGE, CLIMB].map(pairs)) P.forEach(([x, z], i) => { const [a, b] = P[i + 1] || [x, z], n = Math.ceil(Math.hypot(a - x, b - z)) || 1; for (let k = 0; k < n; k++) for (const u of [-1.5, 0, 1.5]) for (const v of [-1.5, 0, 1.5]) TROD.add(square(x + (a - x) * k / n + u, z + (b - z) * k / n + v)); });
+export const clear = (x, z) => TROD.has(square(x, z)) || hold(BRIDGE, x, z) || hold(LOOKOUT, x, z) || onPath(x, z) || Math.abs(near(x, z)?.d ?? 9) < 7.5 || ROOM.some(([P, a, b, c, d]) => x > a && x < b && z > c && z < d && hold(P, x, z));
 
 // The measured land under the theatre is older than its rebuilding of 2025: the stage lies level now and the slope follows the rows.
 // Under the Sachsenwall the coarse land is laid flat, since rampart.js draws the bank itself, metre by metre.
