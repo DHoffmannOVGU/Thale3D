@@ -4,6 +4,10 @@ Keep this file up to date when a source is added, and name the source in the Sou
 
 The project's own code, texts and 3D models: © 2026 Thale 3D contributors, [CC BY-NC-SA 4.0](LICENSE). The licence does not cover the material below, which keeps the licence named there.
 
+**OpenStreetMap data stay under the ODbL.** The files below that hold outlines or courses from OpenStreetMap, such as `geo.js`, `streets/`, `trails-data.js`, `gardens-data.js` and `companies-data.js`, are databases made from it. As databases they are offered under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), not under CC BY-NC-SA, so anyone may also use them commercially with credit and under the same licence. The scripts that make them are in this repository.
+
+Map data come through the [Overture Maps Foundation](https://overturemaps.org/), releases of December 2026. "Changed" in the table means simplified, resampled, measured or evaluated by us.
+
 | What | Where | Source | Licence |
 |---|---|---|---|
 | Works photos of 1930, 1985 and about 1994, unchanged | `ehw/site/photos/` | © Hüttenmuseum Thale, via museum-digital, objects 2406 to 2408 | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
@@ -103,11 +107,12 @@ The project's own code, texts and 3D models: © 2026 Thale 3D contributors, [CC 
 | Facts about the end of the war, in our own words | `ehw/site/war-end.js` | US 12th Army Group (report no. 319, Library of Congress), Town of Thale (Thale Kurier 09/2022), museum audio guide, Wege der Befreiung, Volksbund, Harzletter, Wikipedia; linked at each stop | Facts only, no text taken over |
 | Aerial photos of the ironworks, 1945 and 1953, cut out and saved as JPG | `sources/aerial/` | © GeoBasis-DE / LVermGeo ST | [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) |
 | Sun, rain and radar values for Thale, clipped and summed up | `sources/results/` | Deutscher Wetterdienst, Climate Data Center | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Yearly air values of four stations | `sources/results/air.json` | Umweltbundesamt mit Daten der Messnetze der Länder und des Bundes | Credit asked for, no licence named |
-| Emissions and waste reports within 10 km, summed up by year | `sources/results/emissions-register.json` | Umweltbundesamt, PRTR 2007 to 2024, thru.de | No licence named on the pages read |
+| Yearly air values of four stations | `sources/results/air.json` | Umweltbundesamt mit Daten der Messnetze der Länder und des Bundes, selected | Free use with this credit, changes marked ([terms](https://luftdaten.umweltbundesamt.de/en/node/3), section 12a EGovG) |
+| Emissions and waste reports within 10 km, summed up by year | `sources/results/emissions-register.json` | Umweltbundesamt, PRTR 2007 to 2024, [thru.de](https://thru.de/) | Free use with thru.de named, contents not altered ([terms](https://thru.de/nutzungsbedingungen/)); the amounts are as reported, only selected and added up by site |
 | Single trees and cleared ground, worked out from aerial images of 2014 to 2026, a surface model and a ground model; pictures with parts of the images | `ehw/site/forest-data.js`, `ehw/site/forest/`, `ehw/site/clearings.js`, `forest/results/` | © GeoBasis-DE / LVermGeo ST, edited | [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) |
 | Height curves of spruce, beech and oak for the projection to 2050 | `ehw/site/forest-future.js` | Albert, Nagel, Schmidt, Nagel, Spellmann 2021 (NW-FVA), [doi:10.5281/zenodo.6343906](https://doi.org/10.5281/zenodo.6343906); functions as in the R package et.nwfva (MIT); used for a calculation | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Level crossings: which streets cross the line and where it runs over bridges; barriers at the Musestieg | `ehw/site/gates.js` | Overture Maps (© OpenStreetMap contributors); Mitteldeutsche Zeitung, [headline on the barriers at the Musestieg](https://www.mz-web.de/quedlinburg/thale-bahnschranken-am--musestieg--sorgen-fuer-aerger-3361740) | Positions ODbL; fact only |
 | three.js r160 with OrbitControls and BufferGeometryUtils | `ehw/site/vendor/` | © three.js authors | MIT, see `three-LICENSE.txt` |
+| Typefaces Barlow and Barlow Condensed, Latin letters | `ehw/site/fonts/` | © 2017 The Barlow Project Authors, via Fontsource | [SIL OFL 1.1](ehw/site/fonts/OFL.txt) |
 
 The photo files carry their credit inside the image file as well. Keep it there.

@@ -22,6 +22,7 @@ The largest focus point is the former ironworks and enamel works, the Eisen- und
 | `docs/focus-points.md` | How the start page and the map work and how to add a focus point |
 | `sources/` | Catalogue of open data on Thale, with fetch script and small results |
 | `docs/data.md` | Where large data lives |
+| `docs/hosting.md` | Imprint, privacy and licences: what is needed before the page goes public |
 | `scripts/check.mjs` | Checks before a merge |
 
 New subjects, such as the Harz forest, keep their tools in their own folder next to `ehw/`. What the page shows of them is a focus point in `ehw/site/`.
@@ -40,4 +41,4 @@ This is a reconstruction, not a survey. The page has a "Show certainty" button f
 
 ## Credits and licences
 
-See [CREDITS.md](CREDITS.md). The works photos may only be used non-commercially. The project's own code, texts and 3D models are under [CC BY-NC-SA 4.0](LICENSE): use and change them with credit, non-commercially, and share changes under the same terms. Material from others keeps its own licence.
+See [CREDITS.md](CREDITS.md). The works photos may only be used non-commercially. The project's own code, texts and 3D models are under [CC BY-NC-SA 4.0](LICENSE): use and change them with credit, non-commercially, and share changes under the same terms. Material from others keeps its own licence, and the files made from OpenStreetMap are databases under the ODbL.

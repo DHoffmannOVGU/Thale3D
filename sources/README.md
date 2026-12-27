@@ -42,7 +42,7 @@ German Weather Service (DWD), [CC BY 4.0](https://creativecommons.org/licenses/b
 
 ## Air
 
-Federal Environment Agency, `results/air.json`, 2016 to 2025, credit "Umweltbundesamt mit Daten der Messnetze der Länder und des Bundes". The agency asks for this credit; we found no named licence.
+Federal Environment Agency, `results/air.json`, 2016 to 2025, credit "Umweltbundesamt mit Daten der Messnetze der Länder und des Bundes". Free use with this credit, changes marked ([terms](https://luftdaten.umweltbundesamt.de/en/node/3)).
 
 **There is no official station in Thale.** The nearest are Friedrichsbrunn (9 km, forest, higher up), Halberstadt (17 km), Wernigerode (19 km) and the Brocken (29 km). They show the background air of the region. They cannot show what traffic, wood stoves or factories do to the air in the town, nor the air in the days of the ironworks. Friedrichsbrunn had 9.1 µg/m³ of PM10 and 3.2 µg/m³ of NO₂ in 2025.
 
@@ -59,7 +59,7 @@ State agency LHW. Its servers refuse cloud computers as well. Terms are at gld.l
 
 | Subject | Found | Cannot show |
 |---|---|---|
-| Emissions register PRTR 2007 to 2024, `results/emissions-register.json`, Umweltbundesamt, thru.de; licence not named on the pages we read | No site in Thale reports releases to air or water. RST reports the waste it handles. Within 10 km, poultry farms near Quedlinburg report ammonia and an engine parts maker in Blankenburg reported nickel in 2010 and 2014 | Only large sites above a threshold report. Not listed does not mean no emissions, and nothing before 2007 |
+| Emissions register PRTR 2007 to 2024, `results/emissions-register.json`, Umweltbundesamt, thru.de; free use with thru.de named, contents not altered ([terms](https://thru.de/nutzungsbedingungen/)) | No site in Thale reports releases to air or water. RST reports the waste it handles. Within 10 km, poultry farms near Quedlinburg report ammonia and an engine parts maker in Blankenburg reported nickel in 2010 and 2014 | Only large sites above a threshold report. Not listed does not mean no emissions, and nothing before 2007 |
 | Soil and groundwater at the ironworks | Nothing public found in several searches. The district (Landkreis Harz) is probably the place to ask for its register of contaminated sites | Whether the ground is polluted. Do not guess |
 | Noise | The state's [2017 noise map of the district](https://lau.sachsen-anhalt.de/fileadmin/Bibliothek/Politik_und_Verwaltung/MLU/LAU/Laerm/Laermkartierung/Kartierung_HZ_MSH_SLK.pdf) covers main roads only; we found no figures for Thale | Noise in the town, or of the old works |
 
