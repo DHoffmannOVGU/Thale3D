@@ -12,9 +12,11 @@ Before using something, check the licence column and add the source to `CREDITS.
 | State survey, flights of 1945: no. 366bs315121_110, 366bs314921_103 and _104 | The whole ironworks, about 1.1 m a pixel | same | Small buildings are blurred. No photos of Thale from 1944, 1946 or 1955 in the free offer |
 | Landesarchiv NRW, RW 0229 (Hansa Luftbild), 13 oblique photos of 1 June 1927, July and August 1929; `fetch.py photos` | Town with the Bode weir and freight yard (19278), church in the park (26849), gorge and town (26851), Hexentanzplatz and the hotels | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), Landesarchiv NRW, Abteilung Rheinland, RW 0229 and the number, via Deutsche Digitale Bibliothek | None shows the halls of the ironworks. What each photo shows is our own reading; the archive only says "Thale" or "Hexentanzplatz". The script gets 2500 pixels width, the archive lists 5000 |
 
+Cut-outs of the ironworks in 1953 and 1945 are in [`aerial/`](aerial/README.md).
+
 ## Town and heights today (state survey)
 
-Licence for all: dl-de/by-2-0, © GeoBasis-DE / LVermGeo ST. The survey's servers refuse connections from cloud computers, so its files must be fetched from an ordinary computer.
+Licence for all: dl-de/by-2-0, © GeoBasis-DE / LVermGeo ST. The survey's servers refuse connections from cloud computers, so its files must be fetched from an ordinary computer. `survey/fetch.py` does that; `survey/cut_historic.py` and `survey/split_lod2.py` prepare the old photos and the 3D buildings.
 
 | Data | For Thale | Cannot show |
 |---|---|---|
