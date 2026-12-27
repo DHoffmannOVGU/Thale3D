@@ -26,13 +26,16 @@ export const today = (x, z) => blockAt(x, z) ? height(x, z) : null; // null outs
 const list = []; export const relief = { real: true };
 export const change = f => { list.push(f); f(relief.real); return f; }; // f(real) is called now and with every change
 export const show = real => { if (real === relief.real) return; relief.real = real; for (const f of list) f(real); };
-export const level = f => { const was = relief.real; relief.real = false; try { return f(); } finally { relief.real = was; } }; // builds something on the level ground
+const as = (real, f) => { const was = relief.real; relief.real = real; try { return f(); } finally { relief.real = was; } };
+export const level = f => as(false, f), actual = f => as(true, f); // builds something on the level ground, or on today's
+export const leave = o => { const i = list.indexOf(o.userData.settled); if (i >= 0) list.splice(i, 1); }; // for what is taken away again
 export default DATA;
 
 // Moves what was built on one ground along with every change to the other: single points of large meshes, whole instances, trees and small
 // parts. relief.then: height of the level ground, set by terrain.js. Halls have their own rule (seat in buildings.js, userData.seated)
-export function settle(root, real = relief.real) {
-  let moves = null, now = real; const seen = new Set(), step = (x, z) => blockAt(x, z) ? today(x, z) - relief.then(x, z) : 0;
+// deep: how much lower the object lies on the level ground
+export function settle(root, real = relief.real, deep = 0) {
+  let moves = null, now = real; const seen = new Set(), step = (x, z) => { if (!blockAt(x, z)) return 0; const y = relief.then(x, z); return today(x, z) - y + (Math.abs(y) < .01 ? deep : 0); };
   const collect = () => { moves = []; root.updateWorldMatrix(true, true); const visit = o => {
     if (o.userData.seated) return; for (const c of o.children) visit(c); const g = o.geometry; if (!g?.attributes) return; const e = o.matrixWorld.elements, at = [], d = [], put = (i, v) => { if (Math.abs(v) > .004) { at.push(i); d.push(v); } };
     if (g.attributes.aP) { const a = g.attributes.aP; for (let i = 0; i < a.count; i++) put(i * 4 + 1, step(a.array[i * 4], a.array[i * 4 + 2])); if (at.length) moves.push([a, at, d]); }
@@ -41,6 +44,6 @@ export function settle(root, real = relief.real) {
       if (s.radius < 3 || seen.has(g)) { const v = step(X, Z); if (v) moves.push([o.position, v / (o.parent?.matrixWorld.elements[5] || 1)]); return; }
       seen.add(g); const p = a.array; for (let i = 0; i < a.count; i++) { const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2]; put(i * 3 + 1, step(e[0] * x + e[4] * y + e[8] * z + e[12], e[2] * x + e[6] * y + e[10] * z + e[14]) / e[5]); } if (at.length) moves.push([a, at, d, g]); }
   }; visit(root); };
-  change(on => { if (on === now) return; if (!moves) collect(); now = on; const k = on ? 1 : -1; for (const [a, at, d, o] of moves) { if (!d) { a.y += at * k; continue; } for (let i = 0; i < at.length; i++) a.array[at[i]] += d[i] * k; a.needsUpdate = true; if (o) { o.boundingSphere = null; if (o.isBufferGeometry) o.computeBoundingSphere(); } } });
+  root.userData.settled = change(on => { if (on === now) return; if (!moves) collect(); now = on; const k = on ? 1 : -1; for (const [a, at, d, o] of moves) { if (!d) { a.y += at * k; continue; } for (let i = 0; i < at.length; i++) a.array[at[i]] += d[i] * k; a.needsUpdate = true; if (o) { o.boundingSphere = null; if (o.isBufferGeometry) o.computeBoundingSphere(); } } });
   return root;
 }
