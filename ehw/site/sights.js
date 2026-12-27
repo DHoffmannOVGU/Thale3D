@@ -10,6 +10,7 @@ import { theatre, hexentanz, plateau, homburg, witches, upside, walpurgis, rosst
 import { deck, winzenburg } from './plateau-new.js';
 import { leisure } from './sights-park.js';
 import { eisalm } from './eisalm.js';
+import { therme } from './therme.js';
 import { feuerwehr } from './feuerwehr.js';
 import { hostel, waldkater, inns } from './waldkater.js';
 import { towers, lookout } from './bodetor.js';
@@ -53,24 +54,6 @@ function klubhaus() {
   // foyer front: three white double doors and the name of the house
   const a = -149 * Math.PI / 180, n = [Math.cos(a), Math.sin(a)], u = [-n[1], n[0]], c = [377.6, 738.4]; for (const s of [-1, 1.2, 3.4]) K.window([c[0] + u[0] * s, H.y + 2.7, c[1] + u[1] * s], u, n, 1.6, 2.4, { door: GLASS, trim: 0xd9d5cc });
   K.text(0xf6f3ea, 'KLUBHAUS THALE', [c[0] + u[0] * 6.4 + n[0] * .15, H.y + 6, c[1] + u[1] * 6.4 + n[1] * .15], [-u[0], -u[1]], .95);
-  return K.done();
-}
-
-// Spa: a high glazed hall towards the river between flat wings
-function therme() {
-  const K = paint(), wall = 0xf4f4f0, grey = 0x7d8488, timber = 0xa9774a;
-  const H = K.survey('therme', { edge: 0xd8d8d2, thick: .35, wall: w => {
-    if (w.y1 > 12) return { c: 0x59626a, rows: [.3, 3.1, 5.9].map(y => ({ y, h: 2.6, w: 1.85, bay: 1.95, pad: .3, trim: 0x4b5359, cross: false })).concat({ y: 8.7, h: 2.6, w: 1.85, bay: 1.95, pad: .3, trim: 0x4b5359, cross: false }) };
-    if (w.y1 > 9) return { c: wall, rows: [{ y: .9, h: 1.7, w: 1.7, bay: 4.2, trim: grey }, { y: 6.1, h: 1.2, w: 1.5, bay: 1.8, trim: grey, cross: false, pad: 5 }] };
-    return { c: wall, rows: [{ y: 1, h: 1.9, w: 2.1, bay: 3, trim: grey }] };
-  }, roof: p => p.y > 12 ? null : p.y > 10 ? 0xa9b0b5 : 0x8a7a63 });
-  { const p = H.R.find(p => Math.max(...p.map(q => q[1])) > H.y + 12), m = [0, 2].map(k => p.reduce((s, q) => s + q[k], 0) / p.length); K.roof(0x8d99a4, p.map(q => [m[0] + (q[0] - m[0]) * 1.16, q[1] + .1, m[1] + (q[2] - m[1]) * 1.16]), 0xb9c0c5, .4); } // the wide wing of a roof over the glass hall
-  // sauna pavilion above the river
-  { const P = [[-159, 272], [-149.4, 274.8], [-153.6, 289.4], [-163.4, 286.4]], y = Math.max(...P.map(p => ground(...p))), O = [[-161, 270], [-147.4, 274], [-152.6, 291.4], [-165.6, 287.4]]; K.walls(P, y, y + 3.1, { c: wall, rows: [{ y: .3, h: 2.4, w: 1.8, bay: 2.1, pad: .4, trim: 0x4b5359 }] }).slab(0xe9e9e4, O, y + 3.1, y + 3.5, 0x8a7a63).poly(0xe9e9e4, O.map(p => [p[0], y + 3.1, p[1]])); }
-  // timber canopy at the entrance
-  const y = ground(-90, 203); for (let i = 0; i < 6; i++) K.bar(timber, [-90 - i * .75, y + 4.4, 197.5 + i * 2.4], [-83 - i * .75, y + 5, 199.5 + i * 2.4], .22, .4); for (const [x, z] of [[-83.6, 199.8], [-85.6, 206.2], [-86.9, 210.6]]) K.bar(timber, [x, y - .5, z], [x, y + 4.9, z], .3); K.bar(timber, [-83.3, y + 4.7, 198.8], [-87.4, y + 4.7, 212.1], .25, .3);
-  // pools outside
-  for (const [x, z, w, d, t] of [[-127, 227, 13, 8, 28], [-132, 290, 10, 7, -17]]) { const g = Math.max(...[[-5, 0], [5, 0], [0, 4], [0, -4], [0, 0]].map(q => ground(x + q[0], z + q[1]))); K.at(x, g, z, t).box(0xcfcabd, w + 2.4, 1.6, d + 2.4, 0, -1.4).box(0x4fa6bd, w, .1, d, 0, .16).at(); }
   return K.done();
 }
 

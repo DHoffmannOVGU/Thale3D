@@ -11,7 +11,7 @@ const SITES = [
   [[-280, -128], [-262, -178], [-225, -222], [-170, -290], [-112, -334], [-60, -345], [-24, -338], [-28, -312], [-100, -205], [-120, -172], [-180, -160], [-228, -128]],
   [[-404, 962], [-388, 940], [-360, 948], [-334, 955], [-306, 968], [-292, 990], [-294, 1022], [-330, 1022], [-360, 1024], [-390, 1022], [-390, 998], [-386, 980]],
   [[-900, 1163], [-874, 1160], [-862, 1126], [-836, 1132], [-830, 1150], [-822, 1168], [-830, 1178], [-850, 1193], [-864, 1192], [-872, 1181], [-899, 1182]],
-  [[-162, 268], [-146, 272], [-150, 294], [-168, 290]], // sauna pavilion of the spa
+  [[-163, 268], [-153, 258], [-140, 222], [-126, 208], [-112, 210], [-104, 312], [-128, 317], [-152, 310], [-169, 290]], // garden of the spa with its pools and pavilions
   [[1826, -360], [1842, -360], [1842, -345], [1826, -345]], // a yard building of the abbey that the map draws as one long block
   [[-221, -20], [-186, -14], [-190, 12], [-206, 16], [-224, 2]], // the Eis-Alm with its forecourt
   [[928, -304], [955, -310], [953, -317], [927.5, -312]], // fire station: shed in the yard, then the halls, then the forecourt
@@ -51,6 +51,10 @@ export const levelled = (x, z, h) => { if (x > 219 && x < 251 && z > 84 && z < 1
 // The water power plant by the Therme (hydro.js) stands in a pit: open towards the river, with the basin of its water behind it. terrain.js digs it into the finer ground along the Bode
 export const pit = (x, z, h) => { if (x < -146 || x > -106 || z < 160 || z > 200) return h; const c = .9219, s = .3875, a = (x + 126) * c + (z - 176.4) * s, b = (z - 176.4) * c - (x + 126) * s; return Math.min(h, Math.abs(b) < 7.6 && a > -9 && a < 7 ? a < 3.4 ? -1.9 : 2.2 : hold(POND, x, z) ? 2.2 : h); };
 const POND = grow([[-118.1, 176], [-113, 179.1], [-111.5, 183.3], [-114.3, 195.5], [-117.9, 194.6], [-119.1, 188], [-122.5, 183.6]], 1.1);
+// The Therme (therme.js) and its garden stand on one level, 176.05 m above the sea, cut into the slope behind; the coarse ground would rise through pools and terraces
+const SPA = [[-139, 212], [-114, 208], [-119, 232], [-108, 238], [-97, 262], [-109, 304], [-126, 309], [-151, 309], [-157, 291], [-148, 262], [-141, 230]];
+export const garden = (x, z, h) => x > -158 && x < -76 && z > 184 && z < 310 ? hold(SPA, x, z) ? 5.05 : hold(LOT, x, z) ? 8.1 : h : h;
+const LOT = [[-101, 198], [-90, 195], [-90, 184], [-76, 184], [-81, 216], [-101, 216]]; // the car park in front runs level up to the wall
 
 // Fetches the models after the first picture and shows each from its first year on, and earlier stages until their last year.
 // Those are fetched only when one of their years is shown: first year, last year, file
