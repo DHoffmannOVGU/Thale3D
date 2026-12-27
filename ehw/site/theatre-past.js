@@ -8,7 +8,7 @@ import { ints } from './sights-plan.js';
 import { ground } from './terrain.js';
 import { forest } from './trees.js';
 import { paint, rad, GLASS } from './sights-kit.js';
-import { bowl, northStand, ruins, backstage } from './sights-heights.js';
+import { bowl, sideStand, ruins, backstage } from './sights-heights.js';
 
 const STONE = 0xa79f90, RUBBLE = 0x8f8778, OLD = 0x6a5847, TIMBER = 0x4d3b2e, DARK = 0x3a332e, WHITE = 0xece7da, RAW = 0xcbc8c0, TILE = 0x9a4b38, STEEL = 0x5a6066, ORANGE = 0xd8721f, YELLOW = 0xd9a520;
 const H = ints(LAND.h), h = (x, z) => { const { n, s } = LAND, u = Math.max(0, Math.min(n - 1.001, (x - LAND.x) / s)), v = Math.max(0, Math.min(n - 1.001, (z - LAND.z) / s)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, p = j * n + i; return 200 + ((H[p] * (1 - a) + H[p + 1] * a) * (1 - b) + (H[p + n] * (1 - a) + H[p + n + 1] * a) * b) / 100; };
@@ -92,13 +92,13 @@ function rubble() {
   heap(K, -367, 987, 3.6, [0xd8d3c8, DARK, 0x8a7a66, 0xb7a68c], 5); heap(K, -371, 1012, 4.4, [DARK, OLD, 0xc7beb0], 11); heap(K, -388, 1016, 3, [0xd8d3c8, TILE, RUBBLE], 23); digger(K, -372.5, 995, -40, ORANGE); digger(K, -379, 1013, -160, YELLOW, .8);
   g.add(land(true, rise), K.done()); return [g, [[-322, 984, 16, 'oak', 11], [-315, 987, 14, 'beech', 9], [-319, 1013.5, 17, 'oak', 11], [-325, 1018, 15, 'oak', 9]], true];
 }
-// June 2023: new rows of bare concrete, the upper ones still without steps, and the frame of the extra stand
+// June 2023: new rows of bare concrete, the upper ones still without steps, and the side stand
 function concrete() {
-  const K = paint(), g = new THREE.Group(), { at, arc, from, to } = bowl(K), up = R => .4 + (R < 50 ? 231.5 + (R - 28) * .5227 : 243 + (R - 50) * .63);
+  const K = paint(), g = new THREE.Group(), B = bowl(K), { at, arc, from, to, rise: up } = B;
   for (let i = 0; i < 20; i++) { const R = 29 + i * .985; arc(i < 13 ? i % 2 ? RAW : 0xb8b5ad : i % 2 ? 0xab8573 : 0x9f7b69, R, R + 1, up(R) - 1.6, 1.6, from, to(R)); } arc(RAW, 48.7, 50.1, up(48.7) - 2, 2, from, to(49)); for (let i = 0; i < 5; i++) { const R = 50.1 + i * 1.2; arc(0xd9d6cf, R, R + 1.25, up(R) - 1.6, 1.6, from, to(R)); } arc(RAW, 28.2, 29.2, up(28) - 2.5, 2.5, from, to(29));
   for (const a of [172.5, 187.5]) for (let i = 0; i < 40; i++) { const R = 29 + i * .49, [x, , z] = at(R + .25, a, 0); K.at(x, up(29 + Math.floor(i / 2) * .985) + (i % 2 ? .26 : .02), z, -a).box(0xe1ded7, .5, .26, 1.2).at(); }
-  for (const e of [from - .2, null]) for (let R = 29; R < 56; R += 1.5) { const a = e ?? to(R) + .2, b = e ?? to(R + 1.5) + .2, p = at(R, a, up(R)), q = at(R + 1.5, b, up(R + 1.5)); K.quad(RAW, [p[0], p[1] - 5, p[2]], [q[0], q[1] - 5, q[2]], [q[0], q[1] + .25, q[2]], [p[0], p[1] + .25, p[2]]); }
-  northStand(K, up, true); backstage(K); ruins(K, FLOOR); steps(K);
+  for (let R = 29; R < 56; R += 1.5) { const a = from - .2, p = at(R, a, up(R)), q = at(R + 1.5, a, up(R + 1.5)); K.quad(RAW, [p[0], p[1] - 5, p[2]], [q[0], q[1] - 5, q[2]], [q[0], q[1] + .25, q[2]], [p[0], p[1] + .25, p[2]]); }
+  sideStand(K, B, true); backstage(K); ruins(K, FLOOR); steps(K);
   // site above: the first new house, a crane, vans, containers, heaps of earth
   const y = 244.4; K.walls([[-386.3, 997], [-382.3, 996.2], [-380.6, 1013.6], [-384.6, 1014.4]], y, y + 2.9, { c: 0xa8b0b4, rows: [{ y: .1, h: 2.3, w: 1.8, bay: 3.4, trim: STEEL }] }); K.at(-374.5, y, 981).box(0xb0745a, 3.6, 3, 8).gable(0x3f4245, 3.6, 8, 1.3, 0, 3, 0, { turned: true, wall: 0xb0745a }).at();
   const cx = -372, cz = 992, t = 15; K.at(cx, y, cz, 20).box(0x3c3f42, 5.6, 1, 2.6, 0, .4).box(ORANGE, 4.6, 1.3, 2.4, -.2, 1.4); for (const s of [-.6, .6]) for (const u of [-.6, .6]) K.bar(ORANGE, [s, 2.6, u], [s, t, u], .14); for (let i = 0; i < 8; i++) K.bar(ORANGE, [i % 2 ? .6 : -.6, 2.6 + i * 1.55, .6], [i % 2 ? -.6 : .6, 4.15 + i * 1.55, .6], .09).bar(ORANGE, [.6, 2.6 + i * 1.55, i % 2 ? .6 : -.6], [.6, 4.15 + i * 1.55, i % 2 ? -.6 : .6], .09); for (const u of [-.45, .45]) K.bar(ORANGE, [-5, t, u], [19, t + .5, u], .16); K.bar(ORANGE, [0, t, 0], [0, t + 3.4, 0], .2).bar(0x2f3133, [0, t + 3.4, 0], [17, t + .5, 0], .05).bar(0x2f3133, [0, t + 3.4, 0], [-4.6, t, 0], .05).box(0x8d9092, 1.4, 1.7, 1.7, -4.4, t - 1.6).bar(0x2f3133, [13, t + .3, 0], [13, t - 6, 0], .05).box(RAW, 2.4, .5, 1, 13, t - 6.5).at();
