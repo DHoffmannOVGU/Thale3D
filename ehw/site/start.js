@@ -57,7 +57,7 @@ function camera(dt) {
   if (flight < 1) {
     flight = Math.min(1, flight + dt / takes); const k = flight ** 3 * (flight * (6 * flight - 15) + 10), up = Math.sin(Math.PI * k) * hop; now.t.lerpVectors(was.t, goal.t, k); now.d = Math.exp(Math.log(was.d) + Math.log(goal.d / was.d) * k + up * 1.2); now.az = was.az + turnBy(goal.az - was.az) * k; now.el = Math.min(1.35, was.el + (goal.el - was.el) * k + up * .35);
   } else if (travelling() && !opening) now.az += dt * .025;
-  if (dark && flight >= .5) { dark = false; const f = STOPS[cur]; light(...spot(f), f.slide.wide || 900); }
+  if (dark && flight >= .5) { dark = false; const f = STOPS[cur]; const r = f.slide.wide || 900; light(...spot(f), r, .55, .75, r < 300 ? goal.t.y : 0); } // close scenes: the light stands above their own ground
   const e = Math.cos(now.el), z = now.az + lean; ctl.target.copy(now.t); cam.position.set(Math.sin(z) * e, Math.sin(now.el), Math.cos(z) * e).multiplyScalar(now.d).add(now.t); follow(0);
 }
 

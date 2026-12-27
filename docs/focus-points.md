@@ -1,6 +1,6 @@
 # Focus points
 
-The page opens on the open 3D map of Thale. It shows the names of the most important places and one teaser for each use case: History, Businesses, Towns, Stay & eat, Trails, Energy, Nature. The teasers take turns and the camera flies to a scene of each; whoever drags or zooms the map keeps it. The header holds the same use cases. The map (`#map`) shows every place.
+The page opens on the open 3D map of Thale. It shows the names of the most important places and one teaser for each use case: History, Businesses, Towns, Stay & eat, Trails, Energy, Nature, Animals. The teasers take turns and the camera flies to a scene of each; whoever drags or zooms the map keeps it. The header holds the same use cases. The map (`#map`) shows every place.
 
 | File in `ehw/site/` | Role |
 |---|---|
@@ -56,7 +56,7 @@ Every subject, place and tour belongs to at least one use case in `groups.js`. A
 
 The page of a use case (`#history`, `#towns`, `#nature`) lists its entries and shows only their names on the map. A use case with a single entry opens that entry at once.
 
-Under Nature, what is worth seeing comes first. Losses and risks are told just as honestly, but they are not the headline.
+Nature is the landscape, its plants and its forest; Animals is a use case of its own. In both, what is worth seeing comes first. Losses and risks are told just as honestly, but they are not the headline.
 
 The start page only teases. It shows the names in `top`, at most two for each use case, and the teaser in `slide`:
 
@@ -108,6 +108,6 @@ Most visitors use a phone. All phone styles are in `phone.css`, and `phone.js` t
 
 1. Model it as a function in `KINDS` in `animals-kinds.js`. Four-legged animals use `four()`, birds use `bird()`.
 2. Give it a place in `PLACES` (`at` in metres, or `s` in metres down the Bode; `eye` is camera direction and distance) and a movement in `LIFE`, both in `animals-wild.js`.
-3. Add its texts and sources to `animals.js`. Its address is `#animals-<id>`.
+3. Add its texts and sources to `animals.js`. Its address is `#animals-<id>`. The key figure on the teaser in `groups.js` is the length of the list there, so raise it too.
 
 Only add animals with a source for this area. Never show real nests, dens or roosts of rare animals: place them roughly, and say so in the text.
