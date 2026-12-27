@@ -61,8 +61,8 @@ export const LIFTS = [
     a: ['Line, cabins and speed are documented. Shapes and colours follow photos by eye.', 'Linie, Kabinen und Geschwindigkeit sind belegt. Formen und Farben sind nach Fotos geschätzt.'] }
 ];
 
-// What stands only at one stop: the dashed rope of the idea, and the building site. Built when first shown
-const PROPS = {
+// What stands only at one stop: the dashed rope of the idea, and the building site. Built when first shown. Other tours add their own
+export const PROPS = {
   idea() {
     const g = new THREE.Group(), a = new THREE.Vector3(ROSS[0], ground(...ROSS) + 8, ROSS[1]), b = new THREE.Vector3(HEXE[0], ground(...HEXE) + 8, HEXE[1]), at = t => { const p = a.clone().lerp(b, t); p.y -= 4 * 16 * t * (1 - t); return p; }, n = 28, m = new THREE.MeshBasicMaterial({ color: new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--thale-white').trim()), fog: false, toneMapped: false });
     for (let i = 0; i < n; i++) g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(at(i / n), at((i + .58) / n)), 1, 1.3, 6), m));
