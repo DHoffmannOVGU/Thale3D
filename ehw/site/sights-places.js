@@ -1,6 +1,7 @@
 // The best-known buildings as places on the map, in the same form as the entries of focus.js. building: true lists them as their own group.
 // The models are in sights.js.
 import { SRC } from './data.js';
+import './cinema-tour.js'; // names the sources of the cinema
 
 Object.assign(SRC, {
   lod2: ['LVermGeo Sachsen-Anhalt: 3D buildings LoD2 (© GeoBasis-DE / LVermGeo ST, dl-de/by-2-0)', 'https://www.lvermgeo.sachsen-anhalt.de/'],
@@ -57,6 +58,10 @@ export const BUILDINGS = [
   place('rathaus', [872, -174], 24, [[-.85, .42, .5], 95], ['Town hall', 'Rathaus'], ['Round front', 'Runde Front'], ['Wotan since 2004', 'Wotan seit 2004'],
     ['The town administration sits in a modern building with a round, brick-red front. Before it stands Wotan, put up in July 2004 as part of the path of myths through the town.', 'Die Stadtverwaltung sitzt in einem modernen Bau mit runder, ziegelroter Front. Davor steht Wotan, aufgestellt im Juli 2004 als Teil des Mythenwegs durch die Stadt.'], ['mrat', 'lod2'],
     [REAL[0] + ' The figure of Wotan is a shape of our own.', REAL[1] + ' Die Wotan-Figur ist eine eigene Form.']),
+  place('central-theater', [235, 95], 20, [[-.62, .34, -.68], 46], ['Central-Theater', 'Central-Theater'], ['Cinema since 1911', 'Kino seit 1911'], ['96 seats', '96 Plätze'],
+    ['Thale’s cinema opposite the station opened on 8 November 1911 and is still showing films. The town bought the listed house at an auction to keep it, and its tenant has run it since 2001. Behind the last row a café looks into the hall through a glass wall.',
+     'Das Thalenser Kino gegenüber vom Bahnhof öffnete am 8. November 1911 und zeigt bis heute Filme. Die Stadt ersteigerte das denkmalgeschützte Haus, um es zu erhalten, seit 2001 führt es eine Pächterin. Hinter der letzten Reihe blickt ein Café durch eine Glaswand in den Saal.'], ['kwiki', 'kbode', 'k2014', 'lod2', 'dop'],
+    ['Outline and height are surveyed. Street front, gates and dormers follow photos of 1993 and 2014 by eye. The back and the small annexes are assumed.', 'Umriss und Höhe sind vermessen. Straßenfront, Durchgänge und Gauben sind nach Fotos von 1993 und 2014 geschätzt. Rückseite und kleine Anbauten sind angenommen.'], ['central-theater-1', ['See its story', 'Geschichte ansehen']]),
   place('feuerwehr', [974, -284], 13, [[.62, .4, .78], 62], ['Fire station', 'Feuerwehr'], ['Volunteer fire brigade', 'Freiwillige Feuerwehr'], ['eight vehicles', 'acht Fahrzeuge'],
     ['The volunteers of the Thale fire brigade set out from here, on Karl-Marx-Straße. Behind six gates in two halls stand a rescue engine, a tanker and a turntable ladder, among others. A listing of fire stations counts eight vehicles, one of them for the hazardous materials unit of the Harz district.',
      'Von hier aus, an der Karl-Marx-Straße, rücken die Freiwilligen der Thalenser Feuerwehr aus. Hinter sechs Toren in zwei Hallen stehen unter anderem ein Hilfeleistungsfahrzeug, ein Tanklöschfahrzeug und eine Drehleiter. Ein Verzeichnis von Feuerwachen zählt acht Fahrzeuge, eines davon für die ABC-Einheit des Landkreises Harz.'], ['bosff', 'lod2', 'dop'],

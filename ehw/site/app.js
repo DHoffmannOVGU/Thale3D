@@ -26,8 +26,9 @@ import { THEATRE } from './theatre-tour.js';
 import { HEXE, ROSS } from './plateau-tour.js';
 import { WENDHUSEN } from './wendhusen-tour.js';
 import { WAR_END } from './war-end.js';
+import { CINEMA, playing, film } from './cinema-tour.js';
 
-const TRAILS = { tour: TOUR, railway: RAILWAY, seilbahn: LIFTS, bergtheater: THEATRE, wendhusen: WENDHUSEN, hexentanzplatz: HEXE, rosstrappe: ROSS, 'war-end': WAR_END };
+const TRAILS = { tour: TOUR, railway: RAILWAY, seilbahn: LIFTS, bergtheater: THEATRE, wendhusen: WENDHUSEN, hexentanzplatz: HEXE, rosstrappe: ROSS, 'war-end': WAR_END, 'central-theater': CINEMA };
 let trail = TOUR; // the tour that is running: the works, the railway or the lifts
 let view = 0, lang = W.lang, era = 5, sel = null, step = -1, stop = -1, inside = null, certain = false, labelsOn = true, shot = null, mix = 50, wipe = false, hadLabels = true;
 const T = k => UI[k][lang];
@@ -47,14 +48,15 @@ const within = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i
 HOUSES.splice(0, HOUSES.length, ...HOUSES.filter(P => { const x = P.reduce((s, p) => s + p[0], 0) / P.length, z = P.reduce((s, p) => s + p[1], 0) / P.length; return Math.hypot(x - 485, z + 580) > 45; })); // modelled as the powder metallurgy hall
 const mid = HOUSES.map(P => [P.reduce((s, p) => s + p[0], 0) / P.length, P.reduce((s, p) => s + p[1], 0) / P.length]);
 const PLACES = B.filter(b => !b.park).map(b => [b.p[0], b.p[1], Math.max(b.wdh[0], b.wdh[1]) * .62]);
-const grove = (() => { const rn = rng(1930), l = []; for (let x = -75; x < 260; x += 10) for (let z = 88; z < 400; z += 10) { const X = x + rn() * 7, Z = z + rn() * 7, road = Math.abs(Z - (100 - (X + 40) * .06)) < 7; if (road || west(X, Z) || within(RIVER, X, Z) || within(RIVER, X - 9, Z) || Math.hypot((X + 2) / 50, (Z - 215) / 78) < 1 || Math.hypot(X - 41, Z - 298) < 30 || PLACES.some(p => Math.hypot(p[0] - X, p[1] - Z) < p[2]) || mid.some(p => Math.hypot(p[0] - X, p[1] - Z) < 14)) continue; l.push([X, Z, 9 + rn() * 5]); } return trees(l); })(); scene.add(grove);
+const cinema = (x, z) => x > 220 && x < 254 && z > 76 && z < 122; // no assumed trees on the plot of the Central-Theater
+const grove = (() => { const rn = rng(1930), l = []; for (let x = -75; x < 260; x += 10) for (let z = 88; z < 400; z += 10) { const X = x + rn() * 7, Z = z + rn() * 7, road = Math.abs(Z - (100 - (X + 40) * .06)) < 7; if (road || cinema(X, Z) || west(X, Z) || within(RIVER, X, Z) || within(RIVER, X - 9, Z) || Math.hypot((X + 2) / 50, (Z - 215) / 78) < 1 || Math.hypot(X - 41, Z - 298) < 30 || PLACES.some(p => Math.hypot(p[0] - X, p[1] - Z) < p[2]) || mid.some(p => Math.hypot(p[0] - X, p[1] - Z) < 14)) continue; l.push([X, Z, 9 + rn() * 5]); } return trees(l); })(); scene.add(grove);
 const large = HOUSES.filter(P => Math.max(...P.map(p => p[0])) - Math.min(...P.map(p => p[0])) > 22 || Math.max(...P.map(p => p[1])) - Math.min(...P.map(p => p[1])) > 22);
 let wild; // trees outside the works in earlier years, assumed; today's are measured (town-trees.js)
 { const rn = rng(77), n = 1700, keep = [], late = [], gave = []; let i = 0, guard = 0;
   while (i < n && guard++ < 40000) {
     const w = rn() < .45, x = w ? -480 + rn() * 420 : -480 + rn() * 1700, z = w ? -500 + rn() * 1000 : -900 + rn() * 1500;
     if (west(x, z) || within(YARD, x, z) || within(RIVER, x, z) || within(RIVER, x + 7, z) || within(RIVER, x - 7, z) || Math.abs(z - 38) < 40 && x > 0 || B.some(b => !b.f && Math.hypot(b.p[0] - x, b.p[1] - z) < Math.max(b.wdh[0], b.wdh[1]) * .62) || mid.some(p => Math.abs(p[0] - x) < 13 && Math.abs(p[1] - z) < 13)) continue;
-    const v = rn(); if (!onStreet(x, z) && !large.some(P => within(P, x, z))) (within(PARK.lawn, x, z) ? late : inYard(x, z) ? gave : keep).push([x, z, 7 + rn() * 9, v < .4 ? 'oak' : v < .7 ? 'beech' : v < .93 ? 'birch' : 'spruce']); i++;
+    const v = rn(); if (!onStreet(x, z) && !cinema(x, z) && !large.some(P => within(P, x, z))) (within(PARK.lawn, x, z) ? late : inYard(x, z) ? gave : keep).push([x, z, 7 + rn() * 9, v < .4 ? 'oak' : v < .7 ? 'beech' : v < .93 ? 'birch' : 'spruce']); i++;
   } wild = new THREE.Group(); wild.add(forest([...keep, ...late, ...gave], ground)); scene.add(wild); }
 // the wooded slope west of the Bode, in every year; the houses there belong to today only
 const recent = town([...WESTSIDE, ...CENTRE], gm(0xe8dfcc), gm(0x9b5a45), ground); scene.add(recent);
@@ -110,7 +112,7 @@ for (const o of [recent, ...homes, fresh, north, ...rails.filter(r => r[1] >= FR
 const year = () => shot ? shot.y : stop >= 0 && trail[stop].y || ERAS[era].y, alive = b => year() >= b.y[0] && year() <= b.y[1];
 const shown = b => alive(b);
 function apply() {
-  land.year(year(), !inside, labelsOn && !shot); prop(stop >= 0 && trail[stop].prop, space); const y = year(), cutIds = inside === 'mill' ? ['engine', 'bloom'] : inside ? [inside] : [];
+  land.year(year(), !inside, labelsOn && !shot); prop(stop >= 0 && trail[stop].prop, space); playing(stop >= 0 && trail[stop].hall, space, () => { ren.shadowMap.needsUpdate = W.dirty = true; }); const y = year(), cutIds = inside === 'mill' ? ['engine', 'bloom'] : inside ? [inside] : [];
   B.forEach(b => { const g = halls[b.id], u = g.userData, on = cutIds.includes(b.id); g.visible = shown(b) && (!inside || on); u.cut.visible = !on; if (u.inner) u.inner.visible = on; u.stacks.children.forEach(c => { const s = c.userData.s; c.visible = !inside && y >= s[3] && y <= s[4]; }); if (b.id === 'engine') u.back.visible = !on; });
   sheds.forEach(g => { g.visible = y >= g.userData.y[0] && y <= g.userData.y[1] && !inside; });
   kuh.visible = y >= 1993; wall.visible = y >= 2005; ditch.visible = y < 1890; north.visible = y >= 1950; recent.visible = y === 2026 && !inside; marks.visible = y >= 1930 && !inside; waterTower.visible = y >= 1985 && !inside; life.show(y, !inside); B.forEach(b => halls[b.id].userData.year?.(y)); dawn.show(y, !inside); halls.forge.userData.furnace.visible = y < 1711; bridge.visible = y >= 1963 && y < 1992 && !inside; corner.visible = y >= 1930 && y < 1950 && !inside; grove.visible = y >= 1880 && y < 2026 && !inside; front.visible = y >= 1991; wild.visible = y < FROM; site.visible = y > 1850 && y < FROM; site.material = y > 1994 ? meadow : yard;
@@ -171,7 +173,7 @@ let tags = [];
 const hash = h => { try { history.replaceState(null, '', '#' + h); } catch {} dispatchEvent(new Event('subject')); };
 function setEra(i, ms) { if (endShot()) ms = 0; if (stop >= 0) sel = null; era = i; step = stop = -1; inside = null; if (sel && !alive(B.find(b => b.id === sel))) sel = null; apply(); ui(); hash('y' + year()); if (ms !== undefined) overview(ms); }
 function setStep(i, ms) { if (endShot()) ms = 0; sel = null; stop = -1; if (i < 0 || i >= STEPS.length) { setEra(5, 1200); return; } era = 5; step = i; view = 0; enter(STEPS[i].id); apply(); ui(); hash('step-' + (i + 1)); if (ms === 0) arrive(); }
-// Guided tours (tour.js, railway.js, lift-tour.js, theatre-tour.js, wendhusen-tour.js, plateau-tour.js): a stop shows a year and either a view of the site or the inside of a hall.
+// Guided tours (tour.js, railway.js, lift-tour.js, theatre-tour.js, wendhusen-tour.js, plateau-tour.js, war-end.js, cinema-tour.js): a stop shows a year and either a view of the site or the inside of a hall.
 const leave = () => { const k = Object.keys(TRAILS).find(k => TRAILS[k] === trail); if (k !== 'tour' && k !== 'railway') location.hash = k === 'war-end' ? 'history' : k; else setEra(trail[Math.min(stop, trail.length - 1)].era, 1200); }; // the stories of a place lead back to that place today
 function setStop(i, ms = 1800) {
   if (endShot()) ms = 0; if (i >= trail.length) { leave(); return; }
@@ -180,7 +182,7 @@ function setStop(i, ms = 1800) {
   apply(); ui(); if (s.cue) moving.cue(s.cue); hash(Object.keys(TRAILS).find(k => TRAILS[k] === trail) + '-' + (i + 1)); if (!ms) arrive();
 }
 function select(id) { sel = id; ui(); if (id) { const b = B.find(b => b.id === id); const c = halls[id].position; goto(c.x, c.y + (b.lift || 0) + b.wdh[2] / 2, c.z, [-.5, .6, .9], Math.max(110, b.wdh[0] * 1.9)); } }
-function route(ms) { if (location.hash === '#harz') { setEra(6, 0); harz(ms); return; } const h = location.hash.slice(1), e = ERAS.findIndex(e => 'y' + e.y === h), s = /^step-([1-9])$/.exec(h), p = PHOTOS.find(p => 'photo-' + p.y === h), g = /^(tour|railway|seilbahn|bergtheater|wendhusen|hexentanzplatz|rosstrappe|war-end)-?(\d*)$/.exec(h), n = g ? (g[2] || 1) - 1 : 0; trail = TRAILS[g?.[1]] || TOUR; if (g && trail[n]) setStop(n, ms); else if (p) setShot(p); else if (s && STEPS[s[1] - 1]) setStep(s[1] - 1, ms); else setEra(e < 0 ? 5 : e, ms); }
+function route(ms) { if (location.hash === '#harz') { setEra(6, 0); harz(ms); return; } const h = location.hash.slice(1), e = ERAS.findIndex(e => 'y' + e.y === h), s = /^step-([1-9])$/.exec(h), p = PHOTOS.find(p => 'photo-' + p.y === h), g = /^(tour|railway|seilbahn|bergtheater|wendhusen|hexentanzplatz|rosstrappe|war-end|central-theater)-?(\d*)$/.exec(h), n = g ? (g[2] || 1) - 1 : 0; trail = TRAILS[g?.[1]] || TOUR; if (g && trail[n]) setStop(n, ms); else if (p) setShot(p); else if (s && STEPS[s[1] - 1]) setStep(s[1] - 1, ms); else setEra(e < 0 ? 5 : e, ms); }
 
 $('eras').onclick = e => { const i = e.target.dataset.i; if (i !== undefined) { const small = +i < 2 || era < 2; setEra(+i, small || inside ? 1200 : undefined); $('era' + i).focus(); } };
 $('tWorks').onclick = () => { sel = null; setEra(era, 1000); }; $('tProd').onclick = () => setStep(0); $('tTour').onclick = () => { trail = TOUR; setStop(0); };
@@ -214,7 +216,7 @@ function place() {
 }
 function animate(clock) {
   if (!shot) follow(inside ? .25 : 0); if (inside) { inner[inside].update(clock); ren.shadowMap.needsUpdate = true; }
-  if (halls.forge.visible) halls.forge.userData.spin(clock); if (life.root.visible) life.update(clock);
+  if (halls.forge.visible) halls.forge.userData.spin(clock); if (life.root.visible) life.update(clock); film(clock);
   if (smoke.visible) smoke.children.forEach(s => { if (!s.visible) return; const u = s.userData, a = (u.i + (clock * .22 + u.o) % 1) / 7, k = 5 + a * 26; s.position.set(u.x - a * a * 95 - a * 12, u.y + 3 + a * 34, u.z + a * 14 * Math.sin(u.o * 9)); s.scale.set(k, k, 1); });
 }
 // The ironworks as a focus point of the general view (main.js). Its addresses: #ehw, #y1912, #tour-1, #step-1, #photo-1930, #harz. The railway tour (#railway, #railway-2) and the history of the lifts (#seilbahn-1) use it too.
