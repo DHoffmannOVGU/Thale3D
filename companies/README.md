@@ -1,6 +1,8 @@
 # Company map
 
-The focus point `#companies` shows the businesses in the municipality of Thale. `#companies-food` and the like open it with one industry chosen (`make`, `craft`, `auto`, `farm`, `shop`, `food`, `stay`, `let`, `fun`, `health`, `svc`).
+The focus point `#companies` shows the businesses in the municipality of Thale. `#companies-food` and the like open it with one group or kind chosen (`make`, `craft`, `auto`, `farm`, `shop`, `food`, `stay`, `let`, `fun`, `health`, `svc`).
+
+The page shows three independent groups, each with its own switch: businesses, industry (`make`) and holiday lets (`let`, off at first). Only the businesses are divided into kinds.
 
 ```
 pip install pyarrow shapely

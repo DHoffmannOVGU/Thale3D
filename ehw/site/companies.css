@@ -5,6 +5,8 @@
 #firms button{text-shadow:none}#firms p{margin:0 0 8px}#firms i{width:12px;height:12px;border-radius:50%}
 .fh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.fh h2{font:600 28px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:0}#firms .fn{margin:0;color:var(--soft);font-size:15px;white-space:nowrap}
 #firms :is(input,select){flex-shrink:0;font:500 16px/1.2 Barlow,system-ui,sans-serif;height:44px;width:100%;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}#firms input::placeholder{color:var(--soft);opacity:1}
+.fg{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;flex:none}.fg button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:58px;padding:6px 10px;text-align:left;background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.fg b{white-space:nowrap;font-size:14px;font-weight:600;line-height:1.1}.fg small{font:600 21px/1 "Barlow Condensed",Barlow,sans-serif}
+.fg button[aria-checked=true]{box-shadow:inset 0 0 0 3px var(--brand)}.fg button[aria-checked=true] b{font-weight:700}.fg button[aria-checked=false] :is(b,small){color:var(--soft);text-decoration:none}.fg button::after{content:"";position:absolute;right:8px;bottom:9px;width:26px;height:14px;border-radius:7px;background:radial-gradient(circle at 7px 7px,var(--card) 5px,transparent 5.5px) var(--soft)}.fg button{position:relative}#firms .fg i{display:inline-block;width:10px;height:10px;margin-right:5px}.fg button[aria-checked=true]::after{background:radial-gradient(circle at 19px 7px,var(--card) 5px,transparent 5.5px) var(--brand)}
 .fs{display:flex;gap:8px}.fs select{flex:1;text-overflow:ellipsis}
 .fc{display:flex;flex-wrap:wrap;gap:5px}.fc button{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;font-size:14px;white-space:nowrap;background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.fc small{font-size:13px;opacity:.8}.fc button[aria-pressed=true]{font-weight:700;box-shadow:inset 0 0 0 3px var(--brand)}
 .fl{flex:1;min-height:0;overflow:auto;margin:0 -16px;padding:0 16px 16px;border-top:1px solid var(--line);outline:0}
@@ -18,11 +20,12 @@
   #firms{gap:8px;padding:10px 12px 0}.fh{padding-right:44px;min-height:28px}.fh h2{font-size:23px}
   #firms .folder{display:grid;place-items:center;position:absolute;right:0;top:0;width:52px;height:46px;padding:0;background:none;color:var(--ink)}
   .fc{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:0 12px;scrollbar-width:none;flex:none}.fc button{min-height:40px;flex:none}
-  .fl{margin:0 -12px;padding:0 12px 12px}.one :is(input,.fc,.fs){display:none}
+  .fl{margin:0 -12px;padding:0 12px 12px}.one :is(input,.fg,.fc,.fs){display:none}
+  .fg button{min-height:48px;padding:4px 8px}.fg b{font-size:13px}.fg small{font-size:18px}.fg button::after{bottom:7px}
   .fold #firms{height:auto;bottom:8px;padding-bottom:10px}.fold #firms>:not(.fh,.folder){display:none}
 }
 @media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:501px){
-  #firms{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:50%}
+  #firms{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:54%}
 }
 @media (max-height:500px) and (orientation:landscape){ /* the whole panel scrolls */
   #firms{left:8px;top:8px;bottom:8px;width:min(330px,42%);overflow:auto}.fl{flex:none;overflow:visible}.fold #firms{bottom:auto}

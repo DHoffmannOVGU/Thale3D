@@ -45,8 +45,8 @@ function draw() {
   if (!$('film').children.length) film(); mark(); knob(); measure(); setTimeout(() => dots().catch(() => {}), 600);
 }
 async function dots() {
-  const { ROWS } = await import('./companies-data.js'), box = track().querySelector('.dots'), f = SUBJECTS.find(f => f.slide.g === 'firms'); if (!box) return;
-  const [lon0, lat0] = toLonLat(1150, -150), K = 320 / 5200, p = ROWS.filter(r => r[3] < 4), n = String(p.length); // 5.2 km across, the middle of the town
+  const { ROWS, CATS } = await import('./companies-data.js'), box = track().querySelector('.dots'), f = SUBJECTS.find(f => f.slide.g === 'firms'); if (!box) return;
+  const [lon0, lat0] = toLonLat(1150, -150), K = 320 / 5200, p = ROWS.filter(r => r[3] < 4 && CATS[r[1]] !== 'let'), n = String(p.length); // 5.2 km across, the middle of the town
   box.innerHTML = p.map(r => { const [lon, lat] = toLonLat(r[4], r[5]), x = 160 + (lon - lon0) * 68900 * K, y = 59 - (lat - lat0) * 111300 * K; return x > 2 && x < 318 && y > 2 && y < 116 ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.3"/>` : ''; }).join('');
   if (f.slide.k[0] !== n) { f.slide.k = [n, n]; box.closest('.card').querySelector('[data-n]').textContent = n; }
 }
