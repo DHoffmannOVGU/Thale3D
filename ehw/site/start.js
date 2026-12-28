@@ -36,7 +36,7 @@ function mark() { const on = (e, y) => { if (y) e.setAttribute('aria-current', '
 // One height for all cards, so that nothing jumps while sliding. taken: what the names have to keep clear of
 function measure() {
   const c = [...track().querySelectorAll('.card')].filter(e => e.offsetWidth); if (!c.length) return; c.forEach(e => { e.style.minHeight = ''; }); const h = Math.max(...c.map(e => e.offsetHeight)); c.forEach(e => { e.style.minHeight = h + 'px'; }); if (!row()) track().scrollLeft = cur * track().clientWidth;
-  const s = $('stage').getBoundingClientRect(); taken = [row() ? track() : c[cur], $('bar2'), $('sFree')].map(e => { const r = e.getBoundingClientRect(); return [r.left - s.left, r.top - s.top, r.right - s.left, r.bottom - s.top]; }); spots.forEach(t => { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; });
+  const s = $('stage').getBoundingClientRect(); taken = [row() ? track() : c[cur], $('bar2'), $('sTop')].map(e => { const r = e.getBoundingClientRect(); return [r.left - s.left, r.top - s.top, r.right - s.left, r.bottom - s.top]; }); spots.forEach(t => { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; });
 }
 function count() { // the key figure counts up
   const s = STOPS[cur].slide, e = track().children[cur].querySelector('[data-n]'), m = /^([\d.,]+)(.*)$/.exec(s.years ? '' : s.k[W.lang]); if (!m || still) return; const n = +m[1].replace(/[.,]/g, ''), t0 = performance.now(), f = now => { if (!e.isConnected) return; const t = Math.max(0, Math.min(1, (now - t0) / 1100)); e.textContent = t < 1 ? Math.round(n * (1 - (1 - t) ** 3)).toLocaleString(W.lang ? 'de-DE' : 'en-GB') + m[2] : s.k[W.lang]; if (t < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);

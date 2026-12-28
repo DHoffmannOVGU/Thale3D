@@ -5,8 +5,8 @@
    Only colours are taken over, not the coat of arms, logo or typeface: this is not a page of the town.
    The town's bright green is the main colour and white the second one, as on the town's own site. White on this green
    has little contrast (2:1), so such text is always bold, at least 16px, and has the soft dark edge --edge. Everything
-   smaller, and all running text, is dark on white. Panels stay white on dark devices too, where only the 3D scene turns
-   to night. */
+   smaller, and all running text, is dark on white. Panels stay white at night too (sky.js), where only the 3D scene gets
+   dark. */
 :root {
   color-scheme: light;
   --thale-white: #f7f7f7;      /* color-1 */
