@@ -47,10 +47,15 @@ export const W = { dirty: true, fly: null, view: null, lang: store.get('ehw-lang
 // Every other view calls finish() before it opens.
 // A step is a function, or a function* that stops wherever it can wait. What later() adds comes before the rest, houses first, then the woods and the river; with last it goes to the end.
 const todo = [...land.rest, ...moving.rest, () => { land.also = (y, open) => { moving.year(y, open); far(y, open); }; if (W.view) moving.year(2026, true); }]; let filling = false, first = 0, step = null;
-const work = () => { step ||= todo[0]() || null; if (step?.next && !step.next().done) return; step = null; todo.shift(); if (first) first--; };
-export const later = (f, last) => { last ? todo.push(f) : todo.splice(first++, 0, f); }, busy = () => todo.length > 0, finish = () => { while (todo.length) work(); };
-export const complete = () => !todo.length && known.ready && wide.idle; // the start page has all its parts
-export function fill() { if (filling || !todo.length) return; filling = true; setTimeout(() => { filling = false; for (const end = performance.now() + 24; todo.length && performance.now() < end;) work(); renew(); fill(); }, 4); }
+// A step with ready() waits until that is true (the woods wait for the map of their trees); the others go ahead. work(): false if all that is left has to wait
+const work = () => {
+  if (!step) { const i = todo.findIndex(f => !f.ready || f.ready()); if (i < 0) return false; const [f] = todo.splice(i, 1); if (i < first) first--; step = f(); if (!step?.next) { step = null; return true; } }
+  if (step.next().done) step = null; return true;
+};
+export const later = (f, last) => { last ? todo.push(f) : todo.splice(first++, 0, f); }, busy = () => !!step || todo.length > 0, finish = () => { while (busy()) if (!work()) { fill(); break; } };
+export const complete = () => !busy() && known.ready && wide.idle; // the start page has all its parts
+export function fill() { if (filling || !busy()) return; filling = true; setTimeout(() => { filling = false; let went = 0; for (const end = performance.now() + 24; busy() && performance.now() < end && work();) went++; if (went) renew(); fill(); }, waits() ? 60 : 4); }
+const waits = () => !step && !todo.some(f => !f.ready || f.ready());
 export function goto(tx, ty, tz, dir, dist, ms = 1400) { const t = new THREE.Vector3(tx, ty, tz), k = cam.aspect < 1 ? Math.min(1.75, 1.15 / cam.aspect) : 1, p = t.clone().add(new THREE.Vector3(...dir).normalize().multiplyScalar(dist * k)); if (still || !ms) { cam.position.copy(p); ctl.target.copy(t); W.fly = null; W.dirty = true; } else W.fly = { a: cam.position.clone(), b: p, c: ctl.target.clone(), d: t, s: performance.now(), ms }; }
 export const arrive = () => { const f = W.fly; if (f) { cam.position.copy(f.b); ctl.target.copy(f.d); W.fly = null; W.dirty = true; } }; // ends a flight at once
 export const outside = () => { edge.set(); cam.layers.set(0); scene.background = W.sky; scene.fog = W.fog; };
@@ -81,7 +86,7 @@ ren.domElement.addEventListener('pointerdown', () => { W.fly = null; }); ren.dom
 export function run() {
   let owed = 0, pace = 16; const loop = now => {
     requestAnimationFrame(loop); const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = now; if (!W.fly && !W.view?.live) ctl.update(); if (wide.step(cam, ctl.target) || paving.step(cam, ctl.target)) W.dirty = true; const held = root.classList.contains('start') && !complete(); /* the heavy rocks come after the town */ if (plots.step(cam, ctl.target) | land.rocks.step(cam, held) | (!held && rock.step(cam) | wand.step(cam))) { W.dirty = true; ren.shadowMap.needsUpdate = true; }
-    const soon = W.dirty || W.fly || W.view?.live && !still, idle = !soon && !still && !todo.length && moving.near(cam); owed = soon || idle ? owed + dt : 0;
+    const soon = W.dirty || W.fly || W.view?.live && !still, idle = !soon && !still && !busy() && moving.near(cam); owed = soon || idle ? owed + dt : 0;
     if (idle && gap < 500) pace += (gap - pace) * .05; // a slow phone gets half as many pictures, so that it stays cool and quick to touch
     if (soon || idle && owed > (pace > 34 ? .06 : .028)) { W.dirty = false; frame(still ? 0 : owed); owed = 0; }
   }; requestAnimationFrame(loop);

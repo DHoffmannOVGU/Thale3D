@@ -14,13 +14,18 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `crag.js`, `crag-data.js`, `crag-detail.js` | The Roßtrappe: cliffs, the slab with the hoofprint, railings; the fine rock loads near the camera. Baked by `ehw/tools/rosstrappe/bake.py` |
 | `hexe.js`, `hexe-data.js`, `hexe-detail.js` | The cliffs below the Hexentanzplatz, drawn with the stone of `crag.js`. Baked by `ehw/tools/hexentanzplatz/cliffs.py` |
 | `bode.js`, `bode.css` | The Bode gorge as a subject: places along the river, height profile, flight |
-| `animals.js`, `animals.css` | The animals as a subject: list, texts, sources, camera that follows an animal |
+| `animals.js`, `animals.css` | The animals as a subject: list, texts, sources, the page with picture and map, camera that follows an animal (`#animals-<id>-live`) |
+| `animals-facts.js` | Facts about each animal, and the texts of those that only live in the Tierpark (`TIERPARK`) |
+| `plants-habitat.js` | What stands around each plant in its small picture: wood, river bank, rocks, steppe or street, one entry in `HABITAT` for each |
+| `scenery.js` | Pieces of scenery that the pictures of plants and animals share: ground, boulders, trunks, grass, dead leaves, water |
+| `animals-look.js` | The scene of each animal for the small picture (`look.js`): wood, meadow, water, air or an enclosure |
 | `animals-wild.js` | Where each animal lives in the landscape and how it moves; built only when the camera comes near |
 | `animals-kinds.js`, `animals-shape.js` | The animals themselves: `KINDS` holds body, bones, coat and movement of each kind; `animals-shape.js` turns rounded limbs into one smooth skin with fur or feathers |
 | `plants.js`, `plants.css` | The trees, flowers and grasses as a subject: list, texts, months in bloom, sources |
 | `plants-list.js`, `plants-list-data.js` | The searchable list of all recorded plants at `#plants-list`, loaded only when opened; made by `ehw/tools/plants-list/` from totals of GBIF.org |
 | `plants-wild.js`, `plants-kinds.js` | Where each plant stands and what it grows on, built only when its page is open; the shapes, `TREES` with leaves of their own and `FLOWERS` made of blades, stalks and balls |
 | `ranges.js`, `ranges/` | Maps of where plants and birds live, at `#plants-<id>-map` and `#animals-<id>-map`: texts, how each map was made, sources; the maps are made by `ehw/tools/ranges/` |
+| `look.js`, `look.css` | The small 3D picture of a plant or animal beside the map, with a renderer of its own: it swaps in place, the camera over the map stays where it is |
 | `area-paint.js` | Colours an area on the land and the far trees, and greys the rest; used by `ground.js` and `trees.js` |
 | `legends.js`, `legends.css` | The legends as a subject: list, texts, sources, and the player for the films |
 | `tales.js` | Which legend belongs to which place; both sides link to each other |
@@ -53,6 +58,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `rain/site.js` | The two dams close up (`#rain-dam-1`, `#rain-dam-2`): today, with the dam, in the cloudburst; also the dots of all tested places. Data from `rain/closeup.py` |
 | `rain/how.js` | How the rain results come about, in steps in the landscape (`#rain-how`, `#rain-how-5`); its figures repeat those in `rain/README.md` and `rain/rainfall.py` |
 | `forest-future.js` | The projection of the young wood to 2030, 2040 and 2050, shown by `forest.js`; sources and assumptions stand at its top |
+| `woods-map.js`, `wood-*.js`, `areas/wood_*.js` | Height, place and kind of the trees in the woods, the conifers that are gone today, and the ground that is open since; baked by `ehw/tools/wood-bake/`. The large ones are fetched after the first picture: woods then wait with `ready` (see `world.js`), and `land.wooded` resolves once they stand |
 | `clearings.js` | `cleared(x, z)`: where conifers were lost by 2024. `terrain.js` and `areas.js` leave these places open today; earlier years keep the wood |
 | `menu.js`, `menu.css` | The header: use cases side by side on wide screens, a drop-down on phones and tablets |
 | `start.js`, `start.css` | The start page: the map, its names, the teasers and the camera |
@@ -158,14 +164,14 @@ Most visitors use a phone. All phone styles are in `phone.css`, and `phone.js` t
 
 1. Model it as a function in `KINDS` in `animals-kinds.js`. Four-legged animals use `four()`, birds use `bird()`.
 2. Give it a place in `PLACES` (`at` in metres, or `s` in metres down the Bode; `eye` is camera direction and distance) and a movement in `LIFE`, both in `animals-wild.js`.
-3. Add its texts and sources to `animals.js`. Its address is `#animals-<id>`. The key figure on the teaser in `groups.js` is the length of the list there, so raise it too.
+3. Add its texts and sources to `ANIMALS` in `animals.js` (or `TIERPARK` in `animals-facts.js`), three facts to `FACTS`, and its scene to `SCENES` in `animals-look.js`. Its address is `#animals-<id>`. An animal that only stands in the picture needs no place in `animals-wild.js`. The key figure on the teaser in `groups.js` is the length of the list there, so raise it too.
 
 Only add animals with a source for this area. Never show real nests, dens or roosts of rare animals: place them roughly, and say so in the text.
 
 ## Add a plant
 
 1. For a flower, build its shape in `FLOWERS` in `plants-kinds.js`, in metres and true to size; the function gets 0, 1 or 2 for three variants. For a tree, add its crown and leaf to `TREES`.
-2. Give it a place in `PLACES` in `plants-wild.js`: the ground it grows on (`rock`, `leaves`, `grass`, `dry`), how many, and the camera. `glade()` in `trees.js` hides other trees in the way.
+2. Give it a place in `PLACES` in `plants-wild.js`: the ground it grows on (`rock`, `leaves`, `grass`, `dry`), how many, and the camera. It is drawn only in the picture beside the map (`look.js`). Then describe what stands around it in `HABITAT` in `plants-habitat.js`, after what the sources say about the place: every plant is shown where it grows, never alone. Neighbours stand behind and beside it, because the camera only swings from side to side.
 3. Add its texts, months in bloom and sources to `PLANTS` in `plants.js`. Its address is `#plants-<id>`.
 
 Only add plants with a source for this area. Mark rare or protected ones with `shy: true` and place them roughly.
@@ -173,7 +179,7 @@ Only add plants with a source for this area. Mark rare or protected ones with `s
 ## Add a map of where a species lives
 
 1. Make the map with `ehw/tools/ranges/`; its README explains the three ways. It ends up in `ehw/site/ranges/<id>.js`.
-2. Add it to `MAPS` in `ranges.js` with the same id as the plant or animal: a text, how it was made, how it was checked, and the sources. The button on the species' page then appears by itself.
+2. Add it to `MAPS` in `ranges.js` with the same id as the plant or animal: a text, how it was made, how it was checked, and the sources. The page of the plant or animal then shows it beside the 3D picture by itself; an animal without a map gets a pin.
 
 Say how well the map was tested. Mark rare species with `rough: true` and draw them with `coarse()`, and never show single finds.
 

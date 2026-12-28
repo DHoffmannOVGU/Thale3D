@@ -55,13 +55,13 @@ export const PLACES = {
 
 /* ---------- moving ---------- */
 // Walks and pauses in turn. Returns the way covered and how strongly the legs swing, 0 to 1
-function gait(t, v, walk, stand) { const T = walk + stand, n = floor(t / T), u = t - n * T, way = v * (walk - 1), r = min(1, walk / 4), k = u < walk ? min(1, u / r, (walk - u) / r) : 0, d = u >= walk ? walk - r : u < r ? u * u / 2 / r : u > walk - r ? walk - r - (walk - u) ** 2 / 2 / r : u - r / 2; return { way: n * v * (walk - r) + v * d, k, idle: u > walk ? soft(0, 1.2, u - walk) * soft(0, 1.2, T - u) : 0, n, turn: way }; }
+export function gait(t, v, walk, stand) { const T = walk + stand, n = floor(t / T), u = t - n * T, way = v * (walk - 1), r = min(1, walk / 4), k = u < walk ? min(1, u / r, (walk - u) / r) : 0, d = u >= walk ? walk - r : u < r ? u * u / 2 / r : u > walk - r ? walk - r - (walk - u) ** 2 / 2 / r : u - r / 2; return { way: n * v * (walk - r) + v * d, k, idle: u > walk ? soft(0, 1.2, u - walk) * soft(0, 1.2, T - u) : 0, n, turn: way }; }
 // A closed way around a point: [x, z, heading] after d metres
-function loop(x, z, r, d, wob = .16, a0 = 0) { const at = a => { const q = r * (1 + wob * sin(2 * a + 1) + wob * .5 * sin(3 * a)); return [x + cos(a) * q, z + sin(a) * q]; }, a = a0 + d / r, p = at(a), q = at(a + .02); return [p[0], p[1], Math.atan2(q[1] - p[1], q[0] - p[0])]; }
-function put(g, x, z, head, long) { const dx = cos(head) * long / 2, dz = sin(head) * long / 2, a = ground(x + dx, z + dz), b = ground(x - dx, z - dz); g.rotation.order = 'YZX'; g.position.set(x, (a + b) / 2, z); g.rotation.set(0, -head, Math.atan2(a - b, long)); }
+export function loop(x, z, r, d, wob = .16, a0 = 0) { const at = a => { const q = r * (1 + wob * sin(2 * a + 1) + wob * .5 * sin(3 * a)); return [x + cos(a) * q, z + sin(a) * q]; }, a = a0 + d / r, p = at(a), q = at(a + .02); return [p[0], p[1], Math.atan2(q[1] - p[1], q[0] - p[0])]; }
+function put(g, x, z, head, long, land = ground) { const dx = cos(head) * long / 2, dz = sin(head) * long / 2, a = land(x + dx, z + dz), b = land(x - dx, z - dz); g.rotation.order = 'YZX'; g.position.set(x, (a + b) / 2, z); g.rotation.set(0, -head, Math.atan2(a - b, long)); }
 // Four-legged animal on its way: gait, looking about, tail
-function stroll(a, t, x, z, { r, v, walk, stand, long, a0 = 0, graze = 0, tilt = .7 }) {
-  const u = t + a.phase * 9, w = gait(u, v, walk, stand), [px, pz, h] = loop(x, z, r, w.way, .16, a0), i = w.idle, look = sin(u * .7 + a.phase) * soft(.2, .7, sin(u * .31 + a.phase * 2)); put(a.g, px, pz, h, long);
+export function stroll(a, t, x, z, { r, v, walk, stand, long, a0 = 0, graze = 0, tilt = .7, land }) { // land(x, z): height of the ground, if not the real one
+  const u = t + a.phase * 9, w = gait(u, v, walk, stand), [px, pz, h] = loop(x, z, r, w.way, .16, a0), i = w.idle, look = sin(u * .7 + a.phase) * soft(.2, .7, sin(u * .31 + a.phase * 2)); put(a.g, px, pz, h, long, land);
   a.legs(w.way / a.stride, w.k); const eat = graze ? i * soft(0, 1.5, u % (walk + stand) - walk) * (1 - soft(.75, .95, sin(u * .23 + a.phase * 3))) : 0;
   a.pose({ down: eat * graze + w.k * .08, tilt: eat * tilt, turn: look * i * (1 - eat) * .9, nod: sin(w.way / a.stride * TAU * 2) * .04 * w.k + eat * sin(u * 7) * .035 }); a.tail(sin(u * 1.3) * .3 * (1 - w.k * .5), sin(u * .9) * .1);
 }

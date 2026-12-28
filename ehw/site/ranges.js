@@ -5,10 +5,7 @@ import * as THREE from './vendor/three.js';
 import { SRC } from './data.js';
 import { bytes } from './unpack.js';
 import { paint, COLOURS } from './area-paint.js';
-import { esc, notes } from './notes.js';
-import { ground } from './terrain.js';
 import { edge, light, W } from './world.js';
-import { side } from './phone.js';
 
 Object.assign(SRC, {
   rinat: ['iNaturalist: research-grade records (GBIF data set)', 'https://doi.org/10.15468/ab3s5x'], robs: ['Observation.org: nature data (GBIF data set)', 'https://doi.org/10.15468/5nilie'], rplant: ['Pl@ntNet: automatically identified records (GBIF data set)', 'https://doi.org/10.15468/mma2ec'],
@@ -44,7 +41,7 @@ const MAPS = {
   stork: { how: 'rule', bird: true, rough: true, s: ['rstork', 'rdlr', 'natura5', 'natura'], t: ['Large, quiet broadleaf woods with streams. A single pair can use 50 to 250 km², so there is room for only very few pairs here.', 'Große, ruhige Laubwälder mit Bächen. Ein einziges Paar kann 50 bis 250 km² beanspruchen, deshalb ist hier nur für sehr wenige Paare Platz.'], rule: ['at least three quarters forest within about 1 km, hardly any houses, mostly broadleaf, a stream within 400 m', 'im Umkreis von etwa 1 km mindestens drei Viertel Wald, überwiegend Laubwald, kaum Häuser, ein Bach in höchstens 400 m'], check: ['There is almost no sighting with a precise place, so the map cannot be tested.', 'Es gibt fast keine Beobachtung mit genauem Ort, die Karte lässt sich also nicht prüfen.'] }
 };
 const T = {
-  grow: ['where it grows', 'Vorkommen'], live: ['where it lives', 'Lebensraum'], wait: ['The map is loading …', 'Die Karte lädt …'], fail: ['The map could not be loaded.', 'Die Karte konnte nicht geladen werden.'], close: ['See it up close', 'Aus der Nähe ansehen'], key: [['possible', 'most likely'], ['möglich', 'am wahrscheinlichsten']],
+  grow: ['where it grows', 'Vorkommen'], live: ['where it lives', 'Lebensraum'], wait: ['The map is loading …', 'Die Karte lädt …'], fail: ['The map could not be loaded.', 'Die Karte konnte nicht geladen werden.'], key: [['possible', 'most likely'], ['möglich', 'am wahrscheinlichsten']],
   mix: [['some', 'mostly'], ['teilweise', 'überwiegend']], trees: ['About %a ha in all, on a map of 36,500\u00a0ha', 'Insgesamt rund %a ha auf einer Karte von 36.500\u00a0ha'],
   ha: ['%a ha coloured, %s% of the land on the map', '%a ha gefärbt, %s % der Kartenfläche'], how: ['How this map was made', 'So ist die Karte entstanden'],
   coarse: ['Drawn in rough squares of 500 m on purpose, so that nobody can find and disturb it.', 'Absichtlich grob in Feldern von 500 m gezeichnet, damit niemand die Art findet und stört.'],
@@ -79,26 +76,32 @@ const ruled = m => [[
   `<b>Messen.</b> Danach haben wir im Höhenmodell, in der Landbedeckung und in der Karte gesucht: ${m.rule[1]}.`, `<b>Prüfung.</b> ${m.check[1]}`]];
 const counted = m => ruled(m).map((l, i) => [['<b>Rule.</b> We chose what to colour by hand, from the sources and the sightings.', '<b>Regel.</b> Was gefärbt ist, haben wir nach den Quellen und Beobachtungen von Hand festgelegt.'][i], ...l.slice(1)]);
 
-export const has = id => !!MAPS[id], next = (list, id, d) => { const l = list.filter(has), i = l.indexOf(id); return l[(i + d + l.length) % l.length]; };
+export const has = id => !!MAPS[id];
 // everything the maps of a list rest on, for the Sources panel
-export const sources = list => list.filter(o => has(o.id)).flatMap(({ id }) => [...MAPS[id].s, ...(MAPS[id].how === 'seen' ? [] : LAND), ...(MAPS[id].how === 'learned' ? ['rcanopy'] : [])]);
-// the button on the page of a plant or bird; what: the attribute its page listens to
-export const button = (what, id) => has(id) ? `<p><button data-${what}="${id}-map">${L(MAPS[id].bird ? 'live' : 'grow').replace(/^./, c => c.toUpperCase())}</button></p>` : '';
+export const sources = list => list.filter(o => has(o.id)).flatMap(o => from(o.id));
 
 let now = null, asked = 0, failed = false;
-export function panel(what, id, name) {
-  const m = MAPS[id], k = m.key?.[W.lang] || L(m.how === 'seen' ? 'mix' : 'key'), list = (m.how === 'learned' ? learned(m.n) : m.how === 'seen' ? seen(m) : m.counted ? counted(m) : ruled(m))[W.lang], d = now?.id === id ? now : null;
-  return `<h2>${esc(name)}: ${L(m.bird ? 'live' : 'grow')}</h2><p>${m.t[W.lang]}</p>
-    ${d ? `<p class="rkey"><span><i style="background:${COLOURS[0]}"></i>${k[0]}</span>${d.best ? `<span><i style="background:${COLOURS[1]}"></i>${k[1]}</span>` : ''}</p>${m.line ? '' : m.ha ? `<p class="meta">${L('trees').replace('%a', num(m.ha))}</p>` : `<p class="meta">${L('ha').replace('%a', num(d.all > 1000 ? Math.round(d.all / 100) * 100 : Math.round(d.all / 10) * 10)).replace('%s', num(d.share < 10 ? d.share : Math.round(d.share)))}</p>`}` : `<p class="meta" role="status">${L(failed ? 'fail' : 'wait')}</p>`}
-    ${m.rough ? `<p class="meta">${L('coarse')}</p>` : ''}<details class="rhow"><summary>${L('how')}</summary><ol>${list.map(s => `<li>${s}</li>`).join('')}</ol></details>${notes(m.how === 'seen' ? '' : L('real'), [...m.s, ...(m.how === 'seen' ? [] : LAND), ...(m.how === 'learned' ? ['rcanopy'] : [])])}
-    <p><button class="alt" data-${what}="${id}">${L('close')}</button></p>`;
+// What the colours mean, and how much land they cover
+export function key(id) {
+  const m = MAPS[id], k = m.key?.[W.lang] || L(m.how === 'seen' ? 'mix' : 'key'), d = now?.id === id ? now : null; if (!d) return `<p class="rkey" role="status"><span>${L(failed ? 'fail' : 'wait')}</span></p>`;
+  return `<p class="rkey"><span><i style="background:${COLOURS[0]}"></i>${k[0]}</span>${d.best ? `<span><i style="background:${COLOURS[1]}"></i>${k[1]}</span>` : ''}</p>`;
 }
-// Colours the land and flies there; draw() renews the panel once the map is here
-export async function show(id, ms, travel, draw) {
-  const me = ++asked; failed = false; if (now?.id !== id) { paint(null); now = null; }
-  try { if (!now) { const m = (await import(`./ranges/${id}.js`)).default, data = new Uint8Array(await bytes(m.d)); if (me !== asked) return; now = { ...m, id, data }; paint(now); draw(); } }
-  catch (e) { if (me === asked) { failed = true; draw(); } console.error(e); return; }
-  const [x, z] = now.mid, far = Math.max(5200, Math.min(15500, now.wide * (side() ? .95 : 1.1))), near = now.wide > 15000, c = near ? new THREE.Vector3(-300, 60, 300) : new THREE.Vector3(x, ground(x, z), z);
-  edge.set(); light(c.x, c.z, 2600); travel(c.clone().add(new THREE.Vector3(-.4, 1.05, .69).normalize().multiplyScalar(far)), c, ms); W.dirty = true;
+const area = (m, d) => !d || m.line ? '' : m.ha ? `<p class="meta">${L('trees').replace('%a', num(m.ha))}</p>` : `<p class="meta">${L('ha').replace('%a', num(d.all > 1000 ? Math.round(d.all / 100) * 100 : Math.round(d.all / 10) * 10)).replace('%s', num(d.share < 10 ? d.share : Math.round(d.share)))}</p>`;
+// The words about a map: what it shows, how it was made
+export function story(id) {
+  const m = MAPS[id], list = (m.how === 'learned' ? learned(m.n) : m.how === 'seen' ? seen(m) : m.counted ? counted(m) : ruled(m))[W.lang];
+  return `<p>${m.t[W.lang]}</p>${area(m, now?.id === id && now)}${m.rough ? `<p class="meta">${L('coarse')}</p>` : ''}<details class="rhow"><summary>${L('how')}</summary><ol>${m.how === 'seen' ? '' : `<li>${L('real')}</li>`}${list.map(s => `<li>${s}</li>`).join('')}</ol></details>`;
+}
+// The sources of one map
+export const from = id => { const m = MAPS[id]; return [...m.s, ...(m.how === 'seen' ? [] : LAND), ...(m.how === 'learned' ? ['rcanopy'] : [])]; };
+export const heading = id => L(MAPS[id].bird ? 'live' : 'grow').replace(/^./, c => c.toUpperCase());
+
+// All maps are seen from the same spot, so that the next one appears in place: [camera, point looked at]
+export function home() { const c = new THREE.Vector3(-300, 60, 300); edge.set(); light(c.x, c.z, 2600); return [c.clone().add(new THREE.Vector3(-.4, 1.05, .69).normalize().multiplyScalar(15500)), c]; }
+// Colours the land; the last map stays until this one is here. draw() renews the panel then
+export async function show(id, draw) {
+  const me = ++asked; failed = false; if (now?.id === id) return;
+  try { const m = (await import(`./ranges/${id}.js`)).default, data = new Uint8Array(await bytes(m.d)); if (me !== asked) return; now = { ...m, id, data }; paint(now); W.dirty = true; draw(); }
+  catch (e) { if (me === asked) { hide(); failed = true; draw(); } console.error(e); }
 }
 export function hide() { asked++; if (now) { paint(null); now = null; W.dirty = true; } }

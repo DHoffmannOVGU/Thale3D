@@ -1,4 +1,4 @@
-"""python trees.py DATA PHOTOS land.json: writes ehw/site/tree-heights.js, the measured trees of the town and the heights of the woods.
+"""python trees.py DATA PHOTOS land.json: writes ehw/site/tree-heights.js, the measured trees of the town.
 
 DATA holds the state survey's files, in any folders: dgm1_32_E_N_2_st_2024.tif (bare ground), dom1_32_E_N_2_st_2024.tif (surface) and the
 3D buildings (LoD2) as *.gml or *.gml.gz. PHOTOS holds the aerial images 32EN_2026-05-29_rgb.jpg. land.json comes from land.cjs.
@@ -27,7 +27,6 @@ TO_LONLAT = Transformer.from_crs(25832, 4326, always_xy=True)
 X0, Z0, X1, Z1 = -480, -900, 1220, 600  # the town
 # park, station and hotel grounds: terrain.js plants no wood there
 TENDED = [[-160, 40], [-160, 110], [-95, 175], [-85, 270], [-40, 360], [95, 370], [175, 345], [210, 245], [290, 245], [290, 20]]
-CELL = 40  # metres between the heights of the woods
 
 
 def world(e, n):
@@ -99,24 +98,6 @@ def town(tiles, data, photos, land):
     return trees[~lawn], trees[lawn]
 
 
-def woods(tiles):
-    """Height of the wood in squares of 40 m: upper quarter of the highest points in squares of 8 m. 0: no closed wood, or no data."""
-    m = 6400 // CELL
-    a = np.arange(-3199, 3200, 2.)
-    x, z = np.meshgrid(a, a)
-    e, n = utm(x, z)
-    high = tiles('dom1', e, n) - tiles('dgm1', e, n)
-    tops = high.reshape(800, 4, 800, 4).max((1, 3)).reshape(m, CELL // 8, m, CELL // 8).swapaxes(1, 2).reshape(m, m, -1)
-    out = np.zeros((m, m), int)
-    for j in range(m):
-        for i in range(m):
-            t = tops[j, i]
-            if np.isfinite(t).all() and (t > 5).mean() > .4:
-                out[j, i] = round(min(48, np.percentile(t[t > 5], 75)))
-    print('squares with wood', (out > 0).sum(), 'of', m * m, 'median height', np.median(out[out > 0]))
-    return out
-
-
 def pack(trees):
     t = np.round(trees * [1, 1, 10]).astype(int)
     return json.dumps(t[np.lexsort((t[:, 0], t[:, 1]))].ravel().tolist(), separators=(',', ':'))
@@ -125,14 +106,10 @@ def pack(trees):
 def main(data, photos, land):
     land, tiles = json.load(open(land)), Tiles(data)
     outside, park = town(tiles, data, photos, land)
-    wood = '\n'.join(''.join(chr(40 + h) for h in row) for row in woods(tiles))
     with open(f'{SITE}/tree-heights.js', 'w') as f:
         f.write('// Baked by tools/heights/trees.py from the surface model (DOM1) and the ground (DGM1) of 2024, (c) GeoBasis-DE / LVermGeo ST,\n'
                 '// dl-de/by-2-0, changed. Trees of the town and of the Friedenspark: x, z in metres, height in 0.1 m. Kinds are not measured.\n'
-                f'export const TOWN = {pack(outside)};\nexport const PARK_TREES = {pack(park)};\n'
-                f'// Height of the woods in squares of {CELL} m from x = z = -3200 on, one row for each z: character code minus 40, in metres. 0: not known\n'
-                f'const WOOD = `{wood}`;\n'
-                f'export const wood = (x, z) => {{ const i = Math.floor((x + 3200) / {CELL}), j = Math.floor((z + 3200) / {CELL}); return i < 0 || j < 0 || i > {6400 // CELL - 1} || j > {6400 // CELL - 1} ? 0 : WOOD.charCodeAt(j * {6400 // CELL + 1} + i) - 40; }};\n')
+                f'export const TOWN = {pack(outside)};\nexport const PARK_TREES = {pack(park)};\n')
 
 
 if __name__ == '__main__':
