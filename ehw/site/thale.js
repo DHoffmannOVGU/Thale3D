@@ -71,7 +71,7 @@ function along(dt) {
 }
 export default {
   show(h, ms) {
-    const before = open; ride = null; clearing(places.find(f => f.id === h)?.glade); open = places.find(f => f.id === h || f.past?.id === h) || null; const same = ms && open?.past && open === before; was = open?.past?.id === h ? open.past : null;
+    const before = open; ride = null; clearing(places.find(f => f.id === h || f.past?.id === h)?.glade); open = places.find(f => f.id === h || f.past?.id === h) || null; const same = ms && open?.past && open === before; was = open?.past?.id === h ? open.past : null;
     if (open?.mini) life.on = true; if (!base) build(); base.visible = !was; outside(); land.year(was ? was.y : 2026, true, true); land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); });
     draw(); if (same) { W.dirty = true; } /* then and now from the same spot */ else if (open) { const [x, z] = open.at; light(x, z, open.wide || 900); goto(x, ground(x, z) + (open.lift || 0), z, ...(!side() && open.tall || open.view), ms); } else if (here.g) { const [x, z] = here.g.at; light(x, z, 1500); goto(x, ground(x, z), z, ...(side() ? here.g.view : here.g.tall), ms); } else { light(-250, 150, 1500); goto(...(side() ? [-420, 60, 420, [.62, .42, -.72], 3600] : [-520, 60, 620, [.62, .5, -.72], 3300]), ms); }
   },
