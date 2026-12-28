@@ -5,18 +5,20 @@ python hydro.py <2024.zip> <2025.zip> energy/data/hydro.json ehw/site/energy/wat
 Source: 50Hertz Transmission GmbH, "EEG-Zahlungen Bewegungsdaten" 2024 and 2025, https://www.netztransparenz.de
 (Renewable energies and levies / EEG / annual statements / movement data). The EEG numbers of the plants come from the register, see register.py.
 The files list what was fed in or paid under the Renewable Energy Sources Act. Electricity that an owner uses on site may be missing.
-Two small private plants are only given as one sum. Without extra packages.
+Two small private plants are only given as one sum. Their EEG numbers point to the owners, so they are not written here:
+set PRIVATE_PLANTS to both, with a space between. Without extra packages.
 """
 import collections
 import io
 import json
+import os
 import re
 import sys
 import zipfile
 
 PLANTS = {"rappbode": ["EEG966323027530"], "drinking": ["EEG970903758639"], "wendefurth": ["EEG930913852772"],
-          "therme": ["EEG944870002439"], "private": ["EEG952024455048", "EEG948989152375"]}
-KW = {"rappbode": 4500, "drinking": 921, "wendefurth": 733, "therme": 99, "private": 95 + 37}
+          "therme": ["EEG944870002439"], "private": os.environ.get("PRIVATE_PLANTS", "").split()}
+KW = {"rappbode": 4500, "drinking": 921, "wendefurth": 733, "therme": 99, "private": 132}
 OF = {k: name for name, keys in PLANTS.items() for k in keys}
 
 
@@ -42,6 +44,8 @@ def read(path):
     return {"kwh": {k: round(total[k]) if k in total else None for k in PLANTS}, "rappbode_months": [round(month[k]) for k in range(1, 13)]}
 
 
+if len(PLANTS["private"]) != 2:
+    sys.exit("set PRIVATE_PLANTS, see above")
 files, (data, page) = sys.argv[1:-2], sys.argv[-2:]
 years = {re.search(r"20\d\d", next(n for n in zipfile.ZipFile(p).namelist() if "20" in n)).group(): read(p) for p in files}
 out = {"source": "50Hertz Transmission GmbH, EEG-Zahlungen Bewegungsdaten, netztransparenz.de", "kw": KW, "years": years}
