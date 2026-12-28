@@ -9,6 +9,7 @@ import { ground, coarse } from './terrain.js';
 import { patches, patchAt, fine, line, arm, onRiver } from './bed.js';
 import { small } from './phone.js';
 import { blocks, blockAt, change, level, height, today } from './relief.js';
+import { teufelsbruecke } from './teufelsbruecke.js';
 import { friedensbruecke } from './friedensbruecke.js';
 import { rocky } from './rock.js';
 import { mergeVertices, mergeGeometries } from './vendor/BufferGeometryUtils.js';
@@ -127,8 +128,8 @@ function boulders() {
 }
 // Mapped crossings (OpenStreetMap): end points, width, kind, and the height of the deck at both ends, measured in the surface model of
 // 13 August 2024 (tools/heights). Shown from 1912 on, like the streets; that and what is below the deck are assumed, except that the
-// Jungfernbrücke is a stone bridge. The Friedensbrücke has its own file
-const BRIDGES = [[-1299, 795, -1293, 812, 2.6, 'arch', 33.6, 35.2], [-1325, 426, -1310, 418, 1.8, 'steel', 45.2, 44.9], [-720, 614, -710, 632, 2, 'steel', 15.2, 16.5], [-250, 368, -227, 386, 4.5, 'beam', 6.7, 7.4], [-167, 41, -191, 29, 8, 'beam', 2.7, 2.8], [-124, -144, -92, -130, 2.5, 'beam', .2, 1.7], [108, -398, 186, -502, 3, 'beam', -.2, -.9], [1203, -319, 1235, -365, 2.5, 'beam', -16.1, -16.5], [1563, -283, 1523, -217, 10, 'beam', -16.6, -16.8]];
+// Jungfernbrücke is a stone bridge. The Friedensbrücke and the Teufelsbrücke have their own files
+const BRIDGES = [[-1299, 795, -1293, 812, 2.6, 'arch', 33.6, 35.2], [-720, 614, -710, 632, 2, 'steel', 15.2, 16.5], [-250, 368, -227, 386, 4.5, 'beam', 6.7, 7.4], [-167, 41, -191, 29, 8, 'beam', 2.7, 2.8], [-124, -144, -92, -130, 2.5, 'beam', .2, 1.7], [108, -398, 186, -502, 3, 'beam', -.2, -.9], [1203, -319, 1235, -365, 2.5, 'beam', -16.1, -16.5], [1563, -283, 1523, -217, 10, 'beam', -16.6, -16.8]];
 function bridges() {
   const g = new THREE.Group(), parts = new Map(), stone = new THREE.MeshStandardMaterial({ color: 0x8f8876, roughness: 1 }), steel = new THREE.MeshStandardMaterial({ color: 0x4d5a50, roughness: .7 }), deck = new THREE.MeshStandardMaterial({ color: 0xa39e92, roughness: 1 }), box = (m, w, h, d, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
   for (const [x0, z0, x1, z1, w, kind, h0, h1] of BRIDGES) {
@@ -150,7 +151,7 @@ function spray() {
 }
 
 export function* river(land) {
-  const ground = yield* bed(land), g = new THREE.Group(), w = water(), side = water(arm), mist = spray(), over = new THREE.Group(), past = level(bridges), real = bridges(), peace = friedensbruecke(); over.add(past, real); change(on => { real.visible = on; past.visible = !on; }); land.g.add(ground, boulders(), over, peace.g); w.add(...side.children); g.add(w, mist);
+  const ground = yield* bed(land), g = new THREE.Group(), w = water(), side = water(arm), mist = spray(), over = new THREE.Group(), past = level(bridges), real = bridges(), peace = friedensbruecke(); over.add(past, real, teufelsbruecke()); change(on => { real.visible = on; past.visible = !on; }); land.g.add(ground, boulders(), over, peace.g); w.add(...side.children); g.add(w, mist);
   // The water is only worth moving where someone can see it, so it is checked in pieces
   const balls = []; for (let s = 0; s < LENGTH; s += 240) { const p = riverAt(s + 120); balls.push(new THREE.Sphere(new THREE.Vector3(p.x, p.y, p.z), 130)); }
   w.userData = { balls, reach: 900, move: flowTo }; let open = true;
