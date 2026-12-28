@@ -2,7 +2,7 @@
 // of the hour, the roofs in the mix carry panels whose colour shows their output, from red (none) to green (full), and windows are lit at night.
 // Which roofs carry panels is drawn by chance. Wind turbines are not shown, because no places for them are settled.
 import * as THREE from './vendor/three.js';
-import { bytes, ground } from './terrain.js';
+import { bytes } from './terrain.js';
 import { scene, land, W, ren, theme, still } from './world.js';
 import N from './energy/numbers.js';
 

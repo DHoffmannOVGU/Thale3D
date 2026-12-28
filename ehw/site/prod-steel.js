@@ -1,5 +1,5 @@
 // Electric arc furnace, scrap bay and casting bay. Size and layout are typical for a small furnace of the 1980s, not measured in Thale.
-import { THREE, Kit, K, C, G, part, hot, room, crane, glow, cloud, sparks, shafts, surf, tube, sagging, tint, seg, lin, lerp, clamp, rnd } from './prod-kit.js';
+import { THREE, Kit, C, G, part, hot, room, crane, glow, cloud, sparks, shafts, surf, tube, sagging, tint, seg, lin, lerp, clamp, rnd } from './prod-kit.js';
 const PI = Math.PI, FX = -12, FY = 4.9, FZ = -3, PL = 4.6;
 
 function scrap(k, n, cx, cz, rx, rz, top, seed) { const r = rnd(seed), M = [C.rust, C.scale, C.iron, C.dksteel, C.rust, C.tin, tint(C.rust, 0x7a4a3c), tint(C.grey, 0x55606a)];

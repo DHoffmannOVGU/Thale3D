@@ -1,6 +1,6 @@
 // Building and enamelling a tank: bending rolls, submerged-arc welding, spraying from the inside, the box furnace.
 // Order of work and temperatures follow the museum; machine shapes are typical ones. One tank and the furnace are cut open for the view.
-import { THREE, Kit, K, C, G, part, hot, room, crane, glow, cloud, sparks, shafts, surf, tint, seg, lin, lerp, clamp, ease, rnd } from './prod-kit.js';
+import { THREE, Kit, C, G, part, hot, room, crane, glow, cloud, sparks, shafts, tint, seg, lin, lerp, ease } from './prod-kit.js';
 const PI = Math.PI, R = 1.25, RAW = tint(C.dksteel, 0x7d7a76), SCL = tint(C.scale, 0x4a3f3b);
 const head = (r, s, t = .016) => { const o = [], q = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * PI / 2; o.push([Math.sin(a) * r, s * Math.cos(a) * r * .5]); q.push([Math.sin(a) * (r - t), s * Math.cos(a) * (r * .5 - t)]); } return s > 0 ? [o.slice().reverse(), q] : [o, q.slice().reverse()]; };
 // tank along x: shell with wall thickness, dished ends, nozzles; a0/a1 leave a sector open

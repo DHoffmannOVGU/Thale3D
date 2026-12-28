@@ -1,7 +1,8 @@
 // The general view of Thale as it is today, with its focus points. The town here is a light version: houses from their mapped
 // outlines, and the same buildings as in the works (buildings.js) for those that still stand. The years, vehicles and halls to enter belong to app.js.
 import * as THREE from './vendor/three.js';
-import { B, SRC, UI } from './data.js';
+import { B, UI } from './data.js';
+import { items, notes } from './notes.js';
 import { HOUSES, NEW, RAILS, WESTSIDE, CENTRE } from './geo.js';
 import { ground } from './terrain.js';
 import { settle } from './relief.js';
@@ -11,17 +12,17 @@ import { building, marks, SHEDS, shed } from './buildings.js';
 import { $, scene, cam, land, light, W, goto, follow, outside, ren, size, ctl, moving } from './world.js';
 import { TALES, talesAt, taleLinks, talePins } from './tales.js';
 import { FOCUS } from './focus.js';
-import { GROUPS, here, address } from './groups.js';
+import { GROUPS, BEST, here, address } from './groups.js';
 import { small, side, folded } from './phone.js';
 import { life } from './mini.js';
 import { glade } from './trees.js';
 
 const T = {
-  h: ['Thale in the Harz', 'Thale im Harz'], p: ['Choose a place to look closer.', 'Wählen Sie einen Ort zum Näherkommen.'],
+  h: ['Thale in the Harz', 'Thale im Harz'], p: ['Start with one of these, choose a subject, or tap a name on the map.', 'Beginnen Sie hier, wählen Sie ein Thema oder tippen Sie auf einen Namen in der Karte.'], subjects: ['All subjects', 'Alle Themen'],
   hint: ['Drag to turn, scroll or pinch to zoom.', 'Ziehen zum Drehen, Scrollen oder Spreizen zum Zoomen.'],
   own: ['An independent project, not a page of the town of Thale.', 'Ein unabhängiges Projekt, keine Seite der Stadt Thale.'],
   colours: ['The colours are based on the town’s website. The project is independent and does not speak for the town.', 'Die Farben orientieren sich an der städtischen Website. Das Projekt ist unabhängig und spricht nicht für die Stadt.'],
-  villages: ['Villages', 'Ortsteile'], sights: ['Landmarks', 'Wahrzeichen'], all: ['All places', 'Alle Orte'], prev: ['Previous place', 'Voriger Ort'], next: ['Next place', 'Nächster Ort'],
+  villages: ['Villages', 'Ortsteile'], sights: ['Landmarks', 'Wahrzeichen'], all: ['All places', 'Alle Orte'], next: ['Next', 'Weiter'],
   mini: ['Little scenes', 'Kleine Szenen'], inside: ['In and around Thale', 'In und um Thale'], outside: ['In the villages', 'In den Ortsteilen'], stop: ['Scenes off', 'Szenen aus'], start: ['Scenes on', 'Szenen an'],
   now: ['Now', 'Heute'], then: ['Then', 'Früher'], both: ['Time', 'Zeit'],
   aboutH: ['About this model', 'Über dieses Modell'],
@@ -45,16 +46,15 @@ function build(step = f => f()) { // step: runs a part now, or puts it on the li
 
 export const today = (on, step) => { if (on && !base) build(step); if (base) base.visible = on; return base; }; // the town of today, for focus points that need it
 
-const esc = s => s.replace(/&/g, '&amp;'), links = s => '<p class="src">' + s.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join('') + '</p>';
 const list = (a, g) => `<div class="list">${a.map(f => `<button data-go="${address(f)}">${g?.when.size ? `<span class="when">${g.when.get(f)?.[W.lang] || ''}</span>` : ''}<b>${f.n[W.lang]}</b>${g?.when.size || f.mini ? '' : `<small>${f.sub[W.lang]}</small>`}</button>`).join('')}</div>`;
-// The lists of one use case, or of all of them on the map. The towns are split into landmarks and villages
+// The lists of one use case. The towns are split into landmarks and villages
 const parts = g => g.id === 'towns' ? `<h3>${L('sights')}</h3>${list(g.list.filter(f => !f.village))}<h3>${L('villages')}</h3>${list(g.list.filter(f => f.village))}<div class="row"><button data-go="mini">${L('mini')}</button></div>` : g.id === 'mini' ? `<h3>${L('inside')}</h3>${list(g.list.filter(f => !f.out))}<h3>${L('outside')}</h3>${list(g.list.filter(f => f.out))}` : list(g.list, g);
 function draw() {
   const p = $('home'), l = W.lang, g = here.g, near = g ? g.list : places, shown = was ? [open] : [...g ? g.list : FOCUS.filter(f => !f.mini), ...talePins(open ? talesAt(open.id) : g ? [] : TALES)];
   const o = was || open; // was: the place as it may have looked long ago, with a switch between then and now
-  p.innerHTML = open ? `<h2>${open.n[l]}</h2>${open.past ? `<div class="then" role="group" aria-label="${L('both')}">${[['then', open.past.id, !!was], ['now', open.id, !was]].map(([k, id, on]) => `<button data-go="${id}" aria-pressed="${on}">${L(k)}</button>`).join('')}</div>` : ''}<p class="big">${o.k[l]}</p>${was ? '' : taleLinks(open.id)}<p>${o.t[l]}</p><p class="meta">${o.real[l]}</p>${links(o.s)}<div class="row">${[open.tour || []].flat(Array.isArray(open.tour?.[0]) ? 1 : 0).filter(e => e.length).map(([go, n], i) => `<button ${i ? 'class="alt" ' : ''}data-go="${go}">${n[l]}</button>`).join('')}<button ${open.tour ? 'class="alt" ' : ''}data-go="${g ? g.id : 'map'}">${g ? g.n[l] : L('all')}</button><button class="alt" data-go="${address(near[(near.indexOf(open) + 1) % near.length])}">${L('next')}</button></div>`
+  p.innerHTML = open ? `<h2>${open.n[l]}</h2>${open.past ? `<div class="then" role="group" aria-label="${L('both')}">${[['then', open.past.id, !!was], ['now', open.id, !was]].map(([k, id, on]) => `<button data-go="${id}" aria-pressed="${on}">${L(k)}</button>`).join('')}</div>` : ''}<p class="big">${o.k[l]}</p>${was ? '' : taleLinks(open.id)}<p>${o.t[l]}</p>${o.mini ? `<p class="meta">${o.real[l]}</p>` : notes(o.real[l], o.s)}<div class="row">${[open.tour || []].flat(Array.isArray(open.tour?.[0]) ? 1 : 0).filter(e => e.length).map(([go, n], i) => `<button ${i ? 'class="alt" ' : ''}data-go="${go}">${n[l]}</button>`).join('')}<button ${open.tour ? 'class="alt" ' : ''}data-go="${address(near[(near.indexOf(open) + 1) % near.length])}">${L('next')} ›</button><button class="alt" data-go="${g ? g.id : 'map'}">${g ? g.n[l] : L('all')}</button></div>`
     : g ? `<h2>${g.n[l]}</h2><p class="intro">${g.p[l]}</p>${parts(g)}<div class="row">${g.quiet ? `<button class="alt" data-life>${L(life.on ? 'stop' : 'start')}</button>` : ''}<button class="alt" data-go="map">${L('all')}</button></div>`
-    : `<h2>${L('h')}</h2><p>${L('p')}</p>${GROUPS.map(g => (g.id === 'towns' ? '' : `<h3>${g.n[l]}</h3>`) + parts(g)).join('')}<p class="meta hint drag">${L('hint')}</p><p class="meta hint own">${L('own')}</p>`;
+    : `<h2>${L('h')}</h2><p class="intro">${L('p')}</p><div class="list best">${BEST.map(([a, n, t]) => `<button data-go="${a}"><b>${n[l]}</b><small>${t[l]}</small></button>`).join('')}</div><h3>${L('subjects')}</h3><div class="subjects">${GROUPS.filter(g => !g.quiet).map(g => `<button class="alt" data-go="${g.id}">${g.n[l]}</button>`).join('')}</div><p class="meta hint drag">${L('hint')}</p><p class="meta hint own">${L('own')}</p>`;
   p.scrollTop = 0; $('pins').innerHTML = shown.map(f => `<button class="tag${f.told ? ' told' : ''}" data-go="${address(f)}" ${f === open ? 'aria-current="true"' : ''}>${f.n[l]}</button>`).join('');
   tags = [...$('pins').children].map((el, i) => ({ el, f: shown[i], w: el.offsetWidth, h: el.offsetHeight })); size();
 }
@@ -71,13 +71,13 @@ function along(dt) {
 }
 export default {
   show(h, ms) {
-    const before = open; ride = null; clearing(places.find(f => f.id === h)?.glade); open = places.find(f => f.id === h || f.past?.id === h) || null; const same = ms && open?.past && open === before; was = open?.past?.id === h ? open.past : null;
+    const before = open; ride = null; clearing(places.find(f => f.id === h || f.past?.id === h)?.glade); open = places.find(f => f.id === h || f.past?.id === h) || null; const same = ms && open?.past && open === before; was = open?.past?.id === h ? open.past : null;
     if (open?.mini) life.on = true; if (!base) build(); base.visible = !was; outside(); land.year(was ? was.y : 2026, true, true); land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); });
     draw(); if (same) { W.dirty = true; } /* then and now from the same spot */ else if (open) { const [x, z] = open.at; light(x, z, open.wide || 900); goto(x, ground(x, z) + (open.lift || 0), z, ...(!side() && open.tall || open.view), ms); } else if (here.g) { const [x, z] = here.g.at; light(x, z, 1500); goto(x, ground(x, z), z, ...(side() ? here.g.view : here.g.tall), ms); } else { light(-250, 150, 1500); goto(...(side() ? [-420, 60, 420, [.62, .42, -.72], 3600] : [-520, 60, 620, [.62, .5, -.72], 3300]), ms); }
   },
   hide() { clearing(); base.visible = false; if (was) land.year(2026, true, true); open = was = null; land.tags.children.forEach(s => { s.visible = true; }); },
   text: draw, frame(_, dt) { if (open?.rides && !was) along(dt); follow(0); },
-  about: () => `<h2>${L('aboutH')}</h2><p>${L('about')}</p><p>${L('colours')}</p><p>${UI.aboutP[W.lang].at(-1)}</p><ul>${[...new Set(['osm', 'stadt', ...places.flatMap(f => f.s)])].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`,
+  about: () => `<h2>${L('aboutH')}</h2><p>${L('about')}</p><p>${L('colours')}</p><p>${UI.aboutP[W.lang].at(-1)}</p><ul>${items([...new Set(['osm', 'stadt', ...places.flatMap(f => f.s)])])}</ul>`,
   size(w, h) { const p = $('home').getBoundingClientRect(), s = $('stage').getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
   place() { // labels: nearest first, moved up where two would overlap
     const w = ren.domElement.clientWidth, h = ren.domElement.clientHeight, s = $('stage').getBoundingClientRect(), box = id => { const q = $(id).getBoundingClientRect(); return [q.left - s.left, q.top - s.top, q.right - s.left, q.bottom - s.top]; }, used = [box('home'), box('tools')], gap = small() ? 9 : 3;

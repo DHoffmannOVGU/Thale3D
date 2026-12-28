@@ -1,7 +1,7 @@
 // Who appears in the legends (legends-scenes.js): people, horses, the hound, the stag, ravens, and things such as crown, broom and castle.
 // All of them are invented by eye, like illustrations in a book. Bodies are made as for the animals (animals-shape.js).
 import * as THREE from './vendor/three.js';
-import { sculpt, body, coat, hard, ball, rod, both, join, tint, rgb, mix, soft, clamp, noise } from './animals-shape.js';
+import { sculpt, body, coat, ball, rod, both, join, tint, rgb, mix, soft, clamp, noise } from './animals-shape.js';
 import { four, ear, bird } from './animals-kinds.js';
 import { rocky } from './rock.js';
 import { small } from './phone.js';

@@ -1,6 +1,6 @@
 // Thin sheet rolled by hand crews: two-high stands in one line, furnaces behind, sheets passed back over the top roll.
 // This is how such mills usually worked; the real line-up in Thale is not documented here.
-import { THREE, Kit, K, C, G, part, hot, room, crane, glow, cloud, sparks, shafts, surf, tint, seg, lin, lerp, clamp, ease, rnd, cbox } from './prod-kit.js';
+import { THREE, Kit, C, G, part, hot, room, crane, glow, cloud, shafts, seg, lin, lerp, clamp, rnd, cbox } from './prod-kit.js';
 const PI = Math.PI, XS = [-6, 0, 6], Y = 1.05, R = .36;
 export default function sheet() {
   const g = G(), s = new Kit(), GR = C.dkgreen;

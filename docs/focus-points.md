@@ -1,9 +1,10 @@
 # Focus points
 
-The page opens on the open 3D map of Thale. It shows the names of the most important places and one teaser for each use case: History, Businesses, Towns, Stay & eat, Trails, Energy, Nature, Animals. The teasers take turns and the camera flies to a scene of each; whoever drags or zooms the map keeps it. The header holds the same use cases. The map (`#map`) shows every place.
+The page opens on the open 3D map of Thale. It shows the names of the most important places and one teaser for each use case: History, Legends, Businesses, Towns, Stay & eat, Trails, Energy, Nature, Animals. The teasers take turns and the camera flies to a scene of each; whoever drags or zooms the map keeps it. The header holds the same use cases. The map (`#map`) shows every place; its panel starts with six highlights (`BEST` in `groups.js`) and then leads to the use cases.
 
 | File in `ehw/site/` | Role |
 |---|---|
+| `notes.js`, `sources-de.js` | The small print of every panel, folded away so that the story comes first: `notes(real, sources)`. German names of the sources |
 | `main.js` | Start, addresses, language, Sources window |
 | `world.js` | The shared renderer, camera, light, sky, landscape and drawing loop |
 | `trees.js` | All trees: real shapes near the camera, flat pictures further away. `forest([[x, z, height, kind, crown width], …], ground)` also takes single measured trees |
@@ -73,9 +74,15 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 
 ## Add a place in the landscape
 
-Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in English and German, sources (`s`) and a line on what is real in the model (`real`). Nothing else is needed. A village of the town also gets `village: true`, and the map lists it in a group of its own. A well-known building gets `building: true` in the same way.
+Add an entry to `FOCUS` in `focus.js` with its position, camera view, texts in English and German, sources (`s`) and a line on what is real in the model (`real`). If trees stand before the camera, `glade` lists clearings `[x, z, radius]` that are free while the place is open. Nothing else is needed. A village of the town also gets `village: true`, and the map lists it in a group of its own. A well-known building gets `building: true` in the same way.
 
 A place can have a second look from long ago: `past: { id, y, k, t, s, real }`. The panel then gets a switch between then and now, `id` is the address of the older look, and the land and the models are shown as in the year `y` (see the Sachsenwall in `sights-places.js`).
+
+## Sources and accuracy notes
+
+Each module adds its sources to the shared list `SRC` with `Object.assign(SRC, { key: [name, address] })`. A key means the same source in every file; `check.mjs` complains if two files use one key for different sources. Give the German name in `sources-de.js`.
+
+Panels show the text first. The line on what is measured, estimated or assumed (`real`) and the sources go through `notes()`, which folds them away. If a reader would be misled without the note, keep it in sight: put it into the text, or give a tour stop `plain: true`.
 
 ## Put it into a use case
 

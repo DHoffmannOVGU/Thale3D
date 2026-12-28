@@ -1,6 +1,7 @@
 // Focus point "Companies": businesses in Thale on the map, with filters. The entries are in companies-data.js, which
 // companies/build.py writes; how it does that and what is left out is in companies/README.md.
 import { SRC } from './data.js';
+import { items, name as source } from './notes.js';
 import { ground } from './terrain.js';
 import { $, stage, cam, ctl, land, light, W, goto, follow, outside, ren, root, size } from './world.js';
 import { today } from './thale.js';
@@ -22,7 +23,7 @@ Object.assign(SRC, {
   impl2: ['Implisense: company profiles', 'https://implisense.com/'],
   harznews: ['harz.news, 14 May 2025, on Schunk in Thale', 'https://harz.news/'],
   team: ['Evangelische Stiftung Neinstedt: addresses of its workshops', 'https://www.teamwork-wfbm.de/wfbm/anfahrt/'],
-  kurier: ['Stadt Thale: Thale Kurier, issues July 2025 to December 2026', 'https://stadt.bodetal.de/thalekurier'],
+  kuriere: ['Stadt Thale: Thale Kurier, issues July 2025 to December 2026', 'https://stadt.bodetal.de/thalekurier'],
   fair: ['Schweissen & Schneiden 2025: list of exhibitors', 'https://www.schweissen-schneiden.com/joining-cutting-surfacing/exhibitor-list/']
 });
 
@@ -62,7 +63,7 @@ const F = { on: new Set(TABS.companies), cats: new Set(), part: -1, sure: 0, q: 
 const sure = f => [f.st < 4, f.st === 1, f.st < 3, true][F.sure];
 const pass = f => sure(f) && (F.part < 0 || f.p === F.part) && (!F.q || F.q.split(/\s+/).every(w => f.q.includes(w)));
 function filter() {
-  const all = firms().filter(pass), kind = f => groupOf(f.c) !== 'biz' || !F.cats.size || F.cats.has(f.c), n = {}; hits = all.filter(f => F.on.has(groupOf(f.c)) && kind(f)); if (sel && !hits.includes(sel)) sel = null; group = null; max = 60;
+  const all = firms().filter(pass), kind = f => groupOf(f.c) !== 'biz' || !F.cats.size || F.cats.has(f.c), n = {}; hits = all.filter(f => F.on.has(groupOf(f.c)) && kind(f)).sort((a, b) => (a.st > 2) - (b.st > 2)); /* confirmed ones first */ if (sel && !hits.includes(sel)) sel = null; group = null; max = 60;
   for (const f of all) { n[f.c] = (n[f.c] || 0) + 1; if (kind(f)) n['+' + groupOf(f.c)] = (n['+' + groupOf(f.c)] || 0) + 1; }
   for (const b of box.querySelectorAll('[data-group]')) { const c = b.dataset.group; b.setAttribute('aria-checked', F.on.has(c)); b.querySelector('small').textContent = n['+' + c] || 0; }
   box.querySelector('.fc').hidden = !F.on.has('biz');
@@ -114,7 +115,7 @@ function list(keep) {
 }
 function card(f) {
   const link = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(t)}</a>`, refs = f.ref === 'town' ? f.c === 'svc' ? ['town3'] : ['town'] : [f.ref], row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
-  const ref = f.ref === 'chain' || f.ref === 'david' ? L(f.ref) : f.ref ? refs.map(r => link(SRC[r][1], SRC[r][0])).join('') : '', data = [...f.src].map(k => LISTS[k]).join(', ');
+  const ref = f.ref === 'chain' || f.ref === 'david' ? L(f.ref) : f.ref ? refs.map(r => link(SRC[r][1], source(r))).join('') : '', data = [...f.src].map(k => LISTS[k]).join(', ');
   return `<button class="go" data-back>‹ ${L('back')}</button><h3>${esc(f.n)}</h3><p class="kind">${dot(f)}${esc(name(f.c))}</p><p>${esc([f.a, partName(f.p)].filter(Boolean).join(', '))}</p>${f.area ? `<p class="meta">${L('area')}</p>` : ''}
     <dl>${row(L('jobs'), esc(f.jobs))}${row(L('since'), esc(f.since))}${row(L('web'), f.web && link(f.web, f.web.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]))}${row(L('still'), seen(f))}${row(L('sure'), T.st[W.lang][f.st])}${row(L('lists'), [data, ref].filter(Boolean).join('<br>'))}</dl>`;
 }
@@ -180,8 +181,8 @@ const view = {
       `How complete: of 44 practices, pharmacies, care homes and housing companies on the town’s own lists, the open data held 38, or 86%. The six missing ones were added. Of ${STATS.osm} businesses that volunteers mapped in OpenStreetMap (as of November 2024), ${STATS.osmKnown} were already there, or ${Math.round(STATS.osmKnown / STATS.osm * 100)}%; the others were added too. For trades and small firms the gap is unknown and probably larger. For comparison, the town wrote to 399 businesses and institutions for its plan Thale 2040.`,
       'Private details: there are no telephone numbers or mail addresses. Businesses that may be run from a home are shown only in the middle of their street or part of town. To report a mistake, or to be taken off the map, use the project on GitHub.',
       'Industries come from the data and were gone through by hand. Employees and founding year are given only where a source names them.'];
-    const used = ['ovt', 'fsq', 'addr', 'osm', 'town', 'town2', 'town3', 'isek', 'museum', 'ddw', 'impl', 'impl2', 'harznews', 'fair', 'kurier', 'team'], a = k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`;
-    return `<h2>${T.aboutH[tab][W.lang]}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${used.map(a).join('')}<li><a href="https://github.com/DHoffmannOVGU/thale3d" target="_blank" rel="noopener">GitHub: thale3d</a></li></ul>`;
+    const used = ['ovt', 'fsq', 'addr', 'osm', 'town', 'town2', 'town3', 'isek', 'museum', 'ddw', 'impl', 'impl2', 'harznews', 'fair', 'kuriere', 'team'];
+    return `<h2>${T.aboutH[tab][W.lang]}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${items(used)}<li><a href="https://github.com/DHoffmannOVGU/thale3d" target="_blank" rel="noopener">GitHub: thale3d</a></li></ul>`;
   }
 };
 export default view;

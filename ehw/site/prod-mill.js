@@ -1,6 +1,6 @@
 // Steam engine no. 7 and the blooming mill. Engine: shape after the museum's photos (museum-digital object 5112) and its published data.
 // Mill: stands, rolls and speed after the museum's description; housings, tables, furnace and shears are typical for the period.
-import { THREE, Kit, K, C, G, part, hot, room, crane, glow, cloud, sparks, shafts, surf, tint, seg, lin, lerp, clamp, ease, rnd, cbox } from './prod-kit.js';
+import { THREE, Kit, K, C, G, part, hot, room, crane, glow, cloud, sparks, shafts, surf, tint, seg, lerp, clamp, ease, rnd, cbox } from './prod-kit.js';
 const PI = Math.PI, CX = 5, Y = 1.6, EZ = 2, r = .65, ROD = 3.4, FL = .35, RPM = 73;
 const SH = tint(C.cast, 0x3f4042), LAG = tint(C.dksteel, 0x74716c), BK = tint(C.black, 0x17191b);
 
