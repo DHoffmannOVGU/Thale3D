@@ -13,6 +13,8 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `rock.js` | Granite for boulders and rock faces: `rocky(material, moss)` |
 | `crag.js`, `crag-data.js`, `crag-detail.js` | The Roßtrappe: cliffs, the slab with the hoofprint, railings; the fine rock loads near the camera. Baked by `ehw/tools/rosstrappe/bake.py` |
 | `hexe.js`, `hexe-data.js`, `hexe-detail.js` | The cliffs below the Hexentanzplatz, drawn with the stone of `crag.js`. Baked by `ehw/tools/hexentanzplatz/cliffs.py` |
+| `schurre.js`, `schurre-data.js`, `schurre-detail.js` | The Schurre behind the Roßtrappe: broken rock, the zigzag path, dry walls. Baked by `ehw/tools/schurre/bake.py`; its square of ground shares an edge with that of the Roßtrappe |
+| `teufelsbruecke.js` | The Teufelsbrücke with its sign; the other bridges of the Bode are in `river.js` |
 | `bode.js`, `bode.css` | The Bode gorge as a subject: places along the river, height profile, flight |
 | `animals.js`, `animals.css` | The animals as a subject: list, texts, sources, the page with picture and map, camera that follows an animal (`#animals-<id>-live`) |
 | `animals-facts.js` | Facts about each animal, and the texts of those that only live in the Tierpark (`TIERPARK`) |

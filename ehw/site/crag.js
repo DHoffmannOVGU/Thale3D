@@ -55,13 +55,13 @@ function rim(P, n, I) {
   for (let j = 0; j < n; j++) { const x = P[j * 3], z = P[j * 3 + 2]; if (x < X0 || x > X1 || z < Z0 || z > Z1) continue; let e = Math.min(x - X0, X1 - x, z - Z0, Z1 - z); for (const b of cliff.bank) e = Math.min(e, Math.max(0, Math.abs(b[0] - x) - 4, Math.abs(b[1] - z) - 4)); if (e < 6) { const w = e / 6; P[j * 3 + 1] = P[j * 3 + 1] * w + coarse(cliff, x, z) * (1 - w); } }
   const idx = []; for (let i = 0; i < I.length; i += 3) { const [a, c, e] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3]; if (!cliff.out((P[a] + P[c] + P[e]) / 3, (P[a + 2] + P[c + 2] + P[e + 2]) / 3)) idx.push(I[i], I[i + 1], I[i + 2]); } return idx;
 }
-// fit(P, n, I, extra) may move the points P and returns the triangles to keep; extra(j): the fifth value of point j
+// fit(P, n, I, extra) may move the points P and returns the triangles to keep; extra(j): the fifth value of point j, which goes to the shader as dent if there is no fit or if fit.dent is set
 export async function mesh(d, m, fit) {
   const n = d.n, q = new Int16Array(await bytes(d.p)), I = new Int32Array(await bytes(d.i)), b = new Uint8Array(await bytes(d.b)), P = new Float32Array(n * 3), deep = b.length / n;
   for (let k = 0; k < 3; k++) for (let j = 0, v = 0; j < n; j++) { v += q[k * n + j]; P[j * 3 + k] = v * d.u + d.o[k]; }
   for (let i = 1; i < I.length; i++) I[i] += I[i - 1];
   const idx = fit ? fit(P, n, I, j => b[4 * n + j]) : I;
-  const g = new THREE.BufferGeometry(), L = new Uint8Array(n * 4), D = new Uint8Array(n); for (let j = 0; j < n; j++) { for (let k = 0; k < 4; k++) L[j * 4 + k] = b[k * n + j]; if (deep > 4 && !fit) D[j] = b[4 * n + j]; }
+  const g = new THREE.BufferGeometry(), L = new Uint8Array(n * 4), D = new Uint8Array(n); for (let j = 0; j < n; j++) { for (let k = 0; k < 4; k++) L[j * 4 + k] = b[k * n + j]; if (deep > 4 && (!fit || fit.dent)) D[j] = b[4 * n + j]; }
   g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('look', new THREE.BufferAttribute(L, 4, true)); g.setAttribute('dent', new THREE.BufferAttribute(D, 1, true)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1)); g.computeVertexNormals();
   const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o;
 }

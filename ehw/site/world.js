@@ -11,6 +11,7 @@ import { streets } from './streets.js';
 import { yard } from './yard.js';
 import { crag } from './crag.js';
 import { hexe } from './hexe.js';
+import { schurre } from './schurre.js';
 import { townTrees } from './town-trees.js';
 import { gardens } from './gardens.js';
 import { small } from './phone.js';
@@ -39,7 +40,8 @@ townTrees(land);
 export const plots = gardens(wide); scene.add(plots.g); land.solid.push(plots.g); // garden walls, hedges and fences near the camera
 export const rock = crag(land); scene.add(rock.g); land.solid.push(rock.g); // the Roßtrappe near the camera
 export const wand = hexe(land); scene.add(wand.g); land.solid.push(wand.g); // the cliffs of the Hexentanzplatz
-const far = (y, open) => { rock.year(y, open); wide.year(y, open); paving.year(y, open); plots.year(y, open); known.year(y, open); }; land.also = far; // wide: the villages of the town
+export const slide = schurre(land); scene.add(slide.g); land.solid.push(slide.g); // the Schurre behind the Roßtrappe
+const far = (y, open) => { rock.year(y, open); slide.year(y, open); wide.year(y, open); paving.year(y, open); plots.year(y, open); known.year(y, open); }; land.also = far; // wide: the villages of the town
 
 // Shared state. dirty: draw a new picture. fly: the running camera flight. view: the open view. night: chosen with the button in sky.js.
 export const W = { dirty: true, fly: null, view: null, night: false, lang: store.get('ehw-lang') === 'de' ? 1 : 0, sky: null, fog: null };
@@ -84,7 +86,7 @@ ren.domElement.addEventListener('pointerdown', () => { W.fly = null; }); ren.dom
 // in view, then at about 30 pictures a second. That saves the battery.
 export function run() {
   let owed = 0, pace = 16; const loop = now => {
-    requestAnimationFrame(loop); const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = now; if (!W.fly && !W.view?.live) ctl.update(); if (wide.step(cam, ctl.target) || paving.step(cam, ctl.target)) W.dirty = true; const held = root.classList.contains('start') && !complete(); /* the heavy rocks come after the town */ if (plots.step(cam, ctl.target) | land.rocks.step(cam, held) | (!held && rock.step(cam) | wand.step(cam))) { W.dirty = true; ren.shadowMap.needsUpdate = true; }
+    requestAnimationFrame(loop); const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = now; if (!W.fly && !W.view?.live) ctl.update(); if (wide.step(cam, ctl.target) || paving.step(cam, ctl.target)) W.dirty = true; const held = root.classList.contains('start') && !complete(); /* the heavy rocks come after the town */ if (plots.step(cam, ctl.target) | land.rocks.step(cam, held) | (!held && rock.step(cam) | wand.step(cam) | slide.step(cam))) { W.dirty = true; ren.shadowMap.needsUpdate = true; }
     const soon = W.dirty || W.fly || W.view?.live && !still, idle = !soon && !still && !busy() && moving.near(cam); owed = soon || idle ? owed + dt : 0;
     if (idle && gap < 500) pace += (gap - pace) * .05; // a slow phone gets half as many pictures, so that it stays cool and quick to touch
     if (soon || idle && owed > (pace > 34 ? .06 : .028)) { W.dirty = false; frame(still ? 0 : owed); owed = 0; }
