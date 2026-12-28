@@ -56,21 +56,21 @@ const learned = n => [[
   `<b>Finds.</b> ${n[0]} finds since 2000 whose place is known to 100 m or better. They fall into ${n[1]} squares of 25 m. Rougher finds were left out.`,
   '<b>Land.</b> For every square we measured 15 things, among them height, slope, sun, trees, and distance to rock and water.',
   '<b>Comparison.</b> A program learned how these squares differ from others where people recorded plants. That way popular paths do not count as good places just because many people walk there.',
-  `<b>Test.</b> We hid the finds of whole areas and let the program predict them. The strong colour, 5% of the land, held ${n[2]}% of the hidden finds. Both colours, 20% of the land, held ${n[3]}%.`,
+  `<b>Test.</b> We hid the finds of whole areas and let the program predict them. The dark green, 5% of the land, held ${n[2]}% of the hidden finds. Both greens, 20% of the land, held ${n[3]}%.`,
   '<b>Limits.</b> We have no data on the soil. Far from any find, for example in the south-east, the map is less certain.'], [
   `<b>Funde.</b> ${n[0]} Funde seit 2000, deren Ort auf 100 m oder besser bekannt ist. Sie verteilen sich auf ${n[1]} Felder von 25 m. Ungenauere Funde haben wir weggelassen.`,
   '<b>Gelände.</b> Für jedes Feld haben wir 15 Dinge gemessen, darunter Höhe, Neigung, Sonne, Bäume und den Abstand zu Fels und Wasser.',
   '<b>Vergleich.</b> Ein Programm lernte, worin sich diese Felder von anderen unterscheiden, in denen Menschen Pflanzen gemeldet haben. So gelten beliebte Wege nicht schon deshalb als guter Standort, weil dort viele vorbeikommen.',
-  `<b>Prüfung.</b> Wir haben die Funde ganzer Gebiete versteckt und vom Programm vorhersagen lassen. In der kräftigen Farbe, 5 % der Fläche, lagen ${n[2]} % der versteckten Funde, in beiden Farben zusammen, 20 % der Fläche, ${n[3]} %.`,
+  `<b>Prüfung.</b> Wir haben die Funde ganzer Gebiete versteckt und vom Programm vorhersagen lassen. Im Dunkelgrün, 5 % der Fläche, lagen ${n[2]} % der versteckten Funde, in beiden Grüntönen zusammen, 20 % der Fläche, ${n[3]} %.`,
   '<b>Grenzen.</b> Daten zum Boden haben wir nicht. Weit weg von allen Funden, etwa im Südosten, ist die Karte unsicherer.']];
 const seen = m => [[
   '<b>Satellites.</b> The German Aerospace Center looked at every 10 m of Germany through the year 2022. Trees differ in when they turn green, change colour and drop their leaves, and that gives the species away.',
   `<b>Test by its makers.</b> On a scale up to 100, where 100 means no mistakes, this tree reached ${m.sure}.${m.but ? ' ' + m.but[0] : ''}`,
-  '<b>Our part.</b> We cut out the land around Thale and drew it in squares of 25 m. The strong colour means that most of a square belongs to this tree.',
+  '<b>Our part.</b> We cut out the land around Thale and drew it in squares of 25 m. The dark green means that most of a square belongs to this tree.',
   '<b>Limits.</b> The map shows the main tree of each spot. Single trees between others, narrow rows and everything felled or planted since 2022 are missing.'], [
   '<b>Satelliten.</b> Das Deutsche Zentrum für Luft- und Raumfahrt hat ganz Deutschland im Jahr 2022 in Feldern von 10 m betrachtet. Bäume werden zu verschiedenen Zeiten grün, bunt und kahl, und das verrät die Art.',
   `<b>Prüfung durch die Urheber.</b> Auf einer Skala bis 100, bei der 100 fehlerfrei bedeutet, erreichte dieser Baum ${m.sure}.${m.but ? ' ' + m.but[1] : ''}`,
-  '<b>Unser Anteil.</b> Wir haben das Gebiet um Thale ausgeschnitten und in Feldern von 25 m gezeichnet. Die kräftige Farbe heißt, dass der größte Teil eines Feldes diesem Baum gehört.',
+  '<b>Unser Anteil.</b> Wir haben das Gebiet um Thale ausgeschnitten und in Feldern von 25 m gezeichnet. Das Dunkelgrün heißt, dass der größte Teil eines Feldes diesem Baum gehört.',
   '<b>Grenzen.</b> Die Karte zeigt den Hauptbaum jeder Stelle. Einzelne Bäume zwischen anderen, schmale Reihen und alles, was seit 2022 gefällt oder gepflanzt wurde, fehlen.']];
 const ruled = m => [[
   '<b>Reading.</b> There are too few precise finds to learn from. So we took from the sources what kind of place the species needs.',
