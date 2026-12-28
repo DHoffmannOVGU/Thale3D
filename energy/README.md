@@ -390,7 +390,26 @@ Share of the 77.9 GWh covered at the moment it is needed, battery run for the to
 
 - **The order is our judgement**: roofs need no land, the park roughly pays for itself, the battery only just does at middle costs (see "Battery and a solar park of the town"). By coverage alone the battery comes before the park.
 - **A sixth of all energy:** 77.9 of 454 GWh, both for 2022 and without the pumped-storage plant (567.8 minus 113.8).
-- Not included: the cost of the roofs, the grid, heat pumps and electric cars.
+- Not included: the cost of the roofs, the grid, heat pumps and electric cars, and water power (6 to 15 GWh a year, see "Water power").
+
+**What helps in winter.** Share covered from November to February, when Thale needs 27.0 GWh. Each row starts from half of the roofs, the park of 40 MWp and the battery of 100 MWh:
+
+| | November to February | Single years 2010 to 2021 |
+|---|---|---|
+| The three steps | 40 % | 36 to 43 % |
+| Battery of 400 MWh | 46 % | 39 to 51 % |
+| The panels of the park at 65 degrees | 41 % | 35 to 44 % |
+| Park of 120 MWp, battery of 400 MWh | 66 % | 61 to 72 % |
+| 21.6 GWh of wind nearby | 66 % | 58 to 74 % |
+| 43.2 GWh of wind nearby | 76 % | 69 to 84 % |
+| 21.6 GWh of wind, a quarter of the heat from heat pumps with outside air | 50 % of 38.7 GWh | 40 to 60 % |
+| The same with 25.5 % less heat needed and ground heat | 56 % of 33.9 GWh | 47 to 65 % |
+
+- **Wind nearby:** 21.6 GWh are 12 MW at 1,800 full hours, about two turbines of 7 MW. The hours come from the mast in Quedlinburg, on the flat land north of the Harz; 39 % of the yield falls in the four months. A share counts when the wind blows, as if the electricity went to Thale. No farm, price or contract is checked.
+- **Example:** Halberstadtwerke plan 9 to 15 turbines of at least 7 MW and a cooperative ([ZfK, 13 March 2026](https://www.zfk.de/unternehmen/halberstadt-gruendet-genossenschaft-fuer-einen-windpark)). Over 3,000 signatures were collected against it; the city council was to rule on the petition on 7 April 2026 and declared it inadmissible ([Volksstimme](https://www.volksstimme.de/lokal/halberstadt/buergerbegehren-windkraft-stadtratwind-raeder-entscheidung-4229369)).
+- **Cooperative:** measure ÖB1 of the climate concept, high priority, within three years.
+- **Heat pumps:** the quarter is our example. Heat need 281.2 GWh, 77 % of it for rooms, 25.5 % less by 2045 (heat plan, p. 35 and 41). Heat for each unit of electricity: 3.4 with outside air, 4.3 with ground heat, means of 61 and 16 systems in older houses ([Fraunhofer ISE 2025](https://www.ise.fraunhofer.de/content/dam/ise/de/documents/presseinformationen/2025/3025_ISE_PI_Waermepumpen-heizen-auch-im-Altbau-klimafreundlich.pdf)), kept the same on cold days, which flatters outside air. Need for rooms follows the cold below 15 degrees.
+- **Waste heat of industry:** 18 GWh a year in the heat plan (p. 68), 14.9 in the climate concept (p. 7). The page uses the heat plan, which names its source. Waste water: 10.9 GWh in the text of the climate concept, 10.6 in its chart; the heat plan (p. 68) finds it possible, but not economical, because the heat networks are more than 1 km from the sewage works.
 
 ## Tools
 

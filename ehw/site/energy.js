@@ -59,6 +59,9 @@ Object.assign(SRC, {
   dump: ['Landkreis Harz: planned landfill in the gravel pit Warnstedt-Timmenrode', 'https://stadt.bodetal.de/fileadmin/user_upload/Dokumente/Bauamt/Bauamt_Bekanntmachungen/Bekanntmachung_Auslegung.pdf'],
   cop: ['Heights around the sites: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved', 'https://registry.opendata.aws/copernicus-dem/'],
   eeg27: ['New Renewable Energy Act from 2027: solar parks feed in 70% at most', 'https://www.cleanthinking.de/bundestag-beschliesst-eeg-netzpaket'],
+  huy: ['Wind farm and cooperative planned near Halberstadt (ZfK, March 2026)', 'https://www.zfk.de/unternehmen/halberstadt-gruendet-genossenschaft-fuer-einen-windpark'],
+  huyno: ['Volksstimme, April 2026: petition against the wind farm near Halberstadt', 'https://www.volksstimme.de/lokal/halberstadt/buergerbegehren-windkraft-stadtratwind-raeder-entscheidung-4229369'],
+  pumps: ['Fraunhofer ISE 2025: 77 heat pumps in older houses, measured (PDF)', 'https://www.ise.fraunhofer.de/content/dam/ise/de/documents/presseinformationen/2025/3025_ISE_PI_Waermepumpen-heizen-auch-im-Altbau-klimafreundlich.pdf'],
   energy: ['How this was calculated, with all limits (GitHub)', 'https://github.com/DHoffmannOVGU/thale3d/tree/main/energy']
 });
 
@@ -222,7 +225,7 @@ const view = {
       'Water: the amounts come from the yearly accounts of the grid operator 50Hertz for 2024 and 2025, power and place from the register of power plants. We read the fall at the Therme from the laser scan and the aerial photo: water above the weir at 174.15 m, below the plant at 170.0 m above sea level.',
       'Wendefurth: hours and prices come from SMARD.de, the data platform of the Federal Network Agency, for all pumped-storage plants in the 50Hertz area together. We calculate Thale’s share covered for every hour of 2015 with the sun and the need of the tab Simulation, today’s solar parks, no wind turbines, and a store that takes 76% of the electricity back out. Further places: the fall of the Bode comes from the state survey’s height model, the yield from the plant by the Therme as a yardstick. Weirs and side streams were not looked at on site.',
       'Panels so far: of 80 randomly chosen roofs with panels, 67 were among the finds. 24 unclear finds are left out. For the free area we take off the panel area found, counted as modern modules. Streets with fewer than 15 addresses or fewer than three systems get no figure of their own.'];
-    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${items(['energy', 'iksk', 'kwp', 'mastr', 'feedin', 'showplant', 'seilb', 'twoplants', 'rappb', 'wwkw', 'hammer', 'vatten', 'smard', 'packs', 'parks', 'tender', 'eeg27', 'dump', 'cop', 'psw', 'algo', 'riedl', 'eeg40', 'floeck', 'schunk', 'elod2', 'dwd', 'quwind', 'qlb', 'windbg', 'baugb', 'bnat', 'blades', 'bast', 'eosm', 'kites', 'guide', 'rpg', 'radar', 'military', 'lau', 'ecover', 'bdappv'])}</ul>`;
+    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${items(['energy', 'iksk', 'kwp', 'mastr', 'feedin', 'showplant', 'seilb', 'twoplants', 'rappb', 'wwkw', 'hammer', 'vatten', 'smard', 'packs', 'parks', 'tender', 'eeg27', 'dump', 'cop', 'psw', 'algo', 'riedl', 'eeg40', 'floeck', 'schunk', 'elod2', 'dwd', 'quwind', 'qlb', 'windbg', 'baugb', 'bnat', 'blades', 'bast', 'eosm', 'kites', 'guide', 'rpg', 'huy', 'huyno', 'pumps', 'radar', 'military', 'lau', 'ecover', 'bdappv'])}</ul>`;
   }
 };
 export default view;
