@@ -53,6 +53,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `rain/site.js` | The two dams close up (`#rain-dam-1`, `#rain-dam-2`): today, with the dam, in the cloudburst; also the dots of all tested places. Data from `rain/closeup.py` |
 | `rain/how.js` | How the rain results come about, in steps in the landscape (`#rain-how`, `#rain-how-5`); its figures repeat those in `rain/README.md` and `rain/rainfall.py` |
 | `forest-future.js` | The projection of the young wood to 2030, 2040 and 2050, shown by `forest.js`; sources and assumptions stand at its top |
+| `woods-map.js`, `wood-*.js`, `areas/wood_*.js` | Height, place and kind of the trees in the woods, the conifers that are gone today, and the ground that is open since; baked by `ehw/tools/wood-bake/`. The large ones are fetched after the first picture: woods then wait with `ready` (see `world.js`), and `land.wooded` resolves once they stand |
 | `clearings.js` | `cleared(x, z)`: where conifers were lost by 2024. `terrain.js` and `areas.js` leave these places open today; earlier years keep the wood |
 | `menu.js`, `menu.css` | The header: use cases side by side on wide screens, a drop-down on phones and tablets |
 | `start.js`, `start.css` | The start page: the map, its names, the teasers and the camera |

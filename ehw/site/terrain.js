@@ -5,7 +5,7 @@
 import * as THREE from './vendor/three.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { LEVELS, MORE, ROADS, RAILS2, WATERS, ROCKS } from './terrain-data.js';
-import { wood } from './tree-heights.js';
+import { fetchWoods, treeAt, beside, opened, TYPICAL } from './woods-map.js';
 import { west, WESTSIDE, RIVER } from './geo.js';
 import { bytes } from './unpack.js';
 import { plain } from './paved.js';
@@ -83,7 +83,7 @@ function* painting(l, past, old, open, rough) { // in steps, so that a large pic
   for (let j = 0; j < n; j++) { if (j % 16 === 15) yield; for (let i = 0; i < n; i++) {
     const x = l.x0 + (i + .5) * t, z = l.z0 + (j + .5) * t, w = near ? 12 : 0, X = x + (hash(i, j) - .5) * w, Z = z + (hash(j, i + 9) - .5) * w;
     const ii = Math.max(0, Math.min(l.m - 1, Math.floor((X - l.x0) / t / k))), jj = Math.max(0, Math.min(l.m - 1, Math.floor((Z - l.z0) / t / k))); let c = l.K[jj * l.m + ii];
-    if (near && c <= 2 && cleared(x, z)) c = past ? 1 : 2;
+    if (near && c <= 2 && (cleared(x, z) || (l.open || opened)(x + (noise(x / 14, z / 14) - .5) * 34, z + (noise(z / 14, x / 14 + 9) - .5) * 34))) c = past ? 1 : 2;
     if (near && c === 4 && past && west(x, z)) c = 1; if (near && c === 4 && old) c = 2; if (near && open && c === 1 && OPEN(x, z)) c = hash(Math.floor((x + z * .3) / 90), Math.floor((z - x * .3) / 160)) < .6 ? 3 : 2; if (near && c === 6) c = 2; if (c === 6 && old && LAKES(x, z)) c = 1;
     let q = c === 1 ? (near && Math.max(Math.abs(x), Math.abs(z)) < 2100 ? FOREST : WOOD) : c === 3 ? FIELD[Math.floor(hash(Math.floor((x * Math.cos(rot) + z * Math.sin(rot)) / (open ? 210 : 420)), Math.floor((z * Math.cos(rot) - x * Math.sin(rot)) / (open ? 60 : 170))) * 5)] : c === 4 ? TOWN : c === 5 ? BARE : c === 6 ? WATER : LAWN, r = 0;
     if (near && c === 1 || near && c === 2) { const h = sample(l, x, z), D = l.s * 1.01, gx = (sample(l, x + D > l.x1 ? x - D : x + D, z) - h) / D, gz = (sample(l, x, z + D > l.z1 ? z - D : z + D) - h) / D; const steep = Math.sqrt(gx * gx + gz * gz); if (steep > .59) /* below that never rock, whatever the noise */ r = Math.max(0, Math.min(1, (steep - .85 + (noise(x / 25, z / 25) - .5) * .5) * 2.6)); }
@@ -130,7 +130,8 @@ const TENDED = [[-160, 40], [-160, 110], [-95, 175], [-85, 270], [-40, 360], [95
 const street = new Set(); export const onStreet = (x, z) => street.has(Math.round(x / 4) + ',' + Math.round(z / 4));
 for (const [w, ...p] of ROADS) if (w >= 5) for (let i = 2; i < p.length; i += 2) { const dx = p[i] - p[i - 2], dz = p[i + 1] - p[i - 1], n = Math.ceil(Math.hypot(dx, dz) / 3), e = w / 2 + 1; for (let k = 0; k <= n; k++) for (const u of [-e, 0, e]) for (const v of [-e, 0, e]) street.add(Math.round((p[i - 2] + dx * k / n + u) / 4) + ',' + Math.round((p[i - 1] + dz * k / n + v) / 4)); }
 // Woods, dense near the works and in larger clumps further out, in blocks so that hidden ones are skipped.
-// Which trees are conifers is assumed: more of them on the high ground.
+// Near Thale each tree has its measured height and place and the kind that satellites saw there (woods-map.js). Without that map kinds are
+// assumed, with more conifers on the high ground.
 function woods(small) {
   const all = new THREE.Group(), young = new THREE.Group(), later = new THREE.Group(), gone = new THREE.Group() /* conifers lost by 2024 (clearings.js) */, rn = rng(411), homes = WESTSIDE.map(P => { const x = P.reduce((s, p) => s + p[0], 0) / P.length, z = P.reduce((s, p) => s + p[1], 0) / P.length; return [x, z, Math.max(...P.map(p => Math.hypot(p[0] - x, p[1] - z))) + 8]; });
   const before = { hexe: new THREE.Group(), ross: new THREE.Group() }; // trees that had to go when a lift was built
@@ -140,19 +141,22 @@ function woods(small) {
   const foot = new Map(), stands = (x, z) => foot.get(x + ',' + z) ?? ground(x, z); // on the cliffs below the Hexentanzplatz each tree brings its own height, as the ground is steeper than its grid
   for (let i = 0; i < HIGH.length; i += 5) { const x = HEXE_AT[0] + HIGH[i] / 5, z = HEXE_AT[2] + HIGH[i + 1] / 5, h = HIGH[i + 2] / 10, q = hash(i, 9); if (!onSteep(x, z)) continue; foot.set(x + ',' + z, HIGH[i + 4] / 10); const under = underLift(x, z, HIGH[i + 4] / 10 + h); lists[under === 'hexe' ? 3 : 0][0].push([x, z, h, q < .5 ? 'oak' : q < .7 ? 'birch' : q < .97 ? 'beech' : 'spruce', HIGH[i + 3] / 10]); }
   const bode = []; for (let i = 0; i < RIVER.length; i++) { const a = RIVER[i], b = RIVER[(i + 1) % RIVER.length], n = Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / 8); for (let k = 0; k < n; k++) bode.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } const wet = new Set(bode.flatMap(p => [-1, 0, 1].flatMap(i => [-1, 0, 1].map(j => Math.round(p[0] / 8 + i) + ',' + Math.round(p[1] / 8 + j)))));
-  // rows: spacing, from, to (metres from the works), mean tree height where none is measured (tree-heights.js). The outer rows stand wider apart, with broader crowns.
+  // rows: spacing, from, to (metres from the works), mean tree height where none is measured. The outer rows stand wider apart, with broader crowns.
   // the steps that fill the groups; they take a while, so the start page runs them after the first picture (see world.js)
-  const rows = [[11, 0, 1250, 19], [15, 1250, 2100, 19], [23, 2100, 3190, 19]].map(([d, r0, r1, h0], ring) => function* () { if (small) d *= 1.3; let n = 0; for (let gx = -r1; gx < r1; gx += d) { if (n++ % 4 === 3) yield; for (let gz = -r1; gz < r1; gz += d) { const x = gx + rn() * d * .8, z = gz + rn() * d * .8, m = Math.max(Math.abs(x), Math.abs(z)), s = .78 + rn() * .45; if (m < r0 || m > r1) continue;
+  const used = new Set(), rows = [[10, 0, 1250, 19], [15, 1250, 2100, 19], [20, 2100, 3200, 19]].map(([d, r0, r1, h0], ring) => function* () { if (small) d *= 1.3; let n = 0; for (let gx = -r1; gx < r1; gx += d) { if (n++ % 4 === 3) yield; for (let gz = -r1; gz < r1; gz += d) { let x = gx + rn() * d * .8, z = gz + rn() * d * .8; const m = Math.max(Math.abs(x), Math.abs(z)), s = .78 + rn() * .45; if (m < r0 || m > r1) continue;
+    const spot = treeAt(x, z), t = spot?.tree; if (t) { if (used.has(spot.key)) continue; used.add(spot.key); x = t.x; z = t.z; }
     const c = cover(x, z), w = west(x, z), y = ground(x, z); if (Math.abs(flatland(x, z)) < .01 && !w || wet.has(Math.round(x / 8) + ',' + Math.round(z / 8)) || inWall(x, z) || inside(RIVER, x, z) || Math.abs((x + 164) * -.438 + (z + 88) * .899) < 52 && Math.abs((x + 164) * .899 + (z + 88) * .438) < 17) continue;
     if (inside(TENDED, x, z) || clear(x, z) || levelAt(x, z) === cliff || onSteep(x, z)) continue; const water = onRiver(x, z); if (water && water.d < 5) continue; const steep = ring < 2 ? Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8 : 0; if (steep > .95 && rn() < .75) continue;
-    const h = w && homes.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]), lost = c <= 2 && cleared(x, z), list = c === 1 && !h ? OPEN(x, z) ? 2 : 0 : w && x > -700 && (c === 4 || h) ? 1 : -1;
-    if (lost && c === 2 && !h && !onStreet(x, z) && !inZoo(x, z)) lists[5][ring ? 1 : 0].push([x, z, h0 * s * 1.12, 'spruce', d * .62 * (ring < 2 ? s : 1)]); // open on the land cover map of 2021 already
+    const h = w && homes.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]), lost = t ? t.lost && (c <= 2 || c === 5) : !spot && c <= 2 && cleared(x, z), list = (t ? (c <= 2 || c === 5) && !t.lost || lost && c === 1 : c === 1 && !spot) && !h ? OPEN(x, z) ? 2 : 0 : w && x > -700 && (c === 4 || h) ? 1 : -1;
+    if (lost && c !== 1 && !h && !onStreet(x, z) && !inZoo(x, z)) { const o = { x, z, h: t?.h || TYPICAL * s }; for (const q of ring === 2 ? [o, ...beside(o)] : [o]) lists[5][ring ? 1 : 0].push([q.x, q.z, q.h, 'spruce', Math.min(q.h * .45, d * .62 * (ring < 2 ? s : 1))]); } // open on the land cover map of 2021 already
     if (list < 0) continue;
-    const high = Math.max(0, y - 80), any = rn() < .08 + high / 480 ? 'spruce' : steep > .7 && rn() < .4 || rn() < .06 ? 'birch' : rn() < .62 - high / 700 ? 'oak' : 'beech', k = lost && list === 0 ? 'spruce' : any, high0 = lost ? 0 : wood(x, z), tall = (high0 ? high0 * .92 * s : h0 * s * (steep > .5 ? .72 : 1)) * (k === 'spruce' ? 1.12 : k === 'birch' ? .85 : 1);
+    const high = Math.max(0, y - 80), any = rn() < .08 + high / 480 ? 'spruce' : steep > .7 && rn() < .4 || rn() < .06 ? 'birch' : rn() < .62 - high / 700 ? 'oak' : 'beech', k = lost && list === 0 ? 'spruce' : t && list !== 1 ? t.kind : any, slim = k === 'spruce' || k === 'larch', tall = list !== 1 && t?.h || (lost ? TYPICAL * s : h0 * s * (steep > .5 ? .72 : 1) * (k === 'spruce' ? 1.12 : k === 'birch' ? .85 : 1));
     if (onStreet(x, z) || inZoo(x, z)) continue; const lift = list === 0 && underLift(x, z, y + tall); if (list === 1 && underLift(x, z, y + tall)) continue;
-    lists[lift ? lift === 'hexe' ? 3 : 4 : lost && list === 0 ? 5 : list][ring ? 1 : 0].push([x, z, tall, k, Math.max(k === 'spruce' ? 0 : tall * .46, d * (k === 'spruce' ? .62 : k === 'birch' ? .72 : 1.05) * (ring < 2 ? s : 1))]); } } });
+    const to = lists[lift ? lift === 'hexe' ? 3 : 4 : lost && list === 0 ? 5 : list][ring ? 1 : 0], wide = Math.max(slim ? 0 : tall * .42, Math.min(tall * (slim ? .45 : ring ? 1.2 : .85), d * (slim ? .62 : k === 'birch' ? .72 : 1.05) * (ring < 2 ? s : 1))); to.push([x, z, tall, k, wide]); if (slim && t && ring === 2) for (const o of beside({ x, z, h: tall })) if (!onStreet(o.x, o.z)) to.push([o.x, o.z, o.h, k, wide]); } } });
   const plant = lists.flatMap((l, i) => l.map((t, far) => () => { if (t.length) [all, young, later, before.hexe, before.ross, gone][i].add(far ? forest(t, ground, { shadow: false }) : settle(forest(t, stands))); }));
-  all.add(young, later, before.hexe, before.ross, gone, stand); return { all, young, later, gone, before, rest: [...rows, ...plant] };
+  all.add(young, later, before.hexe, before.ross, gone, stand);
+  let there = false, asked = false; const ready = () => { if (!asked) { asked = true; fetchWoods().then(() => { there = true; }); } return there; }, rest = [...rows, ...plant]; for (const f of rest) f.ready = ready; // the map of the trees is fetched when their turn comes
+  return { all, young, later, gone, before, rest };
 }
 // Houses further out, from today's outlines: position, size and most heights are real, colours and dates are assumed
 function outskirts() {
@@ -197,10 +201,12 @@ export function landscape(small) {
   const ponds = new THREE.Group(); WATERS.forEach(([r, ...c]) => { if (!r) ponds.add(sheet(pair(c), blue, .4)); }); g.add(ponds); // the Bode: river.js
   const big = simple(ROADS.filter(r => r[0] >= 6), std(0x9c9b97)), streets = simple(ROADS.filter(r => r[0] >= 5 && r[0] < 6 && !(r[1] === 623 && r[2] === -367) /* friedensbruecke.js */), std(0xaaa79f)), tracks = bands(ROADS.filter(r => r[0] < 5), std(0xb9ab88), .35), rail = bands(RAILS2.map(l => [4, ...l]), std(0x6f675e), .5); g.add(big, streets, tracks, rail); for (const o of [big, streets, tracks, rail]) settle(o);
   const skirts = hem(L[2], L[1]); for (const [o] of skirts) land[2].add(o);
-  const { all, young, later, gone, before, rest } = woods(small), homes = settle(outskirts()), tags = names(), field = surface(MINE, [BODE]), rocks = wall(field, ground, cover); field.material.map = paint(MINE, false, false, false, true); rest.push(function* () { field.material.map = yield* painting(MINE, false, false, false); }); g.add(all, homes, ribs(), rocks, tags);
+  const { all, young, later, gone, before, rest } = woods(small), homes = settle(outskirts()), tags = names(), field = surface(MINE, [BODE]), rocks = wall(field, ground, cover); field.material.map = paint(MINE, false, false, false, true); let grown; const wooded = new Promise(r => { grown = r; }), last_ = () => grown(); last_.ready = rest.at(-1).ready; rest.push(last_, function* () { field.material.map = yield* painting(MINE, false, false, false); }); g.add(all, homes, ribs(), rocks, tags);
   // sky: paler towards the horizon
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() } }, vertexShader: 'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 a,b;varying vec3 v;void main(){gl_FragColor=vec4(mix(a,b,smoothstep(0.,.55,normalize(v).y)),1.);\n#include <colorspace_fragment>\n}' })); dome.renderOrder = -9; dome.frustumCulled = false; dome.scale.setScalar(5000); dome.onBeforeRender = (r, s, cam) => { dome.position.copy(cam.position); dome.updateMatrixWorld(); dome.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, dome.matrixWorld); }; g.add(dome);
   let dug = false, last = [], shown = 2026, opened = true; const rough = new Set(), detailed = new Set(), this_ = { g, tags, rest,
+    wooded, // resolves once the woods are planted
+    lost(on) { gone.visible = on || shown < 2026; stir(); }, // the conifers that are gone today stand again, without changing the year
     // Simple houses of today; areas.js puts the surveyed ones of a square in their place
     simple(part, off) { if (part) off ? detailed.add(part) : detailed.delete(part); homes.children.forEach(h => h.visible = opened && shown >= h.userData.y && !(shown === 2026 && detailed.has(h.userData.part))); },
     // Paints the ground coarsely at first. Returns the steps that make it fine again, one for each level

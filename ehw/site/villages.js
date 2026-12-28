@@ -18,7 +18,7 @@ Object.assign(SRC, {
   wweste: ['Wikipedia: Westerhausen', 'https://en.wikipedia.org/wiki/Westerhausen']
 });
 
-const REAL = ['Heights are measured by laser scan. The houses have their surveyed outlines, heights and roof shapes; colours are assumed. Trees stand where woods are mapped, not one by one.', 'Die Höhen sind per Laserscan gemessen. Die Häuser haben ihre vermessenen Umrisse, Höhen und Dachformen, die Farben sind angenommen. Bäume stehen dort, wo Wald kartiert ist, nicht einzeln vermessen.'];
+const REAL = ['Heights are measured by laser scan. The houses have their surveyed outlines, heights and roof shapes; colours are assumed. Trees in the woods have measured heights, and their kinds come from a satellite map.', 'Die Höhen sind per Laserscan gemessen. Die Häuser haben ihre vermessenen Umrisse, Höhen und Dachformen, die Farben sind angenommen. Die Bäume im Wald haben gemessene Höhen, ihre Arten stammen aus einer Satellitenkarte.'];
 const place = (id, at, view, n, sub, k, t, s, real = REAL) => ({ id, village: true, at, up: 30, view, n: [n, n], sub, k, t, s: [...s, 'lod2'], real });
 export const VILLAGES = [
   place('treseburg', [-5017, 866], [[-.35, .62, .7], 620], 'Treseburg', ['On the Luppbode', 'An der Luppbode'], ['92 people (2006)', '92 Einwohner (2006)'],
