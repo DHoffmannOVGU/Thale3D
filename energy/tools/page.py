@@ -181,6 +181,9 @@ def sites():
 
     with open(os.path.join(HERE, "..", "data", "sites.json")) as f:
         d = json.load(f)
+    with open(os.path.join(HERE, "..", "data", "site_rules.json")) as f:
+        rules = json.load(f)["sites"]
+    assert [(s["lon"], s["lat"]) for s in rules] == [(s["lon"], s["lat"]) for s in d["sites"]], "run siterules.py again"
     turn = Transformer.from_crs(25832, 4326, always_xy=True).transform
 
     def at(x, y):
@@ -197,11 +200,11 @@ def sites():
     corners = [at(x + i * step, y - j * step) for i, j in ((0, 0), (w, 0), (0, h), (w, h))]
     assert np.hypot(*(sum(corners) / 4 - at(x + w * step / 2, y - h * step / 2))) < 10  # m: between the corners the page may count in straight lines
     squares = np.array([[int(c) for c in r] for r in rows], np.uint8)
-    out = {"ha": list(d["land_left_ha"].values()), "side": side, "motorway": d["motorway"]["within_200_m_of_motorway_ha"],
-           "sites": [{**{k: s[v] for k, v in keep.items()}, "squares": [round(float(v)) for q in s["squares_utm32"] for v in at(*q)]} for s in d["sites"]],
+    out = {"ha": list(d["land_left_ha"].values()), "side": side, "motorway": d["motorway"]["within_200_m_of_motorway_ha"], "limit": round(d["land_left_ha"]["town"] * 0.025),
+           "sites": [{**{k: s[v] for k, v in keep.items()}, "soil": r["soil_points"], "squares": [round(float(v)) for q in s["squares_utm32"] for v in at(*q)]} for s, r in zip(d["sites"], rules)],
            "grid": {"w": w, "h": h, "corners": [[round(float(v)) for v in c] for c in corners], "squares": base64.b64encode(zlib.compress(squares.tobytes(), 9)).decode()}}
     write("sites.js", "// Written by energy/tools/page.py from energy/data/sites.json. ha: land of the municipality, then what is left after each rule. far: ha at least 300 m from homes; near: homes within 500 m; see: homes, of those within 2 km,\n"
-          "// that see at least half; wall, share: km to the Teufelsmauer and percent seen from it; grid: km to the substation. motorway: ha within 200 m of it, all protected landscape.\n"
+          "// that see at least half; wall, share: km to the Teufelsmauer and percent seen from it; grid: km to the substation. soil: mean points of 0 to 102 (SQR1000, BGR). motorway: ha within 200 m of it, all protected landscape. limit: 2.5 % of the municipality in ha, the most for solar parks in the state plan of 2026.\n"
           "// squares: north-west corners x, z of squares of 100 m, side: their two sides. grid: all squares of 100 m; 0 outside, 1 to 6 the rule by which most of it falls away, 7 left. Coarse on purpose, no outlines of protected areas.\nexport default " + json.dumps(out) + ";\n")
 
 

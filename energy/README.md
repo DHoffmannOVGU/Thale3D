@@ -366,11 +366,25 @@ Fields less than about 70 m apart form one site. Four sites have 40 ha or more:
 | By the railway at Neinstedt | 48 (36) | 36 | 43 | 495 of 1,018 | 1.0 km, 99 % | 1.9 km |
 
 - **The town marks the same four areas** in its heat plan (p. 63, figure 41, "Potenzielle Freiflächen für Photovoltaik"), compared by eye. The two searches are separate, though both leave out protected land. The plan says it has not yet checked spatial planning (section 4.9) and wants to look into solar parks from 2026 to 2029 (measure A.3).
-- **The order is our judgement**, from the view of homes, the view from the Teufelsmauer and the way to the grid.
+- **The order is our judgement**, from the view of homes, the view from the Teufelsmauer and the way to the grid. Soil and planning (below) gave no reason to change it.
 - **Motorway:** 167 ha within 200 m of the A 36 would suit, all of it in landscape protection areas. The plots of the solar park at Westerhausen were first taken out of one.
 - **Gravel pit Warnstedt-Timmenrode:** a landfill for inert waste of 19.5 ha is planned there, for 25 to 30 years ([notice of the district](https://stadt.bodetal.de/fileadmin/user_upload/Dokumente/Bauamt/Bauamt_Bekanntmachungen/Bekanntmachung_Auslegung.pdf)). Its study names midwife toad, sand lizard and other animals of the pit.
 - **View:** lines of sight over the Copernicus height model of 30 m with trees and houses, from 4 m above it at every address and 6 m at Königstein and Mittelsteine to 2.5 m high panels. An estimate: single hedges are missing, and in the largest site a park would fill only a third.
-- **Not checked:** owners, soil quality (about 97 to 99 % is cropland), priority areas for farming in the regional plan, free capacity in the grid, floods, protected animals, whether the site can get support payments.
+- **Not checked:** owners, soil quality field by field (about 97 to 99 % is cropland), free capacity in the grid, floods, protected animals, whether the site can get support payments.
+
+**Soil and planning.** `tools/siterules.py`, results in `data/site_rules.json`.
+
+| Site | Soil, mean points | Cells with 70 points or more | Regional plan, share of the site |
+|---|---|---|---|
+| North of Warnstedt, by the gravel pit | 69 | 76 % | 61 % reserve area for drinking water, 3 % for mining |
+| Between Thale and Warnstedt | 63 | 13 % | 77 % reserve area for farming |
+| North-east of Weddersleben | 77 | 100 % | 89 % reserve area for mining, 10 % priority area for drinking water |
+| By the railway at Neinstedt | 64 | 40 % | 91 % priority area for drinking water |
+
+- **Soil:** Müncheberg Soil Quality Rating of cropland, 0 to 102 points (SQR1000 V1.0, BGR): 60 to 70 medium, 70 to 85 high. A sample of other open land in Thale has a mean of 72. The cells are 250 m wide, but the soil map behind them is 1:1,000,000, too coarse to rank the sites. The soil survey of the state (LAGB, 1:10,000) is open data, but its server sent no data in three tries on 28 December 2026.
+- **Regional plan:** measured on the map 1:100,000 (REPHarz 2009, as of 17 May 2011), placed by roads and railways to about 50 m. No site lies in a priority area for farming. The map is protected by copyright, so only the shares are here.
+- **State plan 2026** (Landesentwicklungsplan, section 6.2.2): solar parks should take at most 2.5 % of a municipality unless it shows a greater need for its supply (G 6.2.2-4), 344 ha for Thale; effects on landscape, nature, soil and farming have to be set out (Z 6.2.2-2); priority areas for farming are for farming alone (Z 7.1.1-7), except agri-PV. It names no rule for solar parks in areas for drinking water.
+- **Draft addition to the regional plan** (second draft of 26 February 2026, section 3.5; not in force): prefers fields of low to medium yield by the soil rating of the state agency LAU (G 3.5-2) and allows solar parks in reserve areas for mining until the deposit is used (G 3.5-10). A ban in reserve areas for farming, described in a [planning paper of Quedlinburg of February 2024](https://www.quedlinburg.de/PDF/5_%C3%84nderung_FNP_Solarpark_Nordost_Begr%C3%BCndung.PDF?ObjSvrID=3771&ObjID=1873&ObjLa=1&Ext=PDF&WTR=1&_ts=1708352892), is no longer in it.
 
 ## The verdict
 
@@ -421,6 +435,7 @@ Share of the 77.9 GWh covered at the moment it is needed, battery run for the to
 - `tools/turbines.py` searches for places for wind turbines (needs numba). Result: `data/turbines.json`; `tools/turbines.py best` writes the steps and the best places, ten at most, to `data/wind_steps.json`, and `tools/page.py wind` the page's copy of both.
 - `tools/battery.py` calculates a battery with a solar park of the town: coverage and money. Result: `data/battery.json`; `tools/page.py battery` writes the page's copy.
 - `tools/sites.py` finds sites for that solar park. Result: `data/sites.json`; `tools/page.py sites` writes the page's copy.
+- `tools/siterules.py` adds soil and regional plan for these sites. Result: `data/site_rules.json`.
 - `tools/kites.py` fits the traced density centre of the red kite to coordinates, for `turbines.py`.
 - `tools/roads.py` checks four ways to Allrode for blade transports. Result: `data/roads.json`.
 - `tools/left.py` takes the found panels off the well-suited roofs. Results: `data/left.json` and `ehw/site/energy/left.js`, sums by street and district only.
