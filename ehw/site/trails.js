@@ -9,6 +9,7 @@ import { FOCUS } from './focus.js';
 import { TRAILS as MARKED, NET, STATE } from './trails-data.js';
 import { OWN } from './trails-own.js';
 import { course, ribbon } from './trails-line.js';
+import { paintbox, lanes } from './trails-lanes.js';
 import { $, stage, scene, cam, ctl, land, wide, light, W, follow, outside, ren, root, size, still } from './world.js';
 import { today } from './thale.js';
 import { folding, folded, side, small } from './phone.js';
@@ -49,7 +50,6 @@ const STORY = {
   koehlerhuetten: { src: ['osm'], t: ['The map notes that this trail is signed only in parts, so its course is not certain everywhere.', 'In der Karte steht, dass dieser Weg nur stückweise ausgeschildert ist. Sein Verlauf ist also nicht überall sicher.'] },
   kaiserweg: { src: ['osm'], t: ['One stretch of a network of trails that links places of the medieval German rulers in the Harz. It has several branches near Thale; the figures are for the longest one.', 'Ein Stück aus einem Wegenetz, das Orte der mittelalterlichen Könige und Kaiser im Harz verbindet. Bei Thale hat es mehrere Zweige; die Zahlen gelten für den längsten.'] }
 };
-const GROUPS = { l: ['Long distance', 'Weitwanderwege', '#c8321e'], r: ['Round trails', 'Rundwege', '#1d62b8'], p: ['Place to place', 'Von Ort zu Ort', '#7a3f9d'] }; // the third entry is the colour of the line
 // Which trails to show, one at a time: name, what stands beside their number, test. The page opens with the first.
 const AREAS = {
   home: [['Around Thale', 'Rund um Thale'], ['trails around Thale', 'Wege rund um Thale'], t => t.home],
@@ -64,7 +64,7 @@ const T = {
   p: ['Through the gorge, up to the crags, along the Teufelsmauer and from village to village. Choose a trail here or tap its line on the map.', 'Durch die Schlucht, hinauf zu den Felsen, an der Teufelsmauer entlang und von Dorf zu Dorf. Wählen Sie einen Weg hier oder tippen Sie auf seine Linie in der Karte.'],
   here: ['here', 'hier'], all: ['All trails', 'Alle Wege'], fly: ['Walk along', 'Mitwandern'], stop: ['Stop', 'Anhalten'], turn: ['Other way', 'Gegenrichtung'], sign: ['Sign on the way', 'Zeichen am Weg'], up: ['up', 'hinauf'], down: ['down', 'hinab'], about: ['about', 'etwa'], loop: ['Round trail', 'Rundweg'], branch: ['plus branches', 'dazu Zweige'],
   prof: ['Heights along the way', 'Höhen entlang des Wegs'], way: ['Along the way', 'Unterwegs'], cut: ['Drawn is the part in and near the town of Thale; the trail goes on beyond it. The figures are for the part drawn.', 'Gezeichnet ist das Stück in und nahe der Stadt Thale, der Weg führt weiter. Die Zahlen gelten für das gezeichnete Stück.'],
-  shut: ['Closed now, in winter', 'Jetzt gesperrt, im Winter'], shutT: ['Between the Teufelsbrücke and Treseburg the gorge is closed (dashed red). It usually opens again at the beginning of April.', 'Zwischen Teufelsbrücke und Treseburg ist die Schlucht gesperrt (rot gestrichelt). In der Regel öffnet sie wieder Anfang April.'],
+  shut: ['Closed now, in winter', 'Jetzt gesperrt, im Winter'], shutT: ['Between the Teufelsbrücke and Treseburg the gorge is closed (red dashes). It usually opens again at the beginning of April.', 'Zwischen Teufelsbrücke und Treseburg ist die Schlucht gesperrt (rote Striche). In der Regel öffnet sie wieder Anfang April.'],
   open: ['Closed every winter', 'Jeden Winter gesperrt'], openT: ['From about November to the end of March the gorge is closed between the Teufelsbrücke and Treseburg.', 'Etwa von November bis Ende März ist die Schlucht zwischen Teufelsbrücke und Treseburg gesperrt.'],
   check: ['Before you go, check for closures', 'Vor dem Start Sperrungen prüfen'],
   note: [`The town has ${NET} km of marked paths in all. Courses and signs come from OpenStreetMap, heights from the state’s laser scan. Climb and walking time are calculated: 4 km an hour, 300 m up or 500 m down an hour, without breaks. This map does not replace the signs on site.`, `Insgesamt hat die Stadt ${NET} km markierte Wege. Verläufe und Zeichen stammen aus OpenStreetMap, Höhen aus dem Laserscan des Landes. Anstieg und Gehzeit sind berechnet: 4 km pro Stunde, 300 m hinauf oder 500 m hinab pro Stunde, ohne Pausen. Diese Karte ersetzt nicht die Schilder vor Ort.`],
@@ -75,28 +75,34 @@ const winter = () => { const m = new Date().getMonth(); return m > 9 || m < 3; }
 // Walking time as on signposts: the longer of the two times for distance and for climb counts in full, the other one by half
 const time = t => { const a = t.len / 4000, b = t.up / 300 + t.down / 500, h = Math.max(a, b) + Math.min(a, b) / 2, q = Math.max(1, Math.round(h * 4)); return `${Math.floor(q / 4)}:${String(q % 4 * 15).padStart(2, '0')} h`; };
 const COLOR = { red: '#c4281c', yellow: '#f0b800', green: '#2c8a3a', blue: '#1d62b8' }, SHAPE = { dot: '<circle cx="12" cy="12" r="6"/>', triangle: '<path d="M12 5l7.5 13h-15z"/>', rectangle: '<path d="M6 6h12v12H6z"/>', bar: '<path d="M3 8.5h18v7H3z"/>', x: '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke-width="4"/>' }, WORD = { red: ['red', 'rot'], yellow: ['yellow', 'gelb'], green: ['green', 'grün'], blue: ['blue', 'blau'], dot: ['dot', 'Punkt'], triangle: ['triangle', 'Dreieck'], rectangle: ['square', 'Quadrat'], bar: ['bar', 'Balken'], x: ['cross', 'Kreuz'] };
-const blaze = t => t.sign ? `<svg class="blaze" viewBox="0 0 24 24" aria-hidden="true"><rect x=".5" y=".5" width="23" height="23" rx="3" fill="#fff" stroke="#8a917f"/><g fill="${COLOR[t.sign[0]]}" stroke="${t.sign[1] === 'x' ? COLOR[t.sign[0]] : 'none'}">${SHAPE[t.sign[1]]}</g></svg>` : `<i class="blaze" style="background:${GROUPS[t.g][2]}"></i>`;
+const blaze = t => t.sign ? `<svg class="blaze" viewBox="0 0 24 24" aria-hidden="true"><rect x=".5" y=".5" width="23" height="23" rx="3" fill="#fff" stroke="#8a917f"/><g fill="${COLOR[t.sign[0]]}" stroke="${t.sign[1] === 'x' ? COLOR[t.sign[0]] : 'none'}">${SHAPE[t.sign[1]]}</g></svg>` : '', bar = t => `<i class="line" style="background:${t.color}"></i>`;
 const saying = t => W.lang ? `${WORD[t.sign[1]][1]}, ${WORD[t.sign[0]][1]}` : `${WORD[t.sign[0]][0]} ${WORD[t.sign[1]][0]}`;
 
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'trails.css'; const styled = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css); await styled;
 
-let box = null, pins = null, pic = null, tags = [], open = null, area = 'home', span = 'any', walk = null, here = 0, back = false, g = null, laid = '', shut = null, scroll = 0; const v = new THREE.Vector3(), aim = new THREE.Vector3(), eye = new THREE.Vector3();
+let box = null, pins = null, pic = null, tags = [], open = null, area = 'home', span = 'any', walk = null, here = 0, back = false, g = null, laid = '', shut = null, scroll = 0, laned = ''; const v = new THREE.Vector3(), aim = new THREE.Vector3(), eye = new THREE.Vector3();
 const fits = (t, a = area, s = span) => AREAS[a][2](t) && t.len > LENGTHS[s][1] && t.len <= LENGTHS[s][2], shown = () => TRAILS.filter(t => fits(t));
 
 /* ---------- lines ---------- */
 function build() {
-  g = new THREE.Group(); scene.add(g);
-  const hex = TRAILS.find(t => t.id === 'hexenstieg'), h = course(hex.p[0]), end = hex.at.find(a => a[0] === 'Teufelsbrücke')[1], t = FOCUS.find(f => f.id === 'treseburg').at; let from = 0, d = 1e9; h.forEach(p => { const q = Math.hypot(p[0] - t[0], p[1] - t[1]); if (q < d) { d = q; from = p[2]; } });
-  const c = h.filter(p => p[2] >= from && p[2] <= end); shut = [ribbon([c], { color: '#ffffff', wide: 9, order: 9 }), ribbon([c], { color: '#e0120a', wide: 6, dash: 90, order: 10 })]; g.add(...shut);
+  g = new THREE.Group(); scene.add(g); for (const t of TRAILS) t.c = t.p.map(course); paintbox(TRAILS);
+  const b = TRAILS.find(t => t.id === 'bodetal'), from = b.at.find(a => a[0] === 'Teufelsbrücke')[1], c = b.c[0].filter(p => p[2] >= from); shut = [ribbon([c], { color: '#ffffff', order: 3 }), ribbon([c], { color: '#e0120a', dash: 90, order: 4 })]; // under the trails, so that their colours stay in sight
+  g.add(...shut);
 }
 function lines(t) { // the lines of a trail, made when it is shown for the first time
-  if (t.line) return; t.c = t.p.map(course); t.edge = ribbon(t.c, { color: '#ffffff', order: 5 }); t.line = ribbon(t.c, { color: GROUPS[t.g][2], order: 6 }); g.add(t.edge, t.line);
+  if (t.line) return; t.edge = ribbon(t.c, { color: '#ffffff', order: 5 }); t.line = ribbon(t.c, { color: t.color, order: 6 }); g.add(t.edge, t.line);
 }
 function lay() { const now = relief.real + wide.squares.join(); if (now === laid) return; laid = now; for (const o of g.children) o.lay(); W.dirty = true; } // finer land has come or gone, or the works yard has changed its ground
 function paint() {
-  const on = new Set(shown()), k = small() ? .8 : 1; for (const t of TRAILS) { if (!t.line) continue; const me = t === open; if (open ? me : on.has(t)) { t.edge.set((me ? 9 : 4.5) * k, me ? 1 : .85); t.line.set((me ? 5.5 : 2.6) * k, 1); } else { t.edge.set(0, 0); t.line.set(2 * k, open && on.has(t) ? .45 : 0); } t.line.renderOrder = me ? 8 : 6; t.edge.renderOrder = me ? 7 : 5; }
+  const list = shown(), on = new Set(list), k = small() ? .8 : 1, key = area + span; if (key !== laned) { laned = key; lanes(list).forEach((l, i) => { list[i].lanes = l; }); }
+  for (const t of TRAILS) {
+    if (!t.line) continue; const me = t === open, go = !me && on.has(t); if (me) { t.edge.set(9 * k, 1); t.line.set(5.5 * k, 1); } else { t.edge.set(5 * k, open || !go ? 0 : .9); t.line.set((open ? 2 : 3) * k, go ? open ? .5 : 1 : 0); }
+    if (go) for (const o of [t.edge, t.line]) o.lanes(t.lanes, GAP * k); else for (const o of [t.edge, t.line]) o.lanes([], 0); t.line.renderOrder = me ? 8 : 6; t.edge.renderOrder = me ? 7 : 5;
+  }
+  const n = open ? 2 : list.filter(t => STORY[t.id]?.closed).length; shut[0].set((n * GAP + 11) * k, 1); shut[1].set((n * GAP + 8) * k, 1);
   for (const o of shut) o.visible = winter() && (open ? !!STORY[open.id]?.closed : shown().some(t => STORY[t.id]?.closed)); W.dirty = true;
 }
+const GAP = 3.8; // pixels from one lane to the next
 const at = (t, s) => { const c = t.c[0], n = c.length; let a = 0, b = n - 1; s = Math.max(0, Math.min(c[b][2], s)); while (b - a > 1) { const m = a + b >> 1; if (c[m][2] <= s) a = m; else b = m; } const k = (s - c[a][2]) / (c[b][2] - c[a][2] || 1); return [c[a][0] + (c[b][0] - c[a][0]) * k, c[a][1] + (c[b][1] - c[a][1]) * k]; };
 const end = t => t.c[0].at(-1)[2];
 
@@ -105,14 +111,14 @@ const PW = 320, PH = 96;
 function profile(t) {
   const h = back ? [...t.h].reverse() : t.h, lo = Math.min(...h), hi = Math.max(...h), span = Math.max(80, hi - lo), X = i => 4 + i / 80 * (PW - 8), Y = y => PH - 22 - (y - lo) / span * (PH - 44); t.px = X; t.py = i => { const a = Math.min(79, Math.floor(i)); return Y(h[a] + (h[a + 1] - h[a]) * (i - a)); };
   const d = h.map((y, i) => X(i).toFixed(1) + ' ' + Y(y).toFixed(1)).join('L'), top = h.indexOf(hi), low = h.indexOf(lo), edge = i => i < 12 ? 'start' : i > 68 ? 'end' : 'middle', x = i => i < 12 ? 4 : i > 68 ? PW - 4 : X(i);
-  return `<svg class="prof" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="${L('prof')}"><path class="below" d="M${d}L${PW - 4} ${PH}L4 ${PH}Z"/><path class="run" style="stroke:${GROUPS[t.g][2]}" d="M${d}"/><text x="${x(top)}" y="${Y(hi) - 8}" text-anchor="${edge(top)}">${hi} m</text><text x="${x(low)}" y="${PH - 5}" text-anchor="${edge(low)}">${lo} m</text><circle id="trailHere" r="5.5" ${mark(t)}/></svg>`;
+  return `<svg class="prof" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="${L('prof')}"><path class="below" d="M${d}L${PW - 4} ${PH}L4 ${PH}Z"/><path class="run" style="stroke:${t.color}" d="M${d}"/><text x="${x(top)}" y="${Y(hi) - 8}" text-anchor="${edge(top)}">${hi} m</text><text x="${x(low)}" y="${PH - 5}" text-anchor="${edge(low)}">${lo} m</text><circle id="trailHere" r="5.5" ${mark(t)}/></svg>`;
 }
 const mark = t => { const i = here / end(t) * 80; return `cx="${t.px(i).toFixed(1)}" cy="${t.py(i).toFixed(1)}"`; };
 const name = t => { if (!back || !t.n[W.lang].includes(' – ')) return t.n[W.lang]; return t.n[W.lang].split(' – ').reverse().join(' – '); };
 function draw() {
   const l = W.lang, y = box.scrollTop, t = open, st = t && STORY[t.id];
   const count = (a, k) => TRAILS.filter(t => fits(t, a, k)).length, pick = (key, now, all) => `<label>${L(key)}<select id="trails-${key}">${Object.entries(all).map(([k, a]) => `<option value="${k}"${k === now ? ' selected' : ''}>${a[0][l]} (${key === 'which' ? count(k, span) : count(area, k)})</option>`).join('')}</select></label>`, list = shown(); for (const o of list) lines(o); if (t) lines(t);
-  if (!t) box.innerHTML = `<h2>${L('h')}</h2><p class="big">${list.length} <small>${area === 'loop' && list.length === 1 ? L('loop') : AREAS[area][1][l]}</small></p><p class="lead2">${L('p')}</p><div class="picks">${pick('which', area, AREAS)}${pick('long', span, LENGTHS)}</div>${list.length ? '' : `<p>${L('none')}</p>`}<div class="list">${list.map(t => `<button data-trail="${t.id}">${blaze(t)}<b>${t.n[l]}</b><small>${dec(t.len / 1000)} km${t.cut ? ' ' + L('here') : ''}</small></button>`).join('')}</div>${notes(`${L('note')} ${L('state')}: ${new Date(STATE).toLocaleDateString(l ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`, ['osm', 'dav'])}${links(['hmeld'])}`;
+  if (!t) box.innerHTML = `<h2>${L('h')}</h2><p class="big">${list.length} <small>${area === 'loop' && list.length === 1 ? L('loop') : AREAS[area][1][l]}</small></p><p class="lead2">${L('p')}</p><div class="picks">${pick('which', area, AREAS)}${pick('long', span, LENGTHS)}</div>${list.length ? '' : `<p>${L('none')}</p>`}<div class="list">${list.map(t => `<button data-trail="${t.id}">${bar(t)}<b>${t.n[l]}</b><small>${dec(t.len / 1000)} km${t.cut ? ' ' + L('here') : ''}</small></button>`).join('')}</div>${notes(`${L('note')} ${L('state')}: ${new Date(STATE).toLocaleDateString(l ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`, ['osm', 'dav'])}${links(['hmeld'])}`;
   else {
     const up = back ? t.down : t.up, down = back ? t.up : t.down, places = t.at.map(a => [a[0], back ? end(t) - a[1] : a[1]]).sort((a, b) => a[1] - b[1]);
     box.innerHTML = `<h2>${name(t)}</h2><p class="big">${dec(t.len / 1000)} km <small>${t.cut ? L('here') + ', ' : ''}${L('about')} ${time({ len: t.len, up, down })}</small></p><p class="facts"><span>↑ ${up} m ${L('up')}</span><span>↓ ${down} m ${L('down')}</span>${t.loop ? `<span>${L('loop')}</span>` : ''}${t.p.length > 1 ? `<span>${L('branch')}</span>` : ''}</p>${profile(t)}`
@@ -122,9 +128,9 @@ function draw() {
       + `<div class="row">${still ? '' : `<button data-walk>${L(walk ? 'stop' : 'fly')}</button>`}${st?.place ? `<button class="alt" data-place="${st.place[0]}">${st.place[1][l]}</button>` : ''}${st?.go ? (Array.isArray(st.go[0]) ? st.go : [st.go]).map(g => `<button class="alt" data-trail="${g[0]}">${g[1][l]}</button>`).join('') : ''}<button class="alt" data-turn>${L('turn')}</button><button class="alt" data-trail="">${L('all')}</button></div>`;
   }
   box.scrollTop = walk ? y : t ? 0 : scroll;
-  const names = t ? t.at.map(a => ({ n: a[0], p: at(t, a[1]) })) : list.filter(t => STORY[t.id]?.tag).map(t => ({ n: t.n[l], p: at(t, end(t) * (t.id === 'hexenstieg' ? .78 : .45)), id: t.id }));
+  const names = t ? t.at.map(a => ({ n: a[0], p: at(t, a[1]) })) : list.filter(t => STORY[t.id]?.tag).map(t => ({ n: t.n[l], p: at(t, end(t) * (t.id === 'hexenstieg' ? .78 : .45)), id: t.id, t }));
   if (!t) for (const f of FOCUS) if (f.village) names.push({ n: f.n[l], p: f.at, far: true }); if (t) for (const id of ['treseburg', 'altenbrak', 'friedrichsbrunn', 'allrode', 'stecklenberg', 'neinstedt', 'weddersleben']) { const f = FOCUS.find(f => f.id === id); if (t.c[0].some(q => Math.hypot(q[0] - f.at[0], q[1] - f.at[1]) < 500)) names.push({ n: f.n[l], p: f.at, far: true }); }
-  pins.innerHTML = names.map(o => o.id ? `<button class="tag main" data-trail="${o.id}">${o.n}</button>` : `<span class="tag">${o.n}</span>`).join(''); tags = [...pins.children].map((el, i) => ({ el, o: names[i], w: el.offsetWidth, h: el.offsetHeight })); size(); W.dirty = true;
+  pins.innerHTML = names.map(o => o.id ? `<button class="tag main" data-trail="${o.id}">${bar(o.t)}${o.n}</button>` : `<span class="tag">${o.n}</span>`).join(''); tags = [...pins.children].map((el, i) => ({ el, o: names[i], w: el.offsetWidth, h: el.offsetHeight })); size(); W.dirty = true;
 }
 function make() {
   build(); box = document.createElement('section'); box.id = 'trails'; box.tabIndex = -1; pins = document.createElement('div'); pins.id = 'trailPins'; pic = document.createElement('div'); pic.id = 'walker'; pic.hidden = true; pic.setAttribute('aria-hidden', 'true');
@@ -137,11 +143,15 @@ function make() {
   c.addEventListener('pointerup', e => { if (W.view !== view || !down?.[2] || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; const r = c.getBoundingClientRect(), t = hit(e.clientX - r.left, e.clientY - r.top, e.pointerType === 'mouse' ? 9 : 20); if (t && t !== open) to(t.id); });
 }
 function to(id) { if (!open) scroll = box.scrollTop; const h = id ? 'trails-' + id : 'trails'; try { history.pushState(null, '', '#' + h); } catch {} view.show(h, 1800); box.focus({ preventScroll: true }); }
-// The trail under a finger: of several on the same path the shortest one, and with each further tap the next
+// The trail under a finger: of several side by side the nearest one, and with each further tap the next
 function hit(x, y, reach) {
   const w = ren.domElement.clientWidth, h = ren.domElement.clientHeight, found = [];
-  for (const t of shown()) { let best = 1e9; for (const c of t.c) for (const q of c) { v.set(q[0], ground(q[0], q[1]) + 1.5, q[1]).project(cam); if (v.z < 1) best = Math.min(best, Math.hypot((v.x + 1) / 2 * w - x, (1 - v.y) / 2 * h - y)); } if (best < reach) found.push([best, t]); }
-  if (!found.length) return null; const near = Math.min(...found.map(f => f[0])), same = found.filter(f => f[0] < near + 4).map(f => f[1]).sort((a, b) => a.len - b.len); return same[(same.indexOf(open) + 1) % same.length];
+  const px = q => { v.set(q[0], ground(q[0], q[1]) + 1.5, q[1]).project(cam); return v.z < 1 ? [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h] : null; }, gap = GAP * (small() ? .8 : 1);
+  for (const t of shown()) {
+    let best = 1e9; t.c.forEach((c, j) => { let last = null; c.forEach((q, i) => { const p = px(q); if (p && last) { const dx = p[0] - last[0], dy = p[1] - last[1], l = Math.hypot(dx, dy) || 1, o = t === open ? 0 : t.lanes[j][i] * gap; best = Math.min(best, Math.hypot(p[0] + dy / l * o - x, p[1] - dx / l * o - y)); } last = p; }); }); // on screen y runs down
+    if (best < reach) found.push([best, t]);
+  }
+  if (!found.length) return null; found.sort((a, b) => a[0] - b[0]); const same = found.filter(f => f[0] < found[0][0] + 4).map(f => f[1]).sort((a, b) => a.len - b.len), i = same.indexOf(open); return i < 0 ? found[0][1] : same[(i + 1) % same.length];
 }
 
 /* ---------- camera ---------- */
