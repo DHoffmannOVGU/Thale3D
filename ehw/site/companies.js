@@ -9,6 +9,7 @@ import { FOCUS } from './focus.js';
 import { folding, folded, side } from './phone.js';
 import { CATS, PARTS, ROWS, STATS } from './companies-data.js';
 import { VISIT } from './company-tabs.js';
+import { names } from './company-names.js';
 
 Object.assign(SRC, {
   ovt: ['Overture Maps: places, release 2026-12-16 (Meta, Microsoft and others, CDLA-Permissive-2.0; Foursquare, Apache-2.0; AllThePlaces, CC0)', 'https://docs.overturemaps.org/attribution/'],
@@ -93,7 +94,7 @@ function make() {
   let down = null; const el = ren.domElement; // a tap, not a drag
   el.addEventListener('pointerdown', e => { down = W.view === view && e.isPrimary ? [e.clientX, e.clientY] : null; });
   el.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 7) tap(e.clientX, e.clientY, e.pointerType === 'mouse' ? 4 : 12); down = null; });
-  el.addEventListener('pointermove', e => { if (W.view === view && e.pointerType === 'mouse' && !e.buttons) el.style.cursor = at(e.clientX, e.clientY, 3) ? 'pointer' : ''; });
+  el.addEventListener('pointermove', e => { if (W.view === view && e.pointerType === 'mouse' && !e.buttons) el.style.cursor = at(e.clientX, e.clientY, 3) || label(e.clientX, e.clientY) ? 'pointer' : ''; });
 }
 function shell() {
   const opt = (v, t, on) => `<option value="${v}"${on ? ' selected' : ''}>${esc(t)}</option>`, order = PARTS.map((_, i) => i).filter(i => i).sort((a, b) => PARTS[a].localeCompare(PARTS[b], 'de'));
@@ -122,10 +123,11 @@ function card(f) {
 function pick(f, fly) { sel = f; list(); W.dirty = true; if (fly) { const d = cam.position.clone().sub(ctl.target).normalize(); goto(f.x, f.y, f.z, [d.x, Math.max(.45, d.y), d.z], Math.min(f.p ? 1300 : 700, cam.position.distanceTo(ctl.target)), 900); } }
 
 // ---- dots on the map, drawn over the picture; dots that would touch are joined into one with a number
-const GREY = '#c3c8bf'; let dots = []; const colour = k => getComputedStyle(root).getPropertyValue(k).trim(); let ink = {};
+const GREY = '#c3c8bf'; let dots = [], labels = [], panel = null; const colour = k => getComputedStyle(root).getPropertyValue(k).trim(); let ink = {};
 const at = (cx, cy, slack) => { const s = stage.getBoundingClientRect(), x = cx - s.left, y = cy - s.top; let best = null, d = 1e9; for (const o of dots) { const q = Math.hypot(o.x - x, o.y - y) - o.r; if (q < slack && q < d) { d = q; best = o; } } return best; };
+const label = (cx, cy) => { const s = stage.getBoundingClientRect(), x = cx - s.left, y = cy - s.top, l = labels.find(({ q }) => x >= q[0] && x <= q[2] && y >= q[1] && y < q[3]); return l && { f: [l.f] }; }; // a tap on a name opens that entry
 function tap(cx, cy, slack) {
-  const o = at(cx, cy, slack); if (!o) return; if (folded()) box.querySelector('.folder').click(); if (o.f.length === 1) { pick(o.f[0]); return; }
+  const o = at(cx, cy, slack) || label(cx, cy); if (!o) return; if (folded()) box.querySelector('.folder').click(); if (o.f.length === 1) { pick(o.f[0]); return; }
   const span = Math.max(...o.f.map(f => Math.hypot(f.x - o.f[0].x, f.z - o.f[0].z)));
   if (span < 60 || cam.position.distanceTo(ctl.target) < 260) { sel = null; group = o.f; list(); } else fit(o.f, 900);
 }
@@ -143,7 +145,7 @@ function place() {
   for (let i = 0; i < 6 && dots.length < 250; i++) for (let m = 0; m < dots.length; m++) for (let j = m + 1; j < dots.length; j++) { // groups are not joined: where dots overlap, they move aside
     const a = dots[m], b = dots[j];
     const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), q = (a.r + b.r + 1 - d) / 2; if (q > 0) { const ux = d > .5 ? dx / d : 1, uy = d > .5 ? dy / d : 0, ka = a.f[0] === sel ? 0 : 1, kb = b.f[0] === sel ? 0 : 1; a.x -= ux * q * ka; a.y -= uy * q * ka; b.x += ux * q * kb; b.y += uy * q * kb; } }
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 2; const few = dots.length <= 28, used = [];
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 2;
   for (const o of [...dots].reverse()) {
     const n = o.f.length, me = o.f[0] === sel, same = o.f.every(f => f.c === o.f[0].c);
     g.beginPath(); g.arc(o.x, o.y, o.r, 0, 7); const c = CAT[o.f[0].c][0], odd = o.f.filter(f => f.st > 2).length; g.fillStyle = n > 1 ? ink.card : odd ? GREY : c; g.fill(); g.strokeStyle = me ? ink.ink : n > 1 ? same ? c : ink.brand : odd ? c : '#fff'; g.lineWidth = me ? 4 : n > 1 ? 3.5 : 2; g.stroke();
@@ -151,8 +153,7 @@ function place() {
     if (n === 1 && odd) { g.fillStyle = '#1b1f1a'; g.font = '700 11px Barlow,system-ui,sans-serif'; g.fillText('?', o.x, o.y + .5); }
     if (n > 1) { g.fillStyle = ink.ink; g.font = '600 13px Barlow,system-ui,sans-serif'; g.fillText(n, o.x, o.y + .5); }
   }
-  g.font = '600 13px Barlow,system-ui,sans-serif'; g.textAlign = 'left'; // names, where there is room
-  for (const o of dots) if (o.f.length === 1 && (few || o.f[0] === sel)) { const s = o.f[0].n.length > 34 ? o.f[0].n.slice(0, 32) + '…' : o.f[0].n, tw = g.measureText(s).width + 12, x = o.x + o.r + 4, q = [x, o.y - 11, x + tw, o.y + 11]; if (o.f[0] !== sel && (used.some(u => q[0] < u[2] && q[2] > u[0] && q[1] < u[3] && q[3] > u[1]) || dots.some(p => p !== o && p.x + p.r > q[0] && p.x - p.r < q[2] && p.y + p.r > q[1] && p.y - p.r < q[3]))) continue; used.push(q); g.fillStyle = ink.card; g.beginPath(); g.roundRect(x, o.y - 11, tw, 22, 5); g.fill(); g.fillStyle = ink.ink; g.fillText(s, x + 6, o.y + .5); }
+  labels = names(g, dots, sel, ink, w, h, panel);
 }
 
 const inks = () => { ink = { brand: colour('--brand') }; const s = getComputedStyle(box); ink.card = s.backgroundColor; ink.ink = s.color; };
@@ -162,9 +163,9 @@ const view = {
     if (!box) make(); root.classList.add('firms'); outside(); today(true); land.year(2026, true, true); for (const f of FIRMS) f.y = ground(f.x, f.z) + 6; light(700, -100, 1700); W.dirty = true; land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); });
     const c = h.split('-')[1], t = VISIT.includes(c) || h === 'visit' ? 'visit' : 'companies'; if (t !== tab || !F.on.size) { tab = t; sel = group = null; F.on = new Set(TABS[t]); F.cats.clear(); F.part = -1; F.sure = 0; F.q = ''; } if (CAT[c]) { F.on = new Set([groupOf(c)]); F.cats = new Set(GROUPS[c] ? [] : [c]); F.part = -1; F.sure = 0; F.q = ''; } shell(); inks(); size(); fit(firms().filter(f => !f.p && f.st < 4 && Math.hypot(f.x - 900, f.z) < 1500), ms);
   },
-  hide() { root.classList.remove('firms'); today(false); land.tags.children.forEach(s => { s.visible = true; }); g.clearRect(0, 0, 1e5, 1e5); dots = []; ren.domElement.style.cursor = ''; },
+  hide() { root.classList.remove('firms'); today(false); land.tags.children.forEach(s => { s.visible = true; }); g.clearRect(0, 0, 1e5, 1e5); dots = []; labels = []; ren.domElement.style.cursor = ''; },
   text: () => shell(), theme: () => { if (box) inks(); }, frame: () => follow(0), place,
-  size(w, h) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
+  size(w, h) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); panel = [p.left - s.left, p.top - s.top, p.right - s.left, p.bottom - s.top]; if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
   about() {
     const de = W.lang, visit = tab === 'visit', N = firms().length, c = k => n(f => f.c === k), k = [1, 2, 3, 4].map(i => n(f => f.st === i)), P = de ? [
       (visit ? `Die Karte zeigt ${N} Einträge im Gebiet der Stadt Thale mit allen Ortsteilen: ${c('stay')} Hotels, Pensionen und Campingplätze, ${c('let')} Ferienwohnungen und Ferienhäuser und ${c('food')} Restaurants, Cafés, Imbisse und Bäckereien. Freie Zimmer, Preise und Öffnungszeiten zeigt sie nicht. ` : `Die Karte zeigt ${N} Einträge im Gebiet der Stadt Thale mit allen Ortsteilen. Betriebe und Industrie sind getrennte Gruppen mit eigenem Schalter. Unterkünfte und Lokale stehen unter „Übernachten & Essen“. `) + `Die Karte ist kein amtliches Verzeichnis. Ein vollständiges, offenes Verzeichnis gibt es nicht.`,
