@@ -20,9 +20,11 @@ TOWN={'secondary','tertiary','residential','unclassified'} # can have footways, 
 YARD=Polygon([[-158,58],[-150,-60],[-112,-150],[-60,-235],[15,-330],[110,-440],[230,-470],[400,-432],[490,-345],[480,-240],[405,-130],[400,5],[150,12],[22,56],[-50,95],[-96,90]])
 PUBLIC={'Walther-Rathenau-Straße','An der Hütte'} # across the corner of the yard between the Bode and the church, and up to the works. Both are on the state's aerial photo of 1953 too, so they are streets for all years and not works roads
 src=open(HERE+'/../../site/friedensbruecke.js').read(); pick=lambda n:json.loads(re.search(r'\b'+n+r' = (\[\[.*?\]\])[,;]',src)[1])
+CROSS=unary_union([Polygon(pick('NORTH')).buffer(0),Polygon(pick('SOUTH')).buffer(0),Point(592.3,-291.3).buffer(13.6)]) # its carriageways on the land: footways lead around them
+DECK=unary_union([Polygon(pick('WEST')+pick('EAST')[::-1]).buffer(.05),*[Polygon(w).buffer(.05) for w in json.loads(re.search(r'\bwalks = (\[\[\[.*?\]\]\]);',src)[1])]]) # has footways of its own
 PEACE=unary_union([Polygon(pick('NORTH')).buffer(0),Polygon(pick('SOUTH')).buffer(0),Polygon(pick('KERB_W')+pick('KERB_E')[::-1]).buffer(3),Point(592.3,-291.3).buffer(13.6)])
 
-AREA=[tuple(map(int,f[:-3].replace('town_','').split('_'))) for f in os.listdir(HERE+'/../../site/areas') if f!='far.js'] # the squares of the wider town
+AREA=[tuple(map(int,f[:-3].replace('town_','').split('_'))) for f in os.listdir(HERE+'/../../site/areas') if re.match(r'(town_)?-?\d+_-?\d+\.js$',f)] # the squares of the wider town
 W=json.load(open(D+'widths.json')); by=defaultdict(list); parks=[]; houses=[]
 for e in W:
     e['p']=xz(*B.transform(*np.array(e['line']).T)); e['o']=None
@@ -44,7 +46,24 @@ HT,LT,PT=STRtree(houses),STRtree([LineString(e['p']) for e in W]),STRtree([p for
 def band(u,v): # the strip between two lines, whole in tight bends too
     q=[Polygon([u[i],u[i+1],v[i+1],v[i]]) for i in range(len(u)-1)]; return unary_union([(h if h.is_valid else h.convex_hull).buffer(.02) for h in q])
 
-def surfaces(sq):
+WIDE,CORNER=1.8,16 # metres: width of a footway, and the longest piece that is added around a corner or across a gap between two footways
+def runs(g,s,L): # where a footway runs along one side: holes of up to 28 m are closed, and it goes on to the end of the street if it comes within 16 m of it
+    i=np.flatnonzero(g); g=g.copy()
+    if not len(i): return g
+    for a,b in zip(i,i[1:]):
+        if b-a>1 and s[b]-s[a]<=28: g[a:b]=True
+    if s[i[0]]<=16: g[:i[0]]=True
+    if L-s[i[-1]]<=16: g[i[-1]:]=True
+    return g
+def join(F,road,free): # leads footways around the corners: pieces of the strip beside the carriageways whose two ends meet footways. road: carriageways, free: where nothing may be paved
+    strip=solid(road.buffer(WIDE,quad_segs=6).difference(road.buffer(.01)).difference(F.buffer(.02)).difference(free)); near=F.buffer(.15); add=[]
+    for p in parts(strip):
+        if p.area<.3 or p.area>WIDE*CORNER: continue
+        ends=[q for q in parts(p.intersection(near)) if q.area>.02]
+        if len(ends)>1 or p.area<WIDE*2.5 and ends: add.append(p.buffer(.03)) # a short rest beside one footway only rounds off its end
+    return solid([F,*add]) if add else F
+
+def surfaces(sq,yard=False):
     road={'a':[],'s':[],'g':[]}; foot=[]; bridge=[]; mark=[]; lamps=[]; ends=defaultdict(list); wide=sq.buffer(40)
     for n in sorted(LT.query(wide,predicate='intersects')):
         e=W[n]; p=e['p']; line=LineString(p); L=line.length; c=e['class']; w=usual(e)/2; surf=e['surface'][0] if e['surface'] else 'paved'
@@ -68,17 +87,19 @@ def surfaces(sq):
             if e['green']:
                 x=np.array([np.nan if v is None else v[k] for v in e['green']]); ok=~np.isnan(x); q=np.arange(len(x))*4+2
                 if ok.any(): g=(np.interp(s,q[ok],x[ok])<.045).astype(float)
-            g=(median_filter(g,7,mode='nearest')>.5)&town; i=0
+            g=runs((median_filter(g,7,mode='nearest')>.5)&town,s,L); i=0
             while i<len(s):
                 j=i
                 while g[i] and j+1<len(s) and g[j+1]: j+=1
                 if g[i] and s[j]-s[i]>9:
-                    u=slice(i,j+1); foot.append(band(P[u]+left[u]*sg*(off[k][u]-.3)[:,None],P[u]+left[u]*sg*(off[k][u]+1.8)[:,None])); lamps+=[(*(P[m]+left[m]*sg*(off[k][m]+.45)),math.atan2(-left[m][1]*sg,-left[m][0]*sg)) for m in range(i,j+1) if (m-i)%8==4 and k==n%2]
+                    u=slice(i,j+1); foot.append(band(P[u]+left[u]*sg*(off[k][u]-.3)[:,None],P[u]+left[u]*sg*(off[k][u]+WIDE)[:,None])); lamps+=[(*(P[m]+left[m]*sg*(off[k][m]+.45)),math.atan2(-left[m][1]*sg,-left[m][0]*sg)) for m in range(i,j+1) if (m-i)%8==4 and k==n%2]
                 i=j+1
     R={k:solid(v) for k,v in road.items()}; al=solid(list(R.values())); done=al.buffer(3.2,quad_segs=4).buffer(-3.2,quad_segs=4).union(al); R['a']=solid(R['a'].union(done.difference(al))) # rounded corners at junctions
     block=solid([houses[i] for i in HT.query(wide) if houses[i].area>12]); R['s']=solid(R['s'].difference(R['a'])); R['g']=solid(solid(R['g'].difference(R['a'])).difference(R['s'])); al=solid(list(R.values()))
     R['p']=solid(solid([parks[i][0] for i in PT.query(wide)]).difference(al)); al=solid(list(R.values())) # car parks
-    F=solid(foot).difference(al).difference(block.buffer(.05)).buffer(-.3).buffer(.3).difference(OUTSIDE).intersection(sq); kerb=(al.boundary or Point()).intersection(F.buffer(.15)).intersection(sq)
+    cars=al if yard else al.union(CROSS); free=unary_union([block.buffer(.05),YARD if not yard else OUTSIDE,DECK,R['p'],*[Polygon(h) for p in parts(cars) for h in p.interiors if Polygon(h).area<150]]) # traffic islands get no footway
+    F=join(solid(foot).difference(cars).difference(free).buffer(-.3).buffer(.3),cars,free).difference(cars)
+    F=solid([p for p in parts(solid(F.buffer(.12,join_style='mitre').buffer(-.12,join_style='mitre')).difference(cars)) if p.area>WIDE*5]).intersection(sq); kerb=(cars.boundary or Point()).intersection(F.buffer(.15)).intersection(sq) # no crumbs
     for k in R: R[k]=solid(R[k].difference(OUTSIDE)).difference(block).intersection(sq)
     BUSY=unary_union([Point(k).buffer(7) for k,v in ends.items() if sum(c in('secondary','tertiary') for c in v)>2]).union(OUTSIDE); M=[g.difference(BUSY).intersection(sq) for g in mark]
     good=[]; near=F.buffer(.2)
@@ -97,7 +118,7 @@ def square(ij,yard=False): # in pieces of 800 m, which is much quicker than all 
     i,j=ij; OUTSIDE=PEACE.union(box(-900,-900,900,900).difference(YARD)) if yard else OUTSIDE; mid=np.array([(i+.5)*T,(j+.5)*T]); dm=lambda c:np.round((np.array(c)-mid)*10).astype(int); poly={k:[] for k in'asgpf'}; edge=[]; mid_=[]; lamps=[]; bridge=set(); sums=np.zeros(4)
     for u in range(2 if yard else 4):
         for v in range(1 if yard else 4):
-            x0,z0=(u*800-800,-640) if yard else (i*T+u*800,j*T+v*800); R,F,kerb,M,l,b=surfaces(box(x0,z0,x0+800,z0+800)); lamps+=l; bridge|={tuple(round(q,1) for q in o) for o in b}; sums+=[sum(g.area for g in R.values()),F.area,kerb.length,sum(g.length for g in M)]
+            x0,z0=(u*800-800,-640) if yard else (i*T+u*800,j*T+v*800); R,F,kerb,M,l,b=surfaces(box(x0,z0,x0+800,z0+800),yard); lamps+=l; bridge|={tuple(round(q,1) for q in o) for o in b}; sums+=[sum(g.area for g in R.values()),F.area,kerb.length,sum(g.length for g in M)]
             for c in [box(x0+a*CELL,z0+b*CELL,x0+(a+1)*CELL,z0+(b+1)*CELL) for a in range(800//CELL) for b in range(800//CELL)]:
                 for k,g in [*R.items(),('f',F)]: poly[k]+=[[dm(r.coords)[:-1] for r in [p.exterior,*[h for h in p.interiors if Polygon(h).area>1]]] for p in parts(g.intersection(c).simplify(.2 if k=='g' else .12)) if p.geom_type=='Polygon' and p.area>.8]
                 q=[l for l in parts(kerb.intersection(c)) if l.geom_type=='LineString']

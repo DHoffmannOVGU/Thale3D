@@ -6,7 +6,7 @@
 // everything else under dense crowns. From the operator's hand-drawn plan (good to about 6 m; before the round aviaries): raccoons,
 // golden eagles, hawk owl, kite, pheasant, crow, buzzards, storks, entrance aviaries, terrariums, ropes course, shelter. The plan is not copied. The animals are in animals-wild.js.
 import * as THREE from './vendor/three.js';
-import { ground, bands, sheet, std } from './terrain.js';
+import { ground, trails, sheet, std } from './terrain.js';
 import { paint } from './sights-kit.js';
 import { ZOO, PENS, PATHS, BENCH } from './zoo-data.js';
 
@@ -51,11 +51,12 @@ export function zoo() {
   /* ---------- wolves: fence and the deck in the middle, reached over a bridge of 15 m ---------- */
   fence(PENS.wolf, 2.8, { skip: [-1536.4, 1249, 1.6] });
   { const A = [-1536.4, 1249], B = [-1534.6, 1234.5], P = [[-1530.6, 1235.2], [-1538, 1233.2], [-1537, 1228.8], [-1529.6, 1230.6]], y = high([...P, A, B]) + 1.9, side = (p, s) => [p[0] + s * .95, p[1] + s * .12]; K.slab(PALE, P, y - .22, y);
-    K.quad(PALE, ...[side(A, -1), side(A, 1), side(B, 1), side(B, -1)].map(p => [p[0], y, p[1]])); for (const s of [-1, 1]) { K.bar(WOOD, [side(A, s)[0], y - .15, side(A, s)[1]], [side(B, s)[0], y - .15, side(B, s)[1]], .14, .28); K.bar(WOOD, [side(A, s)[0], y + 1.1, side(A, s)[1]], [side(B, s)[0], y + 1.1, side(B, s)[1]], .1); }
+    { const n = 48, turn = Math.atan2(B[0] - A[0], B[1] - A[1]) * 180 / Math.PI; for (let i = 0; i < n; i++) { const t = (i + .5) / n; K.at(A[0] + (B[0] - A[0]) * t, y - .06, A[1] + (B[1] - A[1]) * t, turn).box(i % 3 ? PALE : 0xb89870, 1.96, .06, .27, 0, 0, 0); } K.at(); } // planks for (const s of [-1, 1]) { K.bar(WOOD, [side(A, s)[0], y - .15, side(A, s)[1]], [side(B, s)[0], y - .15, side(B, s)[1]], .14, .28); K.bar(WOOD, [side(A, s)[0], y + 1.1, side(A, s)[1]], [side(B, s)[0], y + 1.1, side(B, s)[1]], .1); }
     for (let i = 0; i <= 6; i++) { const t = i / 6, p = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]; for (const s of [-1, 1]) { const q = side(p, s); K.bar(WOOD, [q[0], i % 2 ? y - .2 : ground(...q) - .4, q[1]], [q[0], y + 1.1, q[1]], .12); } }
     P.forEach((p, i) => { const q = P[(i + 1) % 4]; K.bar(WOOD, [p[0], ground(...p) - .4, p[1]], [p[0], y + 2.4, p[1]], .18); if (i) { K.bar(WOOD, [p[0], y + 1.1, p[1]], [q[0], y + 1.1, q[1]], .1).bar(WOOD, [p[0], y + .55, p[1]], [q[0], y + .55, q[1]], .07); } });
     K.at(-1533.8, y + 2.4, 1232, -14).gable(GREY, 7.6, 4.8, 1, 0, 0, 0, { wall: WOOD, over: .4 }).at(); // the survey has a roof 4.3 m above the ground
-    for (let i = 0; i < 6; i++) { const z = 1249.4 + i * .75; K.box(PALE, 1.9, .12, .5, -1536.5, y - .3 - i * .32, z); } }
+    for (let i = 0; i < 6; i++) { const z = 1249.4 + i * .75; K.box(PALE, 1.9, .12, .5, -1536.5, y - .3 - i * .32, z); }
+    for (const x of [-1537.5, -1535.5]) { const e = [x, 1253.5], f = ground(...e); K.bar(WOOD, [x, y - .15, 1249.1], [x, f - .05, 1253.7], .1, .26).bar(WOOD, [x, y + 1.1, 1249.1], [x, f + 1.05, 1253.5], .09).bar(WOOD, [x, f - .4, 1253.5], [x, f + 1.05, 1253.5], .11); } } // strings and handrails of the steps
   hut(-1487.3, 1198.6, 5, 5, 2.6, 7, WOOD, 0xd9dcda);
   for (const [x, z, r] of [[-1528, 1222, .9], [-1507, 1240, 1.1], [-1509, 1242, .7], [-1498, 1225, .8], [-1541, 1243, .9]]) rock(x, z, r); log([-1524, 1245], [-1517, 1241], .22); log([-1501, 1214], [-1495, 1219], .18);
 
@@ -113,7 +114,7 @@ export function zoo() {
   for (const [x, z] of [[-1202, 1441], [-1199, 1446], [-1204.5, 1446.5], [-1197, 1436]]) { const y = ground(x, z); K.box(PALE, 1.7, .08, .8, x, y + .72, z).box(PALE, 1.7, .07, .3, x, y + .42, z - .75).box(PALE, 1.7, .07, .3, x, y + .42, z + .75).box(POST, .1, .72, 1.4, x - .6, y, z).box(POST, .1, .72, 1.4, x + .6, y, z); }
   log([-1189, 1422], [-1184, 1425], .16); { const x = -1179, z = 1423.6, y = ground(x, z); K.gable(TILE, 2, 2, .5, x, y + 1.7, z, { wall: WOOD, over: .2 }).box(PALE, 1.4, .5, .7, x, y + .5, z); for (const [a, b] of [[-.8, -.8], [.8, -.8], [.8, .8], [-.8, .8]]) K.bar(WOOD, [x + a, y - .2, z + b], [x + a, y + 1.7, z + b], .1); } // hay rack
 
-  // paths: mapped ones, the visitors' path above the bears, the way south and the loop of the minigolf seen on the photo
+  // paths: mapped ones (the bridge to the wolves is mapped as one too, but stands above), the visitors' path above the bears, the way south and the loop of the minigolf seen on the photo
   const g = K.done(), lane = (w, P) => [w, ...P.flat()], own = [lane(2.4, [[-1113.5, 1302], [-1106, 1305], [-1085, 1305.5], [-1060, 1299.5]]), lane(2.6, [[-1276, 1428], [-1272, 1431.4], [-1249, 1446], [-1244, 1450]]), lane(3.2, [[-1223, 1427], [-1228, 1441], [-1236, 1455], [-1244, 1467.5]]), lane(1.4, [[-1189, 1470], [-1187.6, 1456], [-1182, 1452.4], [-1177, 1453], [-1176, 1461.5], [-1188, 1466]])];
-  g.add(N.done(), G.done(), pane.done(), ...flat, bands([...PATHS.map(P => lane(2.4, P)), ...own], std(0xb5a184), .12)); return g;
+  g.add(N.done(), G.done(), pane.done(), ...flat, trails([...PATHS.filter(P => Math.hypot(P[0][0] + 1537.4, P[0][1] - 1249.4) > 1).map(P => lane(2.4, P)), lane(1.9, [[-1535.6, 1254], [-1536.5, 1253.4]]), ...own], std(0xb5a184), .1)); return g;
 }
