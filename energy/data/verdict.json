@@ -71,5 +71,108 @@
    "april_to_september": 98.8,
    "november_to_february": 76.5
   }
+ },
+ "wind_nearby_gwh": 21.6,
+ "wind_winter_percent_of_yield": 39,
+ "winter": {
+  "three steps": {
+   "covered_percent": 40.5,
+   "single_years": [
+    36,
+    43
+   ],
+   "whole_year_percent": 73.5,
+   "need_winter_gwh": 27.0,
+   "bought_winter_gwh": 16.1,
+   "extra_need_year_gwh": 0.0
+  },
+  "four times the battery": {
+   "covered_percent": 45.6,
+   "single_years": [
+    39,
+    51
+   ],
+   "whole_year_percent": 79.2,
+   "need_winter_gwh": 27.0,
+   "bought_winter_gwh": 14.7,
+   "extra_need_year_gwh": 0.0
+  },
+  "park with steep panels": {
+   "covered_percent": 40.9,
+   "single_years": [
+    35,
+    44
+   ],
+   "whole_year_percent": 73.2,
+   "need_winter_gwh": 27.0,
+   "bought_winter_gwh": 16.0,
+   "extra_need_year_gwh": 0.0
+  },
+  "three times the park, four times the battery": {
+   "covered_percent": 66.4,
+   "single_years": [
+    61,
+    72
+   ],
+   "whole_year_percent": 87.8,
+   "need_winter_gwh": 27.0,
+   "bought_winter_gwh": 9.1,
+   "extra_need_year_gwh": 0.0
+  },
+  "wind nearby": {
+   "covered_percent": 66.0,
+   "single_years": [
+    58,
+    74
+   ],
+   "whole_year_percent": 85.2,
+   "need_winter_gwh": 27.0,
+   "bought_winter_gwh": 9.2,
+   "extra_need_year_gwh": 0.0
+  },
+  "twice the wind nearby": {
+   "covered_percent": 76.5,
+   "single_years": [
+    69,
+    84
+   ],
+   "whole_year_percent": 89.8,
+   "need_winter_gwh": 27.0,
+   "bought_winter_gwh": 6.3,
+   "extra_need_year_gwh": 0.0
+  },
+  "wind nearby, no park, no battery": {
+   "covered_percent": 44.6,
+   "single_years": [
+    39,
+    51
+   ],
+   "whole_year_percent": 57.0,
+   "need_winter_gwh": 27.0,
+   "bought_winter_gwh": 15.0,
+   "extra_need_year_gwh": 0.0
+  },
+  "wind nearby, heat pumps with outside air": {
+   "covered_percent": 49.8,
+   "single_years": [
+    40,
+    60
+   ],
+   "whole_year_percent": 74.3,
+   "need_winter_gwh": 38.7,
+   "bought_winter_gwh": 19.4,
+   "extra_need_year_gwh": 20.7
+  },
+  "wind nearby, better insulation, heat pumps with ground heat": {
+   "covered_percent": 55.5,
+   "single_years": [
+    47,
+    65
+   ],
+   "whole_year_percent": 78.6,
+   "need_winter_gwh": 33.9,
+   "bought_winter_gwh": 15.1,
+   "extra_need_year_gwh": 12.2
+  }
  }
 }
