@@ -5,6 +5,7 @@
 // Single measured trees can be passed in the same way. Shapes and colours are drawn by hand for each kind, not taken from real trees.
 import { small as phone } from './phone.js';
 import * as THREE from './vendor/three.js';
+import { AREA, areaUniforms } from './area-paint.js';
 
 // wide: crown width as a share of the height; leaf, bark: colours; tile: picture in the leaf sheet
 export const KINDS = {
@@ -107,9 +108,9 @@ const READ = `varying vec3 vR,vU,vD,vTint;varying vec2 vCell;varying float vTilt
 const tie = s => { s.uniforms.uEye = eye; s.uniforms.uLook = looks; s.uniforms.uBump = bumps; };
 const farMat = new THREE.MeshLambertMaterial({ ...edges, shadowSide: THREE.DoubleSide });
 farMat.onBeforeCompile = s => {
-  tie(s); s.vertexShader = swap(HEAD + s.vertexShader, '#include <project_vertex>', TURN(true) + 'vTint=aC;');
-  let f = READ + s.fragmentShader;
-  f = swap(f, '#include <map_fragment>', 'vec4 look=pick(uLook);look.rgb/=max(look.a,.05);diffuseColor.rgb=look.rgb*look.rgb*vTint;diffuseColor.a=look.a*(1.+level()*.22);');
+  tie(s); areaUniforms(s); s.vertexShader = swap('varying vec2 vFoot;\n' + HEAD + s.vertexShader, '#include <project_vertex>', TURN(true) + 'vTint=aC;vFoot=aP.xz;');
+  let f = 'varying vec2 vFoot;\n' + AREA + READ + s.fragmentShader;
+  f = swap(f, '#include <map_fragment>', 'vec4 look=pick(uLook);look.rgb/=max(look.a,.05);diffuseColor.rgb=areaMix(look.rgb*look.rgb*vTint,vFoot);diffuseColor.a=look.a*(1.+level()*.22);');
   f = swap(f, '#include <alphatest_fragment>', COVER);
   f = swap(f, '#include <normal_fragment_begin>', `float faceDirection=1.;vec4 bump=texture2D(uBump,vec2((vCol+vCell.x)/${COLS}.,(floor(vTilt+.5)+vCell.y)/${TILTS}.));vec3 bn=bump.xyz/max(bump.a,.05)*2.-1.;vec3 normal=normalize(normalize(vR*bn.x+vU*bn.y-vD*bn.z)+(viewMatrix*vec4(0.,.45,0.,0.)).xyz);vec3 nonPerturbedNormal=normal;`);
   s.fragmentShader = swap(f, '#include <opaque_fragment>', THROUGH);

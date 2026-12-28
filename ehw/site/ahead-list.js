@@ -1,6 +1,6 @@
 // Written by scripts/preload.mjs. Do not edit by hand. The files of each subject that the start page has not loaded.
 export default {
-  'animals.js': ["animals.js","animals.css"],
+  'animals.js': ["animals.js","animals.css","ranges.js"],
   'app.js': ["app.js","machines.js","prod-steel.js","prod-kit.js","prod-mill.js","prod-sheet.js","prod-enamel.js","prod-vessel.js","prod-powder.js","prod-views.js","tour.js","railway.js","lift-tour.js","theatre-tour.js","plateau-tour.js","wendhusen-tour.js","wendhusen.js","war-end.js"],
   'bode.js': ["bode.js","bode.css"],
   'companies.js': ["companies.js","companies.css","companies-data.js"],
@@ -8,7 +8,7 @@ export default {
   'forest.js': ["forest.js","forest.css","forest-future.js","forest-data.js"],
   'legends.js': ["legends.js","legends.css","legends-scenes.js","legends-cast.js","animals-shape.js","animals-kinds.js"],
   'myths.js': ["myths.js","myths.css"],
-  'plants.js': ["plants.js","plants.css","plants-wild.js","plants-kinds.js"],
+  'plants.js': ["plants.js","plants.css","plants-wild.js","plants-kinds.js","ranges.js"],
   'rain/view.js': ["rain/view.js","rain/base.js","rain/cases.js","rain/measures.js","rain/how.js","rain/site.js","rain/sites.js"],
   'trails.js': ["trails.js","trails.css","trails-data.js","trails-own.js","trails-line.js"]
 };

@@ -16,3 +16,5 @@
 @media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:501px){#fauna{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:44%}}
 @media (max-height:500px) and (orientation:landscape){#fauna{left:8px;top:8px;width:min(290px,40%);max-height:calc(100% - 16px)}.fold #fauna{width:auto;max-width:40%}}
 #fauna .met{font-weight:600}
+/* Maps of where they grow or live (ranges.js) */
+#fauna .rkey{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 4px;font-weight:600}#fauna .rkey i{display:inline-block;width:16px;height:16px;margin-right:6px;border-radius:4px;vertical-align:-2px}#fauna .rhow{margin:0 0 12px}#fauna .rhow summary{cursor:pointer;font-weight:600;line-height:32px}#fauna .rhow ol{margin:4px 0 0;padding-left:20px}#fauna .rhow li{margin:0 0 8px}

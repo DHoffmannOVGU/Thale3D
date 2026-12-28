@@ -4,6 +4,7 @@
 // Where rock lies exactly, and what the ground looks like, is assumed; slope and land cover are data.
 import * as THREE from './vendor/three.js';
 import { small } from './phone.js';
+import { AREA, areaUniforms } from './area-paint.js';
 
 export const MARK = [0, 255, 170, 85, 0, 0, 0]; // land cover code to alpha: forest, grass, fields, everything else
 const N = 256, LAYERS = 5; // rock, scree, forest floor, grass, crowns
@@ -66,14 +67,14 @@ const PAINT = `
       diffuseColor.rgb=base;
     }
   }
-  diffuseColor.a=1.;`;
+  diffuseColor.rgb=areaMix(diffuseColor.rgb,vLand.xz);diffuseColor.a=1.;`;
 // Gives a land material its paint. far: a coarse square without trees, whose woods are drawn as crowns.
 export function painted(m, far) {
   if (small()) m.defines = { ...m.defines, LITE: 1 }; // fewer looks at the texture on phones
   m.onBeforeCompile = s => {
-    sheet ||= draw(); s.uniforms.uGround = { value: sheet }; s.uniforms.uFar = { value: far ? 1 : 0 };
+    sheet ||= draw(); s.uniforms.uGround = { value: sheet }; s.uniforms.uFar = { value: far ? 1 : 0 }; areaUniforms(s);
     s.vertexShader = swap(swap(s.vertexShader, '#include <common>', '#include <common>\nvarying vec3 vLand,vUp;'), '#include <begin_vertex>', '#include <begin_vertex>\nvLand=position;vUp=normal;');
-    let f = swap(s.fragmentShader, '#include <common>', '#include <common>\nprecision highp sampler2DArray;uniform sampler2DArray uGround;uniform float uFar;varying vec3 vLand,vUp;');
+    let f = swap(s.fragmentShader, '#include <common>', '#include <common>\nprecision highp sampler2DArray;uniform sampler2DArray uGround;uniform float uFar;varying vec3 vLand,vUp;' + AREA);
     f = swap(f, '#include <map_fragment>', '#include <map_fragment>' + PAINT); s.fragmentShader = swap(f, '#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(normal+(viewMatrix*vec4(bend,0.)).xyz);');
   };
   return m;
