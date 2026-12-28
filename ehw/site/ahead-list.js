@@ -10,5 +10,5 @@ export default {
   'myths.js': ["myths.js","myths.css"],
   'plants.js': ["plants.js","plants.css","plants-wild.js","plants-kinds.js","ranges.js"],
   'rain/view.js': ["rain/view.js","rain/base.js","rain/cases.js","rain/measures.js","rain/how.js","rain/site.js","rain/sites.js"],
-  'trails.js': ["trails.js","trails.css","trails-data.js","trails-own.js","trails-line.js"]
+  'trails.js': ["trails.js","trails.css","trails-data.js","trails-own.js","trails-line.js","trails-lanes.js"]
 };
