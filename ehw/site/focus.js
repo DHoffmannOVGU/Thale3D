@@ -56,7 +56,7 @@ export const FOCUS = [
   { id: 'visit', at: [150, 420], up: 40, n: ['Stay & eat', 'Übernachten & Essen'], sub: ['Hotels, holiday lets, restaurants', 'Hotels, Ferienwohnungen, Restaurants'],
     load: () => import('./companies.js'), routes: /^(visit(-(stay|let|food))?|companies-(stay|let|food))$/, title: ['Stay and eat in Thale', 'Übernachten und Essen in Thale'] },
   { id: 'energy', at: [430, -330], up: 60, n: ['Sun, wind and water', 'Sonne, Wind, Wasser'], sub: ['Where power comes from', 'Woher der Strom kommt'],
-    load: () => import('./energy.js'), routes: /^energy(-wind|-water|-battery|-mix|-live|-panels)?$/, title: ['Sun, wind and water in Thale', 'Sonne, Wind und Wasser in Thale'] },
+    load: () => import('./energy.js'), routes: /^energy(-roofs|-wind|-water|-battery|-mix|-live|-panels)?$/, title: ['Sun, wind and water in Thale', 'Sonne, Wind und Wasser in Thale'] },
   { id: 'trails', at: [-3300, 1100], up: 60, n: ['Hiking trails', 'Wanderwege'], sub: ['Marked trails and round walks', 'Markierte Wege und Rundwege'],
     load: () => import('./trails.js'), routes: /^trails(-[a-z0-9-]+)?$/, title: ['Hiking trails around Thale', 'Wandern um Thale'] },
   { id: 'plants', at: [-1100, 1500], up: 60, n: ['Plants', 'Pflanzen'], sub: ['Trees, flowers and grasses', 'Bäume, Blumen und Gräser'],

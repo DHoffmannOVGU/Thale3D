@@ -6,7 +6,7 @@ import * as THREE from '../vendor/three.js';
 import { SRC } from '../data.js';
 import { items } from '../notes.js';
 import { toWorld, ground as landAt } from '../terrain.js';
-import { $, scene, land, wide, light, W, goto, follow, outside, size, cam, ctl, root, still } from '../world.js';
+import { $, scene, land, wide, light, W, goto, follow, outside, size, cam, root, still } from '../world.js';
 import { folding, folded, side } from '../phone.js';
 import { CORNERS, NX, NZ, SX, SZ, HEIGHTS, HOUSES } from './base.js';
 import { STEP, TIMES, RAIN, FLOW, ROADS } from './cases.js';

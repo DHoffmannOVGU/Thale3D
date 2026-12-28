@@ -372,8 +372,29 @@ Fields less than about 70 m apart form one site. Four sites have 40 ha or more:
 - **View:** lines of sight over the Copernicus height model of 30 m with trees and houses, from 4 m above it at every address and 6 m at Königstein and Mittelsteine to 2.5 m high panels. An estimate: single hedges are missing, and in the largest site a park would fill only a third.
 - **Not checked:** owners, soil quality (about 97 to 99 % is cropland), priority areas for farming in the regional plan, free capacity in the grid, floods, protected animals, whether the site can get support payments.
 
+## The verdict
+
+`tools/verdict.py`, results in `data/verdict.json`, shown first in the energy section (`ehw/site/energy-verdict.js`). Our own assessment, not a plan of the town.
+Share of the 77.9 GWh covered at the moment it is needed, battery run for the town, mean of 2010 to 2021. Half of the roofs means 46 GWh a year, today's panels included.
+
+| Supply | Year | March to October | November to February |
+|---|---|---|---|
+| Solar of early 2025 | 35 % | 45 % | 15 % |
+| Half of the well-suited roofs | 43 % | 54 % | 22 % |
+| The same and a park of 40 MWp | 47 % | 58 % | 27 % |
+| The same and a battery of 100 MWh | 74 % | 91 % | 40 % |
+| For comparison: half of the roofs and the battery, no park | 65 % | 84 % | 30 % |
+| No new roofs, park and battery | 67 % | 86 % | 32 % |
+| All well-suited roofs, park and battery | 78 % | 94 % | 49 % |
+| Half of the roofs, park, battery and six wind turbines | 90 % | 97 % | 76 % |
+
+- **The order is our judgement**: roofs need no land, the park roughly pays for itself, the battery only just does at middle costs (see "Battery and a solar park of the town"). By coverage alone the battery comes before the park.
+- **A sixth of all energy:** 77.9 of 454 GWh, both for 2022 and without the pumped-storage plant (567.8 minus 113.8).
+- Not included: the cost of the roofs, the grid, heat pumps and electric cars.
+
 ## Tools
 
+- `tools/verdict.py` calculates the steps of the verdict. Results: `data/verdict.json` and `ehw/site/energy/verdict.js`.
 - `tools/register.py` counts systems by year. Result: `data/register.json`. It writes sums only, because small systems belong to private homes.
 - `tools/weather.py`, `lod2.py`, `roofs.py`, `no_roofs.py`, `summary.py` calculate the roof potential, in this order; `balance.py` then compares need and supply (`data/balance.json`). Result: `data/roofs.json`. Input files go to the folder named in `ENERGY_DATA`. Results for single houses stay out of the repository.
 - `tools/panels.py` searches for solar panels in the aerial images. Result: `data/panels.json`, sums only.

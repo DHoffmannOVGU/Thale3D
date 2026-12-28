@@ -18,9 +18,10 @@ import * as wind from './energy-wind.js';
 import * as water from './energy-water.js';
 import * as lift from './energy-lift.js';
 import * as battery from './energy-battery.js';
+import * as verdict from './energy-verdict.js';
 
 Object.assign(SRC, {
-  iksk: ['Stadt Thale: climate concept 2025, short version (PDF)', 'https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/iKSK_Thale_2025_-_Kurzversion.pdf'],
+  iksk: ['Town of Thale: climate concept 2025, short version (PDF)', 'https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/iKSK_Thale_2025_-_Kurzversion.pdf'],
   kwp: ['Stadt Thale: heat plan 2025 (PDF)', 'https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/251211_Abschlussbericht_KWP_Thale.pdf'],
   mastr: ['Bundesnetzagentur: Marktstammdatenregister, 9 February 2025, via open-MaStR (dl-de/by-2-0)', 'https://zenodo.org/records/14843222'],
   elod2: ['Buildings and aerial images: © GeoBasis-DE / LVermGeo ST, changed (dl-de/by-2-0)', 'https://www.lvermgeo.sachsen-anhalt.de/'],
@@ -62,7 +63,7 @@ Object.assign(SRC, {
 });
 
 const T = {
-  h: ['Sun, wind and water', 'Sonne, Wind und Wasser'], tabs: [['Roofs', 'Wind', 'Water', 'Battery', 'Mix', 'Simulation', 'So far'], ['Dächer', 'Wind', 'Wasser', 'Speicher', 'Mix', 'Simulation', 'Bisher']],
+  h: ['Sun, wind and water', 'Sonne, Wind und Wasser'], tabs: [['Roofs', 'Wind', 'Water', 'Battery', 'Mix', 'Simulation', 'So far', 'Verdict'], ['Dächer', 'Wind', 'Wasser', 'Speicher', 'Mix', 'Simulation', 'Bisher', 'Fazit']],
   roofBig: ['about 92 GWh a year', 'rund 92 GWh im Jahr'],
   roofP: ['could come from the well-suited roofs of Thale. The town uses about 78 GWh of electricity, without the Wendefurth pumped-storage plant. But most solar power comes in summer.', 'könnten von den gut geeigneten Dächern Thales kommen. Die Stadt verbraucht rund 78 GWh Strom, ohne das Pumpspeicherwerk Wendefurth. Der meiste Solarstrom fällt aber im Sommer an.'],
   roofNote: ['Estimated from roof shape, direction, slope and shade. 17% is taken off for chimneys, windows and dormers, from a sample of 300 spots in the aerial images.', 'Geschätzt aus Form, Richtung, Neigung und Schatten der Dächer. Für Schornsteine, Fenster und Gauben sind 17 % abgezogen, nach einer Stichprobe von 300 Stellen in den Luftbildern.'],
@@ -147,7 +148,8 @@ function choose(b) {
 }
 
 // ---- panel
-let box, tab = 0; const now = { roof: 0, park: 0, wind: 0, battery: 0 }, TABS = ['energy', 'energy-wind', 'energy-water', 'energy-battery', 'energy-mix', 'energy-live', 'energy-panels'], WIND = 1, WATER = 2, BATTERY = 3, LIVE = 5;
+let box, tab = 7; const now = { roof: 0, park: 0, wind: 0, battery: 0 }, TABS = ['energy-roofs', 'energy-wind', 'energy-water', 'energy-battery', 'energy-mix', 'energy-live', 'energy-panels', 'energy'], ORDER = [7, 0, 1, 2, 3, 4, 5, 6], // the verdict comes first
+  WIND = 1, WATER = 2, BATTERY = 3, LIVE = 5;
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'energy.css'; const styled = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css); await styled;
 function make() {
   box = document.createElement('section'); box.id = 'energy'; box.tabIndex = -1; stage.append(box);
@@ -189,7 +191,7 @@ function oldTab() {
 }
 function draw() {
   const y = box.querySelector('.eb')?.scrollTop || 0, wide = box.querySelector('details')?.open;
-  box.innerHTML = `<h2>${L('h')}</h2><div class="et" role="group" aria-label="${L('h')}">${L('tabs').map((t, i) => `<button data-tab="${i}" aria-pressed="${tab === i}">${t}</button>`).join('')}</div><div class="eb">${[roofTab, wind.html, water.html, battery.html, mixTab, () => sim.html(Object.keys(now).map(set).join('')), oldTab][tab]()}</div>`;
+  box.innerHTML = `<h2>${L('h')}</h2><div class="et" role="group" aria-label="${L('h')}">${ORDER.map(i => `<button data-tab="${i}" aria-pressed="${tab === i}">${L('tabs')[i]}</button>`).join('')}</div><div class="eb">${[roofTab, wind.html, water.html, battery.html, mixTab, () => sim.html(Object.keys(now).map(set).join('')), oldTab, verdict.html][tab]()}</div>`;
   if (!box.dataset.fold) { box.dataset.fold = 1; folding(['energy'], size); } box.querySelector('.eb').scrollTop = y; if (wide && box.querySelector('details')) box.querySelector('details').open = true; note();
   if (!tab) find.wire(box, seek); if (tab === WIND && group.visible) wind.open(scene); else wind.close(); if (tab === WATER && group.visible) water.open(scene); else water.close(); if (tab === BATTERY && group.visible) battery.open(scene); else battery.close();
   if (tab !== LIVE) sim.close(); else if (group.visible && !sim.ready(now)) sim.open(box, group, { ...now }, draw); else sim.mount();
@@ -200,7 +202,7 @@ const centre = ms => goto(430, ground(430, -330) + 4, -330, [-.35, .75, .8], sma
 const view = {
   get live() { return tab === WIND && wind.turning() || tab === WATER && water.moving(); },
   show(h, ms) {
-    if (!box) make(); tab = Math.max(0, TABS.indexOf(h)); root.classList.add('energy'); outside(); group.visible = true; near(); swap(); lift.show(group).catch(console.error); land.year(2026, true, true); light(450, -300, 1500); W.dirty = true;
+    if (!box) make(); tab = TABS.includes(h) ? TABS.indexOf(h) : 7; root.classList.add('energy'); outside(); group.visible = true; near(); swap(); lift.show(group).catch(console.error); land.year(2026, true, true); light(450, -300, 1500); W.dirty = true;
     land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); draw(); size(); if (tab === WIND) wind.fly(small() ? 0 : -1); else if (tab === WATER) water.fly(ms); else if (tab === BATTERY && battery.sites()) battery.fly(ms); else centre(ms);
   },
   hide() { root.classList.remove('energy'); today(false); group.visible = false; sim.close(); wind.close(); water.close(); battery.close(); picked = sought = null; ring?.removeFromParent(); ring = null; land.tags.children.forEach(s => { s.visible = true; }); },
