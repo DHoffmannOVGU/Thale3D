@@ -31,6 +31,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `myths-figures.js` | The shapes of the figures, our own after the same myths |
 | `trails.js`, `trails.css` | The hiking trails as a subject: list, texts, height profile, walk along a trail |
 | `trails-line.js` | Lines on the land that stay equally wide on the screen: `ribbon(courses, look)`, also for other routes |
+| `trails-lanes.js` | A colour of its own for each trail, and lanes side by side where several share a path; both are worked out from the courses |
 | `trails-data.js` | Courses, heights, signs and places of the trails, baked by `ehw/tools/trail-bake` |
 | `trails-own.js` | Our own suggested walks, put together from mapped ways: from the lifts to the Bodetor, along the west bank to the Waldkater, and up the Präsidentenweg to the Roßtrappe; baked by `ehw/tools/bodetor-bake/bake.py` |
 | `westbank.js`, `westbank-data.js` | The path on the west bank of the Bode, through the gorge to Treseburg, and the Präsidentenweg with its steps, drawn on the land; baked by the same script |
