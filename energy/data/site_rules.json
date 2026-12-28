@@ -1,0 +1,52 @@
+{
+ "sites": [
+  {
+   "lon": 11.0432,
+   "lat": 51.7869,
+   "soil_points": 69,
+   "soil_70_or_more_percent": 76,
+   "soil_known_percent": 98,
+   "farming_reserve_percent": 0,
+   "farming_priority_percent": 0,
+   "water_priority_percent": 0,
+   "water_reserve_percent": 61,
+   "mining_reserve_percent": 3
+  },
+  {
+   "lon": 11.0991,
+   "lat": 51.7797,
+   "soil_points": 77,
+   "soil_70_or_more_percent": 100,
+   "soil_known_percent": 89,
+   "farming_reserve_percent": 0,
+   "farming_priority_percent": 0,
+   "water_priority_percent": 10,
+   "water_reserve_percent": 0,
+   "mining_reserve_percent": 89
+  },
+  {
+   "lon": 11.0441,
+   "lat": 51.7713,
+   "soil_points": 63,
+   "soil_70_or_more_percent": 13,
+   "soil_known_percent": 99,
+   "farming_reserve_percent": 77,
+   "farming_priority_percent": 0,
+   "water_priority_percent": 1,
+   "water_reserve_percent": 0,
+   "mining_reserve_percent": 0
+  },
+  {
+   "lon": 11.1034,
+   "lat": 51.7583,
+   "soil_points": 64,
+   "soil_70_or_more_percent": 40,
+   "soil_known_percent": 100,
+   "farming_reserve_percent": 0,
+   "farming_priority_percent": 0,
+   "water_priority_percent": 91,
+   "water_reserve_percent": 0,
+   "mining_reserve_percent": 0
+  }
+ ]
+}

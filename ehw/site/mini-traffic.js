@@ -26,11 +26,11 @@ function height(x, z, S) { if (S) for (const [a, b, deck] of S) { const u = b[0]
 async function network() {
   const d = (await import('./mini-roads.js')).default, [n, e, p] = await Promise.all([d.n, d.e, d.p].map(async s => new Int16Array(await bytes(s)))); parked = p.filter((_, i) => { const k = i - i % 3, x = p[k] / 2, z = p[k + 1] / 2; return x < -84 || x > -69 || z < 204 || z > 218; });
   for (let i = 0; i < n.length; i += 4) nodes.push({ x: n[i] * 10 + n[i + 1] / 10, z: n[i + 2] * 10 + n[i + 3] / 10, ways: 0, out: [], hold: new Map() });
-  const edges = []; for (let i = 0; i < e.length;) { const c = e[i] & 7, one = e[i] >> 3, a = nodes[e[i + 1]], b = nodes[e[i + 2]], P = [[a.x, a.z]]; let m = e[i + 3], x = a.x, z = a.z; for (i += 4; m--; i += 2) { x += e[i] / 10; z += e[i + 1] / 10; P.push([x, z]); } a.ways++; b.ways++; edges.push({ c, one, a, b, P }); }
-  for (const { c, one, a, b, P } of edges) {
+  const edges = []; for (let i = 0; i < e.length;) { const c = e[i] & 7, one = e[i] >> 3 & 1, side = (e[i] >> 4) - 128, a = nodes[e[i + 1]], b = nodes[e[i + 2]], P = [[a.x, a.z]]; let m = e[i + 3], x = a.x, z = a.z; for (i += 4; m--; i += 2) { x += e[i] / 10; z += e[i + 1] / 10; P.push([x, z]); } a.ways++; b.ways++; edges.push({ c, one, side, a, b, P }); }
+  for (const { c, one, side, a, b, P } of edges) {
     const S = spans(P), whole = measure(P).at(-1), off = one ? 0 : WIDTH[c] / 4, trim = k => min(whole * .35, k.ways > 2 ? 6 : 1.5), make = (Q, from, to) => { const R = cut(aside(Q, off), trim(from), trim(to)), L = measure(R), l = { P: R, L, len: max(.5, L.at(-1)), c, a: from, b: to, S, cars: [], v: SPEED[c], mid: R[R.length >> 1] }; lanes.push(l); from.out.push(l); return l; };
     const f = make(P, a, b); if (!one) { const r = make(P.toReversed(), b, a); f.back = r; r.back = f; }
-    if (c === 1 || c > 2) { const Q = aside(P, WIDTH[c] / 2 + .9), L = measure(Q); walks.push({ P: Q, L, len: L.at(-1), S, mid: Q[Q.length >> 1] }); }
+    if (c === 1 || c > 2) { const Q = aside(P, side ? side / 10 : WIDTH[c] / 2 + .9), L = measure(Q); walks.push({ P: Q, up: side ? .1 : 0, L, len: L.at(-1), S, mid: Q[Q.length >> 1] }); }
   }
 }
 // The curve across a junction from one lane into the next
@@ -96,7 +96,7 @@ export function traffic() {
     for (const p of people) {
       if (T.gates.some(q => { if (!q.shut || !p.x || hypot(p.x - q.x, p.z - q.z) > 14) return false; const e = (p.x - q.x) * q.nx + (p.z - q.z) * q.nz, d = abs(e) - q.half; return d > .8 && d < 2.6 && e * (p.nx || 0) < 0; })) { if (!p.wait) { p.wait = true; walkers[p.k].pose(p.j, { at: p.j, speed: 1 }); } continue; } // waits at the barrier
       if (p.wait) { p.wait = false; walkers[p.k].pose(p.j, { at: p.j, speed: p.v * 4.3, stride: .48 }); }
-      p.s += p.v * p.d * dt; if (p.s > p.w.len || p.s < 0) { p.d *= -1; p.s = max(0, min(p.w.len, p.s)); } at(p.w, p.s, a); if (hypot(a[0] - c.x, a[1] - c.z) > 420) { const q = stroll(); if (q) { p.w = q.w; p.s = q.s; } continue; } at(p.w, p.s + .5, b); const q = T.gates.find(q => hypot(a[0] - q.x, a[1] - q.z) < 14); p.x = q ? a[0] : 0; p.z = a[1]; if (q) p.nx = ((b[0] - a[0]) * q.nx + (b[1] - a[1]) * q.nz) * p.d; walkers[p.k].place(p.j, a[0], height(a[0], a[1], p.w.S) + UP + .1, a[1], atan2(b[1] - a[1], b[0] - a[0]) + (p.d < 0 ? Math.PI : 0)); }
+      p.s += p.v * p.d * dt; if (p.s > p.w.len || p.s < 0) { p.d *= -1; p.s = max(0, min(p.w.len, p.s)); } at(p.w, p.s, a); if (hypot(a[0] - c.x, a[1] - c.z) > 420) { const q = stroll(); if (q) { p.w = q.w; p.s = q.s; } continue; } at(p.w, p.s + .5, b); const q = T.gates.find(q => hypot(a[0] - q.x, a[1] - q.z) < 14); p.x = q ? a[0] : 0; p.z = a[1]; if (q) p.nx = ((b[0] - a[0]) * q.nx + (b[1] - a[1]) * q.nz) * p.d; walkers[p.k].place(p.j, a[0], height(a[0], a[1], p.w.S) + UP + p.w.up, a[1], atan2(b[1] - a[1], b[0] - a[0]) + (p.d < 0 ? Math.PI : 0)); }
   }
   const o = new THREE.Group(); o.userData = { reach: 1e5, ball: new THREE.Sphere(c, 900), move(t) {
     const dt = min(.1, max(0, t - last)); last = t; if (!ready) return; if (clock++ % 60 === 0 && t - seated > 2) { seated = t; stand(); }

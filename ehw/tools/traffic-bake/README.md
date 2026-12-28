@@ -11,4 +11,4 @@ In an empty data folder, with `ov.py` from `ehw/tools/terrain-bake/`:
 
 Then `python ehw/tools/traffic-bake/bake.py <data folder>`. Overture release 2026-12-16.
 
-Real: courses of the streets, one-way signs, car parks, as far as mapped. Invented: how many cars drive or park, which kinds, and where they go. Heights are not baked, they come from `ground(x, z)`. The works yard is left out, since it has its own roads and its own car park (`YARD` in `bake.py`).
+Real: courses of the streets, one-way signs, car parks, as far as mapped. Invented: how many cars drive or park, which kinds, and where they go. Heights are not baked, they come from `ground(x, z)`. People walk in the middle of the footways of `ehw/site/streets/`, so run this again after `../street-bake/bake.py`. The works yard is left out, since it has its own roads and its own car park (`YARD` in `bake.py`).

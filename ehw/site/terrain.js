@@ -103,6 +103,13 @@ export function surface(l, child) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(cells(l, child));
   const o = new THREE.Mesh(g, painted(std(0xffffff), l.s > 30)); o.receiveShadow = l.s <= 30; o.frustumCulled = false; o.renderOrder = 1; /* after trees and houses: hidden ground costs nothing */ return o;
 }
+// A footpath on rough or steep land: three points across, close together along the way, each as high as the highest land around it, so that no hump shows through. list as for bands()
+export function trails(list, m, up, step = 1.2) {
+  const v = [], idx = [], high = (x, z) => { let h = -1e9; for (const [a, b] of [[0, 0], [.6, 0], [-.6, 0], [0, .6], [0, -.6]]) h = Math.max(h, ground(x + a, z + b)); return h; };
+  for (const [w, ...c] of list) { const P = [[c[0], c[1]]]; for (let i = 2; i < c.length; i += 2) { const n = Math.max(1, Math.ceil(Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1]) / step)); for (let k = 1; k <= n; k++) P.push([c[i - 2] + (c[i] - c[i - 2]) * k / n, c[i - 1] + (c[i + 1] - c[i - 1]) * k / n]); }
+    P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * w / 2, nz = (b[0] - a[0]) / l * w / 2, k = v.length / 3; for (const s of [1, 0, -1]) { const x = p[0] + nx * s, z = p[1] + nz * s; v.push(x, high(x, z) + up, z); } if (i) for (const o of [0, 1]) idx.push(k - 3 + o, k + o, k - 2 + o, k - 2 + o, k + o, k + 1 + o); }); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(v.map((_, k) => k % 3 === 1 ? 1 : 0), 3)); g.setIndex(idx); m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -2; const o = new THREE.Mesh(g, m); o.receiveShadow = true; return o;
+}
 // Outline laid over the land. P: [[x, z], …], up: height above the land (0.12 on level ground), step: longest edge of a triangle
 //: triangles are split until they follow it
 export function sheet(P, m, up, step) {

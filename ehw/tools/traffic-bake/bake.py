@@ -4,6 +4,7 @@ import sys,os,json,math,re,zlib,base64,numpy as np
 from collections import defaultdict
 from shapely.geometry import LineString,Polygon,Point,box
 from shapely.ops import unary_union
+from shapely.strtree import STRtree
 D=sys.argv[1]+'/'; HERE=os.path.dirname(os.path.abspath(__file__)); SITE=HERE+'/../../site/'
 LON,LAT=11.028333,51.745556; KX=111320*math.cos(math.radians(LAT)); KY=111240; C,S=math.cos(math.pi/6),math.sin(math.pi/6)
 def xz(p): e=(p[0]-LON)*KX; n=(p[1]-LAT)*KY; return (e*C+n*S,e*S-n*C)
@@ -58,13 +59,32 @@ for e in edges: up[top(e[2])]=top(e[3])
 size=defaultdict(float)
 for e in edges: size[top(e[2])]+=LineString(e[4]).length
 edges=[e for e in edges if size[top(e[2])]>1500]
+# people walk in the middle of the footway that streets.js draws: its usual distance from the line of the street, on the side that has more of it
+def footways():
+    for f in os.listdir(SITE+'streets'):
+        if f in('squares.js','yard.js'): continue
+        i,j=map(int,f[:-3].split('_')); a=np.frombuffer(zlib.decompress(base64.b64decode(json.loads(open(SITE+'streets/'+f).read()[15:].rstrip(';\n'))['f'])),'<i2').tolist(); n=0
+        while n<len(a):
+            l=[]; k=a[n]; n+=1
+            for _ in range(k): m=a[n]; l.append(np.cumsum(np.array(a[n+1:n+1+2*m]).reshape(-1,2),0)/10+[(i+.5)*T,(j+.5)*T]); n+=1+2*m
+            if len(l[0])>2: yield Polygon(l[0],[h for h in l[1:] if len(h)>2]).buffer(0)
+FOOT=list(footways()); FT=STRtree(FOOT)
+def beside(P): # decimetres from the line, negative on the left, 0 without a footway along at least half of it
+    L=LineString(P); best=(0,0)
+    for sg in(1,-1):
+        found=[]; q=np.arange(3,L.length-3,6)
+        for s in q:
+            p,t=L.interpolate(s),L.interpolate(s+.5); u,v=(t.x-p.x)/.5,(t.y-p.y)/.5; ray=LineString([(p.x-v*sg*1.5,p.y+u*sg*1.5),(p.x-v*sg*9,p.y+u*sg*9)]); w=[ray.intersection(FOOT[k]) for k in FT.query(ray,predicate='intersects')]; w=[g for g in w if g.length>.6]
+            if w: found.append(min(p.distance(g.centroid) for g in w))
+        if len(found)*2>=len(q) and len(found)>best[0]: best=(len(found),sg*min(120,round(float(np.median(found))*10)))
+    return best[1]
 out=[]
 for c,one,a,b,P in edges:
     A,B=node(a,P[0]),node(b,P[-1]); x,z=nodes[a][1]; q=[round(x*10),round(z*10)]; d=[]
     for p in P[1:]:
         X,Z=round(p[0]*10),round(p[1]*10); n=max(1,math.ceil(max(abs(X-q[0]),abs(Z-q[1]))/32000))
         for i in range(1,n+1): u,v=round(q[0]+(X-q[0])/(n-i+1)),round(q[1]+(Z-q[1])/(n-i+1)); d+=[u-q[0],v-q[1]]; q=[u,v]
-    out+=[c+8*one,A,B,len(d)//2]+d
+    out+=[c+8*one+(beside(P)+128)*16,A,B,len(d)//2]+d
 pos=[v for k,(i,p) in sorted(nodes.items(),key=lambda t:t[1][0]) for q in p for v in divmod(round(q*10),100)]
 
 # parked cars: rows of bays along the longest side of each mapped car park

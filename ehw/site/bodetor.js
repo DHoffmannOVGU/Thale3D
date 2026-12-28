@@ -4,7 +4,7 @@
 // their look follows a photo of the lookout; the years before railings and path are assumed.
 import * as THREE from './vendor/three.js';
 import { RAIL, BENCH, PATH } from './bodetor-data.js';
-import { ground, bands, std } from './terrain.js';
+import { ground, trails, std } from './terrain.js';
 import { rocky } from './rock.js';
 import { paint, within } from './sights-kit.js';
 
@@ -29,5 +29,5 @@ export function lookout() {
     const Y = Q.map(p => Math.max(ground(...p), within(FLOOR, ...p) ? 70 : -99)); Q.forEach((p, i) => { K.cyl(pipe, .035, 1.6, p[0], Y[i] - .5, p[1], .035, 6); const q = Q[i + 1]; if (q) for (const h of [.55, 1.08]) K.bar(pipe, [p[0], Y[i] + h, p[1]], [q[0], Y[i + 1] + h, q[1]], .06); }); }
   K.at(BENCH[0], ground(...BENCH), BENCH[1], 200); for (const x of [-.65, .65]) K.box(0x55565a, .08, .42, .4, x, 0, 0); for (const z of [-.13, .05, .23]) K.box(wood, 1.7, .05, .14, 0, .42, z); for (const y of [.62, .82]) K.box(wood, 1.7, .13, .05, 0, y, -.25); K.at();
   // the footpath from the end of the road
-  const g = K.done(); g.add(bands([[1.5, ...PATH]], std(0x9a8666), .12)); return g;
+  const g = K.done(); g.add(trails([[1.5, ...PATH]], std(0x9a8666), .1)); return g;
 }
