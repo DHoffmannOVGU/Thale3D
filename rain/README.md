@@ -83,7 +83,7 @@ Kilometres of the 46 km of streets in town with this much water or more, at the 
 |---|---|---|
 | Normal soil, today | 3.9 | 0.8 |
 | Normal soil, all measures | 2.9 | 0.3 |
-| Normal soil, only basins and fields | 3.0 | 0.3 |
+| Normal soil, only basins and fields | 3.4 | 0.3 |
 | Nothing seeps in, today | 23.4 | 9.7 |
 
 Part of what remains are shallow puddles, which the sewers (left out here) would partly drain. The case "nothing seeps in" is not shown in the view; it only gives one figure for the text, and has not been calculated with the measures.
@@ -95,10 +95,10 @@ Part of what remains are shallow puddles, which the sewers (left out here) would
 What counts is the deep water a dam keeps off the streets, compared with its effort:
 
 - With rain only on the town itself, 2.4 km of streets get 10 cm or more and 0.2 km get 30 cm or more. No basin outside the town can go below that. Of the 0.8 km of deep water today, nearly all that a basin can prevent comes down the Silberbach. The rest is one dip by the railway near Joachimstraße, which fills from its own surroundings.
-- The first version had five dams with 29,800 m³ of earth. Those on the Steinbach and in the east spared no street from deep water. The two dams now need 5,000 m³ and leave 0.20 km of deep street water along the Silberbach, where it is 0.66 km today and was 0.12 km with the five.
+- The first version had five dams with 29,800 m³ of earth. Those on the Steinbach and in the east spared no street from deep water. The two dams now need 5,000 m³ and leave 0.16 km of deep street water along the Silberbach with the fields, where it is 0.66 km today and was 0.12 km with the five.
 - One dam 6 m high at the edge of the town (UTM 32N 639378, 5735980) does about the same, with 6,500 m³ of earth, 3.6 ha under water and homes next to it.
 
-The pipes were sized by routing the runoff through both basins until they are empty, and checked with a calculation over six hours (case P below): both are fullest about four hours after the start, 0.9 and 1.0 m below the crest, and by the routing nearly empty after about half a day. With pipes of 0.3 and 0.4 m the upper basin was nearly full after three hours and still rising, so 80 cm costs some effect (0.20 instead of 0.12 km) but leaves room to spare. Case P has the two dams but no other measure, and covers only the land that drains to the Silberbach and the lower town.
+The pipes were sized by routing the runoff through both basins until they are empty, and checked with a calculation over six hours (case P below): both are fullest about four hours after the start, 0.9 and 1.0 m below the crest, and by the routing nearly empty after about half a day. With pipes of 0.3 and 0.4 m the upper basin was nearly full after three hours and still rising, so 80 cm costs some effect (0.16 instead of 0.12 km) but leaves room to spare. Case P has the two dams but no other measure, and covers only the land that drains to the Silberbach and the lower town.
 
 ### What would change there
 
