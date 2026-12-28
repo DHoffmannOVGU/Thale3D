@@ -13,8 +13,10 @@
   #home .drag,#home h2+p:not(.big){display:none}#home .list,:is(#panel,#home)>.row{clear:both}.shot #panel>.row{clear:none}#home .list{display:flex;flex-wrap:wrap;padding-top:6px}#home .list button{flex:1 0 auto;justify-content:center}#home .list b{font-size:18px}#home .list small{display:none}#home .own{margin:6px 0 0;font-size:12px;line-height:1.3}
   .shot #panel .row{position:static;margin:0;padding:0}.shot #panel .mix input{height:40px}
 
+  #panel #photo{display:none} /* the tab Photos right above does the same */
+
   /* the fold button; folded panels keep their title and the buttons to move on */
-  :is(#panel,#home) .folder{display:grid;place-items:center;float:right;position:sticky;top:-10px;z-index:1;width:44px;height:40px;min-height:0;margin:-8px -12px -14px 4px;padding:0;background:var(--card);color:var(--ink);text-shadow:none}
+  :is(#panel,#home) .folder{display:grid;place-items:center;float:right;position:sticky;top:-10px;z-index:1;width:44px;height:40px;min-height:0;margin:-8px -12px 0 4px;padding:0;background:var(--card);color:var(--ink);text-shadow:none}
   .fold .folder svg{transform:rotate(180deg)}
   .fold :is(#panel,#home)>:not(.folder,h2,.lead,.row,.mix),.fold #panel>.row:is([role=group],:has(#tStart)){display:none}
   .fold :is(#panel,#home) .lead{margin:0}.fold :is(#panel,#home) h2{margin:0;line-height:1.15}.fold :is(#panel,#home)>.row{margin-top:2px}

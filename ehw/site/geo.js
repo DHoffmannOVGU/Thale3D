@@ -21,7 +21,6 @@ HOUSES.splice(0, HOUSES.length, ...HOUSES.filter(P => { const x = P.reduce((s, p
 export const BODE = [[220,-493],[130,-460],[80,-400],[50,-340],[0,-295],[-40,-240],[-70,-195],[-110,-130],[-160,-60],[-178,0],[-178,60],[-160,110],[-142,170],[-150,240],[-185,310],[-240,390],[-300,445],[-400,510],[-520,555],[-650,590],[-730,640],[-790,700]];
 const beyond = (x, z) => { const P = [...BODE, [-1400, 700], [-1400, -1000], [220, -1000]]; let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 export const west = (x, z) => beyond(x, z) && x < 60;
-export const fromBode = (x, z) => { let best = 1e9; for (let i = 1; i < BODE.length; i++) { const [ax, az] = BODE[i - 1], dx = BODE[i][0] - ax, dz = BODE[i][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); best = Math.min(best, Math.hypot(ax + t * dx - x, az + t * dz - z)); } return best; };
 const mean = (P, k) => P.reduce((s, p) => s + p[k], 0) / P.length;
 export const WESTSIDE = HOUSES.filter(P => west(mean(P, 0), mean(P, 1)) && mean(P, 1) > -440);
 HOUSES.splice(0, HOUSES.length, ...HOUSES.filter(P => !WESTSIDE.includes(P)));

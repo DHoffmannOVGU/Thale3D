@@ -25,7 +25,7 @@ const DEF = [
   { id: 'hiking', n: ['Trails', 'Wandern'], list: ['trails'], top: ['trails'],
     slide: { at: [-2300, 900], g: 'trails', k: ['16 trails', '16 Wege'], kl: ['around Thale, and 59 more in the area', 'rund um Thale, dazu 59 weitere in der Umgebung'], view: [[-.16, .8, .62], 6900], tall: [[-.16, .8, .62], 5200], wide: 1500 } }, // k: trails with "home" in trails-data.js and trails-own.js, and the rest
   { id: 'energy', n: ['Energy', 'Energie'], list: ['energy'], top: ['energy'],
-    slide: { at: [430, -330], g: 'sun', k: ['94 GWh', '94 GWh'], kl: ['a year possible from roofs (estimate)', 'im Jahr von Dächern möglich (Schätzung)'], view: [[-.35, .7, .8], 950], wide: 1000 } },
+    slide: { at: [430, -330], g: 'sun', k: ['92 GWh', '92 GWh'], kl: ['a year possible from roofs (estimate)', 'im Jahr von Dächern möglich (Schätzung)'], view: [[-.35, .7, .8], 950], wide: 1000 } },
   { id: 'nature', n: ['Nature', 'Natur'], p: ['A deep granite gorge and Germany’s Natural Wonder of 2026 lie right outside the town.', 'Eine tiefe Granitschlucht und Deutschlands Naturwunder 2026 liegen direkt vor der Stadt.'], at: [1300, 700], view: [[.55, .45, -.75], 5200], tall: [[.92, .5, -.34], 7000], 
     list: ['bodetal', 'teufelsmauer', 'rosstrappe', 'hoofprint', 'hexentanzplatz', 'plants', 'forest', 'rain'], top: ['bodetal', 'teufelsmauer'],
     slide: { at: FOCUS.find(f => f.id === 'bodetal').at, g: 'gorge', k: ['280 m', '280 m'], kl: ['deep, roughly: the Bode gorge', 'tief, ungefähr: das Bodetal'], view: [[.72, .52, -.5], 1400], wide: 900 } }, // what is worth seeing comes first, then losses and risks, told just as honestly
@@ -33,6 +33,15 @@ const DEF = [
     slide: { at: [-1530, 4280], k: ['13', '13'], kl: ['animals to walk, swim and fly along with', 'Tiere, die Sie begleiten können'], view: [[.6, .2, .9], 17], tall: [[.6, .24, .9], 15], wide: 60 } }, // at: the roe deer of animals-wild.js, which appear when the camera comes near; k: the list in animals.js
   // quiet: a page without a button in the header and without a teaser; the map and the page of the towns lead to it
   { id: 'mini', quiet: true, n: ['Little scenes', 'Kleine Szenen'], p: ['All invented, for fun. Two more scenes are hidden. Can you find them?', 'Alles ausgedacht, zum Spaß. Zwei Szenen sind versteckt. Finden Sie sie?'], at: [420, 330], view: [[-.62, .5, .72], 2900], tall: [[-.62, .6, .72], 3300], list: MINI.map(f => f.id), top: [] }
+];
+// The best of the page, first in the panel of the map: [address, name, what happens there]. Keep it to six
+export const BEST = [
+  ['step-1', ['Inside the steelworks', 'Im Stahlwerk'], ['Molten steel, rolling mill, enamel', 'Flüssiger Stahl, Walzwerk, Email']],
+  ['bodetal', ['Down the Bode', 'Die Bode hinab'], ['A flight through the gorge', 'Flug durch die Schlucht']],
+  ['seilbahn', ['Cable car', 'Seilbahn'], ['Cabins high above the valley', 'Kabinen hoch über dem Tal']],
+  ['legends', ['Legends as films', 'Sagen als Film'], ['Six stories, told where they are set', 'Sechs Geschichten an ihren Orten']],
+  ['animals', ['Lynx, stork and wolf', 'Luchs, Storch und Wolf'], ['Walk along with 13 animals', '13 Tiere begleiten']],
+  ['mini', ['Little scenes', 'Kleine Szenen'], ['Wedding, fire brigade, knights', 'Hochzeit, Feuerwehr, Ritterturnier']]
 ];
 const find = id => FOCUS.find(f => f.id === id) || TOURS.find(f => f.go === id);
 const listed = new Set(DEF.flatMap(g => g.list.map(e => [e].flat()[0])));

@@ -2,6 +2,7 @@
 // The data is written by forest/page.py; how the trees were found and how reliable that is stands in forest/README.md.
 import * as THREE from './vendor/three.js';
 import { SRC } from './data.js';
+import { items } from './notes.js';
 import { ground } from './terrain.js';
 import { forest, fell } from './trees.js';
 import { $, stage, scene, cam, land, light, W, goto, follow, outside, root, size } from './world.js';
@@ -175,6 +176,6 @@ export default {
       'Much of it is assumed: the mix (spruce, beech, birch, rowan, oak) comes from the same study, not from here. Rowans are drawn as birches. Where nothing was green in 2024, trees start three years later. 7% of the ground stays without trees, the average of many cleared areas in Central Europe. Part of the height of 2024 is grass and brambles. One drawn tree stands for several.',
       'The height of lost trees is worked out from their lean in the old images, mostly to within about 4 m. Their crown width, whether a broadleaf tree appears as an oak or a beech, and that conifers are drawn as spruces are assumed.',
       'The images show the loss, not its cause. For the Harz, the German Aerospace Center names storms in 2018, then heat and drought followed by pests from 2019 to 2022.'];
-    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['survey', 'method', 'wiewaka', 'keidel', 'fvabirke', 'tables', 'lwfbirke', 'potterf', 'dlrharz', 'osm'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`;
+    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${items(['survey', 'method', 'wiewaka', 'keidel', 'fvabirke', 'tables', 'lwfbirke', 'potterf', 'dlrharz', 'osm'])}</ul>`;
   }
 };

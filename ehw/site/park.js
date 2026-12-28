@@ -1,7 +1,6 @@
 // Friedenspark beside the station. Outline, paths, benches and the places of the sculptures come from OpenStreetMap.
 // The trees and the height of the water tower are measured (tools/heights); every year shows the trees of 2024. The shape of the tower is simplified.
 import * as THREE from './vendor/three.js';
-import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { petri } from './houses.js';
 import { M, box, cyl, rng } from './build.js';
 import { PARK } from './geo.js';
