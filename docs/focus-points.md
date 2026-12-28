@@ -14,14 +14,16 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `crag.js`, `crag-data.js`, `crag-detail.js` | The Roßtrappe: cliffs, the slab with the hoofprint, railings; the fine rock loads near the camera. Baked by `ehw/tools/rosstrappe/bake.py` |
 | `hexe.js`, `hexe-data.js`, `hexe-detail.js` | The cliffs below the Hexentanzplatz, drawn with the stone of `crag.js`. Baked by `ehw/tools/hexentanzplatz/cliffs.py` |
 | `bode.js`, `bode.css` | The Bode gorge as a subject: places along the river, height profile, flight |
-| `animals.js`, `animals.css` | The animals as a subject: list, texts, sources, camera that follows an animal |
+| `animals.js`, `animals.css` | The animals as a subject: list, texts, sources, the page with picture and map, camera that follows an animal (`#animals-<id>-live`) |
+| `animals-facts.js` | Facts about each animal, and the texts of those that only live in the Tierpark (`TIERPARK`) |
+| `animals-look.js` | The scene of each animal for the small picture (`look.js`): wood, meadow, water, air or an enclosure |
 | `animals-wild.js` | Where each animal lives in the landscape and how it moves; built only when the camera comes near |
 | `animals-kinds.js`, `animals-shape.js` | The animals themselves: `KINDS` holds body, bones, coat and movement of each kind; `animals-shape.js` turns rounded limbs into one smooth skin with fur or feathers |
 | `plants.js`, `plants.css` | The trees, flowers and grasses as a subject: list, texts, months in bloom, sources |
 | `plants-list.js`, `plants-list-data.js` | The searchable list of all recorded plants at `#plants-list`, loaded only when opened; made by `ehw/tools/plants-list/` from totals of GBIF.org |
 | `plants-wild.js`, `plants-kinds.js` | Where each plant stands and what it grows on, built only when its page is open; the shapes, `TREES` with leaves of their own and `FLOWERS` made of blades, stalks and balls |
 | `ranges.js`, `ranges/` | Maps of where plants and birds live, at `#plants-<id>-map` and `#animals-<id>-map`: texts, how each map was made, sources; the maps are made by `ehw/tools/ranges/` |
-| `look.js`, `look.css` | The small 3D picture beside such a map, with a renderer of its own: it swaps in place, the camera over the map stays where it is |
+| `look.js`, `look.css` | The small 3D picture of a plant or animal beside the map, with a renderer of its own: it swaps in place, the camera over the map stays where it is |
 | `area-paint.js` | Colours an area on the land and the far trees, and greys the rest; used by `ground.js` and `trees.js` |
 | `legends.js`, `legends.css` | The legends as a subject: list, texts, sources, and the player for the films |
 | `tales.js` | Which legend belongs to which place; both sides link to each other |
@@ -159,7 +161,7 @@ Most visitors use a phone. All phone styles are in `phone.css`, and `phone.js` t
 
 1. Model it as a function in `KINDS` in `animals-kinds.js`. Four-legged animals use `four()`, birds use `bird()`.
 2. Give it a place in `PLACES` (`at` in metres, or `s` in metres down the Bode; `eye` is camera direction and distance) and a movement in `LIFE`, both in `animals-wild.js`.
-3. Add its texts and sources to `animals.js`. Its address is `#animals-<id>`. The key figure on the teaser in `groups.js` is the length of the list there, so raise it too.
+3. Add its texts and sources to `ANIMALS` in `animals.js` (or `TIERPARK` in `animals-facts.js`), three facts to `FACTS`, and its scene to `SCENES` in `animals-look.js`. Its address is `#animals-<id>`. An animal that only stands in the picture needs no place in `animals-wild.js`. The key figure on the teaser in `groups.js` is the length of the list there, so raise it too.
 
 Only add animals with a source for this area. Never show real nests, dens or roosts of rare animals: place them roughly, and say so in the text.
 
@@ -174,7 +176,7 @@ Only add plants with a source for this area. Mark rare or protected ones with `s
 ## Add a map of where a species lives
 
 1. Make the map with `ehw/tools/ranges/`; its README explains the three ways. It ends up in `ehw/site/ranges/<id>.js`.
-2. Add it to `MAPS` in `ranges.js` with the same id as the plant or animal: a text, how it was made, how it was checked, and the sources. A plant's page then shows it beside the 3D picture by itself; an animal gets a button, and its shape for the picture comes from `portrait()` in `animals.js`.
+2. Add it to `MAPS` in `ranges.js` with the same id as the plant or animal: a text, how it was made, how it was checked, and the sources. The page of the plant or animal then shows it beside the 3D picture by itself; an animal without a map gets a pin.
 
 Say how well the map was tested. Mark rare species with `rough: true` and draw them with `coarse()`, and never show single finds.
 

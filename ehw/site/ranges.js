@@ -5,7 +5,6 @@ import * as THREE from './vendor/three.js';
 import { SRC } from './data.js';
 import { bytes } from './unpack.js';
 import { paint, COLOURS } from './area-paint.js';
-import { esc, notes } from './notes.js';
 import { edge, light, W } from './world.js';
 
 Object.assign(SRC, {
@@ -42,7 +41,7 @@ const MAPS = {
   stork: { how: 'rule', bird: true, rough: true, s: ['rstork', 'rdlr', 'natura5', 'natura'], t: ['Large, quiet broadleaf woods with streams. A single pair can use 50 to 250 km², so there is room for only very few pairs here.', 'Große, ruhige Laubwälder mit Bächen. Ein einziges Paar kann 50 bis 250 km² beanspruchen, deshalb ist hier nur für sehr wenige Paare Platz.'], rule: ['at least three quarters forest within about 1 km, hardly any houses, mostly broadleaf, a stream within 400 m', 'im Umkreis von etwa 1 km mindestens drei Viertel Wald, überwiegend Laubwald, kaum Häuser, ein Bach in höchstens 400 m'], check: ['There is almost no sighting with a precise place, so the map cannot be tested.', 'Es gibt fast keine Beobachtung mit genauem Ort, die Karte lässt sich also nicht prüfen.'] }
 };
 const T = {
-  grow: ['where it grows', 'Vorkommen'], live: ['where it lives', 'Lebensraum'], wait: ['The map is loading …', 'Die Karte lädt …'], fail: ['The map could not be loaded.', 'Die Karte konnte nicht geladen werden.'], close: ['See it in the landscape', 'In der Landschaft ansehen'], key: [['possible', 'most likely'], ['möglich', 'am wahrscheinlichsten']],
+  grow: ['where it grows', 'Vorkommen'], live: ['where it lives', 'Lebensraum'], wait: ['The map is loading …', 'Die Karte lädt …'], fail: ['The map could not be loaded.', 'Die Karte konnte nicht geladen werden.'], key: [['possible', 'most likely'], ['möglich', 'am wahrscheinlichsten']],
   mix: [['some', 'mostly'], ['teilweise', 'überwiegend']], trees: ['About %a ha in all, on a map of 36,500\u00a0ha', 'Insgesamt rund %a ha auf einer Karte von 36.500\u00a0ha'],
   ha: ['%a ha coloured, %s% of the land on the map', '%a ha gefärbt, %s % der Kartenfläche'], how: ['How this map was made', 'So ist die Karte entstanden'],
   coarse: ['Drawn in rough squares of 500 m on purpose, so that nobody can find and disturb it.', 'Absichtlich grob in Feldern von 500 m gezeichnet, damit niemand die Art findet und stört.'],
@@ -77,11 +76,9 @@ const ruled = m => [[
   `<b>Messen.</b> Danach haben wir im Höhenmodell, in der Landbedeckung und in der Karte gesucht: ${m.rule[1]}.`, `<b>Prüfung.</b> ${m.check[1]}`]];
 const counted = m => ruled(m).map((l, i) => [['<b>Rule.</b> We chose what to colour by hand, from the sources and the sightings.', '<b>Regel.</b> Was gefärbt ist, haben wir nach den Quellen und Beobachtungen von Hand festgelegt.'][i], ...l.slice(1)]);
 
-export const has = id => !!MAPS[id], next = (list, id, d) => { const l = list.filter(has), i = l.indexOf(id); return l[(i + d + l.length) % l.length]; };
+export const has = id => !!MAPS[id];
 // everything the maps of a list rest on, for the Sources panel
 export const sources = list => list.filter(o => has(o.id)).flatMap(o => from(o.id));
-// the button on the page of a bird; what: the attribute its page listens to
-export const button = (what, id) => has(id) ? `<p><button data-${what}="${id}-map">${L('live').replace(/^./, c => c.toUpperCase())}</button></p>` : '';
 
 let now = null, asked = 0, failed = false;
 // What the colours mean, and how much land they cover
@@ -98,7 +95,6 @@ export function story(id) {
 // The sources of one map
 export const from = id => { const m = MAPS[id]; return [...m.s, ...(m.how === 'seen' ? [] : LAND), ...(m.how === 'learned' ? ['rcanopy'] : [])]; };
 export const heading = id => L(MAPS[id].bird ? 'live' : 'grow').replace(/^./, c => c.toUpperCase());
-export const panel = (what, id, name) => `<h2>${esc(name)}</h2>${key(id)}${story(id)}${notes('', from(id))}<p><button class="alt" data-${what}="${id}">${L('close')}</button></p>`;
 
 // All maps are seen from the same spot, so that the next one appears in place: [camera, point looked at]
 export function home() { const c = new THREE.Vector3(-300, 60, 300); edge.set(); light(c.x, c.z, 2600); return [c.clone().add(new THREE.Vector3(-.4, 1.05, .69).normalize().multiplyScalar(15500)), c]; }

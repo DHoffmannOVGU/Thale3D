@@ -30,7 +30,7 @@ const DEF = [
     list: ['bodetal', 'teufelsmauer', 'rosstrappe', 'hoofprint', 'hexentanzplatz', 'plants', 'forest', 'rain'], top: ['bodetal', 'teufelsmauer'],
     slide: { at: FOCUS.find(f => f.id === 'bodetal').at, g: 'gorge', k: ['280 m', '280 m'], kl: ['deep, roughly: the Bode gorge', 'tief, ungefähr: das Bodetal'], view: [[.72, .52, -.5], 1400], wide: 900 } }, // what is worth seeing comes first, then losses and risks, told just as honestly
   { id: 'wildlife', n: ['Animals', 'Tiere'], list: ['animals'], top: ['animals'],
-    slide: { at: [-1530, 4280], k: ['13', '13'], kl: ['animals to walk, swim and fly along with', 'Tiere, die Sie begleiten können'], view: [[.6, .2, .9], 17], tall: [[.6, .24, .9], 15], wide: 60 } }, // at: the roe deer of animals-wild.js, which appear when the camera comes near; k: the list in animals.js
+    slide: { at: [-1530, 4280], k: ['26', '26'], kl: ['animals to see up close', 'Tiere ganz aus der Nähe'], view: [[.6, .2, .9], 17], tall: [[.6, .24, .9], 15], wide: 60 } }, // at: the roe deer of animals-wild.js, which appear when the camera comes near; k: the list in animals.js
   // quiet: a page without a button in the header and without a teaser; the map and the page of the towns lead to it
   { id: 'mini', quiet: true, n: ['Little scenes', 'Kleine Szenen'], p: ['All invented, for fun. Two more scenes are hidden. Can you find them?', 'Alles ausgedacht, zum Spaß. Zwei Szenen sind versteckt. Finden Sie sie?'], at: [420, 330], view: [[-.62, .5, .72], 2900], tall: [[-.62, .6, .72], 3300], list: MINI.map(f => f.id), top: [] }
 ];
