@@ -82,7 +82,7 @@ Kilometres of the 46 km of streets in town with this much water or more, at the 
 | Case | 10 cm | 30 cm |
 |---|---|---|
 | Normal soil, today | 3.9 | 0.8 |
-| Normal soil, all measures | 2.4 | 0.2 |
+| Normal soil, all measures | 2.9 | 0.3 |
 | Normal soil, only basins and fields | 3.0 | 0.3 |
 | Nothing seeps in, today | 23.4 | 9.7 |
 

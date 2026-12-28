@@ -4,9 +4,10 @@
 // three to an image (red, green, blue), depth in metres = 6 ((v - 1) / 254)². Method and limits: rain/README.md.
 import * as THREE from '../vendor/three.js';
 import { SRC } from '../data.js';
+import { items } from '../notes.js';
 import { toWorld, ground as landAt } from '../terrain.js';
 import { glade } from '../trees.js';
-import { $, scene, land, wide, light, W, goto, follow, outside, size, cam, ctl, root, still } from '../world.js';
+import { $, scene, land, wide, light, W, goto, follow, outside, size, cam, root, still } from '../world.js';
 import { folding, folded, side } from '../phone.js';
 import { CORNERS, NX, NZ, SX, SZ, HEIGHTS, HOUSES } from './base.js';
 import { STEP, TIMES, RAIN, FLOW, ROADS } from './cases.js';
@@ -85,8 +86,8 @@ const MORE = {
     ['<b>The town</b> plans a heavy rain concept and wants to open and plant ground of its own, says its <a href="$iksk">climate concept</a>.', '<b>Die Stadt</b> plant laut <a href="$iksk">Klimakonzept</a> ein Starkregenkonzept und will eigene Flächen entsiegeln und begrünen.']
   ]
 };
-const ENDTEXT = [`The same rain, with all the measures. The basins let the Silberbach pass through the lower town much more slowly, and ${KM.measures[0]} instead of ${KM.today[0]} km of streets get 10 cm of water or more. Water of 30 cm and more nearly disappears from the streets: ${KM.measuresDeep[0]} instead of ${KM.todayDeep[0]} km.`, `Derselbe Regen, mit allen Maßnahmen. Die Becken lassen den Silberbach viel langsamer durch die untere Stadt fließen, und nur noch ${KM.measures[1]} statt ${KM.today[1]} km Straße stehen mindestens 10 cm unter Wasser. Tiefes Wasser ab 30 cm verschwindet fast ganz von den Straßen: ${KM.measuresDeep[1]} statt ${KM.todayDeep[1]} km.`];
-const L = k => T[k][W.lang], esc = s => s.replace(/&/g, '&amp;');
+const ENDTEXT = [`The same rain, with all the measures. The dams aim at the most dangerous water, the deep kind: streets with 30 cm or more shrink by about two thirds, from ${KM.todayDeep[0]} to ${KM.measuresDeep[0]} km. Shallow water of 10 cm or more falls from ${KM.today[0]} to ${KM.measures[0]} km, since much of it is rain on the town itself.`, `Derselbe Regen, mit allen Maßnahmen. Die Dämme zielen auf das gefährlichste, das tiefe Wasser: Straßen mit mindestens 30 cm schrumpfen um etwa zwei Drittel, von ${KM.todayDeep[1]} auf ${KM.measuresDeep[1]} km. Flaches Wasser ab 10 cm geht von ${KM.today[1]} auf ${KM.measures[1]} km zurück, denn vieles davon ist Regen, der auf die Stadt selbst fällt.`];
+const L = k => T[k][W.lang];
 const COL = [[.05, '#a9dcf5'], [.1, '#5fb0ea'], [.3, '#2473cf'], [.5, '#153f9c'], [1, '#5a1590']], BAND = [['5–10 cm', '10–30 cm', '30–50 cm', '50–100 cm', 'over 1 m'], ['5–10 cm', '10–30 cm', '30–50 cm', '50–100 cm', 'über 1 m']];
 
 // ---- place of the patch in the landscape
@@ -304,7 +305,7 @@ export default {
     if (!made) return; const w = $('stage').clientWidth, h = $('stage').clientHeight; const near = now?.marks(phase), dots = how >= 0 && tale.what(how) === 'places'; tags.forEach((e, i) => { const n = near?.[i], p = n ? n[0] : i < ROOFS ? basins[i].at : roofAt(), s = n ? n[1] : L('tags')[i]; if (e.textContent !== s) e.textContent = s; V3.set(p[0], p[1] + (near ? 0 : 12), p[2]).project(cam); const on = (near ? !!n : step === 1 && !(dots && i === ROOFS)) && Math.abs(V3.x) < .95 && Math.abs(V3.y) < .9 && V3.z < 1; e.style.visibility = on ? 'visible' : 'hidden'; if (on) e.style.transform = `translate(${(V3.x + 1) / 2 * w}px,${(1 - V3.y) / 2 * h}px) translate(-50%,-130%)`; });
   },
   size(w, h) { if (!box) return; const p = box.getBoundingClientRect(), s = $('stage').getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
-  about: () => { const l = W.lang, flood = mode === 'flood', p = flood ? [ABOUT.p[0], ...ABOUTFLOOD, ABOUT.p[1]] : ABOUT.p; return `<h2>${ABOUT.h[l]}</h2>${p.map(p => `<p>${p[l].replace(/\$(\w+)"/g, (_, k) => `${SRC[k][1]}" target="_blank" rel="noopener"`)}</p>`).join('')}<ul>${(flood ? ['mapterhorn', 'osm', 'cover', 'jungfern', 'bodetal'] : ['bkg', 'mapterhorn', 'osm', 'kostra', 'cover', 'roof', 'tr55', 'iksk', 'uba', 'bmu', 'saw22', 'vs22']).map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`; },
+  about: () => { const l = W.lang, flood = mode === 'flood', p = flood ? [ABOUT.p[0], ...ABOUTFLOOD, ABOUT.p[1]] : ABOUT.p; return `<h2>${ABOUT.h[l]}</h2>${p.map(p => `<p>${p[l].replace(/\$(\w+)"/g, (_, k) => `${SRC[k][1]}" target="_blank" rel="noopener"`)}</p>`).join('')}<ul>${items(flood ? ['mapterhorn', 'osm', 'cover', 'jungfern', 'bodetal'] : ['bkg', 'mapterhorn', 'osm', 'kostra', 'cover', 'roof', 'tr55', 'iksk', 'uba', 'bmu', 'saw22', 'vs22', 'lvgeo'])}</ul>`; },
   test: { set, visit, leave, get dam() { return { dam, phase, grow, fill }; }, tell, go, look, show, ready, get ok() { return ready() || !!now; }, blend(v) { blend = v; top = true; plan = v > .5; fade = 0; queue = []; set(t); state(); }, play() { playing = true; t = 0; top = false; state(); }, get at() { return { step, t, top, blend, playing, q: queue.length }; } } // for the browser check
 };
 if (still) setInterval(() => { if (open && playing && ready()) { set(t + STEP); if (t >= END) { playing = false; if (mode === 'rain' && !step && how < 0) go(1); } state(); } }, 500); // reduced motion: step from picture to picture
