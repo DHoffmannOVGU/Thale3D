@@ -1,5 +1,5 @@
 // Powder metallurgy: mixer, powder press, mesh-belt sintering furnace, sizing press. Typical machines; the line-up is illustrative.
-import { THREE, Kit, K, C, G, part, hot, room, glow, cloud, shafts, surf, tint, seg, lin, lerp, clamp, ease, rnd } from './prod-kit.js';
+import { THREE, Kit, K, C, G, part, hot, room, glow, cloud, shafts, tint, seg, lin, lerp, clamp, rnd } from './prod-kit.js';
 const PI = Math.PI, BY = 1.0;
 export function sinter(k, kind, c, x, y, z, ry = 0) { k.at({ x, y, z, ry }, q => { // parts as they come out of the die
   if (kind === 'gear') { const P = [], n = 18; for (let i = 0; i < n; i++) for (const [d, r] of [[0, .062], [.14, .062], [.24, .075], [.42, .075], [.52, .062]]) { const a = (i + d) / n * PI * 2; P.push([Math.cos(a) * r, Math.sin(a) * r]); } q.ext(c, P, .03, 0, .015, 0, { rx: -PI / 2, b: .002, cs: 5, holes: [{ x: 0, y: 0, r: .02 }, ...[0, 1, 2, 3].map(i => ({ x: Math.cos(i * PI / 2) * .04, y: Math.sin(i * PI / 2) * .04, r: .009 }))] }); q.lathe(c, [[.02, .03], [.031, .03], [.031, .044], [.02, .044]], 0, 0, 0, 'y', 20); }

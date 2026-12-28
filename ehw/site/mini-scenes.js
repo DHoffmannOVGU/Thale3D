@@ -5,7 +5,7 @@ import { ground, sheet } from './terrain.js';
 import { bowl } from './sights-heights.js';
 import { riverAt, LENGTH } from './river.js';
 import { small } from './phone.js';
-import { FOLK, VEHICLES, CLOTHES, parts, crowd, group, skin } from './mini-folk.js';
+import { FOLK, CLOTHES, parts, crowd, group, skin } from './mini-folk.js';
 
 const { sin, cos, PI, max, min, abs, floor, hypot, atan2, sqrt } = Math, TAU = 2 * PI, V = (x, y, z) => new THREE.Vector3(x, y, z), rng = s => () => (s = s * 16807 % 2147483647) / 2147483647, few = small();
 export const mix = (a, b, k) => a + (b - a) * k, soft = (a, b, v) => { const t = max(0, min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };

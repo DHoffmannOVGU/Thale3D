@@ -1,6 +1,7 @@
 // Guided tour: eight stops about the people of the works. Every sentence rests on the sources named at its stop;
 // people without a known name stay without one. Nothing here is invented, and gaps are said openly.
 import { SRC } from './data.js';
+import { notes } from './notes.js';
 
 Object.assign(SRC, {
   women: ['museum-digital: Zwischenstufe bei der Bearbeitung von Stahlhelmen', 'https://st.museum-digital.de/object/42920'],
@@ -52,7 +53,8 @@ export const TT = {
 };
 
 // The panel of one stop. links() and the year come from app.js.
-export function stopHTML(TRAIL, i, lang, year, assumed, links) {
+// plain: the note on what is assumed (a) stays in view instead of being folded away
+export function stopHTML(TRAIL, i, lang, year, assumed) {
   const s = TRAIL[i], t = k => TT[k][lang];
-  return `<p class="meta">${t('stop')} ${i + 1} ${t('of')} ${TRAIL.length} · ${t('shown')} ${year}</p><h2>${s.n[lang]}</h2><p class="big">${s.k[lang]}</p><p>${s.t[lang]}</p>${assumed && !s.a ? `<p class="cert"><i class="kc"></i>${t('assumed')}</p>` : ''}${s.a ? `<p class="meta">${s.a[lang]}</p>` : ''}${s.go ? `<p><a href="#${s.go[0]}">${s.go[1][lang]}</a></p>` : ''}${links(s.s)}<div class="row"><button id="tPrev" ${i ? '' : 'disabled'}>${t('prev')}</button><button id="tNext">${i < TRAIL.length - 1 ? t('next') : t('end')}</button></div>`;
+  return `<p class="meta">${t('stop')} ${i + 1} ${t('of')} ${TRAIL.length} · ${t('shown')} ${year}</p><h2>${s.n[lang]}</h2><p class="big">${s.k[lang]}</p><p>${s.t[lang]}</p>${s.a && s.plain ? `<p class="meta">${s.a[lang]}</p>` : ''}${s.go ? `<p><a href="#${s.go[0]}">${s.go[1][lang]}</a></p>` : ''}${notes(s.plain ? '' : s.a ? s.a[lang] : assumed && t('assumed'), s.s)}<div class="row"><button id="tPrev" ${i ? '' : 'disabled'}>${t('prev')}</button><button id="tNext">${i < TRAIL.length - 1 ? t('next') : t('end')}</button></div>`;
 }

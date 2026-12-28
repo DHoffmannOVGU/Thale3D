@@ -1,6 +1,5 @@
 // Animals that only live in the Tierpark (zoo.js), built like those in animals-kinds.js and fetched when the camera comes near (animals-wild.js).
 // Sizes are typical body sizes; shapes and colours are modelled by eye.
-import * as THREE from './vendor/three.js';
 import { four, ear } from './animals-kinds.js';
 import { sculpt, body, coat, ball, rod, both, join, noise, rgb, mix, soft } from './animals-shape.js';
 

@@ -2,9 +2,9 @@
 // two bellows, stamps and hammers, all driven by the Hammergraben. Shapes and places are a reconstruction after
 // water-powered ironworks of the time, not a record of Thale.
 import * as THREE from './vendor/three.js';
-import { M, ribbon, rng, frame } from './build.js';
+import { ribbon, rng, frame } from './build.js';
 import { kit, mat, C } from './houses.js';
-import { L, beam, lay, heap, man, cart, horse } from './life.js';
+import { L, beam, lay, heap, man, cart } from './life.js';
 import { ground } from './terrain.js';
 import { forest } from './trees.js';
 

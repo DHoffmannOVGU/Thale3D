@@ -1,5 +1,5 @@
 // Transfer press "Erfurt", enamel dip and conveyor kiln. The press shape follows the general type; the kiln line-up is illustrative.
-import { THREE, Kit, K, C, G, part, hot, room, glow, cloud, shafts, surf, tint, seg, lin, lerp, clamp, ease, rnd } from './prod-kit.js';
+import { THREE, Kit, C, G, part, hot, room, glow, cloud, shafts, tint, seg, lin, lerp, clamp } from './prod-kit.js';
 const PI = Math.PI, PX = -12.6, S = .5, st = i => PX - 1.5 + i * S, TY = 1.185;
 const RS = [.19, .165, .148, .135, .125, .117, .112], HS = [.004, .05, .09, .13, .165, .19, .2];
 const cup = (r, h) => h < .02 ? [[0, 0], [r, 0], [r, .004], [0, .004]] : [[0, 0], [r * .92, 0], [r, r * .1], [r, h], [r + .008, h + .004], [r + .004, h + .008], [r - .004, h], [r - .005, r * .12], [0, .006]];

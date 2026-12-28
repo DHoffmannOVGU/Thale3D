@@ -4,6 +4,7 @@
 import { taleLinks } from './tales.js';
 import * as THREE from './vendor/three.js';
 import { SRC } from './data.js';
+import { items, notes } from './notes.js';
 import { ground, SEA } from './terrain.js';
 import { riverAt, FROM, TO } from './river.js';
 import { $, stage, cam, ctl, land, light, W, follow, outside, ren, root, size, still } from './world.js';
@@ -48,7 +49,7 @@ const T = {
   fly: ['Fly along the river', 'Den Fluss entlangfliegen'], stop: ['Stop', 'Anhalten'], all: ['All', 'Alle'], prev: ['Upstream', 'Flussauf'], next: ['Downstream', 'Flussab'], high: ['above sea level', 'über dem Meer'], prof: ['Height of the river from Treseburg to below Thale', 'Höhe des Flusses von Treseburg bis unterhalb von Thale'],
   note: ['Course, width, water level and banks come from the laser scan. The depth, the stones and the foam are assumed, and the speed of the water is worked out from slope and depth.', 'Lauf, Breite, Wasserstand und Ufer stammen aus dem Laserscan. Tiefe, Steine und Schaum sind angenommen, die Geschwindigkeit des Wassers ist aus Gefälle und Tiefe berechnet.']
 };
-const L = k => T[k][W.lang], esc = s => s.replace(/&/g, '&amp;'), links = s => '<p class="src">' + s.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join('') + '</p>';
+const L = k => T[k][W.lang];
 
 let box = null, pins = null, tags = [], stop = null, flight = null, here = 0; const v = new THREE.Vector3(), aim = new THREE.Vector3(), eye = new THREE.Vector3();
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'bode.css'; const styled = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css); await styled;
@@ -61,8 +62,8 @@ const mark = () => `translate(${X(here).toFixed(1)} ${Y(riverAt(here).y).toFixed
 
 function draw() {
   const l = W.lang, i = STOPS.indexOf(stop), y = box.scrollTop, fly = still ? '' : `<button data-fly>${L(flight ? 'stop' : 'fly')}</button>`;
-  box.innerHTML = stop ? `<h2>${stop.n[l]}</h2><p class="big">${asl(stop.s)} m <small>${L('high')}</small></p>${taleLinks('bodetal-' + stop.id)}${profile()}<p>${stop.t[l]}</p>${stop.more ? `<p class="meta">${stop.more[l]}</p>` : ''}${links(stop.src)}<div class="row"><button class="alt" data-stop="${STOPS[i - 1]?.id || ''}" ${i ? '' : 'disabled'}>‹ ${L('prev')}</button><button data-stop="${STOPS[i + 1]?.id || ''}" ${i < STOPS.length - 1 ? '' : 'disabled'}>${L('next')} ›</button><button class="alt" data-stop="">${L('all')}</button></div>`
-    : `<h2>${L('h')}</h2><p class="big">${L('big')}</p>${profile()}<p class="lead2">${L('p')}</p>${taleLinks('bodetal')}<div class="stops">${STOPS.map(o => `<button data-stop="${o.id}">${o.n[l]}</button>`).join('')}</div><p class="meta">${L('note')}</p>${links(['wbode', 'scan', 'osm'])}<div class="row">${fly}</div>`;
+  box.innerHTML = stop ? `<h2>${stop.n[l]}</h2><p class="big">${asl(stop.s)} m <small>${L('high')}</small></p>${taleLinks('bodetal-' + stop.id)}${profile()}<p>${stop.t[l]}</p>${notes(stop.more?.[l], stop.src)}<div class="row"><button class="alt" data-stop="${STOPS[i - 1]?.id || ''}" ${i ? '' : 'disabled'}>‹ ${L('prev')}</button><button data-stop="${STOPS[i + 1]?.id || ''}" ${i < STOPS.length - 1 ? '' : 'disabled'}>${L('next')} ›</button><button class="alt" data-stop="">${L('all')}</button></div>`
+    : `<h2>${L('h')}</h2><p class="big">${L('big')}</p>${profile()}<p class="lead2">${L('p')}</p>${taleLinks('bodetal')}<div class="stops">${STOPS.map(o => `<button data-stop="${o.id}">${o.n[l]}</button>`).join('')}</div>${notes(L('note'), ['wbode', 'scan', 'osm'])}<div class="row">${fly}</div>`;
   box.scrollTop = flight ? y : 0; pins.innerHTML = STOPS.map(o => `<button class="tag" data-stop="${o.id}" ${o === stop ? 'aria-current="true"' : ''}>${o.n[l]}</button>`).join(''); tags = [...pins.children].map((el, i) => ({ el, o: STOPS[i], w: el.offsetWidth, h: el.offsetHeight })); size();
 }
 function make() {
@@ -103,6 +104,6 @@ const view = {
     for (const t of tags) { const p = riverAt(t.o.s); v.set(p.x, p.y + 12, p.z); t.d = v.distanceTo(cam.position); t.ok = t.d > 30 && (!stop || t.d < 700); if (t.d < 1200) for (let i = 1; i < 12 && t.ok; i++) { aim.lerpVectors(cam.position, v, i / 12); if (ground(aim.x, aim.z) > aim.y + 2) t.ok = false; } v.project(cam); t.x = (v.x + 1) / 2 * w; t.y = (1 - v.y) / 2 * h; t.ok &&= v.z < 1; }
     for (const t of [...tags].sort((a, b) => a.d - b.d)) { const up = 22, r = [t.x - t.w / 2 - 4, t.y - t.h - up, t.x + t.w / 2 + 4, t.y - up], ok = t.ok && t.o !== stop && r[0] > 0 && r[2] < w && r[1] > 0 && t.y < h && !used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] + 4 && r[3] > u[1] - 4); t.el.style.visibility = ok ? '' : 'hidden'; if (ok) { used.push(r); t.el.style.setProperty('--stem', up + 'px'); t.el.style.setProperty('--sx', '50%'); t.el.style.transform = `translate(${Math.round(t.x - t.w / 2)}px,${Math.round(t.y - t.h - up)}px)`; } }
   },
-  about: () => `<h2>${L('h')}</h2><p>${L('note')}</p>${STOPS.filter(o => o.more).map(o => `<p><b>${o.n[W.lang]}:</b> ${o.more[W.lang]}</p>`).join('')}<ul>${[...new Set(['osm', ...STOPS.flatMap(o => o.src)])].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`
+  about: () => `<h2>${L('h')}</h2><p>${L('note')}</p>${STOPS.filter(o => o.more).map(o => `<p><b>${o.n[W.lang]}:</b> ${o.more[W.lang]}</p>`).join('')}<ul>${items([...new Set(['osm', ...STOPS.flatMap(o => o.src)])])}</ul>`
 };
 export default view;
