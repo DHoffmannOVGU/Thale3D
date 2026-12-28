@@ -55,7 +55,7 @@ export function dress(mesh) { // plain roofs, panels and windows of one square o
 }
 export function undress(mesh) { const g = mesh.dressed; if (!g) return; g.children.forEach(o => o.geometry.dispose()); g.removeFromParent(); mesh.dressed = null; mesh.geometry.setAttribute('color', mesh.tint); }
 
-const NIGHT = [0x0b142b, 0x1c2c4c], DAY = [0x86b7d6, 0xcfe0e6], DULL = [0x9aa7ae, 0xc3cacb], c1 = new THREE.Color(), c2 = new THREE.Color(), mix = (c, a, b, k) => c.setHex(a).lerp(c2.setHex(b), k);
+const NIGHT = [0x0b142b, 0x1c2c4c], DAY = [0x78a9c9, 0xb9ccd4], DULL = [0x9aa7ae, 0xc3cacb], c1 = new THREE.Color(), c2 = new THREE.Color(), mix = (c, a, b, k) => c.setHex(a).lerp(c2.setHex(b), k);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), high = new THREE.Color(), low = new THREE.Color();
 function sunAt(h) { // height and direction of the sun; h: hours of the year in UTC
   const day = h / 24, B = 2 * Math.PI * (day - 81) / 365, tilt = .4093 * Math.sin(B), eq = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B), a = ((h % 24 + 11.03 / 15 + eq / 60 - 12) * 15) * Math.PI / 180, f = 51.75 * Math.PI / 180;
@@ -64,7 +64,7 @@ function sunAt(h) { // height and direction of the sun; h: hours of the year in 
 function scenery(group) {
   if (!lit) { lit = { sun: scene.children.find(o => o.isDirectionalLight), sky: scene.children.find(o => o.isHemisphereLight), shade: null }; }
   const h = mode === 'year' ? Math.floor(t / 24) * 24 + 11 : t, i = Math.floor(h) % H, k = h - Math.floor(h), j = (i + 1) % H, [x, y, z] = sunAt(h), day = clamp((y + .08) / .28), clear = mode === 'year' ? average(D.sky, i - 83, 168) : D.sky[i] * (1 - k) + D.sky[j] * k;
-  lit.sun.intensity = 3.1 * clamp((y + .02) / .2) * (.25 + .75 * clear) + .35 * (1 - day); lit.sun.color.setHex(day < .02 ? 0xa9c0ff : 0xfff0d8).lerp(c2.setHex(0xff9a4d), day > .02 ? clamp(1 - y / .3) * .75 : 0); lit.sky.intensity = .55 + 1.05 * day; lit.sky.color.setHex(0x8fa8dd).lerp(c2.setHex(0xffffff), day);
+  lit.sun.intensity = 1.6 * clamp((y + .02) / .2) * (.25 + .75 * clear) + .35 * (1 - day); lit.sun.color.setHex(day < .02 ? 0xa9c0ff : 0xfff5ea).lerp(c2.setHex(0xff9a4d), day > .02 ? clamp(1 - y / .3) * .75 : 0); lit.sky.intensity = .55 + .95 * day; lit.sky.color.setHex(0x8fa8dd).lerp(c2.setHex(0xffffff), day);
   mix(high, NIGHT[0], DAY[0], day); mix(low, NIGHT[1], DAY[1], day); high.lerp(c1.setHex(DULL[0]), day * (1 - clear) * .8); low.lerp(c1.setHex(DULL[1]), day * (1 - clear) * .8); land.sky(low, high); W.sky.copy(low); W.fog.color.copy(low);
   const s = y > .03 ? [x, Math.max(y, .12), z] : [.4, .8, .45], o = lit.sun.target.position, m = Math.hypot(...s), r = 2100; // the moon stands still
   if (!lit.shade || Math.hypot(s[0] / m - lit.shade[0], s[1] / m - lit.shade[1], s[2] / m - lit.shade[2]) > (mode === 'year' ? .05 : .035)) { lit.shade = s.map(v => v / m); lit.sun.position.set(o.x + lit.shade[0] * r, lit.shade[1] * r, o.z + lit.shade[2] * r); ren.shadowMap.needsUpdate = true; }
