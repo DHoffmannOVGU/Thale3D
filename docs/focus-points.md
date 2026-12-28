@@ -16,6 +16,8 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `bode.js`, `bode.css` | The Bode gorge as a subject: places along the river, height profile, flight |
 | `animals.js`, `animals.css` | The animals as a subject: list, texts, sources, the page with picture and map, camera that follows an animal (`#animals-<id>-live`) |
 | `animals-facts.js` | Facts about each animal, and the texts of those that only live in the Tierpark (`TIERPARK`) |
+| `plants-habitat.js` | What stands around each plant in its small picture: wood, river bank, rocks, steppe or street, one entry in `HABITAT` for each |
+| `scenery.js` | Pieces of scenery that the pictures of plants and animals share: ground, boulders, trunks, grass, dead leaves, water |
 | `animals-look.js` | The scene of each animal for the small picture (`look.js`): wood, meadow, water, air or an enclosure |
 | `animals-wild.js` | Where each animal lives in the landscape and how it moves; built only when the camera comes near |
 | `animals-kinds.js`, `animals-shape.js` | The animals themselves: `KINDS` holds body, bones, coat and movement of each kind; `animals-shape.js` turns rounded limbs into one smooth skin with fur or feathers |
@@ -168,7 +170,7 @@ Only add animals with a source for this area. Never show real nests, dens or roo
 ## Add a plant
 
 1. For a flower, build its shape in `FLOWERS` in `plants-kinds.js`, in metres and true to size; the function gets 0, 1 or 2 for three variants. For a tree, add its crown and leaf to `TREES`.
-2. Give it a place in `PLACES` in `plants-wild.js`: the ground it grows on (`rock`, `leaves`, `grass`, `dry`), how many, and the camera. It is drawn only in the picture beside the map (`look.js`), always on level ground.
+2. Give it a place in `PLACES` in `plants-wild.js`: the ground it grows on (`rock`, `leaves`, `grass`, `dry`), how many, and the camera. It is drawn only in the picture beside the map (`look.js`). Then describe what stands around it in `HABITAT` in `plants-habitat.js`, after what the sources say about the place: every plant is shown where it grows, never alone. Neighbours stand behind and beside it, because the camera only swings from side to side.
 3. Add its texts, months in bloom and sources to `PLANTS` in `plants.js`. Its address is `#plants-<id>`.
 
 Only add plants with a source for this area. Mark rare or protected ones with `shy: true` and place them roughly.
