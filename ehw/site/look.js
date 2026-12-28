@@ -9,7 +9,7 @@ import { stage, cam, W, still } from './world.js';
 import { small, side, folded } from './phone.js';
 
 const T = { wait: ['Loading …', 'Lädt …'], turn: ['in 3D. Drag to turn it.', 'in 3D. Ziehen zum Drehen.'], fail: ['The picture could not be loaded.', 'Das Bild konnte nicht geladen werden.'] };
-const DAY = { sky: 0xdce8ea, sun: 0xfff0d8, s: 3, top: 0xffffff, h: 1.5 }, NIGHT = { sky: 0x1c2c4c, sun: 0xe4ebff, s: 2.6, top: 0xc4d2f4, h: 1.5 }; // at night brighter than the land, so that the plant stays easy to see
+const DAY = { sky: 0xcbd9de, sun: 0xfff5ea, s: 2.5, top: 0xffffff, h: 1.5 }, NIGHT = { sky: 0x1c2c4c, sun: 0xe4ebff, s: 2.6, top: 0xc4d2f4, h: 1.5 }; // at night brighter than the land, so that the plant stays easy to see
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'look.css'; document.head.append(css);
 
 let broken = false, ren = null, el = null, say = null, now = null, id = null, turn = 0, asked = false, args = null, yaw = 0, pitch = 0, zoom = 1, touched = false, t0 = 0, last = 0, dirty = false;

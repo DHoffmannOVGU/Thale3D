@@ -15,7 +15,7 @@ import { forest, stand, stir } from './trees.js';
 import { underLift, LIFT_FROM } from './lifts.js';
 import { WALL, HOLES, RIVER as BODE, inWall, fit, wall } from './wall.js';
 import { fine, onRiver, line, patches, patchAt } from './bed.js';
-import { taken, clear, levelled, pit, garden, inZoo } from './sights-plan.js';
+import { taken, clear, levelled, pit, garden, bath, inZoo } from './sights-plan.js';
 import { TREES as ZOO_TREES } from './zoo-data.js';
 import { BEARS } from './zoo-land.js';
 import { LAND as TOR } from './bodetor-data.js';
@@ -36,7 +36,7 @@ export const grid = async l => { // unpacks a square of heights and land cover
   for (let j = 0; j < n; j++) { let v = row += d[j * n]; H[j * n] = v / per; for (let i = 1; i < n; i++) { v += d[j * n + i]; H[j * n + i] = v / per; } }
   const half = (n - 1) * l.s / 2; return { ...l, H, K: new Uint8Array(await bytes(l.c)), x0: l.cx - half, z0: l.cz - half, x1: l.cx + half, z1: l.cz + half };
 };
-const L = await Promise.all([...LEVELS, BEARS, TOR, SCHURRE, HEXE, CRAG].map(grid)), AREAS = []; for (const l of L) if (l.s < 20) for (let i = 0; i < l.H.length; i++) l.H[i] = levelled(l.x0 + i % l.n * l.s, l.z0 + Math.floor(i / l.n) * l.s, l.H[i]); // AREAS: finer squares further out, loaded when needed (areas.js)
+const L = await Promise.all([...LEVELS, BEARS, TOR, SCHURRE, HEXE, CRAG].map(grid)), AREAS = []; for (const l of L) if (l.s < 20) for (let i = 0; i < l.H.length; i++) l.H[i] = levelled(l.x0 + i % l.n * l.s, l.z0 + Math.floor(i / l.n) * l.s, l.H[i]); else if (l.s === 20) l.H.forEach((h, i) => { l.H[i] = bath(l.x0 + i % l.n * l.s, l.z0 + Math.floor(i / l.n) * l.s, h); }); // AREAS: finer squares further out, loaded when needed (areas.js)
 const MINE = await grid(WALL); // the square of the Teufelsmauer (wall.js), finer than all others there
 const HEXE_CELLS = new Uint8Array(await bytes(HEXE_MAP)), HIGH = new Int16Array(await bytes(HEXE_TREES)), CRAG_TREES = new Int16Array(await bytes(OAKS)), HOMES = new Int16Array(await bytes(MORE)), TALL = new Int16Array(await bytes(HEIGHTS)); // TALL: surveyed eaves and roof height of each house in decimetres, -1 if unknown, 0 if the house is gone
 const levelAt = (x, z, all = true) => { if (all && inWall(x, z)) return MINE; for (let k = L.length + AREAS.length - 1; k >= 0; k--) { const l = k > 1 + AREAS.length ? L[k - AREAS.length] : k > 1 ? AREAS[k - 2] : L[k]; if (x >= l.x0 && x <= l.x1 && z >= l.z0 && z <= l.z1 && !l.out?.(x, z)) return l; } return null; };

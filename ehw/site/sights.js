@@ -11,6 +11,7 @@ import { deck, winzenburg } from './plateau-new.js';
 import { leisure } from './sights-park.js';
 import { eisalm } from './eisalm.js';
 import { therme } from './therme.js';
+import { sommerbad } from './sommerbad.js';
 import { museum } from './museum.js';
 import { feuerwehr } from './feuerwehr.js';
 import { hostel, waldkater, inns } from './waldkater.js';
@@ -83,5 +84,5 @@ function village() {
 }
 
 // first year each is shown; earlier stages are only modelled for the theatre (theatre-past.js), the two heights (plateau-past.js), Wendhusen (wendhusen-past.js) and the cinema (cinema-past.js)
-const LIST = [[2026, rathaus], [1912, klubhaus], [2026, therme], [2019, cinema], [1541, tower], [1541, walls], [2026, plan], [1700, house], [1786, estate], [2026, village], [2026, leisure], [2026, eisalm], [2026, feuerwehr], [2019, museum], [2026, hostel], [2026, waldkater], [1862, inns], [0, towers], [1912, lookout], [1912, westbank], [2026, theatre], [0, rampart], [1912, hexentanz], [1970, plateau], [1901, homburg], [2018, upside], [2024, witches], [2024, deck], [1901, walpurgis], [1889, winzenburg], [1912, rosstrappe], [2026, zoo]];
+const LIST = [[2026, rathaus], [1912, klubhaus], [2026, therme], [2026, sommerbad], [2019, cinema], [1541, tower], [1541, walls], [2026, plan], [1700, house], [1786, estate], [2026, village], [2026, leisure], [2026, eisalm], [2026, feuerwehr], [2019, museum], [2026, hostel], [2026, waldkater], [1862, inns], [0, towers], [1912, lookout], [1912, westbank], [2026, theatre], [0, rampart], [1912, hexentanz], [1970, plateau], [1901, homburg], [2018, upside], [2024, witches], [2024, deck], [1901, walpurgis], [1889, winzenburg], [1912, rosstrappe], [2026, zoo]];
 export async function sights(root, pause) { for (const [y, make] of LIST) { const g = make(); g.name = make.name; g.userData.y = y; g.traverse(o => { if (o.isMesh) { o.matrixAutoUpdate = false; o.updateMatrix(); } }); root.add(g); await pause(); } }

@@ -62,9 +62,10 @@ export function goto(tx, ty, tz, dir, dist, ms = 1400) { const t = new THREE.Vec
 export const arrive = () => { const f = W.fly; if (f) { cam.position.copy(f.b); ctl.target.copy(f.d); W.fly = null; W.dirty = true; } }; // ends a flight at once
 export const outside = () => { edge.set(); cam.layers.set(0); scene.background = W.sky; scene.fog = W.fog; };
 
+// By day the sun is soft, as through thin cloud: a strong one glares on fields and roofs, above all on a phone
 export function theme() {
-  const night = W.night, haze = night ? 0x1c2c4c : 0xcfe0e6; W.sky = new THREE.Color(haze); W.fog = new THREE.FogExp2(haze, 4.2e-5);
-  land.sky(haze, night ? 0x0b142b : 0x86b7d6); hemi.intensity = night ? .75 : 1.5; hemi.color.set(night ? 0x8fa8dd : 0xffffff); sun.intensity = night ? 1.1 : 3; sun.color.set(night ? 0xa9c0ff : 0xfff0d8); outside(); paving.night(night); moving.small.night(night); W.view?.theme?.(night); W.dirty = true;
+  const night = W.night, haze = night ? 0x1c2c4c : 0xb9ccd4; W.sky = new THREE.Color(haze); W.fog = new THREE.FogExp2(haze, 4.2e-5);
+  land.sky(haze, night ? 0x0b142b : 0x78a9c9); hemi.intensity = night ? .75 : 1.45; hemi.color.set(night ? 0x8fa8dd : 0xf8fbff); sun.intensity = night ? 1.1 : 1.4; sun.color.set(night ? 0xa9c0ff : 0xfff5ea); outside(); paving.night(night); moving.small.night(night); W.view?.theme?.(night); W.dirty = true;
 }
 // Another light for a view that tells a story, until theme() is called again: low and high = sky, sun and hemi = [colour, strength], haze = density of the fog
 export function mood({ low, high, sun: [sc, sk], hemi: [hc, hk], haze = 4.2e-5 }) { W.sky.copy(low); W.fog.color.copy(low); W.fog.density = haze; land.sky(low, high); sun.color.copy(sc); sun.intensity = sk; hemi.color.copy(hc); hemi.intensity = hk; W.dirty = true; }
