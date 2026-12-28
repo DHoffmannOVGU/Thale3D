@@ -1,0 +1,75 @@
+{
+ "need_gwh": 77.9,
+ "all_energy_gwh": 454.0,
+ "electricity_percent_of_all": 17.2,
+ "park_mwp": 40,
+ "battery_mwh": 100,
+ "covered_percent": {
+  "today": {
+   "year": 34.7,
+   "march_to_october": 45.1,
+   "april_to_september": 50.0,
+   "november_to_february": 15.2
+  },
+  "half of the roofs": {
+   "year": 43.0,
+   "march_to_october": 54.2,
+   "april_to_september": 59.1,
+   "november_to_february": 21.9
+  },
+  "half of the roofs, park": {
+   "year": 47.2,
+   "march_to_october": 58.2,
+   "april_to_september": 62.8,
+   "november_to_february": 26.7
+  },
+  "half of the roofs, park, battery": {
+   "year": 73.5,
+   "march_to_october": 91.0,
+   "april_to_september": 96.6,
+   "november_to_february": 40.5
+  },
+  "no new roofs, park, battery": {
+   "year": 67.0,
+   "march_to_october": 85.6,
+   "april_to_september": 92.7,
+   "november_to_february": 32.1
+  },
+  "no new roofs, battery": {
+   "year": 46.6,
+   "march_to_october": 62.5,
+   "april_to_september": 70.7,
+   "november_to_february": 16.7
+  },
+  "half of the roofs, battery": {
+   "year": 65.1,
+   "march_to_october": 84.1,
+   "april_to_september": 91.5,
+   "november_to_february": 29.6
+  },
+  "all roofs": {
+   "year": 48.0,
+   "march_to_october": 59.0,
+   "april_to_september": 63.6,
+   "november_to_february": 27.5
+  },
+  "all roofs, battery": {
+   "year": 74.4,
+   "march_to_october": 91.8,
+   "april_to_september": 97.1,
+   "november_to_february": 41.8
+  },
+  "all roofs, park, battery": {
+   "year": 78.5,
+   "march_to_october": 94.4,
+   "april_to_september": 98.4,
+   "november_to_february": 48.7
+  },
+  "half of the roofs, park, battery, six turbines": {
+   "year": 89.8,
+   "march_to_october": 96.8,
+   "april_to_september": 98.8,
+   "november_to_february": 76.5
+  }
+ }
+}

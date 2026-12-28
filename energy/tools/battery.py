@@ -189,8 +189,8 @@ def town():
         "40 MWp at 65 degrees": now + scale(steep, YIELD / 1000 * steep.sum() / flat.sum()) * 40,
         "6 turbines, no new park": now + scale(turbine, 43.2),
         "40 MWp and 6 turbines": now + unit * 40 + scale(turbine, 43.2),
-        "all sensible roofs, no new park": scale(roof, 94) + scale(flat, PARK),
-        "all sensible roofs and 40 MWp": scale(roof, 94) + scale(flat, PARK) + unit * 40,
+        "all sensible roofs, no new park": scale(roof, 92.2) + scale(flat, PARK),
+        "all sensible roofs and 40 MWp": scale(roof, 92.2) + scale(flat, PARK) + unit * 40,
     }.items():
         for mwh in (0, 100):
             res["other"][f"{name}, {mwh} MWh"] = case(gen, mwh)
