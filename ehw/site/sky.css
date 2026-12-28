@@ -1,0 +1,6 @@
+/* The button for day and night (sky.js) */
+.sky{display:grid;place-items:center;flex:none;padding:0!important;border-radius:50%;background:var(--card);color:var(--ink);text-shadow:none}
+#tools .sky{width:44px}
+/* a story or the simulated hour sets the light */
+.energy #stage:has([data-sim=play]) #tools .sky,.legends #stage:has(#legends [data-act=play]) #tools .sky{display:none}
+@media (max-width:760px),(max-height:500px) and (orientation:landscape){#tools .sky{width:34px}#tools .sky::before{inset:-5px -3px}#tools{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 16px)}}

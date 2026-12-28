@@ -12,7 +12,7 @@ const T = { wait: ['Loading …', 'Lädt …'], turn: ['in 3D. Drag to turn it.'
 const DAY = { sky: 0xdce8ea, sun: 0xfff0d8, s: 3, top: 0xffffff, h: 1.5 }, NIGHT = { sky: 0x1c2c4c, sun: 0xe4ebff, s: 2.6, top: 0xc4d2f4, h: 1.5 }; // at night brighter than the land, so that the plant stays easy to see
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'look.css'; document.head.append(css);
 
-let broken = false, ren = null, el = null, say = null, now = null, id = null, turn = 0, asked = false, yaw = 0, pitch = 0, zoom = 1, touched = false, t0 = 0, last = 0, dirty = false;
+let broken = false, ren = null, el = null, say = null, now = null, id = null, turn = 0, asked = false, args = null, yaw = 0, pitch = 0, zoom = 1, touched = false, t0 = 0, last = 0, dirty = false;
 const scene = new THREE.Scene(), eye = new THREE.PerspectiveCamera(38, 1, .01, 500), sun = new THREE.DirectionalLight(), hemi = new THREE.HemisphereLight(0xffffff, 0x8a8468), v = new THREE.Vector3();
 sun.castShadow = true; sun.shadow.bias = -.0006; scene.add(sun, sun.target, hemi);
 
@@ -50,13 +50,13 @@ const clear = () => { if (now) { scene.remove(now.g); now.drop?.(); now = null; 
 export function show(next, name, build) {
   if (broken) return; if (!el) try { make(); } catch (e) { console.error(e); el?.remove(); broken = true; return; } // no second picture on this device: the map still works
   el.setAttribute('aria-label', `${name} ${T.turn[W.lang]}`); if (!asked) { asked = true; document.documentElement.classList.add('looking'); fit(); requestAnimationFrame(loop); } if (id === next) return;
-  id = next; const me = ++turn; el.classList.add('wait'); say.textContent = T.wait[W.lang]; say.hidden = !!now;
+  id = next; args = [next, name, build]; const me = ++turn; el.classList.add('wait'); say.textContent = T.wait[W.lang]; say.hidden = !!now;
   // the last picture stays, pale, until the next one is there
   requestAnimationFrame(() => setTimeout(async () => { if (me !== turn) return; try { const o = await build(); if (me !== turn) return o.drop?.(); clear(); now = o; scene.add(o.g); yaw = pitch = 0; zoom = 1; touched = false; t0 = last = performance.now(); dress(); el.classList.remove('wait'); say.hidden = true; }
     catch (e) { console.error(e); if (me !== turn) return; clear(); id = null; say.textContent = T.fail[W.lang]; say.hidden = false; } }, 0));
 }
 export function hide() { if (!asked) return; asked = false; turn++; id = null; clear(); document.documentElement.classList.remove('looking'); }
-export const theme = () => { if (now) dress(); };
+export const theme = () => { if (now) { id = null; show(...args); } }; // built anew, because the water takes its colour from the sky
 
 export function frame(box, a, b) {
   const s = stage.getBoundingClientRect(), p = box.getBoundingClientRect(), q = asked && el.getBoundingClientRect(), tall = !side(), beside = q && !tall && small();

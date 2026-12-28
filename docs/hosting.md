@@ -13,7 +13,7 @@ What the page needs around it, depending on who runs it. This is a check of 27 D
 ## What the page does with data
 
 - It sets no cookies, counts no visitors and loads nothing from other servers. Typefaces are in `ehw/site/fonts/`; do not load them from Google, since a German court found that unlawful without consent (LG München I, 3 O 17493/20). New code must keep it that way, or the text in `ehw/site/legal.js` has to change.
-- The browser stores the language, whether the miniature life is on, and the animals met (`localStorage`).
+- The browser stores the language, day or night, whether the miniature life is on, and the animals met (`localStorage`).
 - All searches run in the browser.
 
 ## Two points about people

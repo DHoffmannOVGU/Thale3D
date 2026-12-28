@@ -11,8 +11,8 @@ const T = {
   full: ['Every source with its files', 'Alle Quellen mit ihren Dateien'],
   priv: ['Privacy', 'Datenschutz'],
   p: [['The page itself sets no cookies, counts no visitors and loads nothing from other companies.', 'Die Seite selbst setzt keine Cookies, zählt keine Besuche und lädt nichts von anderen Firmen.'],
-    ['Your browser remembers three choices: the language, whether the miniature life is on, and which animals you have met. They stay on your device. You remove them by clearing the browser’s data for this page.',
-      'Ihr Browser merkt sich drei Dinge: die Sprache, ob das Miniaturleben an ist und welchen Tieren Sie begegnet sind. Das bleibt auf Ihrem Gerät. Sie löschen es mit den Browserdaten dieser Seite.'],
+    ['Your browser remembers four choices: the language, day or night, whether the miniature life is on, and which animals you have met. They stay on your device. You remove them by clearing the browser’s data for this page.',
+      'Ihr Browser merkt sich vier Dinge: die Sprache, Tag oder Nacht, ob das Miniaturleben an ist und welchen Tieren Sie begegnet sind. Das bleibt auf Ihrem Gerät. Sie löschen es mit den Browserdaten dieser Seite.'],
     ['The searches for an address, a business or a plant run on your device, so nobody sees what you type.', 'Die Suchen nach Adresse, Betrieb oder Pflanze laufen auf Ihrem Gerät. Niemand sieht, was Sie eingeben.'],
     ['As with every website, the service that hosts the page receives your IP address. Links lead to other websites with their own rules.', 'Wie bei jeder Website erhält der Dienst, bei dem die Seite liegt, Ihre IP-Adresse. Links führen zu anderen Websites mit eigenen Regeln.']],
   own: ['Own code, texts and 3D models: © 2026 Thale 3D contributors', 'Eigener Code, Texte und 3D-Modelle: © 2026 Thale 3D contributors']

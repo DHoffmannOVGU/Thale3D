@@ -41,8 +41,8 @@ export const rock = crag(land); scene.add(rock.g); land.solid.push(rock.g); // t
 export const wand = hexe(land); scene.add(wand.g); land.solid.push(wand.g); // the cliffs of the Hexentanzplatz
 const far = (y, open) => { rock.year(y, open); wide.year(y, open); paving.year(y, open); plots.year(y, open); known.year(y, open); }; land.also = far; // wide: the villages of the town
 
-// Shared state. dirty: draw a new picture. fly: the running camera flight. view: the open view.
-export const W = { dirty: true, fly: null, view: null, lang: store.get('ehw-lang') === 'de' ? 1 : 0, sky: null, fog: null };
+// Shared state. dirty: draw a new picture. fly: the running camera flight. view: the open view. night: chosen with the button in sky.js.
+export const W = { dirty: true, fly: null, view: null, night: false, lang: store.get('ehw-lang') === 'de' ? 1 : 0, sky: null, fog: null };
 // What takes long to build waits in this list: the start page shows the land first and then fills it, one step at a time, between pictures.
 // Every other view calls finish() before it opens.
 // A step is a function, or a function* that stops wherever it can wait. What later() adds comes before the rest, houses first, then the woods and the river; with last it goes to the end.
@@ -61,12 +61,11 @@ export const arrive = () => { const f = W.fly; if (f) { cam.position.copy(f.b); 
 export const outside = () => { edge.set(); cam.layers.set(0); scene.background = W.sky; scene.fog = W.fog; };
 
 export function theme() {
-  const t = root.dataset.theme, night = t === 'dark' || !t && matchMedia('(prefers-color-scheme: dark)').matches, haze = night ? 0x1c2c4c : 0xcfe0e6; W.night = night; W.sky = new THREE.Color(haze); W.fog = new THREE.FogExp2(haze, 4.2e-5);
+  const night = W.night, haze = night ? 0x1c2c4c : 0xcfe0e6; W.sky = new THREE.Color(haze); W.fog = new THREE.FogExp2(haze, 4.2e-5);
   land.sky(haze, night ? 0x0b142b : 0x86b7d6); hemi.intensity = night ? .75 : 1.5; hemi.color.set(night ? 0x8fa8dd : 0xffffff); sun.intensity = night ? 1.1 : 3; sun.color.set(night ? 0xa9c0ff : 0xfff0d8); outside(); paving.night(night); moving.small.night(night); W.view?.theme?.(night); W.dirty = true;
 }
 // Another light for a view that tells a story, until theme() is called again: low and high = sky, sun and hemi = [colour, strength], haze = density of the fog
 export function mood({ low, high, sun: [sc, sk], hemi: [hc, hk], haze = 4.2e-5 }) { W.sky.copy(low); W.fog.color.copy(low); W.fog.density = haze; land.sky(low, high); sun.color.copy(sc); sun.intensity = sk; hemi.color.copy(hc); hemi.intensity = hk; W.dirty = true; }
-new MutationObserver(theme).observe(root, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
 
 export function size() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; ren.setSize(w, h); cam.aspect = w / h; W.view?.size?.(w, h); cam.updateProjectionMatrix(); W.dirty = true; }
 new ResizeObserver(size).observe(stage);
