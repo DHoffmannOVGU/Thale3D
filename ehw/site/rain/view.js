@@ -4,13 +4,16 @@
 // three to an image (red, green, blue), depth in metres = 6 ((v - 1) / 254)². Method and limits: rain/README.md.
 import * as THREE from '../vendor/three.js';
 import { SRC } from '../data.js';
+import { items } from '../notes.js';
 import { toWorld, ground as landAt } from '../terrain.js';
-import { $, scene, land, wide, light, W, goto, follow, outside, size, cam, ctl, root, still } from '../world.js';
+import { glade } from '../trees.js';
+import { $, scene, land, wide, light, W, goto, follow, outside, size, cam, root, still } from '../world.js';
 import { folding, folded, side } from '../phone.js';
 import { CORNERS, NX, NZ, SX, SZ, HEIGHTS, HOUSES } from './base.js';
 import { STEP, TIMES, RAIN, FLOW, ROADS } from './cases.js';
 import { BASINS, GREEN } from './measures.js';
 import * as tale from './how.js';
+import * as site from './site.js';
 
 Object.assign(SRC, {
   kostra: ['Deutscher Wetterdienst: KOSTRA-DWD-2020, grid cell 123158', 'https://opendata.dwd.de/climate_environment/CDC/help/landing_pages/doi_landingpage_KOSTRA_DWD_2020-en.html'],
@@ -37,17 +40,17 @@ const T = {
   at: [m => `${m} min after the start`, m => `${m} min nach Beginn`], rain: [r => `raining, ${r} mm in 5 min`, r => `Regen, ${r} mm in 5 min`], dry: ['the rain has stopped', 'der Regen hat aufgehört'], peak: ['Highest level at each spot in three hours', 'Höchster Stand an jeder Stelle in drei Stunden'],
   depth: ['Water depth', 'Wassertiefe'], load: ['Loading water …', 'Wasser wird geladen …'], fail: ['The water could not be loaded. Check the connection and try again.', 'Das Wasser ließ sich nicht laden. Bitte Verbindung prüfen und noch einmal versuchen.'], retry: ['Try again', 'Noch einmal'],
   look: ['Look at', 'Ansehen'], see: ['Show', 'Zeigen'], both: ['Compare', 'Vergleichen'], now: ['Today', 'Heute'], then: ['With the measures', 'Mit den Maßnahmen'], streets: ['Streets with 10 cm of water or more', 'Straßen mit mindestens 10 cm Wasser'], deep: ['30 cm or more', 'Mindestens 30 cm'],
-  tags: [['Dry basin in the north-west', 'Dry basin above the Silberbach', 'Dry basin just west of the town', 'Dry basin on the Steinbach', 'Dry basin in the east', 'Green roofs'], ['Trockenbecken im Nordwesten', 'Trockenbecken oberhalb des Silberbachs', 'Trockenbecken westlich der Stadt', 'Trockenbecken am Steinbach', 'Trockenbecken im Osten', 'Grüne Dächer']]
+  tags: [['Upper dam', 'Lower dam', 'Green roofs'], ['Oberer Damm', 'Unterer Damm', 'Grüne Dächer']]
 };
 const RAINTEXT = ['A cloudburst as it comes about once in 100 years: 45 mm in an hour. The woods, meadows and gardens take in most of it, and 42 of 46 km of streets stay below 10 cm of water. The rest collects mainly along the Silberbach in the lower town.',
   'Ein Wolkenbruch, wie er etwa einmal in 100 Jahren vorkommt: 45 mm in einer Stunde. Wald, Wiesen und Gärten nehmen das meiste auf, und 42 von 46 km Straße bleiben unter 10 cm Wasser. Der Rest sammelt sich vor allem am Silberbach in der unteren Stadt.'];
 const FLOODTEXT = ['On 30 December 1925 a sudden thaw and rain sent the Bode through the gorge and tore away the wooden Jungfernbrücke at Königsruhe. You see the same amount of water in the landscape of today: it fills the gorge from wall to wall, stays mostly near the river in the town, and spreads at the Hubertusinsel and in the lower town.',
   'Am 30. Dezember 1925 schickten plötzliches Tauwetter und Regen die Bode durch die Schlucht und rissen an der Königsruhe die hölzerne Jungfernbrücke weg. Sie sehen dieselbe Wassermenge in der Landschaft von heute: Sie füllt die Schlucht von Wand zu Wand, bleibt in der Stadt meist nahe am Fluss und breitet sich an der Hubertusinsel und in der unteren Stadt aus.'];
 const FLOODEND = ['<b>What came of it:</b> the Rappbode dam and its reservoirs above Thale were built later, also to hold back such high water.', '<b>Was daraus wurde:</b> Die Rappbodetalsperre und ihre Stauseen oberhalb von Thale wurden später gebaut, auch um solches Hochwasser zurückzuhalten.'];
-// What helps: title, text, where to look (numbers of SPOTS)
+// What helps: title, text, where to look (0 and 1: the dams close up, 2: a green roof)
 const HELPS = [
-  { n: ['Dry basins above the town', 'Trockenbecken oberhalb der Stadt'], look: [0, 1, 2, 3, 4], t: ['A dam with grass on it across the valley, 3.5 to 6 m high, with a small outlet. On normal days it is a meadow with a brook. In a cloudburst the water waits there and leaves slowly. Five basins: three along the Silberbach and its feeders, one on the Steinbach and one in the east.', 'Ein begrünter Damm quer durchs Tal, 3,5 bis 6 m hoch, mit einem kleinen Auslass. An normalen Tagen ist dort eine Wiese mit Bach. Beim Wolkenbruch wartet das Wasser und fließt langsam ab. Fünf Becken: drei am Silberbach und seinen Zuflüssen, eines am Steinbach und eines im Osten.'] },
-  { n: ['Green roofs and rain gardens', 'Grüne Dächer und Regengärten'], look: [5], t: ['Every second large flat roof gets plants. At every second other house the roof water goes to a planted hollow or a cistern.', 'Jedes zweite große Flachdach wird begrünt. Bei jedem zweiten übrigen Haus fließt das Dachwasser in eine bepflanzte Mulde oder eine Zisterne.'] },
+  { n: ['Dry basins above the town', 'Trockenbecken oberhalb der Stadt'], look: [0, 1], t: ['Two dams with grass on them across the valley of the Silberbach, 4 and 6 m high. The brook runs through a pipe, and on normal days the valley stays as dry as now. In a cloudburst the water waits there and leaves slowly. Have a look at what would change in each place:', 'Zwei begrünte Dämme quer durch das Tal des Silberbachs, 4 und 6 m hoch. Der Bach fließt durch ein Rohr, und an normalen Tagen bleibt das Tal so trocken wie jetzt. Beim Wolkenbruch wartet das Wasser dort und fließt langsam ab. Sehen Sie sich an, was sich an jedem Ort ändern würde:'] },
+  { n: ['Green roofs and rain gardens', 'Grüne Dächer und Regengärten'], look: [2], t: ['Every second large flat roof gets plants. At every second other house the roof water goes to a planted hollow or a cistern.', 'Jedes zweite große Flachdach wird begrünt. Bei jedem zweiten übrigen Haus fließt das Dachwasser in eine bepflanzte Mulde oder eine Zisterne.'] },
   { n: ['Opened ground', 'Entsiegelter Boden'], look: [], t: ['A third of the streets, yards and car parks drain into planted strips or get paving that lets water through. That also cools the town in summer.', 'Ein Drittel der Straßen, Höfe und Parkplätze entwässert in bepflanzte Streifen oder bekommt durchlässiges Pflaster. Das kühlt die Stadt auch im Sommer.'] },
   { n: ['Gentler fields', 'Schonende Felder'], look: [], t: ['Fields are ploughed along the slope, and the stubble stays on. More rain seeps in, and more soil stays in place.', 'Die Felder werden quer zum Hang bestellt, und die Stoppeln bleiben liegen. Mehr Regen versickert, und mehr Boden bleibt, wo er ist.'] }
 ];
@@ -66,8 +69,8 @@ const ABOUT = {
      '<b>Nicht enthalten:</b> die Kanalisation, Schlamm und Treibgut, Keller, Mauern und Bordsteine, die für das Raster zu klein sind, und Hochwasser, das die Bode während des Regens von weiter oben aus dem Harz mitbringt. Der Fluss beginnt mit dem Wasserstand am Tag der Vermessung.'],
     ['<b>Compared:</b> the federal heavy rain map, calculated by others, assumes the same rain but no seepage at all, a far rarer case. We calculated that case too. There 83 % of our area with 10 cm or more lies within 6 m of theirs, and 95 % of theirs within 6 m of ours. The largest difference is the north-west: the federal map is calculated in separate blocks, and one ends on the Silberbach west of the town, so its water does not arrive there. Ours follows it through. For water deeper than 30 cm, our area is about twice theirs, mostly for this reason, so ours is the more cautious picture.',
      '<b>Verglichen:</b> Die Hinweiskarte des Bundes, von anderen berechnet, nimmt denselben Regen, aber gar keine Versickerung an, einen viel selteneren Fall. Auch den haben wir berechnet. Dabei liegen 83 % unserer Flächen ab 10 cm höchstens 6 m neben ihren und 95 % ihrer Flächen höchstens 6 m neben unseren. Der größte Unterschied liegt im Nordwesten: Die Karte des Bundes ist in getrennten Blöcken berechnet, und einer endet westlich der Stadt am Silberbach, sodass dessen Wasser dort nicht ankommt. Unsere Rechnung verfolgt es weiter. Tiefer als 30 cm steht das Wasser bei uns auf etwa doppelt so viel Fläche, vor allem aus diesem Grund. Unser Bild ist also das vorsichtigere.'],
-    [`<b>The measures</b> are ideas for a calculation, not plans of the town, and nobody has checked the places on site or asked the owners. The dams are 3.5 to 6 m high, with outlets of 25 to 30 cm, and none of the basins holds a house. Assumed: half of the 22 ha of flat roofs over 200 m² turn green and shed 30 % of the rain (<a href="$roof">runoff coefficient 0.3</a>); half of the other roofs drain to gardens or cisterns that keep 30 mm; a third of streets, yards and car parks take in water like a lawn; fields as in the <a href="$tr55">curve number tables</a> for ploughing along the slope with stubble left on.`,
-     `<b>Die Maßnahmen</b> sind Ideen für eine Rechnung, keine Planung der Stadt. Niemand hat die Orte vor Ort geprüft oder die Eigentümer gefragt. Die Dämme sind 3,5 bis 6 m hoch, mit Auslässen von 25 bis 30 cm, und in keinem Becken steht ein Haus. Angenommen: Die Hälfte der 22 ha Flachdächer über 200 m² wird grün und gibt 30 % des Regens ab (<a href="$roof">Abflussbeiwert 0,3</a>); die Hälfte der übrigen Dächer entwässert in Gärten oder Zisternen, die 30 mm behalten; ein Drittel der Straßen, Höfe und Parkplätze nimmt Wasser auf wie ein Rasen; Felder wie in den <a href="$tr55">Curve-Number-Tabellen</a> für Bestellung quer zum Hang mit liegen gelassenen Stoppeln.`]
+    [`<b>The measures</b> are ideas for a calculation, not plans of the town, and nobody has checked the places on site or asked the owners. The dams are 4 and 6 m high, with pipes of 80 cm, and no house stands in the basins. We tried 1,225 places with the same rules (step 5 of “How we know this”). Assumed: half of the 22 ha of flat roofs over 200 m² turn green and shed 30 % of the rain (<a href="$roof">runoff coefficient 0.3</a>); half of the other roofs drain to gardens or cisterns that keep 30 mm; a third of streets, yards and car parks take in water like a lawn; fields as in the <a href="$tr55">curve number tables</a> for ploughing along the slope with stubble left on.`,
+     `<b>Die Maßnahmen</b> sind Ideen für eine Rechnung, keine Planung der Stadt. Niemand hat die Orte vor Ort geprüft oder die Eigentümer gefragt. Die Dämme sind 4 und 6 m hoch, mit Rohren von 80 cm, und in den Becken steht kein Haus. Wir haben 1.225 Orte nach denselben Regeln geprüft (Schritt 5 von „Woher wir das wissen“). Angenommen: Die Hälfte der 22 ha Flachdächer über 200 m² wird grün und gibt 30 % des Regens ab (<a href="$roof">Abflussbeiwert 0,3</a>); die Hälfte der übrigen Dächer entwässert in Gärten oder Zisternen, die 30 mm behalten; ein Drittel der Straßen, Höfe und Parkplätze nimmt Wasser auf wie ein Rasen; Felder wie in den <a href="$tr55">Curve-Number-Tabellen</a> für Bestellung quer zum Hang mit liegen gelassenen Stoppeln.`]
   ]
 };
 const ABOUTFLOOD = [
@@ -83,8 +86,8 @@ const MORE = {
     ['<b>The town</b> plans a heavy rain concept and wants to open and plant ground of its own, says its <a href="$iksk">climate concept</a>.', '<b>Die Stadt</b> plant laut <a href="$iksk">Klimakonzept</a> ein Starkregenkonzept und will eigene Flächen entsiegeln und begrünen.']
   ]
 };
-const ENDTEXT = [`The same rain, with all the measures. The basins let the Silberbach pass through the lower town much more slowly, and ${KM.measures[0]} instead of ${KM.today[0]} km of streets get 10 cm of water or more. Water of 30 cm and more nearly disappears from the streets: ${KM.measuresDeep[0]} instead of ${KM.todayDeep[0]} km.`, `Derselbe Regen, mit allen Maßnahmen. Die Becken lassen den Silberbach viel langsamer durch die untere Stadt fließen, und nur noch ${KM.measures[1]} statt ${KM.today[1]} km Straße stehen mindestens 10 cm unter Wasser. Tiefes Wasser ab 30 cm verschwindet fast ganz von den Straßen: ${KM.measuresDeep[1]} statt ${KM.todayDeep[1]} km.`];
-const L = k => T[k][W.lang], esc = s => s.replace(/&/g, '&amp;');
+const ENDTEXT = [`The same rain, with all the measures. The dams aim at the most dangerous water, the deep kind: streets with 30 cm or more shrink by about two thirds, from ${KM.todayDeep[0]} to ${KM.measuresDeep[0]} km. Shallow water of 10 cm or more falls from ${KM.today[0]} to ${KM.measures[0]} km, since much of it is rain on the town itself.`, `Derselbe Regen, mit allen Maßnahmen. Die Dämme zielen auf das gefährlichste, das tiefe Wasser: Straßen mit mindestens 30 cm schrumpfen um etwa zwei Drittel, von ${KM.todayDeep[1]} auf ${KM.measuresDeep[1]} km. Flaches Wasser ab 10 cm geht von ${KM.today[1]} auf ${KM.measures[1]} km zurück, denn vieles davon ist Regen, der auf die Stadt selbst fällt.`];
+const L = k => T[k][W.lang];
 const COL = [[.05, '#a9dcf5'], [.1, '#5fb0ea'], [.3, '#2473cf'], [.5, '#153f9c'], [1, '#5a1590']], BAND = [['5–10 cm', '10–30 cm', '30–50 cm', '50–100 cm', 'over 1 m'], ['5–10 cm', '10–30 cm', '30–50 cm', '50–100 cm', 'über 1 m']];
 
 // ---- place of the patch in the landscape
@@ -95,7 +98,7 @@ const D = new Int16Array(await bytes(HEIGHTS)), H = new Float32Array(NX * NZ), h
 const height = (u, v) => H[Math.round(v * (NZ - 1)) * NX + Math.round(u * (NX - 1))];
 
 const END = TIMES.at(-1), CALM = 30; // CALM: minute the rain view opens with
-let made = false, building = null, group = null, works, water, drops, mat, wmat, open = false, mode = 'rain', step = 0, plan = false, blend = 0, t = CALM, playing = false, top = false, box, cut = [], tick = 0, seen = 0, used = [], queue = [], failed = false; // plan: with the measures; blend: 0 today to 1 with them, at the highest level; queue: what the story does next, [seconds, action]
+let made = false, building = null, group = null, works, water, drops, mat, wmat, open = false, mode = 'rain', step = 0, plan = false, blend = 0, t = CALM, playing = false, top = false, box, cut = [], patch = [], tick = 0, seen = 0, used = [], queue = [], failed = false; // plan: with the measures; blend: 0 today to 1 with them, at the highest level; queue: what the story does next, [seconds, action]
 const sets = new Map(), basins = [], tags = [];
 const loader = new THREE.TextureLoader(), here = new URL('.', import.meta.url).href;
 const tex = (name, col) => new Promise((ok, no) => loader.load(here + name, x => { x.flipY = false; x.generateMipmaps = !!col; x.minFilter = col ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; x.magFilter = THREE.LinearFilter; if (col) { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; } ok(x); }, undefined, no));
@@ -143,7 +146,7 @@ c*=dim;c+=smoothstep(.62,.9,n)*min(1.,s*2.2)*.33*dim;gl_FragColor=vec4(haze(c),s
   const n = 1400, dp = new Float32Array(n * 6), de = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const a = [Math.random(), Math.random(), Math.random()]; dp.set([...a, ...a], i * 6); de[i * 2 + 1] = 1; } const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); dg.setAttribute('end', new THREE.BufferAttribute(de, 1));
   drops = new THREE.LineSegments(dg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, uniforms: { clock: { value: 0 }, o: { value: 0 }, asp: { value: 1 }, col: { value: new THREE.Color(0x51708c) } }, vertexShader: 'attribute float end;uniform float clock,asp;varying float a;void main(){float k=.5+position.z;float y=1.1-2.3*fract(position.y+clock*1.7*k);gl_Position=vec4(position.x*2.3-1.15+(y-end*.05*k)*.06/asp,y-end*.05*k,0.,1.);a=(1.-end)*k;}', fragmentShader: 'uniform vec3 col;uniform float o;varying float a;void main(){gl_FragColor=vec4(col,a*o);\n#include <colorspace_fragment>\n}' })); drops.frustumCulled = false; drops.renderOrder = 9; group.add(drops);
   // the landscape is cut open where the patch lies
-  const mid = at(.5, .5); cut = [[0, 1], [1, 3], [3, 2], [2, 0]].map(([a, b]) => { const n = new THREE.Vector3(Q[b][1] - Q[a][1], 0, Q[a][0] - Q[b][0]).normalize(), p = new THREE.Vector3(Q[a][0], 0, Q[a][1]); if (n.x * (mid[0] - p.x) + n.z * (mid[1] - p.z) > 0) n.negate(); return new THREE.Plane().setFromNormalAndCoplanarPoint(n, p); });
+  const mid = at(.5, .5); cut = patch = [[0, 1], [1, 3], [3, 2], [2, 0]].map(([a, b]) => { const n = new THREE.Vector3(Q[b][1] - Q[a][1], 0, Q[a][0] - Q[b][0]).normalize(), p = new THREE.Vector3(Q[a][0], 0, Q[a][1]); if (n.x * (mid[0] - p.x) + n.z * (mid[1] - p.z) > 0) n.negate(); return new THREE.Plane().setFromNormalAndCoplanarPoint(n, p); });
   group.visible = false; scene.add(group); made = true;
 }
 // a basin: an earth dam with grass on it, and the water behind it, at the calculated level
@@ -160,7 +163,8 @@ async function basin(b) {
   basins.push({ m, b, at: [(a[0] + e[0]) / 2, b.top, (a[1] + e[1]) / 2] }); return g;
 }
 const wmat0 = { dim: { value: 1 }, fogCol: { value: new THREE.Color() }, fogDen: { value: 0 } }; // shared by all water
-const hole = on => [land.g, wide.g, ...land.solid.filter(o => o.isGroup)].forEach(g => g.traverse(m => { if (!m.isMesh && !m.isLine) return; for (const q of [m.material].flat()) if (!q.isShaderMaterial) { q.clippingPlanes = on ? cut : null; q.clipIntersection = on; } }));
+// free: close to a dam its own trees use the same material, and glade() clears the others
+const hole = on => [land.g, wide.g, ...land.solid.filter(o => o.isGroup)].forEach(g => g.traverse(m => { if (!m.isMesh && !m.isLine) return; const free = now && m.geometry.attributes.aP; for (const q of [m.material].flat()) if (!q.isShaderMaterial) { q.clippingPlanes = on && !free ? cut : null; q.clipIntersection = on; } }));
 
 // ---- water frames. Only a few stay on the graphics card at a time, to suit phones
 const name = () => mode === 'flood' ? 'f' : plan || step === 1 ? 'm' : 'c', ready = (n = name()) => made && !!sets.get(n)?.f;
@@ -193,34 +197,50 @@ function state() {
 const VIEWS = { town: [.54, .424, [-.25, .75, .85], 2900], lower: [.55, .235, [-.1, .7, .9], 1700], inn: [.155, .895, [-.75, .8, .3], 700], roofs: [.72, .4, [-.2, .62, .85], 900] };
 function look(i, ms = 1500) { const [u, v, d, r] = VIEWS[i], [x, z] = at(u, v), a = at(u, v + .1), n = Math.hypot(a[0] - x, a[1] - z), s = [(a[0] - x) / n, (a[1] - z) / n]; goto(x, height(u, v), z, [s[0] * d[2] - s[1] * d[0], d[1], s[1] * d[2] + s[0] * d[0]], r, ms); }
 const ROOFS = BASINS.length; // the last name on the map
-const SPOTS = [[[.75, .62, .35], 620], [[.3, .75, .8], 560], [[.6, .8, .3], 420], [[.3, .75, .8], 420], [[-.35, .7, .8], 420]];
-const show = (i, ms) => { if (i === ROOFS) return look('roofs', ms); const q = basins[i]; if (q) goto(...q.at, ...SPOTS[i], ms); };
+const show = (i, ms) => { if (i === ROOFS) return look('roofs', ms); const [p, q] = basins.map(b => b.at); if (q) goto(p[0] * .4 + q[0] * .6, q[1], p[2] * .4 + q[2] * .6, [.55, .62, .55], 1500, ms); }; // both dams in their valley
+
+// ---- a dam close up, site.js. The finer ground takes the place of the landscape there
+let dam = -1, phase = 0, card = false, now = null, grow = 0, fill = 0, wait = 0; // card: with its own text in the box, not only as a picture
+async function visit(k, f, { ms = 1600, text = true, turn = true } = {}) {
+  const m = await site.model(k); if (!open || !made) return; const same = now === m; if (now && !same) now.g.visible = false;
+  dam = k; phase = f; card = text; now = m; m.g.visible = true; group.visible = false; if (!m.g.parent) scene.add(m.g); site.night(W.night ? .42 : 1);
+  if (!same) { cut = m.planes; hole(true); glade(m.glade); light(...[m.at[0], m.at[2]], 420); grow = +(f > 0); fill = +(f > 1); wait = 0; if (ms && !still && f) { grow = fill = 0; wait = ms / 1000; } } if (still || !ms) { grow = +(f > 0); fill = +(f > 1); } m.pose(grow, fill); W.dirty = true;
+  if (turn && !same) { const [x, z] = m.away, s = m.pool, q = [(m.at[0] * 2 + s[0]) / 3, m.at[1] - 3, (m.at[2] * 2 + s[1]) / 3]; goto(...q, [x * .7 - z * .45, .95, z * .7 + x * .45], 250, ms); }
+  if (text) { try { history.replaceState(null, '', '#rain-dam-' + (k + 1)); } catch {} draw(); }
+}
+function leave() { if (!now) return; now.g.visible = false; now = null; dam = -1; card = false; glade([]); cut = patch; group.visible = open; hole(open); const [x, z] = at(.5, .5); light(x, z, 2000); W.dirty = true; }
+function flowIn(dt) { // the dam grows first, then the water rises; backwards the other way round
+  if (!now) return; if ((wait -= dt) > 0) return; const g = +(phase > 0), f = +(phase > 1); if (grow === g && fill === f) return; const to = (v, w, s) => v < w ? Math.min(w, v + dt / s) : Math.max(w, v - dt / s);
+  if (f) { if (grow < 1) grow = to(grow, 1, 1.6); else fill = to(fill, 1, 5); } else if (fill > 0) fill = to(fill, 0, 1.5); else grow = to(grow, g, 1.6); now.pose(grow, fill); W.dirty = true;
+}
 
 // ---- the three steps. Played from the start they run as one short story that ends with the protected town
 function go(n, story) {
+  leave(); try { if (!story && how < 0 && location.hash.startsWith('#rain-dam')) history.replaceState(null, '', '#rain'); } catch {}
   queue = []; playing = false; step = n; plan = n === 2; top = n === 2; blend = 0; fetchAll(); draw(); set(n ? END : t);
-  if (n === 1) { show(0, 1800); if (story) queue = [[5, () => look('roofs', 2200)], [5, () => go(2, true)]]; }
+  if (n === 1) { show(0, 1800); if (story) queue = [[4, () => visit(1, 2, { ms: 2200, text: false })], [13, () => { leave(); look('roofs', 2200); }], [5, () => go(2, true)]]; }
   else { look(n === 2 ? 'lower' : 'town', 1800); if (n === 2) queue = still ? [] : [[2.2, () => { fade = 1; }]]; if (n === 2 && still) { blend = 1; set(t); } }
 }
 // "How we know this", how.js: the same landscape, one picture for each step. how: its step, -1: the three steps are shown
 let how = -1;
 function tell(i, ms = 1800, quiet) {
   const was = how; how = i < 0 ? -1 : Math.min(i, tale.LAST); try { history.replaceState(null, '', '#rain' + (how < 0 ? '' : '-how' + (how ? '-' + (how + 1) : ''))); } catch {}
-  if (made) { const e = tale.edge(); if (!e.parent) scene.add(e); e.visible = how === 0; }
+  if (made) { const e = tale.edge(); if (!e.parent) scene.add(e); e.visible = how === 0; const d = site.places(); if (!d.parent) scene.add(d); d.visible = tale.what(how) === 'places'; }
+  leave();
   queue = []; playing = false; fade = 0;
   if (how < 0) { go(2); box.querySelector('[data-h]')?.focus({ preventScroll: true }); return; }
-  const k = tale.what(how); step = k === 'measures' ? 1 : k === 'count' ? 2 : 0; top = k === 'count' || k === 'sure'; plan = k === 'count'; blend = 0; fetchAll(); draw(); box.scrollTop = 0;
+  const k = tale.what(how); step = k === 'measures' || k === 'places' ? 1 : k === 'count' ? 2 : 0; top = k === 'count' || k === 'sure'; plan = k === 'count'; blend = 0; fetchAll(); draw(); box.scrollTop = 0;
   set({ ground: 0, rain: 18, soak: 25, flow: 5 }[k] ?? END);
-  if (k === 'ground') { const [x, z] = toWorld(11.004, 51.733); goto(x, 60, z, [-.1, .9, .4], 15000, ms); } else if (k === 'measures') show(0, ms); else look(top || k === 'flow' ? 'lower' : 'town', ms);
+  if (k === 'ground') { const [x, z] = toWorld(11.004, 51.733); goto(x, 60, z, [-.1, .9, .4], 15000, ms); } else if (k === 'places') { const [x, z] = toWorld(11.0, 51.7515); goto(x, 60, z, [-.1, 1, .4], 7000, ms); } else if (k === 'measures') visit(0, 2, { ms, text: false }); else look(top || k === 'flow' ? 'lower' : 'town', ms);
   if (k === 'flow') playing = !still; if (k === 'flow' && still) set(60); if (k === 'count') { if (still) { blend = 1; set(t); } else queue = [[2.5, () => { fade = 1; }]]; }
   state(); if (!quiet) (box.querySelector(`.hnav [data-go=${how >= was ? 'next' : 'back'}]:not(:disabled)`) || box.querySelector('.hnav button:not(:disabled)')).focus({ preventScroll: true });
 }
 let fade = 0; // direction in which the highest level changes: 1 towards the measures, -1 back
 function draw() {
-  if (!box) { box = document.createElement('section'); box.id = 'rainbox'; box.tabIndex = -1; $('stage').append(box); folding(['rainbox'], size); const css = document.createElement('style'); css.textContent = CSS + tale.CSS; document.head.append(css);
+  if (!box) { box = document.createElement('section'); box.id = 'rainbox'; box.tabIndex = -1; $('stage').append(box); folding(['rainbox'], size); const css = document.createElement('style'); css.textContent = CSS + tale.CSS + site.CSS; document.head.append(css);
     for (let i = 0; i <= ROOFS; i++) { const e = document.createElement('div'); e.className = 'rtag'; $('stage').append(e); tags.push(e); }
     box.onclick = e => { const b = e.target.closest('button'); if (!b || b.className === 'folder') return; queue = [];
-      if (b.dataset.h) tell(+b.dataset.h); else if (b.dataset.n) { if (+b.dataset.n === 0) t = 0; go(+b.dataset.n); if (+b.dataset.n === 0 && b.id === 'ragain') { playing = true; state(); } } else if (b.dataset.v) look(b.dataset.v); else if (b.dataset.s) show(+b.dataset.s);
+      if (b.dataset.h) tell(+b.dataset.h); else if (b.dataset.d) { const d = +b.dataset.d; if (d < 0) go(1); else visit(d, Math.max(1, now ? phase : 2)); box.scrollTop = 0; } else if (b.dataset.f) { const f = +b.dataset.f; visit(dam, f).then(() => box.querySelector(`[data-f="${f}"]`)?.focus({ preventScroll: true })); } else if (b.dataset.w !== undefined) tell(tale.PLACES); else if (b.dataset.n) { if (+b.dataset.n === 0) t = 0; go(+b.dataset.n); if (+b.dataset.n === 0 && b.id === 'ragain') { playing = true; state(); } } else if (b.dataset.v) look(b.dataset.v); else if (b.dataset.s) show(+b.dataset.s);
       else if (b.dataset.p) { plan = !!+b.dataset.p; playing = false; if (top) { if (still) blend = +plan; else fade = plan ? 1 : -1; } set(t); state(); }
       else if (b.id === 'rplay') { if (failed) { fetchAll(); state(); return; } playing = !playing; if (playing) { if (t >= END || top) t = 0; top = false; } set(t); state(); }
       else if (b.id === 'rmax') { top = !top; playing = false; blend = +plan; set(t); state(); } };
@@ -231,9 +251,10 @@ function draw() {
   const looks = q => `<div class="rrow rlook"><span>${L('look')}</span>${q.map(([k, v, n]) => `<button class="ralt" data-${k}="${v}">${n}</button>`).join('')}</div>`, how1 = `<button class="ralt rhow" data-h="0">${tale.link()}</button>`, next = `<button id="rnext" data-n="${step + 1}">${L('next')(L('steps')[step + 1])}</button>`;
   const steps = `<div class="rsteps" role="group" aria-label="${L('stepsA')}">${L('steps').map((n, i) => `<button data-n="${i}" aria-pressed="${i === step}"><small>${i + 1}</small>${n}</button>`).join('')}</div>`, bar = (k, c, of = 'today') => `<div class="rbar"><span>${L(c === 'a' ? 'now' : 'then')}</span><i class="${c}" style="width:${Math.max(2, ROADS[k] / ROADS[of] * 36)}%"></i><b>${KM[k][l]} km</b></div>`;
   box.dataset.step = flood ? 'f' : step; box.classList.toggle('tale', how >= 0); if (how >= 0) { box.innerHTML = tale.html(how); tags.forEach((e, i) => { e.textContent = L('tags')[i]; }); size(); return; }
+  if (card) { box.innerHTML = site.html(dam, phase); size(); return; }
   box.innerHTML = `<h2>${T.h[mode][l]}</h2><p class="rwarn">${L('warn')}</p>` + (flood ? time + key + `<p class="rtext">${FLOODTEXT[l]}</p><p class="rtext">${FLOODEND[l]}</p>` + looks([['v', 'inn', 'Königsruhe'], ['v', 'town', ['The town', 'Die Stadt'][l]]])
     : steps + [() => time + key + `<p class="rtext">${RAINTEXT[l]}</p>` + next + how1,
-      () => `<ul class="rlist">${HELPS.map(h => `<li><b>${h.n[l]}</b><p>${h.t[l]}</p>${h.look.length ? `<div class="rrow">${h.look.map(i => `<button class="ralt" data-s="${i}">${i === ROOFS ? L('see') : [...[1, 2, 3].map(n => 'Silberbach ' + n), 'Steinbach', ['East', 'Osten'][l]][i]}</button>`).join('')}</div>` : ''}</li>`).join('')}</ul>` + next + how1,
+      () => `<ul class="rlist">${HELPS.map(h => `<li><b>${h.n[l]}</b><p>${h.t[l]}</p>${h.look.length ? `<div class="rrow">${h.look.map(i => `<button class="ralt" data-${i === ROOFS ? 's' : 'd'}="${i}">${i === ROOFS ? L('see') : site.NAMES[i][l]}</button>`).join('')}</div>` : ''}</li>`).join('')}</ul>` + next + how1,
       () => `<div class="rrow rboth" role="group" aria-label="${L('both')}"><button class="ralt" data-p="0">${L('now')}</button><button class="ralt" data-p="1">${L('then')}</button></div><div class="rbarbox"><p>${L('streets')}</p>${bar('today', 'a')}${bar('measures', 'b')}<p>${L('deep')}</p>${bar('todayDeep', 'a', 'todayDeep')}${bar('measuresDeep', 'b', 'todayDeep')}</div><p class="rtext">${ENDTEXT[l]}</p>` + time + key + `<details class="rhelp"${helpOpen ? ' open' : ''}><summary>${MORE.h[l]}</summary>${MORE.p.map(p => `<p>${links(p[l])}</p>`).join('')}</details>${how1}<button id="ragain" class="ralt" data-n="0">${L('again')}</button>`][step]());
   tags.forEach((e, i) => { e.textContent = L('tags')[i]; }); state(); size();
 }
@@ -260,31 +281,31 @@ export default {
   live: true,
   show(h, ms) {
     const m = h === 'flood-1925' ? 'flood' : 'rain'; if (m !== mode || !open) { if (m !== mode) drop(); mode = m; step = 0; plan = top = playing = false; blend = fade = 0; queue = []; how = -1; t = m === 'flood' ? 60 : CALM; } open = true;
-    const told = /^rain-how(?:-(\d))?$/.exec(h), n = told ? (+told[1] || 1) - 1 : -1; if (!told && how >= 0) { step = 0; top = plan = false; blend = fade = 0; queue = []; t = CALM; } how = n;
+    leave(); const close = /^rain-dam-([12])$/.exec(h), told = /^rain-how(?:-(\d))?$/.exec(h), n = told ? (+told[1] || 1) - 1 : -1; if (!told && how >= 0) { step = 0; top = plan = false; blend = fade = 0; queue = []; t = CALM; } how = n;
     const spot = m === 'flood' ? 'inn' : 'town', first = !made; root.classList.add('rain'); outside(); land.year(2026, true, true); draw();
-    (building ||= build()).then(() => { if (!open) return; group.visible = true; hole(true); this.theme(W.night); look(mode === 'flood' ? 'inn' : 'town', first ? 0 : ms); fetchAll(); set(t); state(); if (told) tell(n, first ? 0 : ms, true); else tale.edge().visible = false; }).catch(e => { console.error(e); failed = true; state(); });
+    (building ||= build()).then(() => { if (!open) return; group.visible = true; hole(true); this.theme(W.night); look(mode === 'flood' ? 'inn' : 'town', first ? 0 : ms); fetchAll(); set(t); state(); if (told) tell(n, first ? 0 : ms, true); else { tale.edge().visible = site.places().visible = false; if (close) { step = 1; set(END); visit(close[1] - 1, 1, { ms: first ? 0 : ms }); } } }).catch(e => { console.error(e); failed = true; state(); });
     const [x, z] = at(.5, .5); light(x, z, 2000); look(spot, ms);
   },
-  hide() { open = false; playing = false; queue = []; root.classList.remove('rain'); if (made) tale.edge().visible = false; tags.forEach(e => { e.style.visibility = 'hidden'; }); if (made) { group.visible = false; hole(false); } drop(); },
+  hide() { open = false; leave(); playing = false; queue = []; root.classList.remove('rain'); if (made) tale.edge().visible = site.places().visible = false; tags.forEach(e => { e.style.visibility = 'hidden'; }); if (made) { group.visible = false; hole(false); } drop(); },
   text: draw,
   theme(night) {
     if (!made) return; const d = night ? .42 : 1; mat.color.setScalar(d); mat.toneMapped = false;
     group.traverse(m => { const q = m.material; if (!q || q === mat) return; q.toneMapped = false; if (q.isMeshBasicMaterial) q.color.set(m.userData.colour ??= q.color.getHex()).multiplyScalar(d); });
-    wmat0.dim.value = night ? .72 : 1; wmat0.fogCol.value.copy(W.fog.color); wmat0.fogDen.value = W.fog.density; drops.material.uniforms.col.value.set(night ? 0xb9cde6 : 0x51708c);
+    wmat0.dim.value = night ? .72 : 1; wmat0.fogCol.value.copy(W.fog.color); wmat0.fogDen.value = W.fog.density; site.night(d); drops.material.uniforms.col.value.set(night ? 0xb9cde6 : 0x51708c);
   },
   frame(clock, dt) {
     follow(0); if (!made) return; if (++seen % 90 === 0) hole(true); // also what has been loaded meanwhile
     wmat.uniforms.clock.value = drops.material.uniforms.clock.value = clock; drops.material.uniforms.asp.value = cam.aspect;
     if (playing && ready()) { set(t + dt * (mode === 'flood' ? 8 : 12)); if (t >= END) { playing = false; if (how >= 0) set(END); else if (mode === 'rain') { top = true; if (step) blend = +plan; else queue = [[2.5, () => go(1, true)]]; set(t); } state(); } if (++tick % 4 === 0) clockText(); }
-    if (fade && top) { blend = Math.max(0, Math.min(1, blend + fade * dt / 2.5)); if (blend === 0 || blend === 1) fade = 0; set(t); }
+    flowIn(dt); if (fade && top) { blend = Math.max(0, Math.min(1, blend + fade * dt / 2.5)); if (blend === 0 || blend === 1) fade = 0; set(t); }
     if (queue.length && (step !== 2 || ready('m') && ready('c')) && (queue[0][0] -= dt) <= 0) queue.shift()[1]();
     drops.material.uniforms.o.value = top || step === 1 || !ready() ? 0 : Math.min(.75, rate() ? .18 + rate() * .035 : 0);
   },
   place() { // names of the measures
-    if (!made) return; const w = $('stage').clientWidth, h = $('stage').clientHeight; tags.forEach((e, i) => { const p = i < ROOFS ? basins[i].at : roofAt(); V3.set(p[0], p[1] + 12, p[2]).project(cam); const on = step === 1 && Math.abs(V3.x) < .95 && Math.abs(V3.y) < .9 && V3.z < 1; e.style.visibility = on ? 'visible' : 'hidden'; if (on) e.style.transform = `translate(${(V3.x + 1) / 2 * w}px,${(1 - V3.y) / 2 * h}px) translate(-50%,-130%)`; });
+    if (!made) return; const w = $('stage').clientWidth, h = $('stage').clientHeight; const near = now?.marks(phase), dots = how >= 0 && tale.what(how) === 'places'; tags.forEach((e, i) => { const n = near?.[i], p = n ? n[0] : i < ROOFS ? basins[i].at : roofAt(), s = n ? n[1] : L('tags')[i]; if (e.textContent !== s) e.textContent = s; V3.set(p[0], p[1] + (near ? 0 : 12), p[2]).project(cam); const on = (near ? !!n : step === 1 && !(dots && i === ROOFS)) && Math.abs(V3.x) < .95 && Math.abs(V3.y) < .9 && V3.z < 1; e.style.visibility = on ? 'visible' : 'hidden'; if (on) e.style.transform = `translate(${(V3.x + 1) / 2 * w}px,${(1 - V3.y) / 2 * h}px) translate(-50%,-130%)`; });
   },
   size(w, h) { if (!box) return; const p = box.getBoundingClientRect(), s = $('stage').getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
-  about: () => { const l = W.lang, flood = mode === 'flood', p = flood ? [ABOUT.p[0], ...ABOUTFLOOD, ABOUT.p[1]] : ABOUT.p; return `<h2>${ABOUT.h[l]}</h2>${p.map(p => `<p>${p[l].replace(/\$(\w+)"/g, (_, k) => `${SRC[k][1]}" target="_blank" rel="noopener"`)}</p>`).join('')}<ul>${(flood ? ['mapterhorn', 'osm', 'cover', 'jungfern', 'bodetal'] : ['bkg', 'mapterhorn', 'osm', 'kostra', 'cover', 'roof', 'tr55', 'iksk', 'uba', 'bmu', 'saw22', 'vs22']).map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`; },
-  test: { set, tell, go, look, show, ready, get ok() { return ready(); }, blend(v) { blend = v; top = true; plan = v > .5; fade = 0; queue = []; set(t); state(); }, play() { playing = true; t = 0; top = false; state(); }, get at() { return { step, t, top, blend, playing, q: queue.length }; } } // for the browser check
+  about: () => { const l = W.lang, flood = mode === 'flood', p = flood ? [ABOUT.p[0], ...ABOUTFLOOD, ABOUT.p[1]] : ABOUT.p; return `<h2>${ABOUT.h[l]}</h2>${p.map(p => `<p>${p[l].replace(/\$(\w+)"/g, (_, k) => `${SRC[k][1]}" target="_blank" rel="noopener"`)}</p>`).join('')}<ul>${items(flood ? ['mapterhorn', 'osm', 'cover', 'jungfern', 'bodetal'] : ['bkg', 'mapterhorn', 'osm', 'kostra', 'cover', 'roof', 'tr55', 'iksk', 'uba', 'bmu', 'saw22', 'vs22', 'lvgeo'])}</ul>`; },
+  test: { set, visit, leave, get dam() { return { dam, phase, grow, fill }; }, tell, go, look, show, ready, get ok() { return ready() || !!now; }, blend(v) { blend = v; top = true; plan = v > .5; fade = 0; queue = []; set(t); state(); }, play() { playing = true; t = 0; top = false; state(); }, get at() { return { step, t, top, blend, playing, q: queue.length }; } } // for the browser check
 };
 if (still) setInterval(() => { if (open && playing && ready()) { set(t + STEP); if (t >= END) { playing = false; if (mode === 'rain' && !step && how < 0) go(1); } state(); } }, 500); // reduced motion: step from picture to picture

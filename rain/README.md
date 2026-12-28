@@ -18,11 +18,12 @@ python simulate.py ../data/rain/in2.npz 100 1 10800 C     # 45 mm, normal soil
 python simulate.py ../data/rain/in2.npz extreme 0 10800 B # 100 mm, nothing seeps in
 python official.py                                        # federal map for the comparison
 python stats.py                                           # figures for the texts in ehw/site/rain/cases.js, and the comparison
+python sites.py                                            # tries a dam at every place along the streams; PROTECTED=folder with the protected areas
 python measures.py all; python measures.py basins   # the input with measures; needs the state's 3D buildings in data/rain/lod2/
 python simulate.py ../data/rain/in2_all.npz 100 1 10800 CM     # 45 mm, normal soil, with all measures
 python simulate.py ../data/rain/in2_basins.npz 100 1 10800 CB  # only basins and fields
 python stats.py CM CB
-python export.py base; python export.py case C c; python export.py case CM m; python export.py measures CM
+python export.py base; python export.py case C c; python export.py case CM m; python export.py measures CM; python simulate.py ../data/rain/in2_basins.npz 100 1 21600 P; python closeup.py P
 python flood.py; python flood_stats.py; python export.py case F f   # flood of the Bode, December 1925
 ```
 
@@ -65,15 +66,12 @@ Ours is larger mainly because of the Silberbach. The federal map is calculated i
 
 `measures.py` changes the input of the case "45 mm, normal soil"; the calculation stays the same. Places, sizes and shares are our own ideas, not a plan of the town. Nobody has checked the ground, the owners, nature protection or the stability of a dam.
 
-- Five dry basins: earth dams (crest 4 m wide, slopes 1 in 2.5) with a pipe as outlet. No house stands in any of them.
+- Two dry basins on the Silberbach: earth dams (crest 4 m wide, slopes 1 in 2.5) with a pipe that is always open. No house stands in either.
 
-| Dam | Height | Outlet | Holds | Most held in the calculation |
-|---|---|---|---|---|
-| Silberbach, north-west | 6 m | 0.30 m | 55,000 m³ | 25,800 m³ |
-| Stream from the south to the Silberbach | 6 m | 0.25 m | 20,300 m³ | 15,200 m³ |
-| Silberbach, just west of the town | 5 m | 0.30 m | 16,300 m³ | 9,500 m³ |
-| Steinbach | 3.5 m | 0.30 m | 9,900 m³ | 4,900 m³ |
-| Stream in the east | 5 m | 0.30 m | 7,100 m³ | 2,100 m³ |
+| Dam | Height, length | Pipe | Earth | Room for | Most held in six hours |
+|---|---|---|---|---|---|
+| Upper | 4 m, 52 m | 0.80 m | 2,000 m³ | 29,000 m³ | 18,700 m³ |
+| Lower | 6 m, 48 m | 0.80 m | 2,900 m³ | 30,000 m³ | 20,500 m³ |
 
 - Half of the 22 ha of flat roofs over 200 m² (from the state's 3D buildings) turn green and shed 30 % of the rain. Half of the other roofs drain to gardens or cisterns that keep 30 of the 45 mm.
 - A third of streets, yards and car parks take in water like a lawn (curve number 74).
@@ -84,11 +82,27 @@ Kilometres of the 46 km of streets in town with this much water or more, at the 
 | Case | 10 cm | 30 cm |
 |---|---|---|
 | Normal soil, today | 3.9 | 0.8 |
-| Normal soil, all measures | 2.4 | 0.2 |
-| Normal soil, only basins and fields | 3.0 | 0.3 |
+| Normal soil, all measures | 2.9 | 0.3 |
+| Normal soil, only basins and fields | 3.4 | 0.3 |
 | Nothing seeps in, today | 23.4 | 9.7 |
 
-A first attempt with three basins and wider outlets only brought 3.9 down to 3.0 km, because a second stream joins the Silberbach below the main basin. Part of what remains are shallow puddles, which the sewers (left out here) would partly drain. The case "nothing seeps in" is not shown in the view; it only gives one figure for the text, and has not been calculated with the measures.
+Part of what remains are shallow puddles, which the sewers (left out here) would partly drain. The case "nothing seeps in" is not shown in the view; it only gives one figure for the text, and has not been calculated with the measures.
+
+### Why these two places
+
+`sites.py` tries a dam every 40 m along each stream where at least 2,000 m³ arrive, 1,225 places in all, with crests from 2 to 6 m in 18 directions. A place is out when a house stands within 12 m of the dam or the water, when a main road or the railway crosses, or when the valley does not close within 130 m to either side. That leaves 606 places. 238 fail because of houses, 42 because of a road or railway, 339 because the valley does not close.
+
+What counts is the deep water a dam keeps off the streets, compared with its effort:
+
+- With rain only on the town itself, 2.4 km of streets get 10 cm or more and 0.2 km get 30 cm or more. No basin outside the town can go below that. Of the 0.8 km of deep water today, nearly all that a basin can prevent comes down the Silberbach. The rest is one dip by the railway near Joachimstraße, which fills from its own surroundings.
+- The first version had five dams with 29,800 m³ of earth. Those on the Steinbach and in the east spared no street from deep water. The two dams now need 5,000 m³ and leave 0.16 km of deep street water along the Silberbach with the fields, where it is 0.66 km today and was 0.12 km with the five.
+- One dam 6 m high at the edge of the town (UTM 32N 639378, 5735980) does about the same, with 6,500 m³ of earth, 3.6 ha under water and homes next to it.
+
+The pipes were sized by routing the runoff through both basins until they are empty, and checked with a calculation over six hours (case P below): both are fullest about four hours after the start, 0.9 and 1.0 m below the crest, and by the routing nearly empty after about half a day. With pipes of 0.3 and 0.4 m the upper basin was nearly full after three hours and still rising, so 80 cm costs some effect (0.16 instead of 0.12 km) but leaves room to spare. Case P has the two dams but no other measure, and covers only the land that drains to the Silberbach and the lower town.
+
+### What would change there
+
+`closeup.py` takes the highest level from case P and measures each place for the close-up view (`#rain-dam-1`, `#rain-dam-2`): the ground today and with the dam on 2 m cells, the flooded land, paths from OpenStreetMap, and trees. At the lower dam the trees are the tops in the surface model of 2024, at the upper one they are only spread over mapped wood. Both places lie in the landscape protection area "Harz und nördliches Harzvorland", outside the nature reserve and the European protected areas nearby (state agency for the environment, looked up, outlines not included). Not checked: soil, stability, owners and species.
 
 ## The flood of 30 December 1925
 

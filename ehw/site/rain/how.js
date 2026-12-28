@@ -1,4 +1,4 @@
-// "How we know this": how the rain results come about, in seven steps. view.js shows in the landscape what each step asks for.
+// "How we know this": how the rain results come about, in eight steps. view.js shows in the landscape what each step asks for.
 // The full method and all figures are in rain/README.md.
 import * as THREE from '../vendor/three.js';
 import { ground, toWorld } from '../terrain.js';
@@ -11,6 +11,7 @@ const T = {
   link: ['How we know this, step by step', 'Woher wir das wissen, Schritt für Schritt'], h: ['How we know this', 'Woher wir das wissen'], map: ['‹ Back to the rain', '‹ Zurück zum Regen'],
   at: [(i, n) => `Step ${i} of ${n}`, (i, n) => `Schritt ${i} von ${n}`], back: ['Back', 'Zurück'], next: ['Next', 'Weiter'],
   kind: [{ m: 'Measured', o: 'Official figures', c: 'Calculated', a: 'Assumed' }, { m: 'Gemessen', o: 'Amtliche Zahlen', c: 'Berechnet', a: 'Angenommen' }],
+  spot: [['Holds much water for little earth', 'A basin fits, but needs more earth', 'No basin fits'], ['Hält viel Wasser mit wenig Erde zurück', 'Ein Becken passt, braucht aber mehr Erde', 'Kein Becken passt']],
   rain: ['Rain in mm for each 5 minutes of the hour', 'Regen in mm je 5 Minuten der Stunde'], soak: ['How much of the 45 mm seeps in', 'So viel der 45 mm versickert'],
   soil: [['Wood', 'Meadow and garden', 'Field', 'Street and yard'], ['Wald', 'Wiese und Garten', 'Acker', 'Straße und Hof']],
   head: [['Streets with', '10 cm or more', '30 cm or more'], ['Straßen mit', 'mindestens 10 cm', 'mindestens 30 cm']], rows: [['Today', 'Basins and fields', 'All measures'], ['Heute', 'Becken und Felder', 'Alle Maßnahmen']]
@@ -21,6 +22,7 @@ const SOAK = [91, 86, 74, 13];
 const rainBars = () => `<h3>${L('rain')}</h3><svg class="hsvg" viewBox="0 0 300 92" role="img" aria-label="${L('rain')}: ${RAIN.map(km).join(', ')}">${RAIN.map((v, i) => { const h = v * 3.6; return `<rect x="${i * 25 + 2}" y="${90 - h}" width="21" height="${h}" rx="2"/><text x="${i * 25 + 12.5}" y="${86 - h}">${v >= 4 ? Math.round(v) : ''}</text>`; }).join('')}</svg>`;
 const soakBars = () => `<h3>${L('soak')}</h3><ul class="hsoak">${SOAK.map((v, i) => `<li><span>${L('soil')[i]}</span><b>${v}${W.lang ? ' ' : ''}%</b><i><u style="width:${v}%"></u></i></li>`).join('')}</ul>`;
 const table = () => `<table class="htab"><tr>${L('head').map(h => `<th scope="col">${h}</th>`).join('')}</tr>${[['today', 'todayDeep'], ['basins', 'basinsDeep'], ['measures', 'measuresDeep']].map((r, i) => `<tr><th scope="row">${L('rows')[i]}</th>${r.map(k => `<td>${km(ROADS[k])} km</td>`).join('')}</tr>`).join('')}</table>`;
+const spotKey = () => `<ul class="hspot">${T.spot[W.lang].map((n, i) => `<li><i style="background:${['#2f9e1e', '#f4e3a1', '#8b8f8c'][i]}"></i>${n}</li>`).join('')}</ul>`;
 // do: what view.js shows. kind: where the content of the step comes from
 const STEPS = [
   { do: 'ground', kind: 'm', h: ['The ground, from a laser scan', 'Das Gelände, aus dem Laserscan'], p: [[
@@ -41,18 +43,27 @@ const STEPS = [
     'First we tested the program on cases with a known answer, such as a lake that must stay still. No water got lost.'], [
     'Jetzt lässt der Computer es regnen. Jedes Quadrat gibt Wasser an tiefere Nachbarn weiter, schneller, wo es steil oder tief ist, und im Wald langsamer als auf der Straße. Das wiederholt sich Zehntausende Male, bis drei Stunden vergangen sind. Dafür braucht unser Computer etwa 40 Minuten.',
     'Vorher haben wir das Programm an Fällen mit bekannter Antwort geprüft, etwa an einem See, der still bleiben muss. Dabei ging kein Wasser verloren.']] },
+  { do: 'places', kind: 'c', draw: () => spotKey(), h: ['Look for the best places', 'Die besten Orte suchen'], p: [[
+    'Every dot is a place where we tried a dam, 1,225 in all: every 40 m along the streams, wherever enough water arrives. At each one the computer turned the dam in 18 directions and tried heights from 2 to 6 m.',
+    'In half of the places no basin fits, mostly because the valley does not close or a house stands in the way. For the others we compared how much water a dam holds back with how much earth it needs.',
+    'Then we asked where deep water in the streets comes from. Nearly all that a basin can hold back comes down the Silberbach. Our first version had five dams. The two in other valleys spared no street from deep water, so we dropped them. On the Silberbach, two smaller dams in better places now do nearly as much as the three we had, with about a sixth of the earth in all.',
+    'It is not the only answer. One bigger dam at the edge of the town would do about the same, with more earth and right next to homes.'], [
+    'Jeder Punkt ist ein Ort, an dem wir einen Damm ausprobiert haben, 1.225 insgesamt: alle 40 m entlang der Bäche, überall, wo genug Wasser ankommt. An jedem hat der Computer den Damm in 18 Richtungen gedreht und Höhen von 2 bis 6 m probiert.',
+    'An der Hälfte der Orte passt kein Becken, meist weil sich das Tal nicht schließen lässt oder ein Haus im Weg steht. Bei den anderen haben wir verglichen, wie viel Wasser ein Damm zurückhält und wie viel Erde er braucht.',
+    'Dann haben wir gefragt, woher das tiefe Wasser in den Straßen kommt. Fast alles, was ein Becken davon zurückhalten kann, kommt den Silberbach herunter. Unsere erste Fassung hatte fünf Dämme. Die zwei in anderen Tälern ersparten keiner Straße tiefes Wasser und sind weggefallen. Am Silberbach leisten jetzt zwei kleinere Dämme an besseren Stellen fast so viel wie vorher drei, mit insgesamt etwa einem Sechstel der Erde.',
+    'Es ist nicht die einzige Lösung. Ein größerer Damm am Stadtrand würde etwa dasselbe leisten, mit mehr Erde und direkt neben Wohnhäusern.']] },
   { do: 'measures', kind: 'a', h: ['Build in the measures', 'Die Maßnahmen einbauen'], p: [[
-    'Then we changed the model and let the same rain fall again. For a basin we raised the ground to a dam and put a pipe of 25 to 30 cm through it. We looked for narrow valleys where the water comes together and no house stands.',
-    'This one holds back up to 25,800 m³ in the calculation, and has room for 55,000.',
+    'Then we changed the model and let the same rain fall again. For each basin we raised the ground to a dam and put a pipe of 80 cm through it.',
+    'The pipes are sized so that the basins do not run over in this rain. We checked that for six hours: they are fullest after about four, with about a metre to spare. More than half of the brook’s highest flow stays behind the dams for a while.',
     'Green roofs, gardens and opened ground let less water run off. How many there are is our assumption: about half of the roofs and a third of the streets and yards.'], [
-    'Dann haben wir das Modell verändert und denselben Regen noch einmal fallen lassen. Für ein Becken haben wir das Gelände zu einem Damm erhöht und ein Rohr von 25 bis 30 cm hindurchgelegt. Gesucht haben wir enge Täler, in denen das Wasser zusammenkommt und kein Haus steht.',
-    'Dieses hier hält in der Rechnung bis zu 25.800 m³ zurück und hat Platz für 55.000.',
+    'Dann haben wir das Modell verändert und denselben Regen noch einmal fallen lassen. Für jedes Becken haben wir das Gelände zu einem Damm erhöht und ein Rohr von 80 cm hindurchgelegt.',
+    'Die Rohre sind so bemessen, dass die Becken bei diesem Regen nicht überlaufen. Das haben wir über sechs Stunden geprüft: Am vollsten sind sie nach etwa vier, und bis zur Krone bleibt rund ein Meter. Mehr als die Hälfte des höchsten Abflusses im Bach bleibt eine Weile hinter den Dämmen.',
     'Bei grünen Dächern, Gärten und entsiegeltem Boden fließt weniger Wasser ab. Wie viele es sind, ist unsere Annahme: etwa die Hälfte der Dächer und ein Drittel der Straßen und Höfe.']] },
   { do: 'count', kind: 'c', draw: table, h: ['Count the streets', 'Die Straßen zählen'], p: [[
     'To compare, we need one number. So we placed a point every 2 m along the 46 km of streets in the town and noted the highest water at each point in the three hours. The points with 10 cm or more add up to the kilometres in the table.',
-    'You see the highest levels change from today to all measures.'], [
+    'Most of what is left is shallow and falls on the town itself, so no dam in the hills can stop it. The one deep spot left lies by the railway at Joachimstraße. It fills from its own surroundings and would need a drain or a pump.'], [
     'Zum Vergleichen braucht es eine Zahl. Also haben wir auf den 46 km Straße in der Stadt alle 2 m einen Punkt gesetzt und für jeden den höchsten Wasserstand der drei Stunden notiert. Die Punkte mit mindestens 10 cm ergeben zusammen die Kilometer in der Tabelle.',
-    'Sie sehen, wie sich die Höchststände von heute zu allen Maßnahmen ändern.']] },
+    'Was übrig bleibt, ist meist flach und fällt auf die Stadt selbst, dagegen hilft kein Damm in den Hügeln. Die eine tiefe Stelle, die bleibt, liegt an der Bahn bei der Joachimstraße. Sie füllt sich aus der nächsten Umgebung und bräuchte einen Ablauf oder eine Pumpe.']] },
   { do: 'sure', h: ['What we cannot say', 'Was wir nicht sagen können'], p: [[
     'We compared our water with the federal heavy rain map, for the case it shows, where nothing seeps in. Of its area with 10 cm or more, 95% lies within 6 m of ours. The other way round it is 83%, mainly because we also follow the Silberbach into the town.',
     'The sewers are missing, and so are mud and blocked pipes. The size of the culverts is assumed. Real sizes from the town would help most.',
@@ -63,7 +74,7 @@ const STEPS = [
     'Die Maßnahmen sind Ideen, keine Pläne der Stadt. Niemand hat die Orte vor Ort geprüft oder die Eigentümer gefragt.',
     'Verlassen Sie sich also eher auf die Richtung als auf die Nachkommastellen, und lesen Sie nichts über ein einzelnes Haus ab. <a href="https://github.com/DHoffmannOVGU/thale3d/tree/main/rain" target="_blank" rel="noopener">Das Programm und alle Annahmen</a> sind offen, jeder kann sie prüfen.']] }
 ];
-export const LAST = STEPS.length - 1, what = i => STEPS[i].do, link = () => L('link');
+export const LAST = STEPS.length - 1, PLACES = STEPS.findIndex(s => s.do === 'places'), what = i => STEPS[i].do, link = () => L('link');
 export function html(i) {
   const s = STEPS[i], b = (to, k, off) => `<button data-h="${to}" data-go="${k}"${off ? ' disabled' : ''}>${L(k)}</button>`;
   return `<button class="hback" data-h="-1">${L('map')}</button><h2>${L('h')}</h2><div class="hnav">${b(i - 1, 'back', !i)}<span>${L('at')(i + 1, STEPS.length)}</span>${b(i + 1, 'next', i === LAST)}</div><div class="htext"><h3 class="hh">${s.h[W.lang]}</h3>${s.kind ? `<p class="hkind">${T.kind[W.lang][s.kind]}</p>` : ''}${s.p[W.lang].map(p => `<p>${p}</p>`).join('')}${s.draw?.() || ''}</div>`;
@@ -84,5 +95,6 @@ export const CSS = `#rainbox .hback{padding:0;min-height:32px;margin:-6px 0 4px;
 #rainbox .htext a{color:inherit;text-decoration-color:var(--mark)}#rainbox h3{font-size:15px;margin:4px 0 6px}#rainbox .hh{font:600 25px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:6px 0 4px}#rainbox .hkind{display:inline-block;font-size:13px;font-weight:600;border:1px solid var(--soft);border-radius:6px;padding:1px 7px;margin:0 0 8px}
 .hsvg{display:block;width:100%;margin-bottom:8px}.hsvg rect{fill:#2473cf}.hsvg text{font-size:13px;font-weight:600;text-anchor:middle;fill:var(--ink)}
 .hsoak{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}.hsoak li{display:flex;flex-wrap:wrap;justify-content:space-between}.hsoak i{flex:0 0 100%;height:12px;border-radius:3px;background:var(--line)}.hsoak u{display:block;height:100%;border-radius:3px;background:#5fa03a}
+#rainbox .hspot{list-style:none;margin:0 0 8px;padding:0;font-size:14px}.hspot li{display:flex;align-items:center;gap:8px;padding:2px 0}.hspot i{flex:0 0 14px;height:14px;border-radius:50%;border:2px solid #0d170d}
 .htab{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px}.htab :is(th,td){text-align:left;padding:5px 6px 5px 0;border-bottom:1px solid var(--line);vertical-align:bottom;font-weight:600}.htab td{font-weight:400;white-space:nowrap}
 @media (max-width:760px),(max-height:500px) and (orientation:landscape){.hnav{top:-10px}#rainbox .hh{font-size:21px}#rainbox.tale h2{display:none}.fold #rainbox>:is(.htext,.hback){display:none}}`;

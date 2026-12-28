@@ -47,6 +47,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `hydro.js` | The show power plant by the Therme; `inside(true)` opens the house so that wheel and screw can be seen. Its pit is dug by `pit()` in `sights-plan.js`, and `garden()` there levels the garden of the Therme |
 | `forest.js` | Forest change tree by tree; its data comes from `forest/`, see the README there |
 | `forest-story.js` | How the forest results were made, in steps on the map (`#forest-how`, `#forest-how-5`); test plots and images in `forest/` come from `forest/page.py` |
+| `rain/site.js` | The two dams close up (`#rain-dam-1`, `#rain-dam-2`): today, with the dam, in the cloudburst; also the dots of all tested places. Data from `rain/closeup.py` |
 | `rain/how.js` | How the rain results come about, in steps in the landscape (`#rain-how`, `#rain-how-5`); its figures repeat those in `rain/README.md` and `rain/rainfall.py` |
 | `forest-future.js` | The projection of the young wood to 2030, 2040 and 2050, shown by `forest.js`; sources and assumptions stand at its top |
 | `clearings.js` | `cleared(x, z)`: where conifers were lost by 2024. `terrain.js` and `areas.js` leave these places open today; earlier years keep the wood |
