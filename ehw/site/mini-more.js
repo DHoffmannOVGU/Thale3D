@@ -2,7 +2,7 @@
 import * as THREE from './vendor/three.js';
 import { ground, sheet } from './terrain.js';
 import { small } from './phone.js';
-import { FOLK, VEHICLES, CLOTHES, parts, crowd, group, body } from './mini-folk.js';
+import { FOLK, VEHICLES, CLOTHES, parts, crowd, body } from './mini-folk.js';
 import { thing, glow, flakes, horse, stall, mix } from './mini-scenes.js';
 
 const { sin, cos, PI, max, min, abs, floor, hypot, atan2, sqrt } = Math, TAU = 2 * PI, few = small(), rng = s => () => (s = s * 16807 % 2147483647) / 2147483647, pick = (l, r) => l[floor(r() * l.length)];

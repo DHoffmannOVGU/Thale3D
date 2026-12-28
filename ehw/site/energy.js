@@ -2,6 +2,7 @@
 // panels on the roofs grew. The data in energy/ is written by energy/tools/page.py; methods and limits are in energy/README.md.
 import * as THREE from './vendor/three.js';
 import { SRC } from './data.js';
+import { items } from './notes.js';
 import { bytes, ground, std } from './terrain.js';
 import { $, stage, scene, cam, ctl, land, light, W, goto, follow, outside, ren, root, size } from './world.js';
 import { today } from './thale.js';
@@ -20,17 +21,17 @@ import * as battery from './energy-battery.js';
 import * as verdict from './energy-verdict.js';
 
 Object.assign(SRC, {
-  iksk: ['Stadt Thale: climate concept 2025, short version (PDF)', 'https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/iKSK_Thale_2025_-_Kurzversion.pdf'],
+  iksk: ['Town of Thale: climate concept 2025, short version (PDF)', 'https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/iKSK_Thale_2025_-_Kurzversion.pdf'],
   kwp: ['Stadt Thale: heat plan 2025 (PDF)', 'https://stadt.bodetal.de/fileadmin/user_upload/Redakteur-Klimaschutz/Dokumente/251211_Abschlussbericht_KWP_Thale.pdf'],
   mastr: ['Bundesnetzagentur: Marktstammdatenregister, 9 February 2025, via open-MaStR (dl-de/by-2-0)', 'https://zenodo.org/records/14843222'],
-  lod2: ['Buildings and aerial images: © GeoBasis-DE / LVermGeo ST, changed (dl-de/by-2-0)', 'https://www.lvermgeo.sachsen-anhalt.de/'],
+  elod2: ['Buildings and aerial images: © GeoBasis-DE / LVermGeo ST, changed (dl-de/by-2-0)', 'https://www.lvermgeo.sachsen-anhalt.de/'],
   dwd: ['Deutscher Wetterdienst: hourly sun, wind and temperature, changed (CC BY 4.0)', 'https://opendata.dwd.de/'],
   quwind: ['Deutscher Wetterdienst: wind maps QuWind100 and 1981 to 2000, evaluated (CC BY 4.0)', 'https://opendata.dwd.de/climate_environment/CDC/grids_germany/multi_annual/wind_parameters/'],
   qlb: ['Quedlinburg: draft development plan no. 74, March 2026, for the type of turbine (PDF)', 'https://quedlinburg.de/PDF/Entwurf_der_Begr%C3%BCndung.PDF?ObjSvrID=3771&ObjID=3543&ObjLa=1&Ext=PDF'],
   windbg: ['Wind area targets of the federal states (WindBG)', 'https://www.gesetze-im-internet.de/windbg/anlage.html'],
   blades: ['Trade report on blades of 85.85 m on their way to Bad Berleburg, by the maker of the vehicles, April 2026', 'https://www.windindustrie-in-deutschland.de/news/schwertransport-im-sauerland-85-meter-rotorblaetter-auf-anspruchsvoller-strecke-nach-bad-berleburg'],
   bast: ['Bundesanstalt für Straßen- und Verkehrswesen: condition of road bridges, March 2026, evaluated (CC BY 4.0)', 'https://www.bast.de/DE/Publikationen/Statistik/Bruecken/Zustandsnoten.html'],
-  osm: ['Roads and houses on the way to Allrode: © OpenStreetMap contributors, via Overture Maps (ODbL)', 'https://www.openstreetmap.org/copyright'],
+  eosm: ['Roads and houses on the way to Allrode: © OpenStreetMap contributors, via Overture Maps (ODbL)', 'https://www.openstreetmap.org/copyright'],
   baugb: ['Distance of wind turbines to homes (section 249 BauGB)', 'https://www.gesetze-im-internet.de/bbaug/__249.html'],
   kites: ['Red kites in Saxony-Anhalt, count of 2021/22 (state agency, report 1/2023)', 'https://lau.sachsen-anhalt.de/publikationen/berichte-und-fachinformationen/berichte-des-lau'],
   guide: ['State guideline on wind turbines and protected species (2018)', 'https://izg.sachsen-anhalt.de/fileadmin/Bibliothek/Politik_und_Verwaltung/MWU/Energie/Erneuerbare_Energien/Windenergie/181126_Leitlinie_Artenschutz_Windenergieanlagen_barrierefrei.pdf'],
@@ -50,7 +51,7 @@ Object.assign(SRC, {
   eeg40: ['Payment for electricity from water power (section 40 EEG)', 'https://www.gesetze-im-internet.de/eeg_2014/__40.html'],
   floeck: ['Ingenieurbüro Floecksmühle 2015: what small water power plants cost', 'https://doczz.net/doc/5929303'],
   lau: ['Landesamt für Umweltschutz Sachsen-Anhalt: protected areas, used for the calculation only', 'https://lau.sachsen-anhalt.de/'],
-  cover: ['Land cover: © ESA WorldCover 2021, contains modified Copernicus Sentinel data (CC BY 4.0)', 'https://esa-worldcover.org/'],
+  ecover: ['Land cover: © ESA WorldCover 2021, contains modified Copernicus Sentinel data (CC BY 4.0)', 'https://esa-worldcover.org/'],
   bdappv: ['BDAPPV: labelled images of solar roofs, used to train the search (CC BY 4.0)', 'https://zenodo.org/records/7358126'],
   packs: ['Announced cost of large batteries in Germany (overview)', 'https://batteriespeicher-report.de/markt/grossspeicher-kosten'],
   parks: ['Fraunhofer ISE: cost of electricity from solar parks and batteries, 2024 (PDF)', 'https://www.ise.fraunhofer.de/content/dam/ise/de/documents/publications/studies/DE2024_ISE_Studie_Stromgestehungskosten_Erneuerbare_Energien.pdf'],
@@ -224,7 +225,7 @@ const view = {
       'Water: the amounts come from the yearly accounts of the grid operator 50Hertz for 2024 and 2025, power and place from the register of power plants. We read the fall at the Therme from the laser scan and the aerial photo: water above the weir at 174.15 m, below the plant at 170.0 m above sea level.',
       'Wendefurth: hours and prices come from SMARD.de, the data platform of the Federal Network Agency, for all pumped-storage plants in the 50Hertz area together. We calculate Thale’s share covered for every hour of 2015 with the sun and the need of the tab Simulation, today’s solar parks, no wind turbines, and a store that takes 76% of the electricity back out. Further places: the fall of the Bode comes from the state survey’s height model, the yield from the plant by the Therme as a yardstick. Weirs and side streams were not looked at on site.',
       'Panels so far: of 80 randomly chosen roofs with panels, 67 were among the finds. 24 unclear finds are left out. For the free area we take off the panel area found, counted as modern modules. Streets with fewer than 15 addresses or fewer than three systems get no figure of their own.'];
-    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${['energy', 'iksk', 'kwp', 'mastr', 'feedin', 'showplant', 'seilb', 'twoplants', 'rappb', 'wwkw', 'hammer', 'vatten', 'smard', 'packs', 'parks', 'tender', 'eeg27', 'dump', 'cop', 'psw', 'algo', 'riedl', 'eeg40', 'floeck', 'schunk', 'lod2', 'dwd', 'quwind', 'qlb', 'windbg', 'baugb', 'bnat', 'blades', 'bast', 'osm', 'kites', 'guide', 'rpg', 'huy', 'huyno', 'pumps', 'radar', 'military', 'lau', 'cover', 'bdappv'].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].replace(/&/g, '&amp;')}</a></li>`).join('')}</ul>`;
+    return `<h2>${L('aboutH')}</h2>${P.map(p => `<p>${p}</p>`).join('')}<ul>${items(['energy', 'iksk', 'kwp', 'mastr', 'feedin', 'showplant', 'seilb', 'twoplants', 'rappb', 'wwkw', 'hammer', 'vatten', 'smard', 'packs', 'parks', 'tender', 'eeg27', 'dump', 'cop', 'psw', 'algo', 'riedl', 'eeg40', 'floeck', 'schunk', 'elod2', 'dwd', 'quwind', 'qlb', 'windbg', 'baugb', 'bnat', 'blades', 'bast', 'eosm', 'kites', 'guide', 'rpg', 'huy', 'huyno', 'pumps', 'radar', 'military', 'lau', 'ecover', 'bdappv'])}</ul>`;
   }
 };
 export default view;

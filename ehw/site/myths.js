@@ -2,6 +2,7 @@
 // Places and cameras are in myths-places.js, the shapes in myths-figures.js. Every sentence needs a source in s.
 import * as THREE from './vendor/three.js';
 import { SRC } from './data.js';
+import { items, notes } from './notes.js';
 import { ground } from './terrain.js';
 import { $, stage, cam, ctl, edge, land, light, W, follow, outside, ren, root, size, still } from './world.js';
 import { today } from './thale.js';
@@ -78,7 +79,7 @@ const T = {
   a: ['Its place is mapped.', 'Der Platz ist kartiert.'], b: ['Its place is inferred: the map shows an artwork without a name here, and street and kind fit.', 'Der Platz ist erschlossen: Die Karte zeigt hier ein Kunstwerk ohne Namen, Straße und Art passen.'], c: ['Its place is approximate: the sources only give the street or the building beside it.', 'Der Platz ist ungefähr: Die Quellen nennen nur die Straße oder das Gebäude daneben.'], turn: ['Which way it faces is assumed.', 'Die Blickrichtung ist angenommen.'],
   left: ['Not in the model, because we lack an exact place or a picture: Loki at the fire station, Wotan the wanderer, the storm giant and the forest giant in Rudolf-Breitscheid-Straße, Ask and Embla at the town hall, Balder’s foal, the carved Mythentor gate, and the two murals in Poststraße.', 'Nicht im Modell, weil uns der genaue Platz oder ein Bild fehlt: Loki an der Feuerwehr, Wotan als Wanderer, Sturmriese und Waldriese in der Rudolf-Breitscheid-Straße, Ask und Embla am Rathaus, Balders Fohlen, das geschnitzte Mythentor und die zwei Wandbilder in der Poststraße.']
 };
-const L = k => T[k][W.lang], esc = s => s.replace(/&/g, '&amp;'), links = s => '<p class="src">' + s.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join('') + '</p>';
+const L = k => T[k][W.lang];
 
 let box = null, pins = null, tags = [], cur = null; const v = new THREE.Vector3();
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'myths.css'; const styled = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css); await styled;
@@ -86,8 +87,8 @@ const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '
 const buttons = k => `<div class="stops">${ALL.filter(o => o.bench === k).map(o => `<button data-myth="${o.id}">${o.n[W.lang]}</button>`).join('')}</div>`;
 function draw() {
   const l = W.lang, n = ALL.length, i = ALL.indexOf(cur), at = k => ALL[(i + k + n) % n].id;
-  box.innerHTML = cur ? `<h2>${cur.n[l]}</h2><p class="by">${cur.by[l]}</p><p>${cur.t[l]}</p><p class="meta">${L(PLACES[cur.id].sure)} ${L('turn')} ${cur.more ? cur.more[l] + ' ' : ''}${L('own')}</p>${links(cur.s)}<div class="row"><button class="alt" data-myth="${at(-1)}">‹ ${L('prev')}</button><button data-myth="${at(1)}">${L('next')} ›</button><button class="alt" data-myth="">${L('all')}</button></div>`
-    : `<h2>${L('h')}</h2><p class="big">${L('big')}</p><p class="lead2">${L('p')}</p><h3>${L('sculptures')}</h3>${buttons(false)}<h3>${L('benches')}</h3>${buttons(true)}<p class="meta">${L('own')}</p><p class="meta">${L('left')}</p>${links(['mverein', 'mreisen', 'osm'])}`;
+  box.innerHTML = cur ? `<h2>${cur.n[l]}</h2><p class="by">${cur.by[l]}</p><p>${cur.t[l]}</p>${notes(`${L(PLACES[cur.id].sure)} ${L('turn')} ${cur.more ? cur.more[l] + ' ' : ''}${L('own')}`, cur.s)}<div class="row"><button class="alt" data-myth="${at(-1)}">‹ ${L('prev')}</button><button data-myth="${at(1)}">${L('next')} ›</button><button class="alt" data-myth="">${L('all')}</button></div>`
+    : `<h2>${L('h')}</h2><p class="big">${L('big')}</p><p class="lead2">${L('p')}</p><h3>${L('sculptures')}</h3>${buttons(false)}<h3>${L('benches')}</h3>${buttons(true)}${notes([L('own'), L('left')], ['mverein', 'mreisen', 'osm'])}`;
   box.scrollTop = 0; pins.innerHTML = cur ? '' : ALL.map(o => `<button class="tag" data-myth="${o.id}">${o.n[l]}</button>`).join(''); tags = [...pins.children].map((el, i) => ({ el, o: ALL[i], w: el.offsetWidth, h: el.offsetHeight })); size();
 }
 function make() {
@@ -120,6 +121,6 @@ const view = {
     for (const t of [...tags].sort((a, b) => a.o.bench - b.o.bench || a.d - b.d)) { let r, up, dx, ok = false; for (let i = 0; i < 60 && !ok; i++) { up = 8 + Math.floor(i / 3) * 10; dx = [0, -.4, .4][i % 3] * t.w; r = [t.x + dx - t.w / 2 - 3, t.y - t.h - up, t.x + dx + t.w / 2 + 3, t.y - up]; ok = t.ok && r[0] > 0 && r[2] < W2 && r[1] > 0 && t.y < H && !used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] + 5 && r[3] > u[1] - 5); }
       t.el.style.visibility = ok ? '' : 'hidden'; if (ok) { used.push(r); t.el.style.setProperty('--stem', up + 'px'); t.el.style.setProperty('--sx', `calc(50% - ${Math.round(dx)}px)`); t.el.style.transform = `translate(${Math.round(t.x + dx - t.w / 2)}px,${Math.round(t.y - t.h - up)}px)`; } }
   },
-  about: () => `<h2>${L('h')}</h2><p>${L('own')}</p><p>${L('left')}</p><ul>${[...new Set(['osm', ...ALL.flatMap(o => o.s)])].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`
+  about: () => `<h2>${L('h')}</h2><p>${L('own')}</p><p>${L('left')}</p><ul>${items([...new Set(['osm', ...ALL.flatMap(o => o.s)])])}</ul>`
 };
 export default view;

@@ -2,7 +2,7 @@
 
 3D models and maps about the history and landscape of Thale in the Harz.
 
-The page opens on a rotation of the main subjects, such as the ironworks, the Bode gorge, the cable car and a map of companies with filters. A map shows all places, from the Hexentanzplatz to the Teufelsmauer. All of them share one landscape.
+The page opens on an open 3D map of the town with a teaser for each of nine subjects: history, legends, businesses, towns, places to stay and eat, trails, energy, nature and animals. A second map shows all places, from the Hexentanzplatz to the Teufelsmauer. All of them share one landscape.
 
 The largest focus point is the former ironworks and enamel works, the Eisen- und Hüttenwerke Thale (EHW): seven dates from 1686 to today, production steps with moving machines, a guided tour, historical works photos over the model, and the real landscape around it. The page is in English and German.
 
@@ -17,14 +17,18 @@ The largest focus point is the former ironworks and enamel works, the Eisen- und
 | `ehw/tools/garden-walls/` | Measures mapped walls and hedges by their shadows on aerial images and turns them, with garden fences, into `ehw/site/gardens-data.js` |
 | `ehw/tools/teufelsmauer/` | Turns the survey's 20 cm surface and aerial image into the rocks, trees and paths of the Teufelsmauer |
 | `ehw/tools/photo-matching/` | Works out where the photographers stood, to place vanished halls |
+| `ehw/tools/` (others) | The remaining folders bake one place or subject each, such as the Tierpark, the trails or the cliffs; `docs/focus-points.md` names them |
 | `rain/` | Calculates heavy rain and the flood of 1925 in Thale for the focus point in `ehw/site/rain/` |
+| `energy/` | Works out what sun, wind, water and a battery could give the town, for the focus point Energy |
+| `forest/` | Follows the Harz forest tree by tree through laser scans and aerial images |
 | `companies/` | Builds the company map: fetches open place data, joins it and applies the hand review |
 | `docs/focus-points.md` | How the start page and the map work and how to add a focus point |
 | `sources/` | Catalogue of open data on Thale, with fetch script and small results |
 | `docs/data.md` | Where large data lives |
 | `scripts/check.mjs` | Checks before a merge |
+| `scripts/preload.mjs` | Lists the files a browser fetches ahead; run it after adding a script |
 
-New subjects, such as the Harz forest, keep their tools in their own folder next to `ehw/`. What the page shows of them is a focus point in `ehw/site/`.
+New subjects keep their tools in their own folder next to `ehw/`. What the page shows of them is a focus point in `ehw/site/`.
 
 ## Run it
 

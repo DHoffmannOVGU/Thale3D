@@ -3,6 +3,7 @@
 // A new legend: an entry in LEGENDS here and in SCENES there. Each needs a published source, and a line on what is real.
 import * as THREE from './vendor/three.js';
 import { SRC } from './data.js';
+import { links, items } from './notes.js';
 import { ground } from './terrain.js';
 import { glade } from './trees.js';
 import { $, stage, scene, cam, ctl, land, light, W, follow, outside, ren, root, size, still, theme, mood, wide, paving, plots, rock } from './world.js';
@@ -76,7 +77,7 @@ const T = {
   behind: ['What lies behind it', 'Was dahintersteckt'], wait: ['The stage is being set …', 'Die Bühne wird aufgebaut …'], fail: ['This legend could not be loaded. Check the connection and try again.', 'Diese Sage ließ sich nicht laden. Bitte Verbindung prüfen und noch einmal versuchen.'],
   note: ['The legends are retold in our own words after the sources given. The landscape is measured; figures, buildings and events in the films are invented by eye, like pictures in a book. For the films some trees are left out.', 'Die Sagen sind mit eigenen Worten nach den genannten Quellen erzählt. Die Landschaft ist vermessen; Figuren, Bauten und Ereignisse in den Filmen sind frei erfunden, wie Bilder in einem Buch. Für die Filme fehlen einige Bäume.']
 };
-const L = k => T[k][W.lang], esc = s => s.replace(/&/g, '&amp;'), links = s => '<p class="src">' + s.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join('') + '</p>', clamp = v => Math.max(0, Math.min(1, v));
+const L = k => T[k][W.lang], clamp = v => Math.max(0, Math.min(1, v));
 
 const set = new THREE.Group(), lamp = new THREE.PointLight(0xffa050, 0, 60, 1.6), heaven = new THREE.Group(), moon = new THREE.Group(), v = new THREE.Vector3(), PLAY = {}; // PLAY: the scenes that are built
 let box = null, pins = null, tags = [], cur = null, film = null, t = 0, on = false, free = false, open = false, part = -1, state = '', lit = '', turn = 0, shade = 0;
@@ -150,7 +151,7 @@ const view = {
     for (const g of [...tags].sort((a, b) => a.d - b.d)) { let r, up, dx, ok = false; for (let i = 0; i < 60 && !ok; i++) { up = 8 + Math.floor(i / 3) * 10; dx = [0, -.4, .4][i % 3] * g.w; r = [g.x + dx - g.w / 2 - 3, g.y - g.h - up, g.x + dx + g.w / 2 + 3, g.y - up]; ok = g.ok && r[0] > 0 && r[2] < w && r[1] > 0 && g.y < h && !used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] + 5 && r[3] > u[1] - 5); }
       g.el.style.visibility = ok ? '' : 'hidden'; g.el.style.zIndex = 99999 - Math.round(g.d); if (ok) { used.push(r); g.el.style.setProperty('--stem', up + 'px'); g.el.style.setProperty('--sx', `calc(50% - ${Math.round(dx)}px)`); g.el.style.transform = `translate(${Math.round(g.x + dx - g.w / 2)}px,${Math.round(g.y - g.h - up)}px)`; } }
   },
-  about: () => `<h2>${L('h')}</h2><p>${L('note')}</p>${LEGENDS.map(o => `<p><b>${o.n[W.lang]}:</b> ${o.b[W.lang]}</p>`).join('')}<ul>${[...new Set(['osm', 'lvgeo', ...LEGENDS.flatMap(o => o.s)])].map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`,
+  about: () => `<h2>${L('h')}</h2><p>${L('note')}</p>${LEGENDS.map(o => `<p><b>${o.n[W.lang]}:</b> ${o.b[W.lang]}</p>`).join('')}<ul>${items([...new Set(['osm', 'lvgeo', ...LEGENDS.flatMap(o => o.s)])])}</ul>`,
   seek(at) { on = false; free = false; t = at; paint(); }, get film() { return film; } // for pictures of single moments
 };
 export default view;

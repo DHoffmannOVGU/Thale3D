@@ -5,7 +5,7 @@ import { rampart } from './rampart.js';
 import { VILLAGE } from './sights-data.js';
 import { ground, bands, std } from './terrain.js';
 import { zoo } from './zoo.js';
-import { paint, faces, GLASS } from './sights-kit.js';
+import { paint, GLASS } from './sights-kit.js';
 import { theatre, hexentanz, plateau, homburg, witches, upside, walpurgis, rosstrappe } from './sights-heights.js';
 import { deck, winzenburg } from './plateau-new.js';
 import { leisure } from './sights-park.js';

@@ -1,7 +1,7 @@
 // The animals themselves: shape, colours and way of moving of each kind. Sizes are typical body sizes of the kinds; shapes and colours are
 // modelled by eye. Each function returns make(i), which gives one living animal { g, … } with the movements its place (animals-wild.js) uses.
 import * as THREE from './vendor/three.js';
-import { sculpt, body, coat, hard, plume, ball, rod, both, join, tint, sheet, wing, feather, noise, rgb, mix, soft, clamp } from './animals-shape.js';
+import { sculpt, body, coat, hard, plume, ball, rod, both, join, tint, sheet, wing, feather, noise, rgb, mix, soft } from './animals-shape.js';
 
 const { sin, cos, PI, max, min, abs, hypot } = Math, C = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, rgb(v)]));
 

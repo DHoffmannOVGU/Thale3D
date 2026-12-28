@@ -3,6 +3,7 @@
 // flower its shape in FLOWERS (for a tree its leaves in TREES). Every sentence needs a source.
 import * as THREE from './vendor/three.js';
 import { SRC } from './data.js';
+import { links, items, notes } from './notes.js';
 import { ground } from './terrain.js';
 import { glade } from './trees.js';
 import { $, stage, scene, cam, ctl, edge, land, light, W, follow, outside, ren, root, size, still } from './world.js';
@@ -81,7 +82,7 @@ const T = {
   note: ['Every kind shown is documented for this area. The exact places and numbers in the model are assumed. Every flower is shown in bloom, whatever the season. Sizes are typical, shapes and colours are modelled by eye.', 'Alle gezeigten Arten sind für diese Gegend belegt. Die genauen Orte und die Anzahl im Modell sind angenommen. Alle Blumen sind blühend gezeigt, unabhängig von der Jahreszeit. Die Größen sind typisch, Formen und Farben nach Augenmaß modelliert.'],
   wait: ['On the way …', 'Unterwegs …']
 };
-const L = k => T[k][W.lang], esc = s => s.replace(/&/g, '&amp;'), links = s => '<p class="src">' + s.map(k => `<a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join('') + '</p>';
+const L = k => T[k][W.lang];
 const when = o => { const m = MONTH[W.lang]; return m[o.b[0] - 1] + (W.lang ? ' bis ' : ' to ') + m[o.b.at(-1) - 1]; };
 const now = new Date().getMonth() + 1;
 
@@ -94,8 +95,8 @@ const year = o => `<div class="year" role="img" aria-label="${L('bloom')}: ${whe
 function draw() {
   const l = W.lang, n = PLANTS.length, i = PLANTS.indexOf(cur), at = k => PLANTS[(i + k + n) % n].id;
   box.classList.toggle('list', all); if (all) { const lang = l; import('./plants-list.js').then(m => { if (all && W.lang === lang) { m.draw(box, Object.fromEntries(PLANTS.map(o => [o.l, o])), links); size(); } }); }
-  else box.innerHTML = cur ? `<h2>${cur.n[l]}</h2>${cur.l ? `<p class="latin"><em lang="la">${cur.l}</em></p>` : ''}<p class="big">${cur.k[l]}</p><p>${cur.t[l]}</p><p><b>${L('where')}:</b> ${cur.w[l]}${cur.b ? `<br><b>${L('bloom')}:</b> ${when(cur)}` : ''}</p>${cur.b ? year(cur) : ''}${cur.more ? `<p class="meta">${cur.more[l]}</p>` : ''}${cur.shy ? `<p class="meta">${L('shy')}</p>` : ''}${cur.link ? `<p><a href="#${cur.link[0]}">${cur.link[1][l]} ›</a></p>` : ''}${links(cur.s)}<div class="row"><button class="alt" data-plant="${at(-1)}">‹ ${L('prev')}</button><button data-plant="${at(1)}">${L('next')} ›</button><button class="alt" data-plant="">${L('all')}</button></div>`
-    : `<h2>${L('h')}</h2><p class="big">${L('big')}</p><p>${L('p')}</p><h3>${L('trees')}</h3>${chips(PLANTS.filter(o => !o.f))}<h3>${L('flowers')}</h3>${chips(PLANTS.filter(o => o.f))}<p>${L('many')}</p><p><button data-plant="list">${L('list')}</button></p>${links(['gbif'])}<p class="meta">${L('note')}</p>`;
+  else box.innerHTML = cur ? `<h2>${cur.n[l]}</h2>${cur.l ? `<p class="latin"><em lang="la">${cur.l}</em></p>` : ''}<p class="big">${cur.k[l]}</p><p>${cur.t[l]}</p><p><b>${L('where')}:</b> ${cur.w[l]}${cur.b ? `<br><b>${L('bloom')}:</b> ${when(cur)}` : ''}</p>${cur.b ? year(cur) : ''}${cur.more ? `<p class="meta">${cur.more[l]}</p>` : ''}${cur.link ? `<p><a href="#${cur.link[0]}">${cur.link[1][l]} ›</a></p>` : ''}${notes(cur.shy && L('shy'), cur.s)}<div class="row"><button class="alt" data-plant="${at(-1)}">‹ ${L('prev')}</button><button data-plant="${at(1)}">${L('next')} ›</button><button class="alt" data-plant="">${L('all')}</button></div>`
+    : `<h2>${L('h')}</h2><p class="big">${L('big')}</p><p>${L('p')}</p><h3>${L('trees')}</h3>${chips(PLANTS.filter(o => !o.f))}<h3>${L('flowers')}</h3>${chips(PLANTS.filter(o => o.f))}<p>${L('many')}</p><p><button data-plant="list">${L('list')}</button></p>${notes(L('note'), ['gbif'])}`;
   box.scrollTop = 0; pins.innerHTML = cur ? '' : PLANTS.map(o => `<button class="tag" data-plant="${o.id}">${o.n[l]}</button>`).join(''); tags = [...pins.children].map((el, i) => ({ el, o: PLANTS[i], w: el.offsetWidth, h: el.offsetHeight })); size();
 }
 function make() {
@@ -135,6 +136,6 @@ const view = {
     for (const t of [...tags].sort((a, b) => a.d - b.d)) { let r, up, dx, ok = false; for (let i = 0; i < 90 && !ok; i++) { up = 8 + Math.floor(i / 3) * 10; dx = [0, -.4, .4][i % 3] * t.w; r = [t.x + dx - t.w / 2 - 3, t.y - t.h - up, t.x + dx + t.w / 2 + 3, t.y - up]; ok = t.ok && r[0] > 0 && r[2] < W2 && r[1] > 0 && t.y < H && !used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] + 5 && r[3] > u[1] - 5); }
       t.el.style.visibility = ok ? '' : 'hidden'; if (ok) { used.push(r); t.el.style.setProperty('--stem', up + 'px'); t.el.style.setProperty('--sx', `calc(50% - ${Math.round(dx)}px)`); t.el.style.transform = `translate(${Math.round(t.x + dx - t.w / 2)}px,${Math.round(t.y - t.h - up)}px)`; } }
   },
-  about: () => `<h2>${L('h')}</h2><p>${L('note')}</p><p>${L('shy')}</p>${PLANTS.filter(o => o.more).map(o => `<p><b>${o.n[W.lang]}:</b> ${o.more[W.lang]}</p>`).join('')}<ul>${[...new Set(['osm', ...PLANTS.flatMap(o => o.s), 'flork', 'flora240'])].map(k => `<li><a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`
+  about: () => `<h2>${L('h')}</h2><p>${L('note')}</p><p>${L('shy')}</p>${PLANTS.filter(o => o.more).map(o => `<p><b>${o.n[W.lang]}:</b> ${o.more[W.lang]}</p>`).join('')}<ul>${items([...new Set(['osm', ...PLANTS.flatMap(o => o.s), 'flork', 'flora240'])])}</ul>`
 };
 export default view;
