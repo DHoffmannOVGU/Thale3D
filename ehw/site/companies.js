@@ -46,7 +46,7 @@ const T = {
   key: ['unsure: not confirmed that they still exist', 'unsicher: Bestehen nicht bestätigt'], still: ['Still there?', 'Gibt es ihn noch?'],
   k: [{ kurier: 'In the Thale Kurier of ', active: 'Own website in use, December 2026', undated: 'Website online, but nothing recent on it', silent: 'Website did not answer, December 2026', gone: 'The old web address now shows something else', moved: 'Seems to have moved away', 3: 'Not confirmed', 4: 'Probably not' },
     { kurier: 'Im Thale Kurier, ', active: 'Eigene Website in Betrieb, Dezember 2026', undated: 'Website erreichbar, aber ohne aktuelle Angaben', silent: 'Website antwortete nicht, Dezember 2026', gone: 'Die alte Webadresse zeigt jetzt etwas anderes', moved: 'Offenbar weggezogen', 3: 'Nicht bestätigt', 4: 'Vermutlich nicht' }],
-  off: ['Switch on a group above to see it on the map.', 'Schalten Sie oben eine Gruppe ein, um sie auf der Karte zu sehen.'], none: ['Nothing matches these filters.', 'Kein Eintrag passt zu diesen Filtern.'], reset: ['Clear filters', 'Filter löschen'], more: ['Show more', 'Mehr anzeigen'], back: ['Back to the list', 'Zurück zur Liste'], here: ['at this place', 'an diesem Ort'],
+  off: ['Switch on a group above to see it on the map.', 'Schalten Sie oben eine Gruppe ein, um sie auf der Karte zu sehen.'], none: ['Nothing matches these filters.', 'Kein Eintrag passt zu diesen Filtern.'], reset: ['Clear filters', 'Filter löschen'], more: ['Show more', 'Mehr anzeigen'], back: ['Back to the list', 'Zurück zur Liste'], here: ['at this place', 'an diesem Ort'], others: ['+ # more', '+ # weitere'], about: ['Only roughly here', 'Nur ungefähr hier'], partly: ['Some only roughly here', 'Teils nur ungefähr hier'],
   st: [['', 'Checked with a second, reliable source', 'Listed in several data sets, not checked further', 'In one data set only, not confirmed', 'May be closed: an old entry, or marked as closed'],
     ['', 'Mit einer zweiten, verlässlichen Quelle geprüft', 'In mehreren Datensätzen, nicht weiter geprüft', 'Nur in einem Datensatz, nicht bestätigt', 'Vielleicht geschlossen: alter oder als geschlossen markierter Eintrag']],
   short: [['', 'checked', 'several lists', 'unsure', 'may be closed'], ['', 'geprüft', 'mehrere Listen', 'unsicher', 'evtl. geschlossen']],
@@ -123,9 +123,9 @@ function card(f) {
 function pick(f, fly) { sel = f; list(); W.dirty = true; if (fly) { const d = cam.position.clone().sub(ctl.target).normalize(); goto(f.x, f.y, f.z, [d.x, Math.max(.45, d.y), d.z], Math.min(f.p ? 1300 : 700, cam.position.distanceTo(ctl.target)), 900); } }
 
 // ---- dots on the map, drawn over the picture; dots that would touch are joined into one with a number
-const GREY = '#c3c8bf'; let dots = [], labels = [], panel = null; const colour = k => getComputedStyle(root).getPropertyValue(k).trim(); let ink = {};
+const GREY = '#c3c8bf'; let dots = [], labels = [], taken = []; const colour = k => getComputedStyle(root).getPropertyValue(k).trim(); let ink = {};
 const at = (cx, cy, slack) => { const s = stage.getBoundingClientRect(), x = cx - s.left, y = cy - s.top; let best = null, d = 1e9; for (const o of dots) { const q = Math.hypot(o.x - x, o.y - y) - o.r; if (q < slack && q < d) { d = q; best = o; } } return best; };
-const label = (cx, cy) => { const s = stage.getBoundingClientRect(), x = cx - s.left, y = cy - s.top, l = labels.find(({ q }) => x >= q[0] && x <= q[2] && y >= q[1] && y < q[3]); return l && { f: [l.f] }; }; // a tap on a name opens that entry
+const label = (cx, cy) => { const s = stage.getBoundingClientRect(), x = cx - s.left, y = cy - s.top, l = labels.find(({ q }) => x >= q[0] && x <= q[2] && y >= q[1] && y < q[3]); return l && { f: l.f }; }; // a tap on a name opens that entry
 function tap(cx, cy, slack) {
   const o = at(cx, cy, slack) || label(cx, cy); if (!o) return; if (folded()) box.querySelector('.folder').click(); if (o.f.length === 1) { pick(o.f[0]); return; }
   const span = Math.max(...o.f.map(f => Math.hypot(f.x - o.f[0].x, f.z - o.f[0].z)));
@@ -153,10 +153,10 @@ function place() {
     if (n === 1 && odd) { g.fillStyle = '#1b1f1a'; g.font = '700 11px Barlow,system-ui,sans-serif'; g.fillText('?', o.x, o.y + .5); }
     if (n > 1) { g.fillStyle = ink.ink; g.font = '600 13px Barlow,system-ui,sans-serif'; g.fillText(n, o.x, o.y + .5); }
   }
-  labels = names(g, dots, sel, ink, w, h, panel);
+  labels = names(g, dots, sel, ink, w, h, taken, { more: L('others'), area: L('about'), part: L('partly') }, cam.position.distanceTo(ctl.target) < 1400); // taken: the panel and the round buttons
 }
 
-const inks = () => { ink = { brand: colour('--brand') }; const s = getComputedStyle(box); ink.card = s.backgroundColor; ink.ink = s.color; };
+const inks = () => { ink = { brand: colour('--brand'), soft: colour('--soft') }; const s = getComputedStyle(box); ink.card = s.backgroundColor; ink.ink = s.color; };
 const n = k => firms().filter(k).length;
 const view = {
   show(h, ms) {
@@ -165,7 +165,7 @@ const view = {
   },
   hide() { root.classList.remove('firms'); today(false); land.tags.children.forEach(s => { s.visible = true; }); g.clearRect(0, 0, 1e5, 1e5); dots = []; labels = []; ren.domElement.style.cursor = ''; },
   text: () => shell(), theme: () => { if (box) inks(); }, frame: () => follow(0), place,
-  size(w, h) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); panel = [p.left - s.left, p.top - s.top, p.right - s.left, p.bottom - s.top]; if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
+  size(w, h) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); taken = [p, $('tools').getBoundingClientRect()].map(q => [q.left - s.left, q.top - s.top, q.right - s.left, q.bottom - s.top]); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
   about() {
     const de = W.lang, visit = tab === 'visit', N = firms().length, c = k => n(f => f.c === k), k = [1, 2, 3, 4].map(i => n(f => f.st === i)), P = de ? [
       (visit ? `Die Karte zeigt ${N} Einträge im Gebiet der Stadt Thale mit allen Ortsteilen: ${c('stay')} Hotels, Pensionen und Campingplätze, ${c('let')} Ferienwohnungen und Ferienhäuser und ${c('food')} Restaurants, Cafés, Imbisse und Bäckereien. Freie Zimmer, Preise und Öffnungszeiten zeigt sie nicht. ` : `Die Karte zeigt ${N} Einträge im Gebiet der Stadt Thale mit allen Ortsteilen. Betriebe und Industrie sind getrennte Gruppen mit eigenem Schalter. Unterkünfte und Lokale stehen unter „Übernachten & Essen“. `) + `Die Karte ist kein amtliches Verzeichnis. Ein vollständiges, offenes Verzeichnis gibt es nicht.`,
