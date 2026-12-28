@@ -5,7 +5,8 @@ import { SRC } from './data.js';
 import { items } from './notes.js';
 import { ground } from './terrain.js';
 import { forest, fell } from './trees.js';
-import { $, stage, scene, cam, land, light, W, goto, follow, outside, root, size } from './world.js';
+import { fetchWoods, kindAt } from './woods-map.js';
+import { $, stage, scene, cam, land, wide, light, W, goto, follow, outside, root, size } from './world.js';
 import { today } from './thale.js';
 import { FOCUS } from './focus.js';
 import { clear as built } from './sights-plan.js';
@@ -59,15 +60,15 @@ const L = k => T[k][W.lang], esc = s => s.replace(/&/g, '&amp;'), num = n => (Ma
 
 // ---- trees and cleared ground
 const bytes = async s => new Response(new Blob([Uint8Array.from(atob(s), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
-const [trees, cells] = await Promise.all([TREES, GROUND].map(async s => new Int16Array(await bytes(s)))), put = (m, a, b) => m.map(r => r[0] + r[1] * a + r[2] * b);
+const [trees, cells] = await Promise.all([...[TREES, GROUND].map(async s => new Int16Array(await bytes(s))), fetchWoods()]), put = (m, a, b) => m.map(r => r[0] + r[1] * a + r[2] * b);
 let story, how = -1; // forest-story.js once it is needed, and its step; -1: the years are shown
 let all, leaves, needles, lost, cleared, mapped, now = 3, mark = true, grow = true, speed = 1, box; // grow: the new growth is shown for 2024, else the losses
 function build() {
   all = new THREE.Group(); all.name = 'forest'; const N = trees.length / 4, hash = i => (Math.imul(i, 2654435761) >>> 0) / 4294967296, sets = {}; let i = 0;
   for (const k in COUNTS) for (sets[k] = []; sets[k].length < COUNTS[k]; i++) sets[k].push([trees[i] / 10, trees[N + i] / 10, trees[2 * N + i] / 10, trees[3 * N + i] / 10, hash(i + 1)]);
   const free = t => !built(t[0], t[1]); // not inside the buildings that are modelled one by one
-  const wood = (l, kind, wide) => forest(l.map(t => [t[0], t[1], t[2], kind(t), wide(t)]), ground, { size: 500, shadow: !small() }), fir = () => 'spruce', slim = t => Math.min(t[2] * .36, t[3] || 4.6);
-  leaves = wood(sets.leaf.filter(free), t => t[4] < .55 ? 'oak' : 'beech', t => Math.max(2.5, Math.min(t[3], t[2] * .95))); needles = wood(sets.needle.filter(free), fir, slim); all.add(leaves, needles); // which broadleaf tree is which is not known, see about()
+  const wood = (l, kind, wide) => forest(l.map(t => [t[0], t[1], t[2], kind(t), wide(t)]), ground, { size: 500, shadow: !small() }), fir = () => 'spruce', seen = (t, may, or) => { const k = kindAt(t[0], t[1]); return may.includes(k) ? k : or; }, slim = t => Math.min(t[2] * .36, t[3] || 4.6);
+  leaves = wood(sets.leaf.filter(free), t => seen(t, ['beech', 'oak', 'birch', 'alder', 'larch'], t[4] < .55 ? 'oak' : 'beech'), t => Math.max(2.5, Math.min(t[3], t[2] * .95))); needles = wood(sets.needle.filter(free), t => seen(t, ['spruce', 'pine'], 'spruce'), slim); all.add(leaves, needles); // broadleaf or conifer comes from the aerial images, the kind from the satellite map where it agrees
   const stems = new THREE.InstancedMesh(new THREE.CylinderGeometry(.08, .28, 1, 5).translate(0, .5, 0), new THREE.MeshStandardMaterial({ color: 0x9a9285, roughness: 1 }), sets.dead.length), m = new THREE.Matrix4(); // dead, still standing
   sets.dead.forEach(([x, z, h], j) => stems.setMatrixAt(j, m.makeScale(1, h, 1).setPosition(x, ground(x, z), z))); stems.castShadow = true; stems.computeBoundingSphere(); all.add(stems);
   lost = ['gone16', 'gone18', 'gone24'].map((k, j) => { const g = wood(sets[k], fir, slim); g.userData.until = j; all.add(g); return g; }); // shown up to this date
@@ -101,8 +102,9 @@ function future(s, y) {
 }
 // The landscape has its own trees, placed by land cover. Inside the square they give way to the measured ones.
 function clear(on) {
-  if (!mapped) { mapped = []; land.g.traverse(o => { const a = o.geometry?.attributes.aP; if (!a) return; const list = []; for (let i = 0; i < a.count; i++) { const [e, n] = put(BACK, a.getX(i), a.getZ(i)); if (e > 0 && e < 2000 && n > 0 && n < 2000) list.push([i, a.getY(i), a.getW(i)]); } if (list.length) mapped.push([a, list]); }); }
-  for (const [a, list] of mapped) { for (const [i, y, h] of list) { a.setY(i, on ? -1e5 : y); a.setW(i, on ? 0 : h); } a.needsUpdate = true; }
+  if (on) { mapped ||= []; land.g.traverse(o => { const a = o.geometry?.attributes.aP; if (!a || mapped.some(m => m[0] === a)) return; // the woods can be planted while this view is open
+    const list = []; for (let i = 0; i < a.count; i++) { const [e, n] = put(BACK, a.getX(i), a.getZ(i)); if (e > 0 && e < 2000 && n > 0 && n < 2000) list.push([i, a.getY(i), a.getW(i)]); } if (list.length) mapped.push([a, list]); }); }
+  for (const [a, list] of mapped || []) { for (const [i, y, h] of list) { a.setY(i, on ? -1e5 : y); a.setW(i, on ? 0 : h); } a.needsUpdate = true; }
 }
 
 // ---- panel
@@ -123,6 +125,7 @@ const overview = ms => goto(...(side() ? [-1950, 230, 1150, [-.45, .62, .75], 21
 // What stands on the map. m: leaf, needle (standing trees), lost (index of the date up to which lost conifers stand), dots (2: larger), cells (0 losses, 1 new growth, from 2030 on the projection), speed
 function stand(m) {
   leaves.visible = !!m.leaf; needles.visible = !!m.needle; lost.forEach(g => { g.visible = m.lost !== undefined && m.lost <= g.userData.until; }); lost.dots.visible = !!m.dots; lost.dots.material.size = m.dots === 2 ? 6 : 3.2; cleared.visible = m.cells !== undefined;
+  const before = m.lost !== undefined && m.lost < 3; land.lost(before); wide.lost(before); // around the square the lost conifers stand again too
   if (m.cells >= 2030) { cleared.future(m.speed, m.cells); future(m.speed, m.cells); } else if (cleared.visible) cleared.paint(m.cells); if (young) young.visible = m.cells >= 2030;
   box.scrollTop = 0; size(); W.dirty = true; light(-1950, 950, 1500); story?.show(how, all);
 }
@@ -146,10 +149,10 @@ function draw() {
 export default {
   show(h, ms) {
     if (!box) make(); if (!all) build(); how = -1; const y = YEARS.indexOf(+h.split('-')[1]); if (y >= 0) now = y; if (y === 3) grow = false; if (h === 'forest-growth') { now = 3; grow = true; }
-    root.classList.add('woods'); outside(); today(true); land.year(2026, true, true); clear(true); all.visible = true; land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); draw();
+    root.classList.add('woods'); outside(); today(true); land.year(2026, true, true); clear(true); land.wooded.then(() => { if (root.classList.contains('woods')) { clear(true); W.dirty = true; } }); all.visible = true; land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); }); draw();
     const step = /^forest-how(?:-(\d))?$/.exec(h); overview(ms); if (step) tell(Math.max(0, (+step[1] || 1) - 1), ms, true);
   },
-  hide() { root.classList.remove('woods'); all.visible = false; clear(false); today(false); land.tags.children.forEach(s => { s.visible = true; }); },
+  hide() { root.classList.remove('woods'); all.visible = false; clear(false); land.lost(false); wide.lost(false); today(false); land.tags.children.forEach(s => { s.visible = true; }); },
   text: () => draw(), frame: () => follow(0),
   size(w, h) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
   about() {
@@ -158,6 +161,7 @@ export default {
       'Nadelbäume sind auf den laublosen Bildern bis 2018 grün und lassen sich dort einzeln finden. „Verschwunden“ heißt, dass die grüne Krone fehlt. Einige kahle Stämme stehen noch. Lärchen zählen als Laubbäume, weil sie im Winter kahl sind.',
       'Prüfung: Auf zufälligen Flächen von 25 × 25 m wurden Bäume mit dem Auge markiert, bevor das Ergebnis zu sehen war. Das Auge war das der KI Claude, vor Ort hat niemand geprüft. Gefunden wurden 292 von 306 verlorenen Nadelbäumen (45 falsche), 35 von 47 stehenden Laubbäumen (21 falsche), 68 von 124 Bäumen in der Schlucht (37 falsche) und 67 von 175 in dichten Nadelbeständen (19 falsche). Ein Teil der Treffer ist Zufall, außer bei den verlorenen Nadelbäumen spielt er eine große Rolle.',
       'Stehende Laubbäume sind für alle Jahre so gezeigt, wie sie 2024 gefunden wurden. Verluste bei Laubbäumen und nach 2024 zeigt die Karte nicht, weil die Bilder sie nicht sicher belegen. Rund 4.000 unklare Funde sind weggelassen. Einzelne junge Bäume sind nicht erkennbar, darum sind nur Flächen gezeigt. Hohes Gras und Brombeeren zählen dort mit.',
+      'Die Arten der stehenden Bäume folgen der Satellitenkarte des Deutschen Zentrums für Luft- und Raumfahrt von 2022, wo sie bei Laub- oder Nadelbaum mit den Luftbildern übereinstimmt, sonst sind sie angenommen. Rund um das Gebiet stehen verlorene Nadelbäume dort, wo diese Karte zwischen 2017 und 2023 einen Verlust und das Höhenmodell von 2024 keinen Baum zeigt. Im Gebiet selbst stimmte diese Regel in 96 % ihrer Felder von 10 m mit den einzeln gefundenen verlorenen Bäumen überein, übersah aber etwa ein Viertel davon. Die Höhen der verlorenen Bäume ringsum sind angenommen, und sie zählen in den Zahlen nicht mit.',
       'Neues Grün: Als grün gilt Boden, der im Infrarotbild vom August 2024 deutlich nach lebenden Pflanzen aussieht. Das sind rund 76 % der Kahlfläche, je nach Grenzwert 69 bis 84 %. An 48 neuen Zufallspunkten sah das Auge 21-mal Grün und 11-mal Trockenes oder Totes, 16 Punkte blieben unklar. Die Rechnung lag bei 19 der 21 grünen und 7 der 11 trockenen Punkte richtig, sie sieht also eher etwas zu viel Grün. Darum steht oben etwa 33 ha.',
       'Baumarten: Von der Waldfläche über 5 m Höhe waren 95 % auf den Frühjahrsbildern bis 2018 meist kahl, also Laubbäume oder Lärchen. Nach dem Sommerbild von 2024 sehen 82 % nach Laubwald aus. Welche Arten auf den Kahlflächen nachwachsen, ist nicht zu erkennen, und auch nicht, was gepflanzt wurde und was von selbst kam.',
       '2030 ist eine Projektion. Sie beginnt mit Höhe und Grün jeder Fläche von 5 × 5 m im August 2024 und rechnet sechs Sommer weiter. Das mittlere Wachstum folgt den Baumhöhen, die die Nordwestdeutsche Forstliche Versuchsanstalt 17 Jahre nach dem Sturm Kyrill im Harz, Solling und Kaufunger Wald gemessen hat, umgerechnet 30 bis 45 cm im Jahr je nach Baumart. Dort zählten nur Bäume ab 1,3 m. Langsam ist das 0,4-Fache, nach verbissenen Ebereschen im Hochharz, schnell das Doppelte, nach Birken auf guten Böden.',
@@ -169,6 +173,7 @@ export default {
       'Conifers are green in the leafless images up to 2018 and can be found there one by one. “Gone” means that the green crown is missing. Some bare trunks still stand. Larches count as broadleaf trees, because they are bare in winter.',
       'Check: on random plots of 25 × 25 m, trees were marked by eye before the result was seen. The eye was that of the AI Claude, and nobody has checked on site. Found were 292 of 306 lost conifers (45 false), 35 of 47 standing broadleaf trees (21 false), 68 of 124 trees in the gorge (37 false) and 67 of 175 in dense conifer stands (19 false). Some matches are chance, and for all groups but the lost conifers that share is large.',
       'Standing broadleaf trees are shown in every year as they were found in 2024. The map shows no losses of broadleaf trees and none after 2024, because the images do not prove them. About 4,000 unclear finds are left out. Single young trees cannot be told apart, so only areas are shown. Tall grass and brambles count there too.',
+      'Kinds of the standing trees follow the satellite map of the German Aerospace Center of 2022 wherever it agrees with the aerial images on broadleaf or conifer; elsewhere they are assumed. Around the square, lost conifers stand where that map shows a loss between 2017 and 2023 and the height model of 2024 no tree. Inside the square this rule was right in 96% of its cells of 10 m, compared with the lost trees found one by one, but it missed about a quarter of them. The heights of the lost trees around the square are assumed, and they are not in the numbers.',
       'New growth: ground counts as green when the infrared image of August 2024 clearly shows living plants. That is about 76% of the cleared ground, 69 to 84% depending on the limit. At 48 new random points the eye saw green 21 times and dry or dead matter 11 times, and 16 points stayed unclear. The calculation was right for 19 of the 21 green and 7 of the 11 dry points, so it tends to see slightly too much green. That is why the figure above is about 33 ha.',
       'Kinds of trees: of the wood above 5 m, 95% was mostly leafless in the spring images up to 2018, which means broadleaf trees or larches. In the summer image of 2024, 82% looks like broadleaf wood. Which species grow back on the cleared ground cannot be seen, nor what was planted and what came by itself.',
       '2030 is a projection. It starts from the height and green of each 5 × 5 m square in August 2024 and adds six summers. Middle growth follows the tree heights that the Northwest German Forest Research Institute measured 17 years after the storm Kyrill in the Harz, Solling and Kaufunger Wald, which works out at 30 to 45 cm a year depending on the kind. Only trees from 1.3 m counted there. Slow is 0.4 times that, after browsed rowans in the high Harz, and fast is twice that, after birches on good ground.',

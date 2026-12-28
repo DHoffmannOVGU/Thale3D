@@ -13,6 +13,9 @@ export const KINDS = {
   oak: { id: 1, wide: .8, base: .24, leaf: 0x647638, bark: 0x5d4c3b, tile: 1, puffs: 11, egg: .8 },
   birch: { id: 2, wide: .42, base: .22, leaf: 0x7c9446, bark: 0xd8d5c8, tile: 2, puffs: 11, egg: .9 },
   spruce: { id: 3, wide: .36, base: .05, leaf: 0x3d5a35, bark: 0x5f4a38, tile: 3 },
+  pine: { id: 4, wide: .46, base: .42, leaf: 0x5c7440, bark: 0x8a6750, tile: 2, puffs: 11, egg: .5, puff: .85, thick: .016 },
+  larch: { id: 5, wide: .34, base: .1, leaf: 0x6a8440, bark: 0x6b5443, tile: 3 },
+  alder: { id: 6, wide: .42, base: .16, leaf: 0x42602c, bark: 0x4b443b, tile: 0, puffs: 12, egg: .9, thick: .014 },
 };
 const NAMES = Object.keys(KINDS), SHAPES = 3, TILTS = 5, COLS = NAMES.length * SHAPES, HALF = .62; // pictures per kind; camera heights 0 to 90 degrees; half a picture in tree heights
 const small = phone(), CELL = small ? 128 : 192, MOST = small ? 80 : 260, REACH = small ? 80 : 130; // near trees: at most so many, up to so far

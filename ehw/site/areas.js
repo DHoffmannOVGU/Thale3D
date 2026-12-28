@@ -10,9 +10,11 @@ import { forest, fell } from './trees.js';
 import { PARTS } from './town-roofs.js';
 import { small as phone } from './phone.js';
 import { inWall, HOLES } from './wall.js';
+import { onRiver } from './bed.js';
 import { plain, forget } from './paved.js';
 import { taken } from './sights-plan.js';
 import { cleared } from './clearings.js';
+import { map, mask, beside, TYPICAL } from './woods-map.js';
 
 const T = 3200, REACH = phone() ? 1500 : 2400, KEEP = phone() ? 3 : 7, SPARE = phone() ? 5 : 9; // metres to the camera; squares in memory; milliseconds of work per frame
 const WALLS = [0xe9dec8, 0xdccdb0, 0xd4c8b6, 0xe6dbcf, 0xc9b592], ROOFS = [0x9e5140, 0x8c4638, 0xa65d44, 0x744740, 0x565e66], FLAT = 0x8d8b86, HALL = 0xd3cec2; // assumed
@@ -65,13 +67,18 @@ function dam([y, ...a]) {
 function outcrops(list) {
   const o = new THREE.Mesh(mergeGeometries(list.map((r, k) => { const P = pairs(r).map(([x, z]) => new THREE.Vector2(x, -z)), top = Math.abs(THREE.ShapeUtils.area(P)) > 900 ? 15 : 6, q = new THREE.ExtrudeGeometry(new THREE.Shape(P), { depth: 1, steps: 2, bevelEnabled: false }).rotateX(-Math.PI / 2), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); p.setY(i, ground(x, z) + (y < .01 ? -6 : y * top * (.75 + .3 * Math.sin(x / 5 + k) * Math.cos(z / 6)))); } q.deleteAttribute('uv'); q.computeVertexNormals(); return q; })), sand); o.castShadow = true; return o;
 }
-// Woods of one square. Kinds, heights and places of single trees are assumed, as in terrain.js.
-function* woods(x0, z0) {
-  const d = phone() ? 25 : 18, list = []; let r = 1 + Math.abs(x0 * 7 + z0 * 13); const rn = () => (r = r * 16807 % 2147483647) / 2147483647; rn();
-  for (let gx = 0; gx < T; gx += d) { if (gx / d % 20 === 19) yield; for (let gz = 0; gz < T; gz += d) { const x = x0 + Math.min(T - 1, gx + rn() * d * .9), z = z0 + Math.min(T - 1, gz + rn() * d * .9), s = .78 + rn() * .45; if (cover(x, z) !== 1 || inWall(x, z) || cleared(x, z)) continue; const y = ground(x, z), steep = Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8; if (steep > .95 && rn() < .75) continue;
+// Woods of one square: one tree for every 20 m, with the measured height and the kind at its place (woods-map.js). seen: the map of the square; without it all is assumed
+function* woods(x0, z0, seen) {
+  const d = phone() ? 25 : seen ? 20 : 18, list = [], lost = [], used = new Set(); let r = 1 + Math.abs(x0 * 7 + z0 * 13); const rn = () => (r = r * 16807 % 2147483647) / 2147483647; rn();
+  for (let gx = 0; gx < T; gx += d) { if (gx / d % 20 === 19) yield; for (let gz = 0; gz < T; gz += d) { let x = x0 + Math.min(T - 1, gx + rn() * d * .9), z = z0 + Math.min(T - 1, gz + rn() * d * .9); const s = .78 + rn() * .45;
+    if (seen) {
+      const c = seen.cell(x, z), t = c < 0 || used.has(c) ? null : seen.tree(c); if (!t) continue; used.add(c); const k = cover(t.x, t.z), slim = t.kind === 'spruce' || t.kind === 'larch', h = t.h || (t.lost ? TYPICAL : 19) * s; if (k !== 1 && k !== 2 && k !== 5 || inWall(t.x, t.z) || cleared(t.x, t.z) || onRiver(t.x, t.z)?.d < 5) continue;
+      const wide = Math.max(slim ? 0 : h * .42, Math.min(h * (slim ? .45 : 1.2), d * (slim ? .62 : t.kind === 'birch' ? .72 : 1.05) * s)), one = { x: t.x, z: t.z, h }; for (const o of slim ? [one, ...beside(one)] : [one]) (t.lost ? lost : list).push([o.x, o.z, o.h, t.kind, wide]); continue;
+    }
+    if (cover(x, z) !== 1 || inWall(x, z) || cleared(x, z)) continue; const y = ground(x, z), steep = Math.hypot(ground(x + 8, z) - y, ground(x, z + 8) - y) / 8; if (steep > .95 && rn() < .75) continue;
     const high = Math.max(0, y - 80), k = rn() < .08 + high / 480 ? 'spruce' : steep > .7 && rn() < .4 || rn() < .06 ? 'birch' : rn() < .62 - high / 700 ? 'oak' : 'beech'; list.push([x, z, 23 * s * (steep > .5 ? .72 : 1) * (k === 'spruce' ? 1.12 : k === 'birch' ? .85 : 1), k, d * (k === 'spruce' ? .62 : k === 'birch' ? .72 : 1.05) * s]); } }
-  const g = new THREE.Group(), cells = new Map(); for (const t of list) { const k = Math.floor(t[0] / 800) + ',' + Math.floor(t[1] / 800); cells.get(k)?.push(t) ?? cells.set(k, [t]); }
-  for (const l of cells.values()) { yield; g.add(forest(l, ground, { size: 800, seed: l.length })); } return g;
+  const g = new THREE.Group(); g.lost = new THREE.Group(); g.lost.visible = false; g.add(g.lost); // conifers that are gone today, for the forest view
+  for (const [to, all] of [[g, list], [g.lost, lost]]) { const cells = new Map(); for (const t of all) { const k = Math.floor(t[0] / 800) + ',' + Math.floor(t[1] / 800); cells.get(k)?.push(t) ?? cells.set(k, [t]); } for (const l of cells.values()) { yield; to.add(forest(l, ground, { size: 800, seed: l.length })); } } return g;
 }
 
 export function areas(land, ren) {
@@ -91,8 +98,8 @@ export function areas(land, ren) {
     year(now, open); squares();
   }
   // Builds one square in small steps, so that the picture keeps moving
-  let wild = false;
-  function* build(k, i, j, d, level, home) {
+  let wild = false, standing = false;
+  function* build(k, i, j, d, level, home, seen) {
     const t = { i, j, g: new THREE.Group(), level, ready: false, used: clock }, x0 = i * T, z0 = j * T, put = o => { t.g.add(o); return o; }, built = o => { t.made.add(o); return o; }; let old = null; t.made = new THREE.Group(); t.made.visible = !wild; t.g.add(t.made);
     if (level) {
       const m = yield* picture(level); yield; const o = put(surface(level, HOLES)); o.frustumCulled = true; o.userData.own = true; o.material.map = m; yield;
@@ -104,17 +111,18 @@ export function areas(land, ren) {
       if (level) {
         for (const [m, list, h] of [[road, d.r.filter(r => r[0] >= 6), .4], [street, d.r.filter(r => r[0] >= 5 && r[0] < 6), .4], [track, d.r.filter(r => r[0] < 5), .35], [rail, d.t.map(l => [4, ...l]), .5], [brook, d.l, .4]]) for (let q = 0; q < list.length; q += 40) { { const o = (m === brook ? put : built)(bands(list.slice(q, q + 40), m, h)); if (m === road || m === street) plain(k, o); } yield; }
         for (const [, ...c] of d.w) { put(sheet(pairs(c), blue, .4)); yield; } const bare = d.s.filter(r => !inWall(r[0], r[1])); if (bare.length) { put(outcrops(bare)); yield; } for (const a of d.d) put(dam(a));
-        t.trees = yield* woods(x0, z0); t.g.add(t.trees);
+        t.trees = yield* woods(x0, z0, seen); t.trees.lost.visible = standing; t.g.add(t.trees);
       }
     } finally { if (old) land.areas(up()); }
     t.ready = true; live.set(k, t); g.add(t.g); squares();
   }
   async function fetchOne(f) {
-    busy = true; const k = f.k; try { const d = (await import(`./areas/${k}.js`)).default, level = d.h ? await grid({ n: 161, s: 20, m: 320, cx: f.x, cz: f.z, h: d.h, c: d.c }) : null; job = build(k, f.i, f.j, d, level, await words(d.b)); } catch (e) { failed.set(k, clock + 20000 * 3 ** (failed.get(k + '#') || 0)); failed.set(k + '#', (failed.get(k + '#') || 0) + 1); busy = false; }
+    busy = true; const k = f.k; try { const d = (await import(`./areas/${k}.js`)).default, level = d.h ? await grid({ n: 161, s: 20, m: 320, cx: f.x, cz: f.z, h: d.h, c: d.c }) : null; let seen = null; if (level) try { const w = (await import(`./areas/wood_${k}.js`)).default; seen = await map(w); level.open = await mask(w.open); } catch (e) { console.error(e); } job = build(k, f.i, f.j, d, level, await words(d.b), seen); } catch (e) { failed.set(k, clock + 20000 * 3 ** (failed.get(k + '#') || 0)); failed.set(k + '#', (failed.get(k + '#') || 0) + 1); busy = false; }
   }
   const gap = (f, p) => Math.hypot(Math.max(0, Math.abs(p.x - f.x) - T / 2), Math.max(0, Math.abs(p.z - f.z) - T / 2));
   function year(y, o) { now = y; open = o; g.visible = o; for (const f of far.values()) { f.a.show(share(y)); f.beyond.show(share(y)); if (f.roads) f.roads.visible = y >= 1800; } if (far.size) squares(); }
   return { g, year,
+    lost(on) { standing = on; for (const t of live.values()) if (t.trees) t.trees.lost.visible = on; }, // conifers that are gone today stand again (forest.js)
     bare(on) { wild = on; for (const t of live.values()) t.made.visible = !on; }, // land without houses and roads near the camera (legends.js)
     get idle() { return asked === 2 && !busy; }, get squares() { return [...live.keys()]; },
     // Called with every frame. Works for a few milliseconds at most; true if there is something new to draw.
