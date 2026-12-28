@@ -22,7 +22,10 @@ const SITES = [
   [[-958, 304], [-952, 298], [-942, 298], [-936, 304], [-936, 314], [-942, 320], [-952, 320], [-958, 314]], // Winzenburg tower, with room so that it can be seen
   [[-617, 594], [-625, 623], [-656, 640], [-701, 660], [-722, 652], [-724, 634], [-706, 629], [-664, 611], [-650, 603], [-622, 591]], // youth hostel with its yard
   [[-742, 685], [-722, 673], [-711, 693], [-733, 707], [-744, 700]], // Kleiner Waldkater
-  [[-129.5, 166], [-108, 173], [-107, 185], [-112, 198], [-121, 196], [-136, 182]] // water power plant by the Therme with its basin (hydro.js)
+  [[-129.5, 166], [-108, 173], [-107, 185], [-112, 198], [-121, 196], [-136, 182]], // water power plant by the Therme with its basin (hydro.js)
+  [[1070.4, -1018.3], [1081.1, -1010], [1066.3, -991], [1055.7, -999.3]], // Sommerbad (sommerbad.js): the long hall, the entrance building, then pools, terrace and huts
+  [[1079.8, -1000.2], [1091.6, -991], [1065.8, -957.9], [1054, -967.1]],
+  [[1003.9, -1028.9], [1063.5, -985], [1034, -947.1], [1001.6, -933.1], [984.2, -946.6], [1014.9, -986.1], [987.3, -1007.6]]
 ], PARK = [[-314, 312], [-262, 316], [-240, 324], [-240, 352], [-257, 368], [-262, 382], [-296, 382], [-306, 406], [-344, 404], [-346, 386], [-333, 370], [-326, 358], [-312, 330]];
 // Tierpark Hexentanzplatz (zoo.js): its trees are measured one by one (terrain.js), its huts and aviaries modelled. The big hall at its eastern corner stays a plain house
 export const inZoo = (x, z) => x > -1575 && x < -1075 && z > 1180 && z < 1570 && hold(ZOO, x, z);
@@ -59,6 +62,9 @@ const POND = grow([[-118.1, 176], [-113, 179.1], [-111.5, 183.3], [-114.3, 195.5
 const SPA = [[-139, 212], [-114, 208], [-119, 232], [-108, 238], [-97, 262], [-109, 304], [-126, 309], [-151, 309], [-157, 291], [-148, 262], [-141, 230]];
 export const garden = (x, z, h) => x > -158 && x < -76 && z > 184 && z < 310 ? hold(SPA, x, z) ? 5.05 : hold(LOT, x, z) ? 8.1 : h : h;
 const LOT = [[-101, 198], [-90, 195], [-90, 184], [-76, 184], [-81, 216], [-101, 216]]; // the car park in front runs level up to the wall
+
+// The Sommerbad (sommerbad.js) lies level, up to 0.5 m deeper than the coarse land there, which would rise into the pools
+export const bath = (x, z, h) => { const a = (x - 1020.4) * .789 + (z + 1011) * .614, b = (z + 1011) * .789 - (x - 1020.4) * .614; return a > -28 && a < 58 && b > -26 && b < 90 ? Math.min(h, -8.05) : h; };
 
 // Fetches the models after the first picture and shows each from its first year on, and earlier stages until their last year.
 // Those are fetched only when one of their years is shown: first year, last year, file

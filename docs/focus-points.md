@@ -44,7 +44,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `areas.js`, `areas/` | The villages: simple houses from afar, finer land and measured roofs in squares of 3.2 km that load near the camera and are dropped again |
 | `town-roofs.js` | Surveyed heights and roofs of the houses in Thale, used by `town()` in `build.js` and `outskirts()` in `terrain.js` |
 | `villages.js` | The villages as places on the map |
-| `sights.js`, `sights-heights.js`, `sights-park.js`, `eisalm.js`, `feuerwehr.js`, `therme.js`, `museum.js` | The best-known buildings one by one, fetched after the first picture. `sights-kit.js` draws walls, roofs and windows on the surveyed planes in `sights-data.js` (baked by `ehw/tools/survey-buildings/bake.py`) |
+| `sights.js`, `sights-heights.js`, `sights-park.js`, `eisalm.js`, `feuerwehr.js`, `therme.js`, `sommerbad.js`, `museum.js` | The best-known buildings one by one, fetched after the first picture. `sights-kit.js` draws walls, roofs and windows on the surveyed planes in `sights-data.js` (baked by `ehw/tools/survey-buildings/bake.py`) |
 | `sights-plan.js` | Where these buildings stand: `taken(x, z)` for plain houses, `clear(x, z)` for trees, `levelled(x, z, h)` for the land under the theatre |
 | `zoo.js`, `zoo-data.js`, `zoo-land.js` | The Tierpark Hexentanzplatz: enclosures, aviaries, huts and paths; measured trees and the finer ground of the bear forest, baked by `ehw/tools/zoo-bake/bake.py`. Its animals are the entries from `zoo` on in `animals-wild.js`; kinds that only live there are in `animals-zoo.js` |
 | `sights-places.js` | These buildings as places on the map |
@@ -52,7 +52,7 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `groups.js`, `groups.css` | The use cases: what belongs to each, its page, its teaser on the start page |
 | `energy.js`, `energy-*.js` | Sun, wind and water: one file for each tab |
 | `energy-plants.js` | Sketches of more water power for the tab Water: small plants with a water screw at three weirs and a second upper basin. Their pits lie below the ground without changing it: drawn first, then an invisible lid |
-| `hydro.js` | The show power plant by the Therme; `inside(true)` opens the house so that wheel and screw can be seen. Its pit is dug by `pit()` in `sights-plan.js`, and `garden()` there levels the garden of the Therme |
+| `hydro.js` | The show power plant by the Therme; `inside(true)` opens the house so that wheel and screw can be seen. Its pit is dug by `pit()` in `sights-plan.js`, and `garden()` there levels the garden of the Therme, `bath()` the Sommerbad |
 | `forest.js` | Forest change tree by tree; its data comes from `forest/`, see the README there |
 | `forest-story.js` | How the forest results were made, in steps on the map (`#forest-how`, `#forest-how-5`); test plots and images in `forest/` come from `forest/page.py` |
 | `rain/site.js` | The two dams close up (`#rain-dam-1`, `#rain-dam-2`): today, with the dam, in the cloudburst; also the dots of all tested places. Data from `rain/closeup.py` |
