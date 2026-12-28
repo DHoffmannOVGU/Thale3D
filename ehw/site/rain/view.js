@@ -4,9 +4,8 @@
 // three to an image (red, green, blue), depth in metres = 6 ((v - 1) / 254)². Method and limits: rain/README.md.
 import * as THREE from '../vendor/three.js';
 import { SRC } from '../data.js';
-import { items } from '../notes.js';
 import { toWorld, ground as landAt } from '../terrain.js';
-import { $, scene, land, wide, light, W, goto, follow, outside, size, cam, root, still } from '../world.js';
+import { $, scene, land, wide, light, W, goto, follow, outside, size, cam, ctl, root, still } from '../world.js';
 import { folding, folded, side } from '../phone.js';
 import { CORNERS, NX, NZ, SX, SZ, HEIGHTS, HOUSES } from './base.js';
 import { STEP, TIMES, RAIN, FLOW, ROADS } from './cases.js';
@@ -285,7 +284,7 @@ export default {
     if (!made) return; const w = $('stage').clientWidth, h = $('stage').clientHeight; tags.forEach((e, i) => { const p = i < ROOFS ? basins[i].at : roofAt(); V3.set(p[0], p[1] + 12, p[2]).project(cam); const on = step === 1 && Math.abs(V3.x) < .95 && Math.abs(V3.y) < .9 && V3.z < 1; e.style.visibility = on ? 'visible' : 'hidden'; if (on) e.style.transform = `translate(${(V3.x + 1) / 2 * w}px,${(1 - V3.y) / 2 * h}px) translate(-50%,-130%)`; });
   },
   size(w, h) { if (!box) return; const p = box.getBoundingClientRect(), s = $('stage').getBoundingClientRect(); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
-  about: () => { const l = W.lang, flood = mode === 'flood', p = flood ? [ABOUT.p[0], ...ABOUTFLOOD, ABOUT.p[1]] : ABOUT.p; return `<h2>${ABOUT.h[l]}</h2>${p.map(p => `<p>${p[l].replace(/\$(\w+)"/g, (_, k) => `${SRC[k][1]}" target="_blank" rel="noopener"`)}</p>`).join('')}<ul>${items(flood ? ['mapterhorn', 'osm', 'cover', 'jungfern', 'bodetal'] : ['bkg', 'mapterhorn', 'osm', 'kostra', 'cover', 'roof', 'tr55', 'iksk', 'uba', 'bmu', 'saw22', 'vs22'])}</ul>`; },
+  about: () => { const l = W.lang, flood = mode === 'flood', p = flood ? [ABOUT.p[0], ...ABOUTFLOOD, ABOUT.p[1]] : ABOUT.p; return `<h2>${ABOUT.h[l]}</h2>${p.map(p => `<p>${p[l].replace(/\$(\w+)"/g, (_, k) => `${SRC[k][1]}" target="_blank" rel="noopener"`)}</p>`).join('')}<ul>${(flood ? ['mapterhorn', 'osm', 'cover', 'jungfern', 'bodetal'] : ['bkg', 'mapterhorn', 'osm', 'kostra', 'cover', 'roof', 'tr55', 'iksk', 'uba', 'bmu', 'saw22', 'vs22']).map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>`; },
   test: { set, tell, go, look, show, ready, get ok() { return ready(); }, blend(v) { blend = v; top = true; plan = v > .5; fade = 0; queue = []; set(t); state(); }, play() { playing = true; t = 0; top = false; state(); }, get at() { return { step, t, top, blend, playing, q: queue.length }; } } // for the browser check
 };
 if (still) setInterval(() => { if (open && playing && ready()) { set(t + STEP); if (t >= END) { playing = false; if (mode === 'rain' && !step && how < 0) go(1); } state(); } }, 500); // reduced motion: step from picture to picture
