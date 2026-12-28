@@ -1,8 +1,8 @@
 // A small picture of one plant or bird in 3D beside its map (plants.js, animals.js). It has a renderer of its own, so that the plant can sway
 // and turn while the map behind it stays still and costs nothing. Dragging turns it, the wheel or two fingers bring it closer.
-//   show(id, name, make)  make() returns { g, spot, eye, d, r, near, far, swing, live, move(t), drop() }, or a promise of it:
+//   show(id, name, make)  make() returns { g, spot, eye, d, r, near, far, swing, live, cast, dusk, move(t), drop() }, or a promise of it:
 //     the group, the point looked at, direction and distance of the camera, how far the light reaches, where the haze begins and ends
-//     (none without near), how far it turns to each side (none = all the way round), whether something moves for good, its movement, its end
+//     (none without near), how far it turns to each side (none = all the way round), whether something moves for good and throws moving shadows, evening light, its movement, its end
 //   frame(box, a, b)      puts the middle of the map into the space that this picture and the panel leave free
 import * as THREE from './vendor/three.js';
 import { stage, cam, W, still } from './world.js';
@@ -35,13 +35,13 @@ function fit() { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) re
 const ONCE = 36, own = () => { if (still || !now) return 0; const t = (last - t0) / 1000; return now.swing ? now.swing * .6 * Math.sin(Math.min(t, ONCE) / ONCE * 4 * Math.PI) : 2 * Math.PI * Math.min(1, t / ONCE); };
 function loop(t) {
   if (!asked) return; requestAnimationFrame(loop); if (!now || t - last < 30) return; const busy = !still && (now.live || !touched && t - t0 < ONCE * 1000); if (!busy && !dirty) return;
-  last = t; dirty = false; now.move?.(still ? 0 : t / 1000);
+  last = t; dirty = false; now.move?.(still ? 0 : t / 1000); if (now.cast && busy) ren.shadowMap.needsUpdate = true;
   const a = touched ? yaw : own(), e = v.copy(now.eye).normalize(), rise = Math.max(now.low ?? .02, Math.min(1.35, Math.asin(e.y) + pitch)), flat = Math.atan2(e.x, e.z) + a, d = now.d * zoom * (eye.aspect < 1 ? 1 / eye.aspect : 1);
   eye.position.set(Math.sin(flat) * Math.cos(rise), Math.sin(rise), Math.cos(flat) * Math.cos(rise)).multiplyScalar(d).add(now.spot); eye.near = d * .05; eye.far = d * 30; eye.updateProjectionMatrix(); eye.lookAt(now.spot);
   if (scene.fog) { scene.fog.near = d + now.near; scene.fog.far = d + now.far; } ren.render(scene, eye);
 }
 function dress() { // light, haze and sky; the sun stands to one side behind the viewer
-  const c = W.night ? NIGHT : DAY, { spot: s, r } = now, e = v.copy(now.eye).normalize(), q = sun.shadow.camera; scene.background = new THREE.Color(c.sky); scene.fog = now.far ? new THREE.Fog(c.sky, 1, 2) : null;
+  const c = W.night || now.dusk ? NIGHT : DAY, { spot: s, r } = now, e = v.copy(now.eye).normalize(), q = sun.shadow.camera; scene.background = new THREE.Color(c.sky); scene.fog = now.far ? new THREE.Fog(c.sky, 1, 2) : null;
   sun.color.set(c.sun); sun.intensity = c.s; hemi.color.set(c.top); hemi.intensity = c.h; sun.position.set(s.x + r * (e.x * .75 + e.z * .55), s.y + r * .95, s.z + r * (e.z * .75 - e.x * .55)); sun.target.position.copy(s);
   q.left = q.bottom = -r; q.right = q.top = r; q.near = r * .02; q.far = r * 3.5; q.updateProjectionMatrix(); sun.shadow.normalBias = r * .003; ren.shadowMap.needsUpdate = true; dirty = true;
 }

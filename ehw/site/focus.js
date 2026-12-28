@@ -62,7 +62,7 @@ export const FOCUS = [
   { id: 'plants', at: [-1100, 1500], up: 60, n: ['Plants', 'Pflanzen'], sub: ['Trees, flowers and grasses', 'Bäume, Blumen und Gräser'],
     load: () => import('./plants.js'), routes: /^plants(-[a-z]+)?(-map)?$/, title: ['Plants around Thale', 'Pflanzen um Thale'] },
   { id: 'animals', at: [-1500, 2500], up: 60, n: ['Animals', 'Tiere'], sub: ['From dipper to lynx', 'Von Wasseramsel bis Luchs'],
-    load: () => import('./animals.js'), routes: /^animals(-[a-z]+)?(-map)?$/, title: ['Animals around Thale', 'Tiere um Thale'] },
+    load: () => import('./animals.js'), routes: /^animals(-[a-z]+)?(-map|-live)?$/, title: ['Animals around Thale', 'Tiere um Thale'] },
   { id: 'legends', at: toWorld(11.0187, 51.7352), up: 70, n: ['Legends as films', 'Sagen als Film'], sub: ['Six stories', 'Sechs Geschichten'],
     load: () => import('./legends.js'), routes: /^legends(-[a-z]+)?$/, title: ['Legends of Thale', 'Sagen aus Thale'] },
   { id: 'myths', at: [86.4, 176.4], up: 20, n: ['Path of myths', 'Mythenweg'], sub: ['Wotan, Sleipnir and the others', 'Wotan, Sleipnir und die anderen'],
