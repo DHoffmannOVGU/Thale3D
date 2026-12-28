@@ -1,0 +1,16 @@
+/* The 3D picture of a plant or bird beside its map (look.js). It forms one card with the panel below it. */
+#look{--tall:min(250px,36%);position:absolute;left:16px;top:16px;width:360px;height:var(--tall);overflow:hidden;border-radius:12px 12px 0 0;background:var(--card);touch-action:none;cursor:grab}#look:active{cursor:grabbing}:root:not(.looking) #look{display:none}
+#look canvas{display:block;transition:opacity .2s}#look.wait canvas{opacity:.35}#look p{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;text-align:center;background:var(--card)}#look p[hidden]{display:none}
+.looking :is(#plants,#fauna){top:calc(16px + min(250px,36%));max-height:calc(100% - 32px - min(250px,36%));border-radius:0 0 12px 12px}
+/* the buttons to move on stay in sight while the text scrolls */
+.looking :is(#plants,#fauna)>.row{position:sticky;bottom:-20px;background:var(--card);padding:8px 0 20px;margin-bottom:-20px}
+/* Upright phone: the plant above, its map in the middle, the text below */
+@media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:501px){
+  #look{left:8px;right:8px;top:8px;width:auto;height:27%;border-radius:12px}.looking :is(#plants,#fauna){top:auto;max-height:38%;border-radius:12px}.looking #tools{top:calc(27% + 16px)}
+}
+/* Phone on its side: text, map, plant */
+@media (max-height:500px) and (orientation:landscape){
+  #look{left:auto;right:8px;top:8px;width:28%;height:calc(100% - 16px);border-radius:12px}.looking :is(#plants,#fauna){top:8px;max-height:calc(100% - 16px);border-radius:12px}.looking #tools{right:calc(28% + 16px)}
+}
+@media (max-width:760px),(max-height:500px) and (orientation:landscape){.looking :is(#plants,#fauna)>.row{bottom:-10px;padding:6px 0 10px;margin-bottom:-10px}}
+@media (prefers-reduced-motion:reduce){#look canvas{transition:none}}

@@ -11,6 +11,8 @@ import { today } from './thale.js';
 import { folding, folded, side, small } from './phone.js';
 import { WILD, PLACES } from './animals-wild.js';
 import * as ranges from './ranges.js';
+import * as look from './look.js';
+import { mergeVertices } from './vendor/BufferGeometryUtils.js';
 
 Object.assign(SRC, {
   natura5: ['Regionalverband Harz: Natura-Tipp 5, Spaltenmoor near Friedrichsbrunn (PDF)', 'https://harzregion.de/files/rvh/content/download/natur_erleben/natura-tipp/NATURA_Tipp_5_Spaltenmoor_oestlich_Friedrichsbrunn.pdf'],
@@ -94,6 +96,17 @@ function travel(a, b, ms) { if (still || !ms) { cam.position.copy(a); ctl.target
 const spot = () => w.life.first.position.clone().setY(w.life.first.position.y + w.p.aim);
 const wait = on => { $('wait').hidden = !on; $('wait').textContent = on ? L('wait') : ''; };
 
+// The four birds with a map, alone in the small picture beside it: gliding with some wing beats, the dipper bobbing on its stone
+const GLIDE = { falcon: [4.2, .06, -.05, .16], stork: [1.7, .07, .04, 0], kite: [1.9, .1, -.04, .08] }; // beats a second, how high and how bent the wings are held, how far they fold
+async function portrait(id) {
+  const { KINDS } = await import('./animals-kinds.js'), b = (await KINDS[id]())(), g = new THREE.Group(), fly = GLIDE[id], [e, d] = PLACES[id].eye, soft = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }; let stone = null; g.add(b.g);
+  if (!fly) { const q = mergeVertices(new THREE.IcosahedronGeometry(1, 12).deleteAttribute('uv').deleteAttribute('normal')), a = q.attributes.position; for (let i = 0; i < a.count; i++) { const [x, y, z] = [a.getX(i), a.getY(i), a.getZ(i)], k = .94 + .05 * Math.sin(x * 3 + 1) * Math.cos(z * 4) + .015 * Math.sin(x * 14) * Math.cos(z * 12 + y * 9); a.setXYZ(i, x * k * .3, Math.min(y * k, .8) * .16 - .128, z * k * .24); } q.computeVertexNormals(); stone = new THREE.Mesh(q, new THREE.MeshStandardMaterial({ color: 0x6b6860, roughness: .8 })); g.add(stone); }
+  g.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; });
+  return { g, spot: new THREE.Vector3(0, fly ? 0 : .07, 0), eye: new THREE.Vector3(...e), d: fly ? d * .6 : .5, r: fly ? 1.4 : .4, low: fly ? -.9 : .05, live: true, drop() { b.g.traverse(m => m.skeleton?.dispose()); stone?.geometry.dispose(); stone?.material.dispose(); },
+    move(t) { if (!fly) return b.bob(Math.max(0, Math.sin(t * 4.7)) ** 3 * (Math.sin(t * .8) > -.4 ? 1 : 0), Math.sin(t * 1.7) * .5 * soft(-.2, .3, Math.sin(t * .7)), Math.sin(t) * .08);
+      const [beat, up, bend, fold] = fly, f = soft(.55, .7, .5 + .5 * Math.sin(t * .55)), w = t * beat * 2 * Math.PI; b.g.rotation.x = .12 * Math.sin(t * .4); b.g.position.y = f * .06 * Math.sin(w); b.fly(up + f * .5 * Math.sin(w), bend - f * .35 * Math.cos(w + .3), fold * (1 - f), .06 * Math.sin(t * 1.7), .35 * Math.sin(t * .43)); } };
+}
+let onMap = false; // the camera stays where it is from one map to the next
 async function visit(ms) {
   const me = w = WILD[cur.id], [x, z] = me.p.at; was = null; wait(true); await me.build(); if (w !== me || W.view !== view) return; wait(false); if (!me.life) return;
   if (!met.has(me.id)) { met.add(me.id); store.set('thale-animals', [...met].join(',')); }
@@ -112,12 +125,13 @@ function go() { // the camera moves by as much as the animal has moved
 const view = {
   get live() { return !!was; },
   show(h, ms) {
-    if (!box) make(); w?.cast(false); w = was = null; wait(false); ranges.hide(); map = h.endsWith('-map'); cur = ANIMALS.find(o => 'animals-' + o.id === h.replace(/-map$/, '')) || null; map &&= !!cur && ranges.has(cur.id); root.classList.add('fauna'); outside(); today(true); land.year(2026, true, true); land.tags.children.forEach(s => { s.visible = map; }); /* names of places help on the maps */
-    if (map) { draw(); ranges.show(cur.id, ms, travel, draw); } else if (cur) { draw(); visit(ms); } else { draw(); light(-400, 1200, 2600); const c = new THREE.Vector3(side() ? 250 : 100, 100, 2100); travel(c.clone().add(v.set(.12, .75, 1).normalize().multiplyScalar(side() ? 11500 : 14000)), c, ms); }
+    if (!box) make(); w?.cast(false); w = was = null; wait(false); map = h.endsWith('-map'); cur = ANIMALS.find(o => 'animals-' + o.id === h.replace(/-map$/, '')) || null; map &&= !!cur && ranges.has(cur.id); root.classList.add('fauna'); outside(); today(true); land.year(2026, true, true); land.tags.children.forEach(s => { s.visible = map; }); /* names of places help on the maps */
+    if (map) { const id = cur.id; look.show(id, cur.n[W.lang], () => portrait(id)); draw(); ranges.show(id, () => { if (map) draw(); }); if (!onMap) travel(...ranges.home(), ms); } else { look.hide(); ranges.hide(); } onMap = map;
+    if (map) return; if (cur) { draw(); visit(ms); } else { draw(); light(-400, 1200, 2600); const c = new THREE.Vector3(side() ? 250 : 100, 100, 2100); travel(c.clone().add(v.set(.12, .75, 1).normalize().multiplyScalar(side() ? 11500 : 14000)), c, ms); }
   },
-  hide() { ranges.hide(); root.classList.remove('fauna'); w?.cast(false); w = was = null; wait(false); ren.shadowMap.needsUpdate = true; today(false); land.tags.children.forEach(s => { s.visible = true; }); },
-  text: () => draw(), frame: () => go(),
-  size(a, b) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); if (side()) cam.setViewOffset(a, b, folded() ? 0 : -(p.right - s.left) / 2, 0, a, b); else cam.setViewOffset(a, b, 0, (s.bottom - p.top) / 2, a, b); },
+  hide() { onMap = false; look.hide(); ranges.hide(); root.classList.remove('fauna'); w?.cast(false); w = was = null; wait(false); ren.shadowMap.needsUpdate = true; today(false); land.tags.children.forEach(s => { s.visible = true; }); },
+  text: () => draw(), theme: () => look.theme(), frame: () => go(),
+  size(a, b) { look.frame(box, a, b); },
   place() { // names on the overview: nearest first, moved up where two would overlap
     if (cur) return; const W2 = ren.domElement.clientWidth, H = ren.domElement.clientHeight, s = stage.getBoundingClientRect(), box2 = id => { const q = $(id).getBoundingClientRect(); return [q.left - s.left, q.top - s.top, q.right - s.left, q.bottom - s.top]; }, used = [box2('fauna'), box2('tools')];
     for (const t of tags) { const [x, z] = PLACES[t.o.id].at; v.set(x, ground(x, z) + (PLACES[t.o.id].high || 0), z); t.d = v.distanceTo(cam.position); v.project(cam); t.x = (v.x + 1) / 2 * W2; t.y = (1 - v.y) / 2 * H; t.ok = v.z < 1; }
