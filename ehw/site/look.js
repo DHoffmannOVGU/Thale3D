@@ -37,7 +37,7 @@ function loop(t) {
   if (!asked) return; requestAnimationFrame(loop); if (!now || t - last < 30) return; const busy = !still && (now.live || !touched && t - t0 < ONCE * 1000); if (!busy && !dirty) return;
   last = t; dirty = false; now.move?.(still ? 0 : t / 1000); if (now.cast && busy) ren.shadowMap.needsUpdate = true;
   const a = touched ? yaw : own(), e = v.copy(now.eye).normalize(), rise = Math.max(now.low ?? .02, Math.min(1.35, Math.asin(e.y) + pitch)), flat = Math.atan2(e.x, e.z) + a, d = now.d * zoom * (eye.aspect < 1 ? 1 / eye.aspect : 1);
-  eye.position.set(Math.sin(flat) * Math.cos(rise), Math.sin(rise), Math.cos(flat) * Math.cos(rise)).multiplyScalar(d).add(now.spot); eye.near = d * .05; eye.far = d * 30; eye.updateProjectionMatrix(); eye.lookAt(now.spot);
+  eye.position.set(Math.sin(flat) * Math.cos(rise), Math.sin(rise), Math.cos(flat) * Math.cos(rise)).multiplyScalar(d).add(now.spot); eye.near = d * .05; eye.far = Math.max(d * 30, d + (now.far || 0) * 1.1); eye.updateProjectionMatrix(); eye.lookAt(now.spot);
   if (scene.fog) { scene.fog.near = d + now.near; scene.fog.far = d + now.far; } ren.render(scene, eye);
 }
 function dress() { // light, haze and sky; the sun stands to one side behind the viewer

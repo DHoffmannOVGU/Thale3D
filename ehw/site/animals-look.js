@@ -3,13 +3,13 @@
 // A new animal: an entry in SCENES. kind: the shape in KINDS (animals-kinds.js) or ZOOKINDS (animals-zoo.js, zoo: 1)
 import * as THREE from './vendor/three.js';
 import { gait, loop, stroll } from './animals-wild.js';
-import { patch, boulder, many, tuft, leaf, green, wind } from './plants-wild.js';
+import { patch, boulder, many, wind, mat, behind, trunk, clumps, litter, stones, water } from './scenery.js';
 import { tree, rng } from './plants-kinds.js';
 import { small } from './phone.js';
 import { W } from './world.js';
 
-const { sin, cos, PI, max, min, abs, hypot, floor } = Math, TAU = 2 * PI, V = (x, y, z) => new THREE.Vector3(x, y, z), soft = (a, b, v) => { const t = max(0, min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-const SWING = .55, mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .9, ...o });
+const { sin, cos, PI, max, min, hypot, floor } = Math, TAU = 2 * PI, V = (x, y, z) => new THREE.Vector3(x, y, z), soft = (a, b, v) => { const t = max(0, min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+const SWING = .55;
 
 // set: what lies around it; eye: direction to the camera, d: distance, aim: height of the point looked at
 // walk: a list of animals [x, z, radius of its way, size], pace: as for stroll() in animals-wild.js; perch: a bird that sits, on a branch or on the ground
@@ -44,11 +44,6 @@ const SCENES = {
 };
 
 /* ---------- the stage ---------- */
-const behind = (f, a, r) => [sin(f + PI + a) * r, cos(f + PI + a) * r]; // a point on the far side of the camera, which stands at the angle f
-// A clump of blades that can be seen from some metres away, unlike the fine ones beside a flower
-const clumps = (h, r, n, tall, w, cs, rn, bare = 0) => [0, 1].map(k => many(tuft(rng(k + 5), tall, w), green, Array.from({ length: n * (small() ? .5 : 1) / 2 | 0 }, () => { const a = rn() * TAU, d = bare + (r - bare) * Math.pow(rn(), .7), x = cos(a) * d, z = sin(a) * d; return [x, h(x, z) - .004, z, rn() * TAU, .5 + rn() * .7, .1]; }), (c, i) => c.set(cs[i % cs.length]).multiplyScalar(.75 + .4 * abs(sin(i * 7.7)))));
-const litter = (h, r, n, s, rn) => many(leaf(), mat(0xffffff, { side: THREE.DoubleSide, roughness: .85 }), Array.from({ length: n * (small() ? .5 : 1) | 0 }, () => { const a = rn() * TAU, d = r * Math.pow(rn(), .7), x = cos(a) * d, z = sin(a) * d; return [x, h(x, z) + .003, z, rn() * TAU, s * (.5 + rn() * .6), .3]; }), (c, i) => c.set([0x8a5a2c, 0x6e4524, 0x9a7040, 0x59391f, 0x7d6a34][i % 5]).multiplyScalar(.75 + .45 * abs(sin(i * 7.7))));
-function trunk(r, h, seed) { const g = new THREE.CylinderGeometry(r * .8, r, h, 22, 24, true).translate(0, h / 2, 0), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i), q = Math.atan2(z, x), k = 1 + .9 * Math.exp(-y / (r * 1.3)) * (.6 + .4 * cos(q * 4 + seed)) + .04 * sin(q * 7 + y * 2 / r + seed) + .03 * sin(q * 13 - y); a.setXYZ(i, x * k + .04 * h * sin(y / h * 2 + seed), y, z * k); } g.computeVertexNormals(); const o = new THREE.Mesh(g, mat(seed % 3 > 1 ? 0x6d675c : 0x574b3d)); o.castShadow = o.receiveShadow = true; return o; }
 // The fence of an enclosure: posts, two rails and wire between them
 function fence(g, f, r, h, H) {
   const n = 9, P = Array.from({ length: n + 1 }, (_, i) => behind(f, (i / n - .5) * 2.9, r)), m = mat(0x7a6a55), W = []; P.forEach(([x, z], i) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(H * .035, H * .04, H * 1.3, 8).translate(0, H * .4, 0), m); o.position.set(x, h(x, z), z); o.castShadow = true; g.add(o); if (!i) return; const [u, w] = P[i - 1], l = hypot(x - u, z - w), y0 = h(u, w), y1 = h(x, z);
@@ -56,16 +51,6 @@ function fence(g, f, r, h, H) {
     for (let k = 1; k < 12; k++) W.push(u, y0 + H * k / 12, w, x, y1 + H * k / 12, z); for (let k = 0; k < 16; k++) { const t = k / 16, X = u + (x - u) * t, Z = w + (z - w) * t, y = y0 + (y1 - y0) * t; W.push(X, y, Z, X, y + H, Z); } });
   const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(W, 3)); g.add(new THREE.LineSegments(q, new THREE.LineBasicMaterial({ color: 0x5d625c, transparent: true, opacity: .45 })));
 }
-// Water with small waves that catch the light of the sky
-function water(r, y, seen, sky) {
-  const u = { uT: { value: 0 }, uSky: { value: new THREE.Color(sky) } }, m = mat(0x35544f, { roughness: .12, transparent: true, opacity: seen, depthWrite: false });
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position.xz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uT; uniform vec3 uSky; varying vec2 vAt;').replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
-  { vec2 p = vAt * 9.; float a = cos(p.x * 1.3 + p.y * .7 + uT * 2.1) + .7 * cos(p.x * 2.9 - p.y * 2.2 + uT * 2.9) + .4 * cos(p.x * 5.3 + p.y * 6.1 + uT * 4.), b = cos(p.y * 1.7 - p.x * .5 + uT * 1.7) + .6 * cos(p.y * 3.7 + p.x * 1.9 - uT * 2.6); normal = normalize(normal + (viewMatrix * vec4(a, 0., b, 0.)).xyz * .05); }`).replace('#include <opaque_fragment>', `float edge = pow(1. - max(0., dot(normal, normalize(vViewPosition))), 3.); outgoingLight = mix(outgoingLight, uSky, .75 * edge); diffuseColor.a = mix(diffuseColor.a, 1., edge);\n#include <opaque_fragment>`); };
-  const o = new THREE.Mesh(new THREE.CircleGeometry(r, 48).rotateX(-PI / 2), m); o.position.y = y; o.renderOrder = 3; o.userData.flow = t => { u.uT.value = t; }; return o;
-}
-const stones = (g, list, h) => list.forEach(([x, z, r, flat, dig = .3], i) => { const o = boulder(r, flat, i * 2.3 + 1); o.position.set(x, h(x, z) - r * flat * dig, z); g.add(o); });
-
 /* ---------- the pictures ---------- */
 export async function look(id) {
   const S = SCENES[id], sky = W.night ? 0x33456a : 0xcfe0e4, g = new THREE.Group(), rn = rng(id.length * 31 + id.charCodeAt(0)), e = V(...S.eye), f = Math.atan2(e.x, e.z), D = S.d, R = D * 3.6, spot = V(0, S.aim || 0, 0), kind = S.kind || id;
