@@ -10,6 +10,7 @@ import { $, stage, cam, ctl, edge, land, light, moving, W, follow, outside, ren,
 import { today } from './thale.js';
 import { folding, folded, side, small } from './phone.js';
 import { WILD, PLACES } from './animals-wild.js';
+import * as ranges from './ranges.js';
 
 Object.assign(SRC, {
   natura5: ['Regionalverband Harz: Natura-Tipp 5, Spaltenmoor near Friedrichsbrunn (PDF)', 'https://harzregion.de/files/rvh/content/download/natur_erleben/natura-tipp/NATURA_Tipp_5_Spaltenmoor_oestlich_Friedrichsbrunn.pdf'],
@@ -65,7 +66,7 @@ const ANIMALS = [
 ];
 const T = {
   h: ['Animals around Thale', 'Tiere rund um Thale'], big: ['Many are back', 'Viele sind zurück'],
-  p: ['Lynx and peregrine falcon had vanished and returned. The dipper never gave up. Choose an animal and go along with it.', 'Luchs und Wanderfalke waren verschwunden und sind wieder da. Die Wasseramsel hat nie aufgegeben. Wählen Sie ein Tier und begleiten Sie es.'],
+  p: ['Lynx and peregrine falcon had vanished and returned. The dipper never gave up. Choose an animal and go along with it. Four of the birds also have a map of where they live.', 'Luchs und Wanderfalke waren verschwunden und sind wieder da. Die Wasseramsel hat nie aufgegeben. Wählen Sie ein Tier und begleiten Sie es. Zu vier Vögeln gibt es auch eine Karte ihres Lebensraums.'],
   met: n => [`Met: ${n} of ${ANIMALS.length}`, `Getroffen: ${n} von ${ANIMALS.length}`], seen: ['already met', 'schon getroffen'], prev: ['Previous', 'Voriges'], next: ['Next', 'Nächstes'], all: ['All', 'Alle'],
   shy: ['The place is only approximate, on purpose, so that nobody disturbs these animals.', 'Der Ort ist absichtlich nur ungefähr, damit niemand diese Tiere stört.'],
   note: ['All kinds shown are documented for this area. Their exact places, their numbers in the model and their movements are assumed. Sizes are typical, shapes and colours are modelled by eye.', 'Alle gezeigten Arten sind für diese Gegend belegt. Die genauen Orte, ihre Zahl im Modell und ihre Bewegungen sind angenommen. Die Größen sind typisch, Formen und Farben nach Augenmaß modelliert.'],
@@ -74,12 +75,13 @@ const T = {
 const L = k => T[k][W.lang];
 const met = new Set((store.get('thale-animals') || '').split(',').filter(k => PLACES[k]));
 
-let box = null, pins = null, tags = [], cur = null, w = null, was = null; const v = new THREE.Vector3(), step = new THREE.Vector3(), AIR = ['falcon', 'stork', 'kite', 'bats'];
+let box = null, pins = null, tags = [], cur = null, map = false, w = null, was = null; const v = new THREE.Vector3(), step = new THREE.Vector3(), AIR = ['falcon', 'stork', 'kite', 'bats'];
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'animals.css'; const styled = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css); await styled;
 
 function draw() {
   const l = W.lang, n = ANIMALS.length, i = ANIMALS.indexOf(cur), at = k => ANIMALS[(i + k + n) % n].id;
-  box.innerHTML = cur ? `<h2>${cur.n[l]}</h2><p class="big">${cur.k[l]}</p><p>${cur.t[l]}</p>${cur.more ? `<p class="meta">${cur.more[l]}</p>` : ''}${notes(cur.shy && L('shy'), cur.s)}<div class="row"><button class="alt" data-animal="${at(-1)}">‹ ${L('prev')}</button><button data-animal="${at(1)}">${L('next')} ›</button><button class="alt" data-animal="">${L('all')}</button></div>`
+  const to = d => ranges.next(ANIMALS.map(o => o.id), cur.id, d);
+  box.innerHTML = map ? ranges.panel('animal', cur.id, cur.n[l]) + `<div class="row"><button class="alt" data-animal="${to(-1)}-map">‹ ${L('prev')}</button><button data-animal="${to(1)}-map">${L('next')} ›</button><button class="alt" data-animal="">${L('all')}</button></div>` : cur ? `<h2>${cur.n[l]}</h2><p class="big">${cur.k[l]}</p><p>${cur.t[l]}</p>${ranges.button('animal', cur.id)}${cur.more ? `<p class="meta">${cur.more[l]}</p>` : ''}${notes(cur.shy && L('shy'), cur.s)}<div class="row"><button class="alt" data-animal="${at(-1)}">‹ ${L('prev')}</button><button data-animal="${at(1)}">${L('next')} ›</button><button class="alt" data-animal="">${L('all')}</button></div>`
     : `<h2>${L('h')}</h2><p class="big">${L('big')}</p><p class="lead2">${L('p')}</p><div class="stops">${ANIMALS.map(o => `<button data-animal="${o.id}">${o.n[l]}${met.has(o.id) ? ` <span role="img" aria-label="${L('seen')}">✓</span>` : ''}</button>`).join('')}</div><p class="met">${T.met(met.size)[l]}</p><p class="meta">${L('note')}</p>`;
   box.scrollTop = 0; pins.innerHTML = cur ? '' : ANIMALS.map(o => `<button class="tag" data-animal="${o.id}">${o.n[l]}</button>`).join(''); tags = [...pins.children].map((el, i) => ({ el, o: ANIMALS[i], w: el.offsetWidth, h: el.offsetHeight })); size();
 }
@@ -110,10 +112,10 @@ function go() { // the camera moves by as much as the animal has moved
 const view = {
   get live() { return !!was; },
   show(h, ms) {
-    if (!box) make(); w?.cast(false); w = was = null; wait(false); cur = ANIMALS.find(o => 'animals-' + o.id === h) || null; root.classList.add('fauna'); outside(); today(true); land.year(2026, true, true); land.tags.children.forEach(s => { s.visible = false; });
-    if (cur) { draw(); visit(ms); } else { draw(); light(-400, 1200, 2600); const c = new THREE.Vector3(side() ? 250 : 100, 100, 2100); travel(c.clone().add(v.set(.12, .75, 1).normalize().multiplyScalar(side() ? 11500 : 14000)), c, ms); }
+    if (!box) make(); w?.cast(false); w = was = null; wait(false); ranges.hide(); map = h.endsWith('-map'); cur = ANIMALS.find(o => 'animals-' + o.id === h.replace(/-map$/, '')) || null; map &&= !!cur && ranges.has(cur.id); root.classList.add('fauna'); outside(); today(true); land.year(2026, true, true); land.tags.children.forEach(s => { s.visible = map; }); /* names of places help on the maps */
+    if (map) { draw(); ranges.show(cur.id, ms, travel, draw); } else if (cur) { draw(); visit(ms); } else { draw(); light(-400, 1200, 2600); const c = new THREE.Vector3(side() ? 250 : 100, 100, 2100); travel(c.clone().add(v.set(.12, .75, 1).normalize().multiplyScalar(side() ? 11500 : 14000)), c, ms); }
   },
-  hide() { root.classList.remove('fauna'); w?.cast(false); w = was = null; wait(false); ren.shadowMap.needsUpdate = true; today(false); land.tags.children.forEach(s => { s.visible = true; }); },
+  hide() { ranges.hide(); root.classList.remove('fauna'); w?.cast(false); w = was = null; wait(false); ren.shadowMap.needsUpdate = true; today(false); land.tags.children.forEach(s => { s.visible = true; }); },
   text: () => draw(), frame: () => go(),
   size(a, b) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); if (side()) cam.setViewOffset(a, b, folded() ? 0 : -(p.right - s.left) / 2, 0, a, b); else cam.setViewOffset(a, b, 0, (s.bottom - p.top) / 2, a, b); },
   place() { // names on the overview: nearest first, moved up where two would overlap
@@ -122,6 +124,6 @@ const view = {
     for (const t of [...tags].sort((a, b) => a.d - b.d)) { let r, up, dx, ok = false; for (let i = 0; i < 60 && !ok; i++) { up = 8 + Math.floor(i / 3) * 10; dx = [0, -.4, .4][i % 3] * t.w; r = [t.x + dx - t.w / 2 - 3, t.y - t.h - up, t.x + dx + t.w / 2 + 3, t.y - up]; ok = t.ok && r[0] > 0 && r[2] < W2 && r[1] > 0 && t.y < H && !used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] + 5 && r[3] > u[1] - 5); }
       t.el.style.visibility = ok ? '' : 'hidden'; if (ok) { used.push(r); t.el.style.setProperty('--stem', up + 'px'); t.el.style.setProperty('--sx', `calc(50% - ${Math.round(dx)}px)`); t.el.style.transform = `translate(${Math.round(t.x + dx - t.w / 2)}px,${Math.round(t.y - t.h - up)}px)`; } }
   },
-  about: () => `<h2>${L('h')}</h2><p>${L('note')}</p><p>${L('shy')}</p>${ANIMALS.filter(o => o.more).map(o => `<p><b>${o.n[W.lang]}:</b> ${o.more[W.lang]}</p>`).join('')}<ul>${items([...new Set(['osm', ...ANIMALS.flatMap(o => o.s)])])}</ul>`
+  about: () => `<h2>${L('h')}</h2><p>${L('note')}</p><p>${L('shy')}</p>${ANIMALS.filter(o => o.more).map(o => `<p><b>${o.n[W.lang]}:</b> ${o.more[W.lang]}</p>`).join('')}<ul>${items([...new Set(['osm', ...ANIMALS.flatMap(o => o.s), ...ranges.sources(ANIMALS)])])}</ul>`
 };
 export default view;

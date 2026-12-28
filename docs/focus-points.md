@@ -20,6 +20,8 @@ The page opens on the open 3D map of Thale. It shows the names of the most impor
 | `plants.js`, `plants.css` | The trees, flowers and grasses as a subject: list, texts, months in bloom, sources |
 | `plants-list.js`, `plants-list-data.js` | The searchable list of all recorded plants at `#plants-list`, loaded only when opened; made by `ehw/tools/plants-list/` from totals of GBIF.org |
 | `plants-wild.js`, `plants-kinds.js` | Where each plant stands and what it grows on, built only when its page is open; the shapes, `TREES` with leaves of their own and `FLOWERS` made of blades, stalks and balls |
+| `ranges.js`, `ranges/` | Maps of where plants and birds live, at `#plants-<id>-map` and `#animals-<id>-map`: texts, how each map was made, sources; the maps are made by `ehw/tools/ranges/` |
+| `area-paint.js` | Colours an area on the land and the far trees, and greys the rest; used by `ground.js` and `trees.js` |
 | `legends.js`, `legends.css` | The legends as a subject: list, texts, sources, and the player for the films |
 | `tales.js` | Which legend belongs to which place; both sides link to each other |
 | `legends-scenes.js` | One film for each legend at its real place: figures, light and camera, all worked out from the time in the film |
@@ -166,6 +168,13 @@ Only add animals with a source for this area. Never show real nests, dens or roo
 3. Add its texts, months in bloom and sources to `PLANTS` in `plants.js`. Its address is `#plants-<id>`.
 
 Only add plants with a source for this area. Mark rare or protected ones with `shy: true` and place them roughly.
+
+## Add a map of where a species lives
+
+1. Make the map with `ehw/tools/ranges/`; its README explains the three ways. It ends up in `ehw/site/ranges/<id>.js`.
+2. Add it to `MAPS` in `ranges.js` with the same id as the plant or animal: a text, how it was made, how it was checked, and the sources. The button on the species' page then appears by itself.
+
+Say how well the map was tested. Mark rare species with `rough: true` and draw them with `coarse()`, and never show single finds.
 
 ## Add a legend
 
