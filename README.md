@@ -1,6 +1,6 @@
 # Thale 3D
 
-3D models and maps about the history and landscape of Thale in the Harz.
+3D models and maps about the history and landscape of Thale in the Harz. An independent project based on real data and sources, not a page of the town or a museum.
 
 The page opens on an open 3D map of the town with a teaser for each of nine subjects: history, legends, businesses, towns, places to stay and eat, trails, energy, nature and animals. A second map shows all places, from the Hexentanzplatz to the Teufelsmauer. All of them share one landscape.
 
