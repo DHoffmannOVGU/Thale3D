@@ -1,0 +1,427 @@
+{
+ "tests": {
+  "harz20": {
+   "left_out": 557,
+   "nearest_used_km": 20.0,
+   "new_map": {
+    "bias": -1.0,
+    "typical": 3.8,
+    "rms": 6.7
+   },
+   "mean_of_both": {
+    "bias": 3.7,
+    "typical": 6.3,
+    "rms": 10.7
+   },
+   "older_map": {
+    "bias": -9.2,
+    "typical": 10.2,
+    "rms": 12.6
+   },
+   "quwind": {
+    "bias": 17.1,
+    "typical": 17.4,
+    "rms": 20.3
+   },
+   "within_one_margin_percent": 80
+  },
+  "harz3": {
+   "left_out": 557,
+   "nearest_used_km": 3.0,
+   "new_map": {
+    "bias": -1.0,
+    "typical": 3.7,
+    "rms": 6.4
+   },
+   "mean_of_both": {
+    "bias": 3.7,
+    "typical": 6.3,
+    "rms": 10.7
+   },
+   "older_map": {
+    "bias": -9.2,
+    "typical": 10.2,
+    "rms": 12.6
+   },
+   "quwind": {
+    "bias": 17.1,
+    "typical": 17.4,
+    "rms": 20.3
+   },
+   "within_one_margin_percent": 79
+  },
+  "high20": {
+   "left_out": 17,
+   "nearest_used_km": 20.0,
+   "new_map": {
+    "bias": -0.4,
+    "typical": 8.8,
+    "rms": 12.5
+   },
+   "mean_of_both": {
+    "bias": 11.5,
+    "typical": 11.5,
+    "rms": 17.1
+   },
+   "older_map": {
+    "bias": 17.1,
+    "typical": 17.1,
+    "rms": 20.6
+   },
+   "quwind": {
+    "bias": 10.7,
+    "typical": 12.1,
+    "rms": 15.4
+   },
+   "within_one_margin_percent": 47
+  },
+  "stations20": {
+   "left_out": 224,
+   "nearest_used_km": 20.0,
+   "new_map": {
+    "bias": 4.5,
+    "typical": 9.3,
+    "rms": 16.5
+   },
+   "mean_of_both": {
+    "bias": 9.0,
+    "typical": 12.2,
+    "rms": 19.3
+   },
+   "older_map": {
+    "bias": 9.4,
+    "typical": 10.9,
+    "rms": 18.6
+   },
+   "quwind": {
+    "bias": 8.7,
+    "typical": 14.6,
+    "rms": 22.1
+   },
+   "within_one_margin_percent": 67
+  },
+  "summits20": {
+   "left_out": 9,
+   "nearest_used_km": 20.0,
+   "new_map": {
+    "bias": -0.3,
+    "typical": 11.6,
+    "rms": 17.9
+   },
+   "mean_of_both": {
+    "bias": 8.9,
+    "typical": 13.3,
+    "rms": 19.2
+   },
+   "older_map": {
+    "bias": 10.2,
+    "typical": 19.1,
+    "rms": 23.3
+   },
+   "quwind": {
+    "bias": 1.9,
+    "typical": 18.4,
+    "rms": 17.9
+   },
+   "within_one_margin_percent": 44
+  },
+  "uplands20": {
+   "left_out": 250,
+   "nearest_used_km": 20.0,
+   "new_map": {
+    "bias": -0.6,
+    "typical": 5.3,
+    "rms": 7.4
+   },
+   "mean_of_both": {
+    "bias": 8.7,
+    "typical": 9.4,
+    "rms": 15.1
+   },
+   "older_map": {
+    "bias": 11.9,
+    "typical": 12.0,
+    "rms": 16.6
+   },
+   "quwind": {
+    "bias": 5.8,
+    "typical": 8.9,
+    "rms": 15.5
+   },
+   "within_one_margin_percent": 75
+  }
+ },
+ "stations_within_100_km": [
+  {
+   "station": "Artern",
+   "measured_at_m": 12.0,
+   "measured": 3.33,
+   "years": 20.0,
+   "raised_to_100m": 5.82,
+   "new_map": 5.62,
+   "margin_percent": 6.38,
+   "older_map": 5.1,
+   "quwind": 5.37
+  },
+  {
+   "station": "Braunlage",
+   "measured_at_m": 16.0,
+   "measured": 2.96,
+   "years": 19.0,
+   "raised_to_100m": 5.16,
+   "new_map": 5.93,
+   "margin_percent": 7.87,
+   "older_map": 6.5,
+   "quwind": 5.88
+  },
+  {
+   "station": "Braunschweig",
+   "measured_at_m": 10.0,
+   "measured": 3.41,
+   "years": 19.0,
+   "raised_to_100m": 5.88,
+   "new_map": 5.77,
+   "margin_percent": 5.95,
+   "older_map": 5.4,
+   "quwind": 5.13
+  },
+  {
+   "station": "Brocken",
+   "measured_at_m": 27.0,
+   "measured": 10.58,
+   "years": 20.0,
+   "raised_to_100m": 11.73,
+   "new_map": 10.9,
+   "margin_percent": 18.41,
+   "older_map": 11.5,
+   "quwind": 9.18
+  },
+  {
+   "station": "Erfurt-Weimar",
+   "measured_at_m": 10.0,
+   "measured": 4.19,
+   "years": 20.0,
+   "raised_to_100m": 6.38,
+   "new_map": 6.03,
+   "margin_percent": 6.13,
+   "older_map": 5.7,
+   "quwind": 6.16
+  },
+  {
+   "station": "Gardelegen",
+   "measured_at_m": 12.0,
+   "measured": 2.71,
+   "years": 20.0,
+   "raised_to_100m": 4.16,
+   "new_map": 5.3,
+   "margin_percent": 5.51,
+   "older_map": 5.4,
+   "quwind": 7.13
+  },
+  {
+   "station": "Göttingen",
+   "measured_at_m": 12.0,
+   "measured": 3.09,
+   "years": 20.0,
+   "raised_to_100m": 4.66,
+   "new_map": 5.09,
+   "margin_percent": 6.42,
+   "older_map": 5.6,
+   "quwind": 7.1
+  },
+  {
+   "station": "Harzgerode",
+   "measured_at_m": 12.0,
+   "measured": 3.62,
+   "years": 19.0,
+   "raised_to_100m": 6.07,
+   "new_map": 6.05,
+   "margin_percent": 6.37,
+   "older_map": 5.9,
+   "quwind": 5.59
+  },
+  {
+   "station": "Leinefelde",
+   "measured_at_m": 11.8,
+   "measured": 3.16,
+   "years": 20.0,
+   "raised_to_100m": 6.25,
+   "new_map": 5.74,
+   "margin_percent": 6.53,
+   "older_map": 6.0,
+   "quwind": 6.13
+  },
+  {
+   "station": "Leipzig/Halle",
+   "measured_at_m": 10.0,
+   "measured": 4.15,
+   "years": 20.0,
+   "raised_to_100m": 5.9,
+   "new_map": 6.12,
+   "margin_percent": 6.14,
+   "older_map": 5.6,
+   "quwind": 5.09
+  },
+  {
+   "station": "Magdeburg",
+   "measured_at_m": 15.0,
+   "measured": 2.55,
+   "years": 20.0,
+   "raised_to_100m": 4.05,
+   "new_map": 5.6,
+   "margin_percent": 6.15,
+   "older_map": 5.2,
+   "quwind": 5.13
+  },
+  {
+   "station": "Northeim-Stöckheim",
+   "measured_at_m": 10.0,
+   "measured": 3.06,
+   "years": 18.0,
+   "raised_to_100m": 4.98,
+   "new_map": 5.23,
+   "margin_percent": 6.22,
+   "older_map": 5.7,
+   "quwind": 6.89
+  },
+  {
+   "station": "Osterfeld",
+   "measured_at_m": 10.0,
+   "measured": 3.2,
+   "years": 19.0,
+   "raised_to_100m": 5.15,
+   "new_map": 6.2,
+   "margin_percent": 4.83,
+   "older_map": 5.5,
+   "quwind": 6.59
+  },
+  {
+   "station": "Quedlinburg",
+   "measured_at_m": 10.0,
+   "measured": 2.58,
+   "years": 17.0,
+   "raised_to_100m": 4.06,
+   "new_map": 5.36,
+   "margin_percent": 7.09,
+   "older_map": 5.2,
+   "quwind": 5.61
+  },
+  {
+   "station": "Querfurt-Mühle Lodersleben",
+   "measured_at_m": 10.0,
+   "measured": 3.91,
+   "years": 16.0,
+   "raised_to_100m": 6.2,
+   "new_map": 6.1,
+   "margin_percent": 5.1,
+   "older_map": 5.4,
+   "quwind": 7.24
+  },
+  {
+   "station": "Süpplingen",
+   "measured_at_m": 10.0,
+   "measured": 3.77,
+   "years": 19.0,
+   "raised_to_100m": 6.2,
+   "new_map": 5.88,
+   "margin_percent": 5.39,
+   "older_map": 5.6,
+   "quwind": 5.98
+  },
+  {
+   "station": "Ummendorf",
+   "measured_at_m": 12.0,
+   "measured": 4.24,
+   "years": 20.0,
+   "raised_to_100m": 6.5,
+   "new_map": 6.09,
+   "margin_percent": 4.94,
+   "older_map": 5.4,
+   "quwind": 6.76
+  },
+  {
+   "station": "Alfeld",
+   "measured_at_m": 10.0,
+   "measured": 2.74,
+   "years": 17.0,
+   "raised_to_100m": 4.8,
+   "new_map": 5.43,
+   "margin_percent": 6.05,
+   "older_map": 5.6,
+   "quwind": 5.35
+  },
+  {
+   "station": "Eisenach",
+   "measured_at_m": 12.0,
+   "measured": 3.4,
+   "years": 18.0,
+   "raised_to_100m": 5.44,
+   "new_map": 5.38,
+   "margin_percent": 5.38,
+   "older_map": 5.8,
+   "quwind": 6.08
+  },
+  {
+   "station": "Eschwege-Eltmannshausen",
+   "measured_at_m": 12.0,
+   "measured": 3.01,
+   "years": 16.0,
+   "raised_to_100m": 4.79,
+   "new_map": 5.09,
+   "margin_percent": 6.73,
+   "older_map": 5.6,
+   "quwind": 7.0
+  }
+ ],
+ "reports": [
+  {
+   "site": "Quenstedt",
+   "height_m": 149,
+   "report": 7.46,
+   "new_map": 6.82,
+   "mean_of_both": 7.1
+  },
+  {
+   "site": "Förderstedt",
+   "height_m": 166,
+   "report": 6.9,
+   "new_map": 6.94,
+   "mean_of_both": 7.11
+  },
+  {
+   "site": "Pfiffelbach",
+   "height_m": 166,
+   "report": 6.55,
+   "new_map": 6.62,
+   "mean_of_both": 7.01
+  },
+  {
+   "site": "Kindelbrück",
+   "height_m": 140,
+   "report": 6.57,
+   "new_map": 6.33,
+   "mean_of_both": 6.88
+  }
+ ],
+ "places_near_allrode": {
+  "160_m": {
+   "new_map": 6.93,
+   "margin_percent": 7.2,
+   "mean_of_both": 7.1,
+   "older_map": 6.83,
+   "quwind": 7.37,
+   "ground_without_wind_farm": 0
+  },
+  "199_m": {
+   "new_map": 7.34,
+   "margin_percent": 7.6,
+   "mean_of_both": 7.54,
+   "older_map": 7.2,
+   "quwind": 7.9,
+   "ground_without_wind_farm": 0
+  }
+ },
+ "farms_used": 3911,
+ "stations_used": 156,
+ "farms_within_100_km": 557
+}

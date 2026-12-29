@@ -332,6 +332,40 @@ At the two measuring masts in Karlsruhe and Hamburg QuWind100 is 10 to 16 % too 
 
 **What it changes here:** nothing in the number of places. The search uses the mean of both maps, and with the older map alone it also finds 7.
 
+## A better wind map for the Harz
+
+Question: can the two wind maps, both off in different ways, be turned into a better one with real measurements? `tools/windfield.py`, 29 December 2026, result in `data/windfield.json`.
+
+**Answer:** yes for the land around the Harz and for its lower plateau. On the high ridges it stays a rough guess.
+
+Typical error (median) at places that were left out of the calculation and then predicted, with nothing nearer than 20 km used:
+
+| Left out | New map | Mean of both maps | Older map | QuWind100 |
+|---|---|---|---|---|
+| 557 wind farms within 100 km of Thale | **4 %** | 6 % | 10 % | 17 % |
+| 250 wind farms in German uplands, 380 to 700 m | **5 %** | 9 % | 12 % | 9 % |
+| 17 wind farms above 650 m | **9 %** | 12 % | 17 % | 12 % |
+| 224 weather stations, compared with a map made from wind farms alone | **9 %** | 12 % | 11 % | 15 % |
+| 9 weather stations on mountain tops | 12 % | 13 % | 19 % | 18 % |
+
+**How:**
+
+1. Each of 5,183 wind farms in Germany gives a mean wind speed at hub height from its output in 2023, 2024 and 2025, as in the section above.
+2. For each farm we take the ratio between this wind and the mean of both maps.
+3. A statistical model (Gaussian process) learns how this ratio depends on what the maps say, on height, hills and valleys, forest and buildings, and on where the farm lies. For the Harz it uses the 3,911 farms within 300 km.
+4. Wind farms do not stand on high mountain tops, and a map from farms alone gives only about 7 m/s for the Brocken, where the weather station measures 10.6 m/s. So 233 stations with 8 to 20 full years between 2006 and 2025 join in. Most measure at 10 to 15 m, are raised to 100 m by calculation and weigh little; those on mountain tops weigh more.
+5. The ratio is then calculated for every square of 200 m and applied to the mean of both maps, for 100 and 160 m above ground.
+
+**How reliable:** the margin (one standard deviation) is 5 to 9 % on most of the land and 17 % and more on ridges. In the test with farms around the Harz, 80 % lay within one margin, among those above 650 m only 47 %. 19 % of the map is ground on which hardly any wind farm stands (high Harz, steep valleys, towns): marked by hatching and in the third band of the GeoTIFFs.
+
+**Allrode:** at the 7 places of our search the new map gives 6.9 m/s at 160 m and 7.3 m/s at 199 m, 3 % less than the mean of both maps (7.5 m/s), with a margin of 8 %. No turbine stands on this plateau; the number rests on other uplands. The search was not run again.
+
+**Other checks:** the four wind farm reports named above give 7.5, 6.9, 6.6 and 6.6 m/s; the new map 6.8, 6.9, 6.6 and 6.3; the mean of both maps 7.1, 7.1, 7.0 and 6.9. Three fit within 4 %, Quenstedt is 9 % too low. Four are too few to tell the maps apart.
+
+**Assumed:** the losses (15 %) and the power curve as above. They shift the whole map by about 4 %, and the tests with wind farms cannot show it; the test with stations can only in part, because their wind is raised by calculation. The windiness of 2023 comes from the turbines themselves. Above mountain tops half the usual increase with height is assumed. How much stations weigh is our choice.
+
+**Limits:** a first estimate for the region. It does not replace measurements on site. It is not an official map. The page still uses the mean of both maps.
+
 ## Battery and a solar park of the town
 
 `tools/battery.py`, results in `data/battery.json`, shown in the tab "Battery" (`ehw/site/energy-battery.js`). A study of sizes; sites are in the next section.
@@ -479,6 +513,7 @@ Share of the 77.9 GWh covered at the moment it is needed, battery run for the to
 - `tools/sites.py` finds sites for that solar park. Result: `data/sites.json`; `tools/page.py sites` writes the page's copy.
 - `tools/siterules.py` adds soil and regional plan for these sites. Result: `data/site_rules.json`.
 - `tools/windmaps.py` tests the two wind maps against the real output of wind turbines. Result: `data/windmaps.json`, medians only.
+- `tools/windfield.py` corrects both wind maps with wind farms and weather stations. Result: `data/windfield.json`; the map itself (GeoTIFF) stays out of the repository.
 - `tools/kites.py` fits the traced density centre of the red kite to coordinates, for `turbines.py`.
 - `tools/roads.py` checks four ways to Allrode for blade transports. Result: `data/roads.json`.
 - `tools/left.py` takes the found panels off the well-suited roofs. Results: `data/left.json` and `ehw/site/energy/left.js`, sums by street and district only.
