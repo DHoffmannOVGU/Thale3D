@@ -30,9 +30,11 @@ const STEPS = [
     'Dazu kommt eine Pflicht: Sachsen-Anhalt muss bis Ende 2027 1,8 % und bis Ende 2032 2,2 % seiner Fläche für Windenergie ausweisen. Die Wärmeplanung der Stadt rechnet mit sechs Anlagen und skizziert sie bei Warnstedt und Allrode. Die Schritte zeigen, was davon bleibt: Bei Allrode bleibt Wind theoretisch möglich, aber es gibt naheliegendere Orte.']] },
   { n: ['Enough wind', 'Genug Wind'], h: ['Does the wind blow enough?', 'Weht genug Wind?'], p: [[
     'Yes, almost everywhere. We ask for at least 16.6 GWh a year from a turbine 285 m high, 60% of what it would yield at the reference site of the Renewable Energy Sources Act.',
-    'Two wind maps of the German weather service disagree by about a quarter in places. We use their mean. Only measurements on site would settle it.'], [
+    'Two wind maps of the German weather service disagree by about a quarter in places. We use their mean.',
+    'We checked them against the real output of 988 turbines within 60 km. The wind there lies between the two maps, and the mean is 3 to 7% too high. No turbine stands near Allrode, so only measurements on site would settle it there.'], [
     'Ja, fast überall. Wir verlangen mindestens 16,6 GWh im Jahr von einer 285 m hohen Anlage. Das sind 60 % dessen, was sie am Referenzstandort des Erneuerbare-Energien-Gesetzes liefern würde.',
-    'Zwei Windkarten des Deutschen Wetterdienstes liegen stellenweise um rund ein Viertel auseinander. Wir nehmen den Mittelwert. Klarheit brächten nur Messungen vor Ort.']] },
+    'Zwei Windkarten des Deutschen Wetterdienstes liegen stellenweise um rund ein Viertel auseinander. Wir nehmen den Mittelwert.',
+    'Wir haben sie am echten Ertrag von 988 Windrädern im Umkreis von 60 km geprüft. Der Wind dort liegt zwischen den beiden Karten, der Mittelwert ist 3 bis 7 % zu hoch. Bei Allrode steht kein Windrad, dort brächten nur Messungen vor Ort Klarheit.']] },
   { n: ['Away from homes', 'Abstand zu Häusern'], h: ['Keep away from homes', 'Abstand zu Wohnhäusern'], p: [[
     'People should not have a turbine next door, because of noise, moving shadows and the sheer size. This rule costs the most land.',
     'We leave 1,000 m to every home, also in the neighbouring towns, 500 m to any other address and 300 m to all other buildings. 1,000 m is our choice: the most a state may prescribe by law. Against a looming effect the law usually finds twice the height enough, here 570 m.'], [

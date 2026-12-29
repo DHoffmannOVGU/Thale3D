@@ -254,7 +254,7 @@ Once the area target of the state or the region is met, turbines outside such ar
 
 **Wind.** Two maps of the German weather service, which disagree:
 the project QuWind100 (1981 to 2010, 100 m grid, 200 m above ground) gives about 8.2 m/s on this land, the older statistical wind field model (1981 to 2000, 200 m grid, up to 100 m, carried up to 199 m with its own increase from 50 to 100 m) about 6.5 m/s. We take the mean for the search and show both as the range.
-In the lowland the maps lie far apart, on the plateau by Allrode close together. Only measurements on site would settle this.
+In the lowland the maps lie far apart, on the plateau by Allrode close together. We tested both against real output, see the next section.
 QuWind100 itself was 12 to 16 % too low at a measuring mast in Hamburg, which says little about the Harz.
 
 **Turbine.** 172 m rotor, 199 m hub, 285 m high, 7.2 MW: the type that the draft development plan no. 74 of Quedlinburg (March 2026) assumes. General power curve, not the maker's; 12 % losses assumed.
@@ -289,6 +289,47 @@ The test is rough: road lines are good to about a metre, the shapes of the two v
 - **Bridges on federal roads** ([BASt](https://www.bast.de/DE/Publikationen/Statistik/Bruecken/Zustandsnoten.html), March 2026): in the map sheets 4131, 4231, 4232, 4233, 4330 to 4333, 4430 and 4530 all bridges that carry federal roads have a load index of I to III on a scale from I (best) to V. Three have a condition of 3.0 or worse ("not sufficient" or worse): 4331602 (a vault of 1881, 3.9 m long, condition 3.0), 4331603 (5.1 m, 3.4), both around Hasselfelde and Stiege, and 4332550 near Harzgerode (12.9 m, 3.0). The list names only the map sheet, not the place, so we cannot say which way they lie on. Neither figure is a permit: the authority checks each bridge for each transport.
 - **Bridges on state and district roads:** we found no public load data. On these ways that includes the 77 m bridge in Thale (L 240, L 92) and one of 20 m on the L 95 before Allrode. The heaviest tower parts weigh up to 98 t without the vehicle (Nordex guide).
 - **The last stretch:** the 7 places lie 160 to 1,640 m from the nearest road, and 35 to 160 m from a mapped track or road. Tracks would have to be widened to about 4.5 m and made firm.
+
+## Wind maps against real output
+
+Question: which of the two wind maps of the German weather service is closer to reality? Calculated by `tools/windmaps.py` on 29 December 2026, result in `data/windmaps.json`.
+
+**Answer:** neither. Around Thale the real wind lies between them, nearer to the older map. The mean of both, which our search uses, fits best.
+
+| Median of 988 turbines within 60 km of Thale, hub 90 to 170 m | Against output 2024 and 2025 | Against the yield of the first five years (493 turbines) |
+|---|---|---|
+| Older map, 1981 to 2000 | 10 % too low | 13 % too low |
+| QuWind100, 1981 to 2010 | 24 % too high | 20 % too high |
+| Mean of both | 7 % too high | 3 % too high |
+
+These are wind speeds. If QuWind100 were right, the turbines would have to lose 45 % of their electricity on top of what they take from each other. If the older map were right, they would deliver 7 % more than turbines without any other loss could.
+For the 6.5 and 8.2 m/s at 200 m named above this means about 7 m/s (6.7 to 7.3) on the low land.
+
+**Germany** (15,300 turbines, hub 95 to 170 m): the older map fits in the middle (0 and 3 % too low), but is about 10 % too low in Saxony-Anhalt and about 10 % too high in Rhineland-Palatinate and Hesse. QuWind100 is 11 to 13 % too high, most of all in Thuringia (27 %) and Saxony-Anhalt (15 to 20 %).
+In the Thuringian Basin and north of the Harz, QuWind100 shows wind almost as on the coast, and more than on the plateau of the Harz at the same height above ground. The output does not show that. We found no straight seams inside the map.
+
+**How:**
+
+1. The register gives place, hub height, rotor and power of each turbine; the yearly accounts of the four grid operators give the electricity fed in (all of 2025; 2024 only for 50Hertz and Amprion, the other files were not found).
+2. The output is divided by how much wind the year had in that state (anemos Windreport 2024 and 2025: Saxony-Anhalt 102.9 and 90.4 % of the 20 years before).
+3. A general power curve and a wake model (Jensen, neighbours within 6 km) turn output into wind speed at hub height.
+4. The second way uses the yield of the first five years as a share of the certified reference yield of the type. The power curve drops out almost completely, and most of these years lie before the grid was often congested. Both ways give the same picture.
+
+**Assumed:** 15 % of the electricity is lost to stand-still, cables, noise and bat limits, negative prices and a congested grid (8 % in the first five years). With 28 % the older map would be 17 % too low and QuWind100 15 % too high, about equally far off; with 8 % they would be 7 % too low and 28 % too high.
+
+**Independent check:** four reports for wind farms in Saxony-Anhalt and Thuringia name the wind speed. These are all we found that do.
+
+| Report | Height | Report | Older map | QuWind100 |
+|---|---|---|---|---|
+| [Quenstedt](https://www.uvp-verbund.de/documents-ige-ng/igc_st/FFBBF304-C87D-445E-B65D-24B1E8584E06/15.1.12.1%20%23%20Gutachtliche%20Stellungnahme%20TB%20Quenstedt%20Rev%203.pdf) | 149 m | 7.5 m/s | 6.0 | 8.6 |
+| [Förderstedt](https://uvp-verbund.de/documents-ige-ng/igc_st/691B4963-0E44-49DF-9F19-C17CA6CEAEA3/Kapitel%2015%2FKapitel%2015%2F15_1_6_Statik%2F15_1_6%2002_Standsicherheitsnachweis_I17-SE-2020-377%20Rev.02_F%C3%B6rderstedt_SIGNED.pdf) | 166 m | 6.9 m/s | 5.8 | 8.6 |
+| [Pfiffelbach](https://www.uvp-verbund.de/documents-ige-ng/igc_th/55fddb62-f65f-4619-b797-6dbf12d3ae80/BOREAS_TGA-Pfiffelbach-R1-final.pdf) | 166 m | 6.6 m/s | 5.8 | 8.7 |
+| [Kindelbrück](https://www.uvp-verbund.de/documents-ige-ng/igc_th/cceef14a-1f5a-49ee-835c-9c829180cc15/Kap16_01.04_01_Gutachten_Standorteignu.pdf) | 140 m | 6.6 m/s | 5.7 | 8.5 |
+
+**Limits:** the nearest turbines stand more than 20 km from Thale, all on the lower land around the Harz. For the plateau by Allrode, with other terrain, this proves nothing. The older map ends at 100 m and is carried up by us; at 90 to 110 m, where that hardly matters, the result is the same. Turbines stand where wind is good for their surroundings, so the test says little about valleys and forests. The maps describe 1981 to 2000 and 1981 to 2010; the wind has weakened by about 0.1 % a year since, too little to explain the gap.
+At the two measuring masts in Karlsruhe and Hamburg QuWind100 is 10 to 16 % too low (its final report, table 15), so its error changes from place to place.
+
+**What it changes here:** nothing in the number of places. The search uses the mean of both maps, and with the older map alone it also finds 7.
 
 ## Battery and a solar park of the town
 
@@ -436,6 +477,7 @@ Share of the 77.9 GWh covered at the moment it is needed, battery run for the to
 - `tools/battery.py` calculates a battery with a solar park of the town: coverage and money. Result: `data/battery.json`; `tools/page.py battery` writes the page's copy.
 - `tools/sites.py` finds sites for that solar park. Result: `data/sites.json`; `tools/page.py sites` writes the page's copy.
 - `tools/siterules.py` adds soil and regional plan for these sites. Result: `data/site_rules.json`.
+- `tools/windmaps.py` tests the two wind maps against the real output of wind turbines. Result: `data/windmaps.json`, medians only.
 - `tools/kites.py` fits the traced density centre of the red kite to coordinates, for `turbines.py`.
 - `tools/roads.py` checks four ways to Allrode for blade transports. Result: `data/roads.json`.
 - `tools/left.py` takes the found panels off the well-suited roofs. Results: `data/left.json` and `ehw/site/energy/left.js`, sums by street and district only.

@@ -1,0 +1,480 @@
+{
+ "near_thale": {
+  "turbines": 988,
+  "hub_m": 100,
+  "older_map": 5.5,
+  "quwind": 7.69,
+  "from_output": 6.13,
+  "from_five_years": 6.34,
+  "turbines_with_five_years": 493,
+  "against_output": {
+   "older": -10,
+   "quwind": 24,
+   "mean_of_both": 7
+  },
+  "against_five_years": {
+   "older": -13,
+   "quwind": 20,
+   "mean_of_both": 3
+  },
+  "output_of_what_the_map_promises_percent": {
+   "older": 107,
+   "quwind": 55
+  }
+ },
+ "near_thale_by_hub_height": {
+  "90 to 110": {
+   "turbines": 660,
+   "hub_m": 98,
+   "older_map": 5.4,
+   "quwind": 7.5,
+   "from_output": 6.01,
+   "from_five_years": 6.25,
+   "turbines_with_five_years": 341,
+   "against_output": {
+    "older": -10,
+    "quwind": 24,
+    "mean_of_both": 7
+   },
+   "against_five_years": {
+    "older": -13,
+    "quwind": 19,
+    "mean_of_both": 3
+   },
+   "output_of_what_the_map_promises_percent": {
+    "older": 106,
+    "quwind": 54
+   }
+  },
+  "110 to 145": {
+   "turbines": 263,
+   "hub_m": 137,
+   "older_map": 5.71,
+   "quwind": 8.18,
+   "from_output": 6.64,
+   "from_five_years": 6.6,
+   "turbines_with_five_years": 145,
+   "against_output": {
+    "older": -14,
+    "quwind": 22,
+    "mean_of_both": 4
+   },
+   "against_five_years": {
+    "older": -13,
+    "quwind": 24,
+    "mean_of_both": 5
+   },
+   "output_of_what_the_map_promises_percent": {
+    "older": 116,
+    "quwind": 58
+   }
+  },
+  "145 to 171": {
+   "turbines": 65,
+   "hub_m": 160,
+   "older_map": 6.07,
+   "quwind": 8.33,
+   "from_output": 6.57,
+   "from_five_years": 6.52,
+   "turbines_with_five_years": 7,
+   "against_output": {
+    "older": -8,
+    "quwind": 27,
+    "mean_of_both": 12
+   },
+   "against_five_years": {
+    "older": -3,
+    "quwind": 22,
+    "mean_of_both": 9
+   },
+   "output_of_what_the_map_promises_percent": {
+    "older": 99,
+    "quwind": 56
+   }
+  }
+ },
+ "germany": {
+  "turbines": 15300,
+  "hub_m": 125,
+  "older_map": 6.28,
+  "quwind": 7.1,
+  "from_output": 6.21,
+  "from_five_years": 6.3,
+  "turbines_with_five_years": 6507,
+  "against_output": {
+   "older": 0,
+   "quwind": 13,
+   "mean_of_both": 6
+  },
+  "against_five_years": {
+   "older": -3,
+   "quwind": 11,
+   "mean_of_both": 4
+  },
+  "output_of_what_the_map_promises_percent": {
+   "older": 84,
+   "quwind": 67
+  }
+ },
+ "states": {
+  "Baden-Württemberg": {
+   "turbines": 546,
+   "hub_m": 139,
+   "older_map": 6.08,
+   "quwind": 6.03,
+   "from_output": 5.8,
+   "from_five_years": 5.42,
+   "turbines_with_five_years": 203,
+   "against_output": {
+    "older": 5,
+    "quwind": 4,
+    "mean_of_both": 5
+   },
+   "against_five_years": {
+    "older": 13,
+    "quwind": 11,
+    "mean_of_both": 12
+   },
+   "output_of_what_the_map_promises_percent": {
+    "older": 76,
+    "quwind": 77
+   }
+  },
+  "Bayern": {
+   "turbines": 937,
+   "hub_m": 139,
+   "older_map": 6.05,
+   "quwind": 6.39,
+   "from_output": 5.87,
+   "from_five_years": 5.62,
+   "turbines_with_five_years": 528,
+   "against_output": {
+    "older": 3,
+    "quwind": 8,
+    "mean_of_both": 6
+   },
+   "against_five_years": {
+    "older": 9,
+    "quwind": 14,
+    "mean_of_both": 11
+   },
+   "output_of_what_the_map_promises_percent": {
+    "older": 78,
+    "quwind": 72
+   }
+  },
+  "Brandenburg": {
+   "turbines": 2723,
+   "hub_m": 113,
+   "older_map": 5.87,
+   "quwind": 6.82,
+   "from_output": 6.0,
+   "from_five_years": 6.28,
+   "turbines_with_five_years": 1254,
+   "against_output": {
+    "older": -2,
+    "quwind": 13,
+    "mean_of_both": 5
+   },
+   "against_five_years": {
+    "older": -7,
+    "quwind": 7,
+    "mean_of_both": 0
+   },
+   "output_of_what_the_map_promises_percent": {
+    "older": 88,
+    "quwind": 65
+   }
+  },
+  "Hessen": {
+   "turbines": 768,
+   "hub_m": 139,
+   "older_map": 6.57,
+   "quwind": 6.25,
+   "from_output": 6.04,
+   "from_five_years": 5.95,
+   "turbines_with_five_years": 373,
+   "against_output": {
+    "older": 8,
+    "quwind": 4,
+    "mean_of_both": 6
+   },
+   "against_five_years": {
+    "older": 12,
+    "quwind": 9,
+    "mean_of_both": 11
+   },
+   "output_of_what_the_map_promises_percent": {
+    "older": 74,
+    "quwind": 78
+   }
+  },
+  "Mecklenburg-Vorpommern": {
+   "turbines": 914,
+   "hub_m": 125,
+   "older_map": 6.48,
+   "quwind": 7.54,
+   "from_output": 6.83,
+   "from_five_years": 6.79,
+   "turbines_with_five_years": 449,
+   "against_output": {
+    "older": -6,
+    "quwind": 10,
+    "mean_of_both": 2
+   },
+   "against_five_years": {
+    "older": -5,
+    "quwind": 12,
+    "mean_of_both": 4
+   },
+   "output_of_what_the_map_promises_percent": {
+    "older": 96,
+    "quwind": 70
+   }
+  },
+  "Niedersachsen": {
+   "turbines": 2907,
+   "hub_m": 119,
+   "older_map": 6.48,
+   "quwind": 7.41,
+   "from_output": 6.48,
+   "from_five_years": 6.52,
+   "turbines_with_five_years": 1115,
+   "against_output": {
+    "older": 0,
+    "quwind": 14,
+    "mean_of_both": 7
+   },
+   "against_five_years": {
+    "older": -2,
+    "quwind": 11,
+    "mean_of_both": 4
+   },
+   "output_of_what_the_map_promises_percent": {
+    "older": 86,
+    "quwind": 66
+   }
+  },
+  "Nordrhein-Westfalen": {
+   "turbines": 1851,
+   "hub_m": 134,
+   "older_map": 6.47,
+   "quwind": 7.0,
+   "from_output": 6.2,
+   "from_five_years": 6.32,
+   "turbines_with_five_years": 481,
+   "against_output": {
+    "older": 6,
+    "quwind": 14,
+    "mean_of_both": 10
+   },
+   "against_five_years": {
+    "older": 3,
+    "quwind": 11,
+    "mean_of_both": 6
+   },
+   "output_of_what_the_map_promises_percent": {
+    "older": 76,
+    "quwind": 66
+   }
+  },
+  "Rheinland-Pfalz": {
+   "turbines": 1211,
+   "hub_m": 138,
+   "older_map": 6.67,
+   "quwind": 6.53,
+   "from_output": 6.04,
+   "from_five_years": 6.01,
+   "turbines_with_five_years": 518,
+   "against_output": {
+    "older": 9,
+    "quwind": 10,
+    "mean_of_both": 11
+   },
+   "against_five_years": {
+    "older": 10,
+    "quwind": 10,
+    "mean_of_both": 10
+   },
+   "output_of_what_the_map_promises_percent": {
+    "older": 71,
+    "quwind": 68
+   }
+  },
+  "Saarland": {
+   "turbines": 167,
+   "hub_m": 139,
+   "older_map": 6.4,
+   "quwind": 6.08,
+   "from_output": 5.97,
+   "from_five_years": 5.59,
+   "turbines_with_five_years": 63,
+   "against_output": {
+    "older": 9,
+    "quwind": 4,
+    "mean_of_both": 6
+   },
+   "against_five_years": {
+    "older": 16,
+    "quwind": 9,
+    "mean_of_both": 14
+   },
+   "output_of_what_the_map_promises_percent": {
+    "older": 72,
+    "quwind": 79
+   }
+  },
+  "Sachsen": {
+   "turbines": 261,
+   "hub_m": 105,
+   "older_map": 5.8,
+   "quwind": 6.65,
+   "from_output": 6.36,
+   "from_five_years": 6.42,
+   "turbines_with_five_years": 107,
+   "against_output": {
+    "older": -6,
+    "quwind": 5,
+    "mean_of_both": -1
+   },
+   "against_five_years": {
+    "older": -4,
+    "quwind": 4,
+    "mean_of_both": -1
+   },
+   "output_of_what_the_map_promises_percent": {
+    "older": 94,
+    "quwind": 77
+   }
+  },
+  "Sachsen-Anhalt": {
+   "turbines": 1584,
+   "hub_m": 108,
+   "older_map": 5.5,
+   "quwind": 7.45,
+   "from_output": 6.19,
+   "from_five_years": 6.39,
+   "turbines_with_five_years": 815,
+   "against_output": {
+    "older": -11,
+    "quwind": 20,
+    "mean_of_both": 4
+   },
+   "against_five_years": {
+    "older": -13,
+    "quwind": 15,
+    "mean_of_both": 1
+   },
+   "output_of_what_the_map_promises_percent": {
+    "older": 110,
+    "quwind": 59
+   }
+  },
+  "Schleswig-Holstein": {
+   "turbines": 812,
+   "hub_m": 111,
+   "older_map": 7.18,
+   "quwind": 7.82,
+   "from_output": 6.89,
+   "from_five_years": 7.24,
+   "turbines_with_five_years": 286,
+   "against_output": {
+    "older": 4,
+    "quwind": 13,
+    "mean_of_both": 9
+   },
+   "against_five_years": {
+    "older": 1,
+    "quwind": 7,
+    "mean_of_both": 4
+   },
+   "output_of_what_the_map_promises_percent": {
+    "older": 79,
+    "quwind": 68
+   }
+  },
+  "Thüringen": {
+   "turbines": 554,
+   "hub_m": 120,
+   "older_map": 5.92,
+   "quwind": 7.96,
+   "from_output": 6.26,
+   "from_five_years": 6.32,
+   "turbines_with_five_years": 288,
+   "against_output": {
+    "older": -4,
+    "quwind": 27,
+    "mean_of_both": 11
+   },
+   "against_five_years": {
+    "older": -9,
+    "quwind": 27,
+    "mean_of_both": 9
+   },
+   "output_of_what_the_map_promises_percent": {
+    "older": 92,
+    "quwind": 55
+   }
+  }
+ },
+ "if_assumed_otherwise": {
+  "few losses": {
+   "share_left": 0.92,
+   "best_power_coefficient": 0.44,
+   "older_percent": -7,
+   "quwind_percent": 28
+  },
+  "many losses": {
+   "share_left": 0.72,
+   "best_power_coefficient": 0.44,
+   "older_percent": -17,
+   "quwind_percent": 15
+  },
+  "weaker turbines": {
+   "share_left": 0.85,
+   "best_power_coefficient": 0.4,
+   "older_percent": -13,
+   "quwind_percent": 20
+  },
+  "stronger turbines": {
+   "share_left": 0.85,
+   "best_power_coefficient": 0.47,
+   "older_percent": -8,
+   "quwind_percent": 26
+  }
+ },
+ "reports": [
+  {
+   "site": "Quenstedt",
+   "height_m": 149,
+   "report": 7.46,
+   "older_map": 5.98,
+   "quwind": 8.56,
+   "km": 29
+  },
+  {
+   "site": "Förderstedt",
+   "height_m": 166,
+   "report": 6.9,
+   "older_map": 5.78,
+   "quwind": 8.64,
+   "km": 47
+  },
+  {
+   "site": "Pfiffelbach",
+   "height_m": 166,
+   "report": 6.55,
+   "older_map": 5.78,
+   "quwind": 8.65,
+   "km": 80
+  },
+  {
+   "site": "Kindelbrück",
+   "height_m": 140,
+   "report": 6.57,
+   "older_map": 5.72,
+   "quwind": 8.48,
+   "km": 55
+  }
+ ]
+}
