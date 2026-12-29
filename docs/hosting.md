@@ -2,7 +2,16 @@
 
 What the page needs around it, depending on who runs it. This is a check of 27 December 2026 and not legal advice; whoever runs the page should have it looked at.
 
-**Names, addresses and mail addresses of private people do not belong in this repository.** It is public, and Git keeps old versions. Put imprint and privacy notice where the page is hosted, and link both from every view.
+**Names, addresses and mail addresses of private people do not belong in this repository.** It is public, and Git keeps old versions. They go into one file, `imprint-details.js`, that lies next to the published page and that Git ignores:
+
+```js
+export default {
+  name: 'Name', address: ['Street 1', '12345 Town'], mail: 'mail@example.org',
+  host: { name: 'the company that hosts the page', url: 'https://example.org/privacy' }
+};
+```
+
+With this file the header says "Sources & imprint" in every view, and the panel behind it holds the imprint and a privacy notice (`ehw/site/legal.js`). Without it the page has neither. When you publish the other files, leave this one in place. Whoever takes the page over replaces it, or links their own imprint and notice.
 
 | Who runs it | Imprint | Privacy notice | Also |
 |---|---|---|---|
@@ -18,7 +27,7 @@ What the page needs around it, depending on who runs it. This is a check of 27 D
 
 ## Two points about people
 
-- **Company map.** Some businesses carry a person's name, and some may be run from a home. Listings that only name a person are left out, possible home businesses get no house number, and there are no telephone numbers. People can object. Today that only works through GitHub, so the host should name a mail address for it.
+- **Company map.** Some businesses carry a person's name, and some may be run from a home. Listings that only name a person are left out, possible home businesses get no house number, and there are no telephone numbers. People can object. The privacy notice sends them to the address in `imprint-details.js`; without that file it only works through GitHub.
 - **Roof search by address.** It shows a calculated potential for each house, as solar registers of other regions do, and not whether panels are there. Some of those registers let owners object. The host should decide whether to offer that.
 
 ## Non-commercial
