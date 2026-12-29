@@ -11,10 +11,11 @@ python windfield.py picture <out folder>             harz-wind-map.png from thes
 - dem/*.tif: Copernicus GLO-90, N47 to N55 and E005 to E015, https://copernicus-dem-90m.s3.amazonaws.com
 - stations/stundenwerte_FF_<number>_*_hist.zip: hourly wind of all stations with data from 2016 to 2025,
   https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/wind/historical/
+- gwa_{50,100,150,200}.tif: Global Wind Atlas 4, https://globalwindatlas.info/api/gis/country/DEU/wind-speed/<height>
 Land cover (ESA WorldCover 2021) is read from its public address.
 
 Method: each wind farm gives one wind speed at hub height (way A in windmaps.py, mean of three years). What is learned is its
-ratio to the geometric mean of both maps, as a Gaussian process: a level, slopes for the maps' own values, height and terrain,
+ratio to the geometric mean of both maps of the weather service (the Global Wind Atlas joins as a further hint), as a Gaussian process: a level, slopes for the maps' own values, height and terrain,
 a part that fades with distance, and a part that fades with unlikeness of the terrain. The three range and size settings
 were fitted on farms more than 120 km from Thale only. Weather stations measure at 10 to 34 m; their wind is raised to 100 m with
 the increase of the older map, so they weigh less, except on mountain tops, where no wind farm stands. Single turbines stay out of the repository.
@@ -44,7 +45,7 @@ import windmaps as W
 # size and range (km) of the part that fades with distance, twice; size and range of the part for like terrain; scatter of one farm
 P = (.0299, 572, .0392, 29, .0625, 2.17, .077)
 LEVEL, SLOPE = .3, .05
-MAPS = ["rat", "lh", "so", "sq", "m"]
+MAPS = ["rat", "lh", "so", "sq", "m", "gm", "gs"]
 GROUND = ["z", "rel1", "rel5", "rel20", "rough5", "tree1", "tree5", "built5", "up25"]
 ALL = MAPS + GROUND + ["lspec", "age"]
 AGE, SPEC = 8, 330  # the turbine the map is drawn for; where ways A and B agree
@@ -101,7 +102,24 @@ def features(folder, g, lon, lat, hub):
         f[n] = at(n)
     f["up25"] = at("mean3", x - .87 * 25000, y - .5 * 25000) - f.z  # land 25 km to the west-southwest, where most wind comes from
     f["lspec"], f["age"] = np.log(SPEC / 380), AGE
+    w = atlas(folder, lon, lat)
+    heights = np.log(list(w))
+    level = np.log(np.maximum(list(w.values()), .1))
+    p = np.clip(np.searchsorted(heights, np.log(hub := np.broadcast_to(hub, x.shape))) - 1, 0, 2)
+    i, u = np.arange(len(x)), (np.log(hub) - heights[p]) / (heights[p + 1] - heights[p])
+    f["atlas"] = np.exp(level[p, i] * (1 - u) + level[p + 1, i] * u)
+    f["gm"], f["gs"] = np.log(f.atlas) - f.m, level[2] - level[0]
     return f
+
+
+def atlas(folder, lon, lat):
+    """Global Wind Atlas at 50, 100, 150 and 200 m."""
+    out = {}
+    for h in (50, 100, 150, 200):
+        with rasterio.open(f"{folder}/gwa_{h}.tif") as s:
+            a, (c, r) = s.read(1), ~s.transform * (np.asarray(lon), np.asarray(lat))
+        out[h] = map_coordinates(np.where(np.isfinite(a), a, 0), [r - .5, c - .5], order=1)
+    return out
 
 
 def quwind(folder, x, y):
@@ -161,7 +179,7 @@ def farms(folder, g):
     p, step = cKDTree(d[["x", "y"]].values).query_pairs(1200, output_type="ndarray"), pd.cut(d.hub, [0, 75, 92, 112, 132, 152, 201], labels=False).values
     p = p[step[p[:, 0]] == step[p[:, 1]]]
     n = connected_components(coo_matrix((np.ones(len(p)), (p[:, 0], p[:, 1])), shape=(len(d),) * 2))[1]
-    out = d.groupby(n)[ALL + ["x", "y", "hub", "older", "quwind", "v"]].median()
+    out = d.groupby(n)[ALL + ["x", "y", "hub", "older", "quwind", "atlas", "v"]].median()
     out["n"] = d.groupby(n).size()
     return out
 
@@ -245,7 +263,7 @@ def test(folder, case):
         m[i], s[i] = f.fit(np.where(use)[0]).at(t.iloc[i])
     e = np.log(m / t.v).values[pick]
     out = {"left_out": len(pick), "nearest_used_km": gap, "new_map": score(e), "mean_of_both": score((t.m - np.log(t.v)).values[pick]), "older_map": score(np.log(t.older / t.v).values[pick]),
-           "quwind": score(np.log(t.quwind / t.v).values[pick]), "within_one_margin_percent": round(100 * float((abs(e) < np.sqrt(s[pick] ** 2 + f.noise[pick])).mean()))}
+           "quwind": score(np.log(t.quwind / t.v).values[pick]), "global_wind_atlas": score(np.log(t.atlas / t.v).values[pick]), "within_one_margin_percent": round(100 * float((abs(e) < np.sqrt(s[pick] ** 2 + f.noise[pick])).mean()))}
     print(case, json.dumps(out))
     json.dump(out, open(f"{folder}/test_{case}.json", "w"))
 
@@ -302,7 +320,7 @@ def draw(folder, out):
     e, n = (a.ravel() for a in np.meshgrid(xs, ys))
     lon, lat = W.to(4326, e, n, 25832)
     keep = {}
-    for h in (100, 160):
+    for h in (100, 160, 199):  # few farms have hubs above 166 m, so 199 m is carried further up than the data reach
         q = features(folder, g, lon, lat, h)
         v, s = f.at(q)
         odd = strange(f, f.scale(q)) > limit
@@ -389,12 +407,12 @@ def picture(out):
     ax = fig.add_subplot(grid[1, 1])
     rows = [("Wind farms\nwithin 100 km", "harz20"), ("Wind farms in\nother uplands", "uplands20"), ("Weather\nstations", "stations20"), ("Mountain-top\nstations", "summits20")]
     for k, (n, key) in enumerate(rows):
-        for j, (w, col) in enumerate((("new_map", "#008300"), ("mean_of_both", "#8a8a85"), ("older_map", "#b4b4ae"), ("quwind", "#d5d5d0"))):
-            e, y = r[key][w]["typical"], -k * 5 - j
-            ax.barh(y, e, height=.86, color=col, label=("New map", "Mean of both official maps", "Older official map", "Newer official map (QuWind100)")[j] if k == 0 else None)
+        for j, (w, col) in enumerate((("new_map", "#008300"), ("mean_of_both", "#8a8a85"), ("older_map", "#b4b4ae"), ("quwind", "#d5d5d0"), ("global_wind_atlas", "#e8e8e4"))):
+            e, y = r[key][w]["typical"], -k * 6 - j
+            ax.barh(y, e, height=.86, color=col, label=("New map", "Mean of both official maps", "Older official map", "Newer official map (QuWind100)", "Global Wind Atlas")[j] if k == 0 else None)
             ax.text(e + .3, y, f"{e:.0f} %", va="center", fontsize=10.5, color="#191919", weight="bold" if j == 0 else "normal")
-    ax.set_yticks([-k * 5 - 1.5 for k in range(4)], [f"{n}\n({r[k]['left_out']})" for n, k in rows], fontsize=10.5)
-    ax.set_xlim(0, 22)
+    ax.set_yticks([-k * 6 - 2 for k in range(4)], [f"{n}\n({r[k]['left_out']})" for n, k in rows], fontsize=10.5)
+    ax.set_xlim(0, 23)
     ax.set_xticks([])
     ax.tick_params(length=0, colors="#444444")
     for q in ax.spines.values():
@@ -404,7 +422,7 @@ def picture(out):
     fig.suptitle("Wind over the Harz, corrected with wind farms and weather stations", x=.03, y=.982, ha="left", fontsize=20, weight="bold", color="#191919")
     fig.text(.03, .945, "Hatched: hardly any wind farm stands on such ground (steep valleys, high ridges, towns), so the value there is a rough guess.", fontsize=12, color="#555555")
     fig.text(.03, .012, "Own calculation, not an official map and no replacement for measurements on site. Sources: wind maps and stations Deutscher Wetterdienst; output netztransparenz.de; register\n"
-             "Bundesnetzagentur; heights Copernicus DEM GLO-90 (© DLR e.V. 2010-2014, © Airbus Defence and Space GmbH 2014-2018); land cover © ESA WorldCover 2021.", fontsize=9, color="#666666")
+             "Bundesnetzagentur; heights Copernicus DEM GLO-90 (© DLR e.V. 2010-2014, © Airbus Defence and Space GmbH 2014-2018); land cover © ESA\nWorldCover 2021; Global Wind Atlas 4 (DTU, CC BY 4.0).", fontsize=9, color="#666666")
     fig.savefig(out + "/harz-wind-map.png")
 
 

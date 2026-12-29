@@ -1,17 +1,16 @@
 """Step 9: places in Thale where wind turbines could make sense. How many there are is a result, not a setting.
 
-python turbines.py wind     cuts the wind maps of the weather service to Thale: ENERGY_DATA/wind/thale.npz
 python turbines.py          energy/data/turbines.json: positions, yields and how much they depend on the assumptions
 python turbines.py best     energy/data/wind_steps.json: the land left after each rule, and the best places on what is left, ten at most
 
 1. Land: a 25 m grid of the municipality without homes and a distance around them, protected areas, roads, lines and so on.
-2. Wind 200 m above ground from two maps that disagree (see energy/README.md); the search uses the mean of both.
+2. Wind 199 m above ground from our corrected map (windfield.py map); its margin of error gives the cautious and the favourable case.
 3. Search: a turbine is added, moved or removed as long as that raises the sum of (yield - least sensible yield). The yield
    counts the wind that turbines take from each other, so a turbine stays only if it adds at least the least sensible yield.
    Turbines keep a distance of 5 rotors along the main wind and 3 across. Groups of fewer than three are dropped.
 
 Files in ENERGY_DATA: wide/*.geojson (Overture Maps, box 10.84 to 11.17 E, 51.62 to 51.88 N), protected/*.geojson,
-ov/division_area.geojson, dem/dgm_mid.npz, birds/centres_2022.geojson (kites.py), roofs.pkl, addresses.pkl, dwd/ (hourly wind of Harzgerode 02044 and Brocken 00722).
+ov/division_area.geojson, dem/dgm_mid.npz, birds/centres_2022.geojson (kites.py), wind/harz-wind-199m.tif (windfield.py), roofs.pkl, addresses.pkl, dwd/ (hourly wind of Harzgerode 02044 and Brocken 00722).
 The result is a study, no planning proposal: nests of protected birds, bats, low-flying military aircraft, noise, soil and
 access roads are not looked at. Radar: see energy/README.md.
 """
@@ -75,27 +74,6 @@ def rose():
         n = np.bincount((d.D / 10).round().astype(int) % 36, minlength=36).astype(float)
         out += n / n.sum() / 2
     return out
-
-
-def wind_maps():
-    """QuWind100: 100 m grid, 200 m above ground, 1981-2010. Statistical wind field model: 200 m grid, up to 100 m, 1981-2000."""
-    from pyproj import Transformer
-    from scipy.io import netcdf_file
-
-    xs, ys = np.arange(626050, 650000, 100), np.arange(5749950, 5719000, -100)
-    e, n = np.meshgrid(xs, ys)
-    x, y = Transformer.from_crs(25832, 3035, always_xy=True).transform(e, n)
-    j, i = np.round((x - 4030050) / 100).astype(int), np.round((y - 2680050) / 100).astype(int)
-    f = netcdf_file(DATA + "wind/y_l200.nc", "r", mmap=True)
-    part = lambda k: np.array(f.variables[k][i.min():i.max() + 1, j.min():j.max() + 1], float)[i - i.min(), j - j.min()]
-    out = {"xs": xs, "ys": ys, "A": part("A"), "k": part("k")}
-    x, y = Transformer.from_crs(25832, 31467, always_xy=True).transform(e, n)
-    c, r = ((x - 3280000) // 200).astype(int), 4399 - ((y - 5230000) // 200).astype(int)
-    for h in (50, 100):
-        with open(glob.glob(DATA + f"wind/wind_wdat_geo_{h}m*asc/*.asc")[0]) as f:
-            rows = [np.array(line.split()[c.min():c.max() + 1], float) for q, line in enumerate(f, -6) if r.min() <= q <= r.max()]
-        out[f"swm{h}"] = np.array(rows)[r - r.min(), c - c.min()] / 10
-    np.savez_compressed(DATA + "wind/thale.npz", **out)
 
 
 def land():
@@ -162,15 +140,15 @@ def land():
 
 
 def winds(e, n):
-    """Weibull scale A at hub height: cautious (statistical model, carried up from 50 and 100 m) and favourable (QuWind100)."""
-    from scipy.interpolate import RegularGridInterpolator
+    """Weibull scale A at hub height (k = 1.9): cautious, as mapped, favourable. The outer two are one margin of error away."""
+    import rasterio
+    from scipy.ndimage import map_coordinates
 
-    w = np.load(DATA + "wind/thale.npz")
-    mean = np.where(w["A"] < 50, w["A"] * gamma(1 + 1 / w["k"]), np.nan)
-    up = w["swm100"] * (HUB / 100) ** (np.log(w["swm100"] / w["swm50"]) / np.log(2))
-    mean = np.where(np.isnan(mean), np.nanmedian(mean), mean)
-    at = lambda v: RegularGridInterpolator((w["ys"][::-1], w["xs"]), v[::-1], bounds_error=False, fill_value=None)((n, e))
-    return at(up) / gamma(1 + 1 / 1.9), at(mean) / gamma(1 + 1 / 1.9)
+    with rasterio.open(DATA + "wind/harz-wind-199m.tif") as s:
+        c, r = ~s.transform * (np.asarray(e), np.asarray(n))
+        v, m = (map_coordinates(s.read(k).astype(float), [r - .5, c - .5], order=1, mode="nearest") for k in (1, 2))
+    a = v / gamma(1 + 1 / 1.9)
+    return a * (1 - m / 100), a, a * (1 + m / 100)
 
 
 T36 = np.radians(np.arange(36) * 10)
@@ -301,13 +279,13 @@ def groups(site, at, reach=1500):
 
 
 def study(job):
-    """One set of rules: one search, without lone turbines. Returns places and yields for both wind maps."""
+    """One set of rules: one search, without lone turbines. Returns places and yields for the wind as mapped and one margin of error away."""
     g, share, homes, landscape, forest, wind, least, birds, seed = job
     ok = g["base"] & (g["homes"] >= homes) & (bool(landscape) | (g["landscape"] > ROTOR / 2)) & (bool(forest) | (g["forest"] < 1)) & (g["kites"] | (not birds))
     x, y = g["e"][ok], g["n"][ok]
     out, held = dict(ha=round(float(ok.sum()) * CELL**2 / 1e4), score=0, x=[]), np.ones(len(x), bool)
-    lo, hi = winds(x, y)
-    a = {"mean": (lo + hi) / 2, "cautious": lo, "favourable": hi}[wind]
+    lo, mid, hi = winds(x, y)
+    a = {"mapped": mid, "cautious": lo, "favourable": hi}[wind]
     while held.any():
         site = Site(x[held], y[held], a[held], share)
         at, score = search(site, least * REFERENCE, seed)
@@ -334,17 +312,17 @@ def ranked(site, at):
 
 
 RULES = {  # distance to homes, landscape protection areas, forest, wind map, least yield, red kite
-    "outside_all_protected_areas": (1000, False, False, "mean", LEAST, True),
-    "landscape_protection_allowed": (1000, True, False, "mean", LEAST, True),
-    "forest_allowed_too": (1000, True, True, "mean", LEAST, True),
+    "outside_all_protected_areas": (1000, False, False, "mapped", LEAST, True),
+    "landscape_protection_allowed": (1000, True, False, "mapped", LEAST, True),
+    "forest_allowed_too": (1000, True, True, "mapped", LEAST, True),
     # how much the number depends on the assumptions, each compared with landscape_protection_allowed
     "cautious_wind": (1000, True, False, "cautious", LEAST, True),
     "favourable_wind": (1000, True, False, "favourable", LEAST, True),
-    "homes_800_m": (800, True, False, "mean", LEAST, True),
-    "homes_1200_m": (1200, True, False, "mean", LEAST, True),
-    "least_yield_50_percent": (1000, True, False, "mean", 0.5, True),
-    "least_yield_70_percent": (1000, True, False, "mean", 0.7, True),
-    "red_kite_left_aside": (1000, True, False, "mean", LEAST, False),
+    "homes_800_m": (800, True, False, "mapped", LEAST, True),
+    "homes_1200_m": (1200, True, False, "mapped", LEAST, True),
+    "least_yield_50_percent": (1000, True, False, "mapped", 0.5, True),
+    "least_yield_70_percent": (1000, True, False, "mapped", 0.7, True),
+    "red_kite_left_aside": (1000, True, False, "mapped", LEAST, False),
 }
 
 
@@ -354,9 +332,9 @@ BLOCK = 4  # cells of 25 m to a square of 100 m on the page; coarse on purpose, 
 
 def story(g):
     """The rules in the order in which the page tells them, each with the cells that keep to it."""
-    f, lo_hi = g["fits"], winds(g["e"], g["n"])
+    f, mapped = g["fits"], winds(g["e"], g["n"])[1]
     scale = np.arange(3, 14, 0.05)
-    wind = np.interp(sum(lo_hi) / 2, scale, [year(a, 0) for a in scale]) >= LEAST * REFERENCE
+    wind = np.interp(mapped, scale, [year(a, 0) for a in scale]) >= LEAST * REFERENCE
     return {
         "wind": wind,
         "homes": (g["homes"] >= 1000) & f["500 m from any address, also of firms"] & f["300 m from other buildings"],
@@ -429,8 +407,8 @@ def best(seconds=45):
         ha[k] = area(left)
         squares += half(left)
     ha["outside_landscape_protection"] = area(left & (g["landscape"] > ROTOR / 2))
-    lo, hi = winds(g["e"][left], g["n"][left])
-    site = Site(g["e"][left], g["n"][left], (lo + hi) / 2, share)
+    lo, mid, hi = winds(g["e"][left], g["n"][left])
+    site = Site(g["e"][left], g["n"][left], mid, share)
     with Pool() as pool:
         most = pool.map(study, [(g, share, *RULES["landscape_protection_allowed"], s) for s in range(8)], chunksize=1)
         most = max(most, key=lambda r: r["score"])
@@ -485,4 +463,4 @@ def main():
 
 
 if __name__ == "__main__":
-    {"wind": wind_maps, "best": best}.get("".join(sys.argv[1:]), main)()
+    {"best": best}.get("".join(sys.argv[1:]), main)()

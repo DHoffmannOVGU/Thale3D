@@ -16,25 +16,38 @@ const T = {
   key: [['still possible', 'falls away in this step', 'already out', 'official wind area, draft'], ['noch möglich', 'fällt in diesem Schritt weg', 'schon ausgeschieden', 'offizielles Windgebiet, Entwurf']],
   big: ['On paper, %n places near Allrode are left', 'Auf dem Papier bleiben %n Standorte bei Allrode'], tap: ['Tap a turbine to see its figures.', 'Tippen Sie auf ein Windrad, um seine Werte zu sehen.'],
   study: ['A study, no planning proposal.', 'Eine Studie, kein Planungsvorschlag.'],
-  fly: ['Fly to', 'Hinfliegen'], all: ['All', 'Alle'], place: ['Place %n', 'Standort %n'], year: ['Yield a year', 'Ertrag im Jahr'], range: ['By wind map', 'Je nach Windkarte'], home: ['Next home', 'Nächstes Wohnhaus'], to: ['to', 'bis'],
+  fly: ['Fly to', 'Hinfliegen'], all: ['All', 'Alle'], place: ['Place %n', 'Standort %n'], year: ['Yield a year', 'Ertrag im Jahr'], range: ['Within the margin of error', 'Im Fehlerbereich'], home: ['Next home', 'Nächstes Wohnhaus'], to: ['to', 'bis'],
   chart: ['Share of the year’s yield by month, in %', 'Anteil am Jahresertrag je Monat in %'], sun: ['Solar on roofs', 'Solar auf Dächern'], wind: ['Wind', 'Wind']
 };
 // name in the list of steps, heading, paragraphs; %x are filled in by fill()
 const STEPS = [
   { h: ['Why wind at all?', 'Warum überhaupt Wind?'], p: [[
     'Thale’s roofs could yield more electricity in a year than the town uses, but mostly in summer. From November to February they bring only %s of their yield, wind brings %w.',
-    'One modern turbine at a good place here yields about 23 GWh a year. All of Thale uses %u GWh.',
+    'One modern turbine at a good place here yields about 22 GWh a year. All of Thale uses %u GWh.',
     'There is also a duty: Saxony-Anhalt has to set aside 1.8% of its land for wind by the end of 2027 and 2.2% by the end of 2032. The town’s heat plan counts on six turbines and sketches them near Warnstedt and Allrode. The steps show what is left of that: near Allrode wind stays possible in theory, but other places are more obvious.'], [
     'Thales Dächer könnten im Jahr mehr Strom liefern, als die Stadt verbraucht, aber vor allem im Sommer. Von November bis Februar bringen sie nur %s ihres Ertrags, Wind bringt %w.',
-    'Ein modernes Windrad liefert an einem guten Standort hier rund 23 GWh im Jahr. Ganz Thale verbraucht %u GWh.',
+    'Ein modernes Windrad liefert an einem guten Standort hier rund 22 GWh im Jahr. Ganz Thale verbraucht %u GWh.',
     'Dazu kommt eine Pflicht: Sachsen-Anhalt muss bis Ende 2027 1,8 % und bis Ende 2032 2,2 % seiner Fläche für Windenergie ausweisen. Die Wärmeplanung der Stadt rechnet mit sechs Anlagen und skizziert sie bei Warnstedt und Allrode. Die Schritte zeigen, was davon bleibt: Bei Allrode bleibt Wind theoretisch möglich, aber es gibt naheliegendere Orte.']] },
   { n: ['Enough wind', 'Genug Wind'], h: ['Does the wind blow enough?', 'Weht genug Wind?'], p: [[
     'Yes, almost everywhere. We ask for at least 16.6 GWh a year from a turbine 285 m high, 60% of what it would yield at the reference site of the Renewable Energy Sources Act.',
-    'Two wind maps of the German weather service disagree by about a quarter in places. We use their mean.',
-    'We checked them against the real output of 988 turbines within 60 km. The wind there lies between the two maps, and the mean is 3 to 7% too high. No turbine stands near Allrode, so only measurements on site would settle it there.'], [
+    'Two wind maps of the German weather service disagree by about a quarter in places. So we made our own: it corrects both with the real output of wind farms and with weather stations. Near Allrode it shows about 7.4 m/s at a height of 199 m, give or take 8%.',
+    'No turbine stands near Allrode. Only measurements on site would settle it there.'], [
     'Ja, fast überall. Wir verlangen mindestens 16,6 GWh im Jahr von einer 285 m hohen Anlage. Das sind 60 % dessen, was sie am Referenzstandort des Erneuerbare-Energien-Gesetzes liefern würde.',
-    'Zwei Windkarten des Deutschen Wetterdienstes liegen stellenweise um rund ein Viertel auseinander. Wir nehmen den Mittelwert.',
-    'Wir haben sie am echten Ertrag von 988 Windrädern im Umkreis von 60 km geprüft. Der Wind dort liegt zwischen den beiden Karten, der Mittelwert ist 3 bis 7 % zu hoch. Bei Allrode steht kein Windrad, dort brächten nur Messungen vor Ort Klarheit.']] },
+    'Zwei Windkarten des Deutschen Wetterdienstes liegen stellenweise um rund ein Viertel auseinander. Deshalb haben wir eine eigene gemacht: Sie korrigiert beide mit dem echten Ertrag von Windparks und mit Wetterstationen. Bei Allrode zeigt sie rund 7,4 m/s in 199 m Höhe, plus oder minus 8 %.',
+    'Bei Allrode steht kein Windrad. Klarheit brächten dort nur Messungen vor Ort.']],
+    more: [['How we made the wind map', 'So entstand die Windkarte'], [
+      '<b>1. Real wind.</b> From the electricity that 5,183 wind farms in Germany fed in from 2023 to 2025, we worked out how hard the wind blew at each of them.',
+      '<b>2. Compare.</b> For each farm we looked at how far off the official maps are, and whether that goes with height, hills, forest or the region. The free Global Wind Atlas helped as a third map.',
+      '<b>3. Mountain tops.</b> No wind farm stands on ground like the Brocken. So 233 weather stations joined in, among them the one on the Brocken.',
+      '<b>4. Correct.</b> With what we learned we corrected the maps for every square of 200 m.',
+      '<b>5. Test.</b> We left wind farms out, together with all others within 20 km, and predicted them. Within 100 km of Thale the map is typically 4% off, the mean of the official maps 6%. In other German uplands it is 4% against 9%.',
+      '<b>How reliable?</b> Good for the flat land and the lower plateau, a rough guess on the high ridges and in steep valleys. How much electricity turbines lose to stand-still and a congested grid is assumed. That could shift the whole map by about 4%.'], [
+      '<b>1. Echter Wind.</b> Aus dem Strom, den 5.183 Windparks in Deutschland von 2023 bis 2025 eingespeist haben, haben wir berechnet, wie stark der Wind dort wehte.',
+      '<b>2. Vergleichen.</b> Für jeden Windpark haben wir geprüft, wie weit die amtlichen Karten danebenliegen und ob das mit Höhe, Hügeln, Wald oder der Region zusammenhängt. Der freie Global Wind Atlas half als dritte Karte.',
+      '<b>3. Berggipfel.</b> Auf Gelände wie dem Brocken steht kein Windpark. Deshalb kamen 233 Wetterstationen dazu, darunter die auf dem Brocken.',
+      '<b>4. Korrigieren.</b> Damit haben wir die Karten für jedes Feld von 200 m korrigiert.',
+      '<b>5. Prüfen.</b> Wir haben Windparks samt allen anderen im Umkreis von 20 km weggelassen und vorhergesagt. Im Umkreis von 100 km um Thale liegt die Karte typischerweise 4 % daneben, der Mittelwert der amtlichen Karten 6 %. In anderen deutschen Mittelgebirgen sind es 4 % statt 9 %.',
+      '<b>Wie verlässlich?</b> Gut im Flachland und auf der unteren Hochfläche, nur grob geschätzt auf den hohen Kämmen und in steilen Tälern. Wie viel Strom den Windrädern durch Stillstand und ein volles Netz verloren geht, ist angenommen. Das könnte die ganze Karte um rund 4 % verschieben.']] },
   { n: ['Away from homes', 'Abstand zu Häusern'], h: ['Keep away from homes', 'Abstand zu Wohnhäusern'], p: [[
     'People should not have a turbine next door, because of noise, moving shadows and the sheer size. This rule costs the most land.',
     'We leave 1,000 m to every home, also in the neighbouring towns, 500 m to any other address and 300 m to all other buildings. 1,000 m is our choice: the most a state may prescribe by law. Against a looming effect the law usually finds twice the height enough, here 570 m.'], [
@@ -79,10 +92,10 @@ const STEPS = [
   { h: ['What is left', 'Was übrig bleibt'], p: [[
     '<b>Possible in theory, but there are more obvious places for wind.</b> Thale lies right in the Harz, between forest, gorges and nature reserves. All 15 wind areas of the draft regional plan lie outside the town, and all %n places here lie in protected landscape. So Thale will hardly get wind power. That is our assessment, not a decision by the town.',
     'On the land left, a search tried out positions again and again. More than %n turbines do not fit. Turbines take wind from each other, so they stand at least 516 to 860 m apart, in groups of three or more.',
-    'Together about %g GWh a year (%l to %t, depending on the wind map). That is on paper about twice what Thale uses.'], [
+    'Together about %g GWh a year (%l to %t within the wind map’s margin of error). That is on paper about twice what Thale uses.'], [
     '<b>Theoretisch möglich, aber für Wind gibt es naheliegendere Orte.</b> Thale liegt mitten im Harz, zwischen Wald, Schluchten und Naturschutzgebieten. Alle 15 Windgebiete im Entwurf des Regionalplans liegen außerhalb der Stadt, und alle %n Standorte hier liegen in geschützter Landschaft. Thale wird also kaum Windstrom bekommen. Das ist unsere Einschätzung, kein Beschluss der Stadt.',
     'Auf der übrigen Fläche hat eine Suche immer wieder Positionen ausprobiert. Mehr als %n Windräder passen nicht hin. Windräder nehmen sich gegenseitig Wind weg, deshalb stehen sie mindestens 516 bis 860 m auseinander, in Gruppen ab drei.',
-    'Zusammen rund %g GWh im Jahr (%l bis %t, je nach Windkarte). Das ist auf dem Papier rund doppelt so viel, wie Thale verbraucht.']],
+    'Zusammen rund %g GWh im Jahr (%l bis %t im Fehlerbereich der Windkarte). Das ist auf dem Papier rund doppelt so viel, wie Thale verbraucht.']],
     warn: [['What stands in the way', 'Was dagegen spricht'], [
       '<b>The plan.</b> Once the area targets are met, turbines outside the official wind areas have practically no chance. The town would have to set aside an area of its own.',
       '<b>Nature.</b> We have not looked for nests of red kites, black storks and other protected birds here, nor for bats. One nest close by can rule a place out.',
@@ -210,5 +223,5 @@ function result() {
 export function html() {
   const s = STEPS[now], go = (k, to, off) => `<button data-wstep="${to}" data-go="${k}"${off ? ' disabled' : ''}>${L(k)}</button>`, ha = D.ha[Math.min(now, RULES)];
   return `<div class="wnav">${go('back', now - 1, !now)}<span><b role="status">${L('at').replace('%n', now + 1).replace('%m', LAST + 1)}</b><span class="dots" role="group" aria-label="${L('steps')}">${STEPS.map((q, i) => `<button data-wstep="${i}" aria-label="${i + 1}. ${q.h[W.lang]}"${i === now ? ' aria-current="step"' : ''}><i></i></button>`).join('')}</span></span>${go('next', now + 1, now === LAST)}</div>
-    <h3 class="wh">${now === LAST ? L('big').replace('%n', D.places.length) : s.h[W.lang]}</h3>${now && now < LAST ? `<p class="big">${L('left').replace('%h', ten(ha))}</p>` : ''}${now ? key() : ''}${s.p[W.lang].map(t => `<p>${fill(t)}</p>`).join('')}${now === LAST ? result() : now ? funnel() + (now === CATCH ? `<p class="hint">${PLAN}</p>` : '') : chart()}`;
+    <h3 class="wh">${now === LAST ? L('big').replace('%n', D.places.length) : s.h[W.lang]}</h3>${now && now < LAST ? `<p class="big">${L('left').replace('%h', ten(ha))}</p>` : ''}${now ? key() : ''}${s.p[W.lang].map(t => `<p>${fill(t)}</p>`).join('')}${s.more ? `<details><summary>${s.more[0][W.lang]}</summary>${s.more[1 + W.lang].map(t => `<p>${t}</p>`).join('')}</details>` : ''}${now === LAST ? result() : now ? funnel() + (now === CATCH ? `<p class="hint">${PLAN}</p>` : '') : chart()}`;
 }
