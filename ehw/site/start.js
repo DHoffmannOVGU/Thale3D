@@ -13,7 +13,7 @@ import { growth } from './years.js';
 import thale, { today } from './thale.js';
 import { roam, roaming, onRoam, words, step, resume, onVisit } from './roam.js';
 
-const T = { open: ['Explore', 'Entdecken'], prev: ['Previous subject', 'Voriges Thema'], next: ['Next subject', 'Nächstes Thema'], stop: ['Pause the journey', 'Reise anhalten'], run: ['Continue the journey', 'Reise fortsetzen'], all: ['Subjects', 'Themen'], own: ['An independent project, not a page of the town of Thale.', 'Ein unabhängiges Projekt, keine Seite der Stadt Thale.'] };
+const T = { open: ['Explore', 'Entdecken'], prev: ['Previous subject', 'Voriges Thema'], next: ['Next subject', 'Nächstes Thema'], stop: ['Pause the journey', 'Reise anhalten'], run: ['Continue the journey', 'Reise fortsetzen'], all: ['Subjects', 'Themen'], own: ['Independent project based on real data and sources', 'Unabhängiges Projekt auf Basis echter Daten und Quellen'], notown: ['Not a page of the town.', 'Keine Seite der Stadt.'] };
 const L = k => T[k][W.lang], STAY = 11000, ROUNDS = 3; // milliseconds per stop with the flight; after three rounds without a touch it rests on the open map, which saves the battery
 const N = STOPS.length, wide = matchMedia('(min-width:1001px) and (min-height:501px)'), row = () => wide.matches; // row: all teasers side by side; start.css has the same condition
 const spot = f => f.slide.at || f.at, address = f => f.list ? target(f) : f.id;
@@ -26,7 +26,7 @@ const track = () => $('track'), travelling = () => play && !held && shown && !do
 let spots = [], taken = [];
 function draw() {
   const l = W.lang; track().innerHTML = STOPS.map((f, i) => { const s = f.slide; return `<section class="slide" data-i="${i}" aria-label="${f.n[l]}"><div class="card"><h2>${f.n[l]}</h2><p class="big"><span data-n>${s.k[l]}</span> <small>${s.kl[l]}</small></p><button class="enter" data-go="${address(f)}" aria-label="${L('open')}: ${f.n[l]}"><span class="word">${L('open')}</span><span aria-hidden="true"> ›</span></button></div></section>`; }).join('');
-  $('dots').innerHTML = STOPS.map((f, i) => `<button data-i="${i}" aria-label="${f.n[l]}"><i></i></button>`).join(''); $('sPrev').setAttribute('aria-label', L('prev')); $('sNext').setAttribute('aria-label', L('next')); $('start').setAttribute('aria-label', L('all')); $('sOwn').textContent = L('own'); words();
+  $('dots').innerHTML = STOPS.map((f, i) => `<button data-i="${i}" aria-label="${f.n[l]}"><i></i></button>`).join(''); $('sPrev').setAttribute('aria-label', L('prev')); $('sNext').setAttribute('aria-label', L('next')); $('start').setAttribute('aria-label', L('all')); $('sOwn').innerHTML = `<span>${L('own')}</span><small>${L('notown')}</small>`; words();
   const names = [...TOP, ...FOCUS.filter(f => f.village).map(f => ({ f, g: STOPS.find(g => g.id === 'towns') }))];
   $('spots').innerHTML = names.map(({ f }) => `<button class="tag${f.village ? '' : ' main'}" data-go="${f.id}">${f.n[l]}</button>`).join(''); spots = [...$('spots').children].map((el, i) => ({ el, ...names[i], up: 0 }));
   mark(); knob(); measure(); figure(); W.dirty = true;
@@ -36,7 +36,7 @@ function mark() { const on = (e, y) => { if (y) e.setAttribute('aria-current', '
 // One height for all cards, so that nothing jumps while sliding. taken: what the names have to keep clear of
 function measure() {
   const c = [...track().querySelectorAll('.card')].filter(e => e.offsetWidth); if (!c.length) return; c.forEach(e => { e.style.minHeight = ''; }); const h = Math.max(...c.map(e => e.offsetHeight)); c.forEach(e => { e.style.minHeight = h + 'px'; }); if (!row()) track().scrollLeft = cur * track().clientWidth;
-  const s = $('stage').getBoundingClientRect(); taken = [row() ? track() : c[cur], $('bar2'), $('sTop')].map(e => { const r = e.getBoundingClientRect(); return [r.left - s.left, r.top - s.top, r.right - s.left, r.bottom - s.top]; }); spots.forEach(t => { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; });
+  const s = $('stage').getBoundingClientRect(); taken = [row() ? track() : c[cur], $('bar2'), $('sTop'), $('sOwn')].map(e => { const r = e.getBoundingClientRect(); return [r.left - s.left, r.top - s.top, r.right - s.left, r.bottom - s.top]; }); spots.forEach(t => { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; });
 }
 function count() { // the key figure counts up
   const s = STOPS[cur].slide, e = track().children[cur].querySelector('[data-n]'), m = /^([\d.,]+)(.*)$/.exec(s.years ? '' : s.k[W.lang]); if (!m || still) return; const n = +m[1].replace(/[.,]/g, ''), t0 = performance.now(), f = now => { if (!e.isConnected) return; const t = Math.max(0, Math.min(1, (now - t0) / 1100)); e.textContent = t < 1 ? Math.round(n * (1 - (1 - t) ** 3)).toLocaleString(W.lang ? 'de-DE' : 'en-GB') + m[2] : s.k[W.lang]; if (t < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
@@ -98,6 +98,7 @@ function to(i) { turn(i); sliding = !still; lock = performance.now() + 900; trac
   onVisit(h => go(h)); onRoam(on => { if (!shown) return; free = true; opening = false; flight = 1; lean = 0; play = held = false; knob(); land.tags.visible = !on; setYear(2026); if (!on) draw(); size(); });
   wide.addEventListener('change', () => { if (shown) { draw(); size(); } });
   $('spots').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.go); };
+  $('sOwn').onclick = () => $('tAbout').click(); // the way to the sources
   $('dots').onclick = e => { const b = e.target.closest('button'); if (b) { turns = 0; to(+b.dataset.i); } }; $('sPrev').onclick = () => { turns = 0; to(cur - 1); }; $('sNext').onclick = () => { turns = 0; to(cur + 1); };
   $('sPlay').onclick = () => { play = !play; turns = 0; since = 0; knob(); if (play && free) fly(); W.dirty = true; };
   // it waits while someone reads with the mouse on a card or moves through it with the keyboard
