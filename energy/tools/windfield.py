@@ -418,7 +418,7 @@ def picture(out):
     for q in ax.spines.values():
         q.set_visible(False)
     ax.set_title("Typical error at places left out", loc="left", fontsize=14, weight="bold", color="#191919")
-    ax.legend(loc="upper center", bbox_to_anchor=(.42, 0), ncol=2, frameon=False, fontsize=10, handlelength=1)
+    ax.legend(loc="upper center", bbox_to_anchor=(.36, 0), ncol=3, frameon=False, fontsize=9.5, handlelength=1)
     fig.suptitle("Wind over the Harz, corrected with wind farms and weather stations", x=.03, y=.982, ha="left", fontsize=20, weight="bold", color="#191919")
     fig.text(.03, .945, "Hatched: hardly any wind farm stands on such ground (steep valleys, high ridges, towns), so the value there is a rough guess.", fontsize=12, color="#555555")
     fig.text(.03, .012, "Own calculation, not an official map and no replacement for measurements on site. Sources: wind maps and stations Deutscher Wetterdienst; output netztransparenz.de; register\n"
