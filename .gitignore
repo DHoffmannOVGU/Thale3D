@@ -14,3 +14,5 @@ node_modules/
 *.geojson
 *.parquet
 *.so
+# Name and address of whoever runs the page, see docs/hosting.md
+/ehw/site/imprint-details.js

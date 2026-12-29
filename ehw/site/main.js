@@ -8,9 +8,9 @@ import { FOCUS, TOURS } from './focus.js';
 import { GROUPS, here, enter, target } from './groups.js';
 import thale, { onGo } from './thale.js';
 import start, { onGo as onStart } from './start.js';
-import { legal } from './legal.js';
+import { legal, toImprint, imprint } from './legal.js';
 
-const TX = { subj: ['Subjects', 'Themen'], home: ['Overview', 'Übersicht'], about: ['Sources', 'Quellen'], close: ['Close', 'Schließen'], wait: ['Loading …', 'Wird geladen …'], fail: ['This part could not be loaded. Check the connection and try again.', 'Dieser Teil ließ sich nicht laden. Bitte Verbindung prüfen und noch einmal versuchen.'] };
+const TX = { subj: ['Subjects', 'Themen'], home: ['Overview', 'Übersicht'], about: ['Sources', 'Quellen'], imp: [' & imprint', ' & Impressum'], close: ['Close', 'Schließen'], wait: ['Loading …', 'Wird geladen …'], fail: ['This part could not be loaded. Check the connection and try again.', 'Dieser Teil ließ sich nicht laden. Bitte Verbindung prüfen und noch einmal versuchen.'] };
 const tick = () => new Promise(r => { let done = false; const f = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(() => requestAnimationFrame(f)); setTimeout(f, 200); });
 const wait = t => { $('wait').hidden = !t; $('wait').textContent = t || ''; };
 let turn = 0, named = null; // named: what is open, for the heading
@@ -31,14 +31,14 @@ function head() {
   box.innerHTML = GROUPS.filter(g => !g.quiet).map(g => `<button data-go="${target(g)}" data-group="${g.id}" ${g === here.g ? 'aria-current="page"' : ''}>${g.n[W.lang]}</button>`).join(''); label(here.g?.n[W.lang], W.lang);
 }
 function text(all = true) {
-  const l = W.lang; root.lang = l ? 'de' : 'en'; heading(l); $('lang').textContent = l ? 'English' : 'Deutsch'; $('tHome').title = TX.home[l]; $('tHome').setAttribute('aria-label', 'Thale, ' + TX.home[l]); $('tAbout').textContent = TX.about[l]; $('aboutX').textContent = TX.close[l]; words(); if (all) { head(); W.view.text?.(); }
+  const l = W.lang; root.lang = l ? 'de' : 'en'; heading(l); $('lang').textContent = l ? 'English' : 'Deutsch'; $('tHome').title = TX.home[l]; $('tHome').setAttribute('aria-label', 'Thale, ' + TX.home[l]); $('tAbout').textContent = TX.about[l] + (imprint ? TX.imp[l] : ''); $('aboutX').textContent = TX.close[l]; words(); if (all) { head(); W.view.text?.(); }
 }
 const go = h => { $('note').hidden = true; try { history.pushState(null, '', '#' + h); } catch {} open(h, 1600); };
 // a view that covers two subjects reports when its address moves from one to the other
 addEventListener('subject', () => { const f = LOADED.find(f => f.routes?.test(location.hash.slice(1))); if (!f || f.id === root.dataset.view || !W.view || W.view === thale || W.view === start) return; root.dataset.view = f.id; enter(f); head(); named = f; heading(W.lang); });
 onGo(go); onStart(go); $('subjects').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); }; $('tHome').onclick = () => go('');
 $('lang').onclick = () => { W.lang = 1 - W.lang; store.set('ehw-lang', W.lang ? 'de' : 'en'); text(); };
-const dlg = $('about'); $('tAbout').onclick = () => { $('aboutBody').innerHTML = W.view.about() + legal(); dlg.showModal(); dlg.scrollTop = 0; }; $('aboutX').onclick = () => dlg.close(); dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+const dlg = $('about'); $('tAbout').onclick = () => { $('aboutBody').innerHTML = toImprint() + W.view.about() + legal(); dlg.showModal(); dlg.scrollTop = 0; }; $('aboutX').onclick = () => dlg.close(); dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
 addEventListener('hashchange', () => open(location.hash.slice(1), 1000));
 addEventListener('keydown', e => { if (e.key === 'Escape' && W.view === thale && !dlg.open && location.hash.length > 1) go(''); });
 
