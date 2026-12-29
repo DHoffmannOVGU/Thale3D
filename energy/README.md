@@ -206,8 +206,8 @@ A study, no planning proposal. How many places there are is a result of the sear
 | Where turbines may stand | Land left | Places | Yield a year (cautious to favourable wind) |
 |---|---|---|---|
 | Outside all protected areas | 0 ha | 0 | |
-| **Landscape protection areas too, no forest** | 85 ha | **7** | 159 GWh (149 to 168) |
-| Forest too | 419 ha | 28 | 574 GWh (567 to 579) |
+| **Landscape protection areas too, no forest** | 85 ha | **7** | 152 GWh (134 to 170) |
+| Forest too | 419 ha | 26 | 558 GWh (488 to 624) |
 
 All 7 places lie around Allrode, in the direction of Friedrichsbrunn and of Hasselfelde, and all in landscape protection areas. On paper they yield twice the 77.9 GWh of electricity that Thale needs in a year.
 The town's heat plan sketches its 6 turbines (4 MW each, 43 GWh together; figure 44) in two parts of the municipality: three between Allrode and Friedrichsbrunn, where our search ends up too, and three between Westerhausen and Warnstedt, which now lie inside the density centre of the red kite.
@@ -219,7 +219,7 @@ It tells the rules one after the other, with the land that is left after each:
 | Step | Land left |
 |---|---|
 | The municipality | 13,782 ha |
-| Enough wind (16.6 GWh a year for each turbine, mean of both maps) | 13,779 ha |
+| Enough wind (16.6 GWh a year for each turbine) | 13,782 ha |
 | 1,000 m to homes, 500 m to any address, 300 m to other buildings | 3,200 ha |
 | Roads, railways, power lines, water, slopes, boundary of the municipality | 1,605 ha |
 | Nature reserves and Natura 2000 | 634 ha |
@@ -235,9 +235,9 @@ The distance of 1,000 m is our choice. It is the most that a state may prescribe
 
 | Change | Places |
 |---|---|
-| Rule for the red kite left aside | 22 (485 GWh) |
-| Only the cautious wind map is right | 7 |
-| Only the favourable wind map is right | 6 |
+| Rule for the red kite left aside | 19 (368 GWh; the runs found 12 to 19) |
+| Wind lower by its margin of error | 7 (134 GWh) |
+| Wind higher by its margin of error | 7 (170 GWh) |
 | 800 m to homes instead of 1,000 m | 8 |
 | 1,200 m to homes | 3 |
 | Least yield 50 % or 70 % instead of 60 % | 7 |
@@ -253,16 +253,14 @@ Routes for low-flying aircraft are not public.
 **Regional plan.** The second draft of the sectoral plan for wind (26 February 2026) names 15 priority areas in the Harz region. None lies in Thale. The nearest are Siptenfelde-Güntersberge (78 ha, 1.4 km from the boundary), Wegeleben-Harsleben (4.5 km), Sargstedt-Aspenstedt-Halberstadt (9.1 km) and Badeborn-Quedlinburg (9.6 km).
 Once the area target of the state or the region is met, turbines outside such areas are only allowed as an exception (section 249 (2) BauGB); a municipality may still designate areas of its own (section 249 (4)). The plan is a draft and may change. We show it and do not use it as a rule, since it would leave nothing.
 
-**Wind.** Two maps of the German weather service, which disagree:
-the project QuWind100 (1981 to 2010, 100 m grid, 200 m above ground) gives about 8.2 m/s on this land, the older statistical wind field model (1981 to 2000, 200 m grid, up to 100 m, carried up to 199 m with its own increase from 50 to 100 m) about 6.5 m/s. We take the mean for the search and show both as the range.
-In the lowland the maps lie far apart, on the plateau by Allrode close together. We tested both against real output, see the next section.
-QuWind100 itself was 12 to 16 % too low at a measuring mast in Hamburg, which says little about the Harz.
+**Wind.** Since 29 December 2026 the search uses our own corrected map (`tools/windfield.py`, see "A better wind map for the Harz" below), carried to 199 m: about 7.4 m/s at the 7 places, with a margin of 8 %. The range of the yield is this margin.
+Before, it used the mean of two maps of the German weather service, which disagree: QuWind100 (1981 to 2010) gives about 7.9 m/s at the places, the older statistical wind field model (1981 to 2000), carried up to 199 m, about 7.2 m/s. With that mean the search found 7 places with 159 GWh (149 to 168) and, without the rule for the red kite, 22 places.
 
 **Turbine.** 172 m rotor, 199 m hub, 285 m high, 7.2 MW: the type that the draft development plan no. 74 of Quedlinburg (March 2026) assumes. General power curve, not the maker's; 12 % losses assumed.
 
 **Search.** A turbine is added, moved or removed as long as this raises the sum of yield minus 60 % of the yield at the reference site of the EEG (16.6 GWh). Outside southern Germany the support per kWh rises no further below 60 % (section 36h EEG).
 The yield counts what turbines take from each other (Jensen wake model, 36 wind directions from the stations Harzgerode and Brocken): 5 % for the 7 places. They stand at least 5 rotors apart along the main wind (240 degrees) and 3 across. Groups of fewer than three are dropped.
-Eight searches with different starts all found 7 places; with forest they found 24 to 28.
+Eight searches with different starts all found 7 places; with forest they found 21 to 26.
 
 **Ruled out:** 1,000 m around homes, also those of neighbouring towns; 500 m around any address; 300 m around other buildings; nature reserves and Natura 2000 with 86 m for the rotor; 200 m along the motorway and power lines from 110 kV; 150 m along main roads and railways; 50 m around water; slopes over 10 degrees; the density centre of the red kite with 500 m around it. Felled and dead forest counts as forest, and so do glades.
 Saxony-Anhalt has allowed wind turbines in forests again since July 2024. Landscape protection areas are open to them for now (section 26 BNatSchG).
@@ -295,7 +293,7 @@ The test is rough: road lines are good to about a metre, the shapes of the two v
 
 Question: which of the two wind maps of the German weather service is closer to reality? Calculated by `tools/windmaps.py` on 29 December 2026, result in `data/windmaps.json`.
 
-**Answer:** neither. Around Thale the real wind lies between them, nearer to the older map. The mean of both, which our search uses, fits best.
+**Answer:** neither. Around Thale the real wind lies between them, nearer to the older map. The mean of both fits best.
 
 | Median of 988 turbines within 60 km of Thale, hub 90 to 170 m | Against output 2024 and 2025 | Against the yield of the first five years (493 turbines) |
 |---|---|---|
@@ -330,7 +328,7 @@ In the Thuringian Basin and north of the Harz, QuWind100 shows wind almost as on
 **Limits:** the nearest turbines stand more than 20 km from Thale, all on the lower land around the Harz. For the plateau by Allrode, with other terrain, this proves nothing. The older map ends at 100 m and is carried up by us; at 90 to 110 m, where that hardly matters, the result is the same. Turbines stand where wind is good for their surroundings, so the test says little about valleys and forests. The maps describe 1981 to 2000 and 1981 to 2010; the wind has weakened by about 0.1 % a year since, too little to explain the gap.
 At the two measuring masts in Karlsruhe and Hamburg QuWind100 is 10 to 16 % too low (its final report, table 15), so its error changes from place to place.
 
-**What it changes here:** nothing in the number of places. The search uses the mean of both maps, and with the older map alone it also finds 7.
+**What it changes here:** we made a corrected map from this, see the next section. The number of places stays 7.
 
 ## A better wind map for the Harz
 
@@ -340,31 +338,31 @@ Question: can the two wind maps, both off in different ways, be turned into a be
 
 Typical error (median) at places that were left out of the calculation and then predicted, with nothing nearer than 20 km used:
 
-| Left out | New map | Mean of both maps | Older map | QuWind100 |
-|---|---|---|---|---|
-| 557 wind farms within 100 km of Thale | **4 %** | 6 % | 10 % | 17 % |
-| 250 wind farms in German uplands, 380 to 700 m | **5 %** | 9 % | 12 % | 9 % |
-| 17 wind farms above 650 m | **9 %** | 12 % | 17 % | 12 % |
-| 224 weather stations, compared with a map made from wind farms alone | **9 %** | 12 % | 11 % | 15 % |
-| 9 weather stations on mountain tops | 12 % | 13 % | 19 % | 18 % |
+| Left out | New map | Mean of both maps | Older map | QuWind100 | Global Wind Atlas |
+|---|---|---|---|---|---|
+| 557 wind farms within 100 km of Thale | **4 %** | 6 % | 10 % | 17 % | 14 % |
+| 250 wind farms in German uplands, 380 to 700 m | **4 %** | 9 % | 12 % | 9 % | 17 % |
+| 17 wind farms above 650 m | **7 %** | 12 % | 17 % | 12 % | 12 % |
+| 224 weather stations, compared with a map made from wind farms alone | **10 %** | 12 % | 11 % | 15 % | 20 % |
+| 9 weather stations on mountain tops | 11 % | 13 % | 19 % | 18 % | 15 % |
 
 **How:**
 
 1. Each of 5,183 wind farms in Germany gives a mean wind speed at hub height from its output in 2023, 2024 and 2025, as in the section above.
 2. For each farm we take the ratio between this wind and the mean of both maps.
-3. A statistical model (Gaussian process) learns how this ratio depends on what the maps say, on height, hills and valleys, forest and buildings, and on where the farm lies. For the Harz it uses the 3,911 farms within 300 km.
+3. A statistical model (Gaussian process) learns how this ratio depends on what the maps say, on height, hills and valleys, forest and buildings, and on where the farm lies. The free [Global Wind Atlas 4](https://globalwindatlas.info/) joins as a third hint: alone it is 14 to 17 % too high at the wind farms, but with it the new map is closer in the uplands (4.4 instead of 5.3 %) and above 650 m (7.1 instead of 8.8 %). For the Harz it uses the 3,911 farms within 300 km.
 4. Wind farms do not stand on high mountain tops, and a map from farms alone gives only about 7 m/s for the Brocken, where the weather station measures 10.6 m/s. So 233 stations with 8 to 20 full years between 2006 and 2025 join in. Most measure at 10 to 15 m, are raised to 100 m by calculation and weigh little; those on mountain tops weigh more.
-5. The ratio is then calculated for every square of 200 m and applied to the mean of both maps, for 100 and 160 m above ground.
+5. The ratio is then calculated for every square of 200 m and applied to the mean of both maps, for 100, 160 and 199 m above ground.
 
-**How reliable:** the margin (one standard deviation) is 5 to 9 % on most of the land and 17 % and more on ridges. In the test with farms around the Harz, 80 % lay within one margin, among those above 650 m only 47 %. 19 % of the map is ground on which hardly any wind farm stands (high Harz, steep valleys, towns): marked by hatching and in the third band of the GeoTIFFs.
+**How reliable:** the margin (one standard deviation) is 5 to 10 % on most of the land and 17 % and more on ridges. In the test with farms around the Harz, 82 % lay within one margin, among those above 650 m 65 %. 19 % of the map is ground on which hardly any wind farm stands (high Harz, steep valleys, towns): marked by hatching and in the third band of the GeoTIFFs.
 
-**Allrode:** at the 7 places of our search the new map gives 6.9 m/s at 160 m and 7.3 m/s at 199 m, 3 % less than the mean of both maps (7.5 m/s), with a margin of 8 %. No turbine stands on this plateau; the number rests on other uplands. The search was not run again.
+**Allrode:** at the 7 places of our search the new map gives 7.0 m/s at 160 m and 7.4 m/s at 199 m, 2 % less than the mean of both maps (7.5 m/s), with a margin of 8 %. No turbine stands on this plateau; the number rests on other uplands. Few farms have hubs above 166 m, so 199 m is carried further up than the data reach.
 
-**Other checks:** the four wind farm reports named above give 7.5, 6.9, 6.6 and 6.6 m/s; the new map 6.8, 6.9, 6.6 and 6.3; the mean of both maps 7.1, 7.1, 7.0 and 6.9. Three fit within 4 %, Quenstedt is 9 % too low. Four are too few to tell the maps apart.
+**Other checks:** the four wind farm reports named above give 7.5, 6.9, 6.6 and 6.6 m/s; the new map 6.9, 6.9, 6.6 and 6.2; the mean of both maps 7.1, 7.1, 7.0 and 6.9. Two fit within 1 %, Kindelbrück is 6 % and Quenstedt 8 % too low. Four are too few to tell the maps apart.
 
 **Assumed:** the losses (15 %) and the power curve as above. They shift the whole map by about 4 %, and the tests with wind farms cannot show it; the test with stations can only in part, because their wind is raised by calculation. The windiness of 2023 comes from the turbines themselves. Above mountain tops half the usual increase with height is assumed. How much stations weigh is our choice.
 
-**Limits:** a first estimate for the region. It does not replace measurements on site. It is not an official map. The page still uses the mean of both maps.
+**Limits:** a first estimate for the region. It does not replace measurements on site. It is not an official map. The tab "Wind" uses it; the tabs Mix and Simulation still count on the yields of the heat plan.
 
 ## Battery and a solar park of the town
 
@@ -513,7 +511,7 @@ Share of the 77.9 GWh covered at the moment it is needed, battery run for the to
 - `tools/sites.py` finds sites for that solar park. Result: `data/sites.json`; `tools/page.py sites` writes the page's copy.
 - `tools/siterules.py` adds soil and regional plan for these sites. Result: `data/site_rules.json`.
 - `tools/windmaps.py` tests the two wind maps against the real output of wind turbines. Result: `data/windmaps.json`, medians only.
-- `tools/windfield.py` corrects both wind maps with wind farms and weather stations. Result: `data/windfield.json`; the map itself (GeoTIFF) stays out of the repository.
+- `tools/windfield.py` corrects both wind maps with wind farms and weather stations. Result: `data/windfield.json`; the map itself (GeoTIFF, one of them read by `turbines.py`) stays out of the repository.
 - `tools/kites.py` fits the traced density centre of the red kite to coordinates, for `turbines.py`.
 - `tools/roads.py` checks four ways to Allrode for blade transports. Result: `data/roads.json`.
 - `tools/left.py` takes the found panels off the well-suited roofs. Results: `data/left.json` and `ehw/site/energy/left.js`, sums by street and district only.
