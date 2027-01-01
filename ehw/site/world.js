@@ -16,13 +16,14 @@ import { townTrees } from './town-trees.js';
 import { gardens } from './gardens.js';
 import { small } from './phone.js';
 import { limits } from './limits.js';
+import * as ready from './ready.js';
 
 export const $ = id => document.getElementById(id), root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
 export const stage = $('stage'), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 1, 90000);
 export const ren = new THREE.WebGLRenderer({ antialias: true }); ren.setPixelRatio(Math.min(devicePixelRatio, 2)); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false; ren.localClippingEnabled = true; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.12; stage.prepend(ren.domElement);
-ren.domElement.setAttribute('aria-hidden', 'true');
+ren.domElement.setAttribute('aria-hidden', 'true'); ready.start(ren, cam, scene, () => { ren.shadowMap.needsUpdate = W.dirty = true; });
 export const ctl = new OrbitControls(cam, ren.domElement); ctl.enableDamping = !still; ctl.dampingFactor = .08; ctl.maxDistance = 17000; ctl.zoomToCursor = true;
 export const edge = limits(ctl); // how close, flat and low people can move the camera
 const hemi = new THREE.HemisphereLight(0xffffff, 0x8a8468, 1.5), sun = new THREE.DirectionalLight(0xfff0d8, 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .5; scene.add(hemi, sun, sun.target);
@@ -73,10 +74,10 @@ export function mood({ low, high, sun: [sc, sk], hemi: [hc, hk], haze = 4.2e-5 }
 export function size() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; ren.setSize(w, h); cam.aspect = w / h; W.view?.size?.(w, h); cam.updateProjectionMatrix(); W.dirty = true; }
 new ResizeObserver(size).observe(stage);
 
-const dir = new THREE.Vector3(); let clock = 0, last = 0;
+const dir = new THREE.Vector3(); let clock = 0, last = 0, running = false;
 export function frame(dt) {
   const from = performance.now(); clock += dt; const f = W.fly; if (f) { const k = Math.min(1, (performance.now() - f.s) / f.ms), e = k * k * (3 - 2 * k); cam.position.lerpVectors(f.a, f.b, e); ctl.target.lerpVectors(f.c, f.d, e); if (k === 1) W.fly = null; W.dirty = true; }
-  W.view?.frame?.(clock, dt); moving.step(cam, dt); around(cam); ren.render(scene, cam); W.view?.place?.(); cost = performance.now() - from;
+  W.view?.frame?.(clock, dt); moving.step(cam, dt); around(cam); ready.picture(running); W.view?.place?.(); cost = performance.now() - from;
   const d = cam.getWorldDirection(dir), head = Math.atan2(d.x, -d.z); $('needle').style.transform = `rotate(${(Math.PI / 6 - head)}rad)`; // true north lies 30° clockwise of -z
 }
 // Keeps the camera above the land and the near plane in proportion to the distance; near is fixed inside halls.
@@ -86,7 +87,7 @@ ren.domElement.addEventListener('pointerdown', () => { W.fly = null; }); ren.dom
 // A view with moving parts sets live. Every other one is drawn only when something changes or when a lift, the train or the river moves
 // in view, then at about 30 pictures a second. That saves the battery.
 export function run() {
-  let owed = 0, pace = 16; const loop = now => {
+  running = true; frame(0); let owed = 0, pace = 16; const loop = now => {
     requestAnimationFrame(loop); const gap = now - last, dt = Math.min(.2, gap / 1000 || 0) /* real speed down to 5 pictures a second */; last = now; if (!W.fly && !W.view?.live) ctl.update(); if (wide.step(cam, ctl.target) || paving.step(cam, ctl.target)) W.dirty = true; const held = root.classList.contains('start') && !complete(); /* the heavy rocks come after the town */ if (plots.step(cam, ctl.target) | land.rocks.step(cam, held) | (!held && rock.step(cam) | wand.step(cam) | slide.step(cam))) { W.dirty = true; ren.shadowMap.needsUpdate = true; }
     const soon = W.dirty || W.fly || W.view?.live && !W.rest, idle = !soon && !W.rest && !busy() && moving.near(cam); owed = soon || idle ? owed + dt : 0;
     if (idle && gap < 500) pace += (gap - pace) * .05; // a slow phone gets half as many pictures, so that it stays cool and quick to touch

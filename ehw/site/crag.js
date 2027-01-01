@@ -3,6 +3,7 @@
 // comes near and then takes the place of that level. Baked by tools/rosstrappe/bake.py: outline and heights are measured from above,
 // joints and overhangs in the faces are made up after photos. Size of the print from a hiking guide, shape after photos.
 import * as THREE from './vendor/three.js';
+import { prepare } from './ready.js';
 import { FINE, RAILS, HOOF, SLOPE, WATER, TURN, CROSS } from './crag-data.js';
 import { cliff, coarse, ground, bytes } from './terrain.js';
 import { granite } from './rock.js';
@@ -100,7 +101,7 @@ export function crag(land) {
   async function load() {
     const { ROCK, PLATE, SHRUBS } = await import('./crag-detail.js'), m = stone(), [rock, plate] = await Promise.all([mesh(ROCK, m, rim), mesh(PLATE, m)]), a = new Int16Array(await bytes(SHRUBS)), list = [];
     for (let i = 0; i < a.length; i += 4) { const h = a[i + 2] / 10; list.push([cliff.x0 + a[i] / 5, cliff.z0 + a[i + 1] / 5, h * 1.2, ['oak', 'birch', 'oak'][i / 4 % 3], a[i + 3] / 10]); } // kinds assumed
-    rails = lookout(); more = extras(); water = pool(); print = plate; lid = whole(plate); fine.add(rock, plate, lid, rails, more, water, forest(list, (x, z) => ground(x, z) - .15, { size: 400 })); show();
+    rails = lookout(); more = extras(); water = pool(); print = plate; lid = whole(plate); const all = new THREE.Group().add(rock, plate, lid, rails, more, water, forest(list, (x, z) => ground(x, z) - .15, { size: 400 })); show(); await prepare(all); fine.add(...all.children);
     without(field, (x, z) => x > X0 && x < X1 && z > Z0 && z < Z1);
     state = 2; fresh = true;
   }

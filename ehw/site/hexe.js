@@ -2,6 +2,7 @@
 // terrain.js; the rock itself (hexe-detail.js, 3 MB) loads when the camera comes near and takes the place of its steep cells.
 // Baked by tools/hexentanzplatz/cliffs.py: shape and heights are measured, joints and overhangs in the faces are made up after photos.
 import * as THREE from './vendor/three.js';
+import { prepare } from './ready.js';
 import { steep, onSteep, coarse, bytes } from './terrain.js';
 import { FINE } from './hexe-data.js';
 import { stone, mesh, without } from './crag.js';
@@ -26,7 +27,7 @@ export function hexe(land) {
   async function load() {
     const { ROCK, SHRUBS } = await import('./hexe-detail.js'), rock = await mesh(ROCK, stone(1.55), rim), a = new Int16Array(await bytes(SHRUBS)), list = [], foot = new Map();
     for (let i = 0; i < a.length; i += 5) { const x = steep.x0 + a[i] / 5, z = FINE[2] + a[i + 1] / 5, h = a[i + 2] / 10; if (!onSteep(x, z)) continue; foot.set(x + ',' + z, a[i + 4] / 10); list.push([x, z, h * 1.2, ['oak', 'birch', 'oak'][i / 5 % 3], a[i + 3] / 10]); } // kinds assumed
-    g.add(rock, forest(list, (x, z) => foot.get(x + ',' + z), { size: 400 })); without(field, inner); state = 2; fresh = true;
+    const all = new THREE.Group().add(rock, forest(list, (x, z) => foot.get(x + ',' + z), { size: 400 })); await prepare(all); g.add(...all.children); without(field, inner); state = 2; fresh = true;
   }
   const start = () => ready ||= load().catch(e => { ready = null; console.error(e); });
   return { g, load: start, get ready() { return state === 2; }, step(cam) { if (!ready && cam.position.distanceTo(MID) < NEAR) start(); if (fresh) { fresh = false; return true; } return false; } };

@@ -3,6 +3,7 @@
 // The files next to this one are made by rain/export.py from the results of rain/simulate.py and rain/flood.py. Frames: at the minutes in TIMES,
 // three to an image (red, green, blue), depth in metres = 6 ((v - 1) / 254)². Method and limits: rain/README.md.
 import * as THREE from '../vendor/three.js';
+import { changed } from '../ready.js';
 import { SRC } from '../data.js';
 import { items } from '../notes.js';
 import { toWorld, ground as landAt } from '../terrain.js';
@@ -164,7 +165,7 @@ async function basin(b) {
 }
 const wmat0 = { dim: { value: 1 }, fogCol: { value: new THREE.Color() }, fogDen: { value: 0 } }; // shared by all water
 // free: close to a dam its own trees use the same material, and glade() clears the others
-const hole = on => [land.g, wide.g, ...land.solid.filter(o => o.isGroup)].forEach(g => g.traverse(m => { if (!m.isMesh && !m.isLine) return; const free = now && m.geometry.attributes.aP; for (const q of [m.material].flat()) if (!q.isShaderMaterial) { q.clippingPlanes = on && !free ? cut : null; q.clipIntersection = on; } }));
+const hole = on => { changed(); [land.g, wide.g, ...land.solid.filter(o => o.isGroup)].forEach(g => g.traverse(m => { if (!m.isMesh && !m.isLine) return; const free = now && m.geometry.attributes.aP; for (const q of [m.material].flat()) if (!q.isShaderMaterial) { q.clippingPlanes = on && !free ? cut : null; q.clipIntersection = on; } })); };
 
 // ---- water frames. Only a few stay on the graphics card at a time, to suit phones
 const name = () => mode === 'flood' ? 'f' : plan || step === 1 ? 'm' : 'c', ready = (n = name()) => made && !!sets.get(n)?.f;
