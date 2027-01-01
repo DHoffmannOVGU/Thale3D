@@ -23,7 +23,7 @@ export const store = { get: k => { try { return localStorage.getItem(k); } catch
 
 export const stage = $('stage'), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 1, 90000);
 export const ren = new THREE.WebGLRenderer({ antialias: true }); ren.setPixelRatio(Math.min(devicePixelRatio, 2)); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false; ren.localClippingEnabled = true; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.12; stage.prepend(ren.domElement);
-ren.domElement.setAttribute('aria-hidden', 'true'); ready.start(ren, cam, scene, () => { W.dirty = true; });
+ren.domElement.setAttribute('aria-hidden', 'true'); ready.start(ren, cam, scene, () => { ren.shadowMap.needsUpdate = W.dirty = true; });
 export const ctl = new OrbitControls(cam, ren.domElement); ctl.enableDamping = !still; ctl.dampingFactor = .08; ctl.maxDistance = 17000; ctl.zoomToCursor = true;
 export const edge = limits(ctl); // how close, flat and low people can move the camera
 const hemi = new THREE.HemisphereLight(0xffffff, 0x8a8468, 1.5), sun = new THREE.DirectionalLight(0xfff0d8, 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .5; scene.add(hemi, sun, sun.target);

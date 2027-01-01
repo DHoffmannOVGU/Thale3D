@@ -3,6 +3,7 @@
 // above sea level. Each level is a square grid; a finer one replaces the coarser one inside its square. To extend the model into
 // the Harz, bake another square (terrain-bake/bake.py) after the level that holds it; mesh, ground() and textures follow.
 import * as THREE from './vendor/three.js';
+import { changed } from './ready.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { LEVELS, MORE, ROADS, RAILS2, WATERS, ROCKS } from './terrain-data.js';
 import { fetchWoods, treeAt, beside, opened, TYPICAL } from './woods-map.js';
@@ -238,10 +239,10 @@ export function landscape(small) {
   function thin(cam) {
     const p = cam.position, f = cam.getWorldDirection(new THREE.Vector3()), d = new THREE.Vector3(); let far = 1; cam.updateMatrixWorld(); dug = true;
     for (let u = -1; u <= 1; u += .25) for (let v = -.7; v <= .3; v += .1) { d.set(u, v, .5).unproject(cam).sub(p).normalize(); for (let s = 5; s < 430; s += 6) { const y = p.y + d.y * s, g = ground(p.x + d.x * s, p.z + d.z * s); if (g > y) break; if (g + 26 > y) far = Math.max(far, s * d.dot(f) + 6); } }
-    const planes = [new THREE.Plane().setFromNormalAndCoplanarPoint(f, p.clone().addScaledVector(f, far))]; for (const q of [all, ...this_.leafy]) q.traverse(m => { if (m.material) { m.material.clippingPlanes = planes; m.material.clipShadows = true; } });
+    changed(); const planes = [new THREE.Plane().setFromNormalAndCoplanarPoint(f, p.clone().addScaledVector(f, far))]; for (const q of [all, ...this_.leafy]) q.traverse(m => { if (m.material) { m.material.clippingPlanes = planes; m.material.clipShadows = true; } });
   }
   function dig(cam) {
-    const D = 430; let planes = null; dug = !!cam; const p = cam && cam.position, f = cam && cam.getWorldDirection(new THREE.Vector3()).setY(0).normalize(), top = cam && p.y - 24;
+    changed(); const D = 430; let planes = null; dug = !!cam; const p = cam && cam.position, f = cam && cam.getWorldDirection(new THREE.Vector3()).setY(0).normalize(), top = cam && p.y - 24;
     const low = cam ? (x, y, z) => { const t = (x - p.x) * f.x + (z - p.z) * f.z; return t < D && t > -500 ? Math.min(y, Math.max(0, top - top / D * t)) : y; } : (x, y) => y; this_.ramp?.(low);
     L.forEach((l, n) => { if (l.s > 20) return; const a = land[n].geometry.attributes.position; for (let i = 0; i < l.H.length; i++) a.array[i * 3 + 1] = low(a.array[i * 3], l.H[i], a.array[i * 3 + 2]); a.needsUpdate = true; });
     if (cam) planes = [new THREE.Plane().setFromNormalAndCoplanarPoint(f, p.clone().addScaledVector(f, D))];
