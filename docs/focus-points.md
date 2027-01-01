@@ -136,7 +136,7 @@ Only list a focus point once it has real content.
 
 ## Add something that moves in the landscape
 
-`motion.js` drives the lifts (`lifts.js`), the train (`train.js`) and the river (`river.js`). They move only while they are near and in the picture, and not when the device asks for reduced motion. To add one, write a module that returns `{ g, year(y, open), movers() }` and list it there; the comment at the top of `motion.js` says what a mover needs. Do not set `live` for it.
+`motion.js` drives the lifts (`lifts.js`), the train (`train.js`) and the river (`river.js`). They move only while they are near and in the picture, and not after somebody has stopped all movement (`W.rest`). Devices that ask for reduced motion get a button for that (`calm.js`); there `still` only switches off camera flights and turning pictures. To add one, write a module that returns `{ g, year(y, open), movers() }` and list it there; the comment at the top of `motion.js` says what a mover needs. Do not set `live` for it.
 
 ## Add a little scene
 

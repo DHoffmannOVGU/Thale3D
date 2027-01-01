@@ -3,10 +3,11 @@
 import { $, root, W, cam, ctl, still } from './world.js';
 import * as nearby from './nearby.js';
 import { skyButton } from './sky.js';
+import { calmButton } from './calm.js';
 
 const T = { on: ['Move freely', 'Frei bewegen'], off: ['Show names', 'Namen zeigen'], mouse: ['Drag to turn, scroll to zoom, drag with the right button to shift.', 'Ziehen dreht, Scrollen zoomt, Ziehen mit der rechten Taste verschiebt.'], touch: ['One finger turns, two fingers zoom and shift.', 'Ein Finger dreht, zwei Finger zoomen und verschieben.'] };
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'roam.css'; document.head.append(css);
-const button = document.createElement('button'), hint = document.createElement('p'), top = document.createElement('div'); top.id = 'sTop'; button.id = 'sFree'; hint.id = 'sHint'; hint.setAttribute('role', 'status'); top.append(skyButton(), button); $('start').append(top, hint);
+const button = document.createElement('button'), hint = document.createElement('p'), top = document.createElement('div'); top.id = 'sTop'; button.id = 'sFree'; hint.id = 'sHint'; hint.setAttribute('role', 'status'); top.append(skyButton(), ...calmButton(), button); $('start').append(top, hint);
 
 let on = false, changed = () => {};
 export const roaming = () => on, onRoam = f => { changed = f; };

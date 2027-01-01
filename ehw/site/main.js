@@ -4,6 +4,7 @@ import { ahead, watch } from './ahead.js';
 import { folding } from './phone.js';
 import { label } from './menu.js';
 import { words } from './sky.js';
+import { calmWords } from './calm.js';
 import { FOCUS, TOURS } from './focus.js';
 import { GROUPS, here, enter, target } from './groups.js';
 import thale, { onGo } from './thale.js';
@@ -31,7 +32,7 @@ function head() {
   box.innerHTML = GROUPS.filter(g => !g.quiet).map(g => `<button data-go="${target(g)}" data-group="${g.id}" ${g === here.g ? 'aria-current="page"' : ''}>${g.n[W.lang]}</button>`).join(''); label(here.g?.n[W.lang], W.lang);
 }
 function text(all = true) {
-  const l = W.lang; root.lang = l ? 'de' : 'en'; heading(l); $('lang').textContent = l ? 'English' : 'Deutsch'; $('tHome').title = TX.home[l]; $('tHome').setAttribute('aria-label', 'Thale, ' + TX.home[l]); $('tAbout').textContent = TX.about[l]; $('aboutX').textContent = TX.close[l]; words(); if (all) { head(); W.view.text?.(); }
+  const l = W.lang; root.lang = l ? 'de' : 'en'; heading(l); $('lang').textContent = l ? 'English' : 'Deutsch'; $('tHome').title = TX.home[l]; $('tHome').setAttribute('aria-label', 'Thale, ' + TX.home[l]); $('tAbout').textContent = TX.about[l]; $('aboutX').textContent = TX.close[l]; words(); calmWords(); if (all) { head(); W.view.text?.(); }
 }
 const go = h => { $('note').hidden = true; try { history.pushState(null, '', '#' + h); } catch {} open(h, 1600); };
 // a view that covers two subjects reports when its address moves from one to the other
