@@ -12,7 +12,7 @@ const T = { wait: ['Loading …', 'Lädt …'], turn: ['in 3D. Drag to turn it.'
 const DAY = { sky: 0xcbd9de, sun: 0xfff5ea, s: 2.5, top: 0xffffff, h: 1.5 }, NIGHT = { sky: 0x1c2c4c, sun: 0xe4ebff, s: 2.6, top: 0xc4d2f4, h: 1.5 }; // at night brighter than the land, so that the plant stays easy to see
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'look.css'; document.head.append(css);
 
-let broken = false, ren = null, el = null, say = null, now = null, id = null, turn = 0, asked = false, args = null, yaw = 0, pitch = 0, zoom = 1, touched = false, t0 = 0, last = 0, dirty = false;
+let broken = false, ren = null, el = null, say = null, now = null, id = null, turn = 0, asked = false, args = null, yaw = 0, pitch = 0, zoom = 1, touched = false, t0 = 0, last = 0, run = 0, dirty = false;
 const scene = new THREE.Scene(), eye = new THREE.PerspectiveCamera(38, 1, .01, 500), sun = new THREE.DirectionalLight(), hemi = new THREE.HemisphereLight(0xffffff, 0x8a8468), v = new THREE.Vector3();
 sun.castShadow = true; sun.shadow.bias = -.0006; scene.add(sun, sun.target, hemi);
 
@@ -31,11 +31,11 @@ function make() {
 }
 function fit() { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; ren.setSize(w, h); eye.aspect = w / h; eye.updateProjectionMatrix(); dirty = true; }
 
-// It turns once by itself, or sways from side to side where others would get in the way, until somebody touches it
+// run: how long things have moved, so that they go on where they stopped. The picture turns once by itself, or sways from side to side where others would get in the way, until somebody touches it
 const ONCE = 36, own = () => { if (still || !now) return 0; const t = (last - t0) / 1000; return now.swing ? now.swing * .6 * Math.sin(Math.min(t, ONCE) / ONCE * 4 * Math.PI) : 2 * Math.PI * Math.min(1, t / ONCE); };
 function loop(t) {
-  if (!asked) return; requestAnimationFrame(loop); if (!now || t - last < 30) return; const busy = !still && (now.live || !touched && t - t0 < ONCE * 1000); if (!busy && !dirty) return;
-  last = t; dirty = false; now.move?.(still ? 0 : t / 1000); if (now.cast && busy) ren.shadowMap.needsUpdate = true;
+  if (!asked) return; requestAnimationFrame(loop); if (!now || t - last < 30) return; const busy = !W.rest && (now.live || !still && !touched && t - t0 < ONCE * 1000); if (!busy && !dirty) return;
+  const gone = (t - last) / 1000; last = t; dirty = false; if (busy) run += Math.min(.2, gone); now.move?.(run); if (now.cast && busy) ren.shadowMap.needsUpdate = true;
   const a = touched ? yaw : own(), e = v.copy(now.eye).normalize(), rise = Math.max(now.low ?? .02, Math.min(1.35, Math.asin(e.y) + pitch)), flat = Math.atan2(e.x, e.z) + a, d = now.d * zoom * (eye.aspect < 1 ? 1 / eye.aspect : 1);
   eye.position.set(Math.sin(flat) * Math.cos(rise), Math.sin(rise), Math.cos(flat) * Math.cos(rise)).multiplyScalar(d).add(now.spot); eye.near = d * .05; eye.far = Math.max(d * 30, d + (now.far || 0) * 1.1); eye.updateProjectionMatrix(); eye.lookAt(now.spot);
   if (scene.fog) { scene.fog.near = d + now.near; scene.fog.far = d + now.far; } ren.render(scene, eye);
