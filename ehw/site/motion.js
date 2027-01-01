@@ -1,5 +1,5 @@
 // Everything in the landscape that moves by itself: lifts, train, river, animals and the miniature scenes. It moves only while someone can see it: near enough, inside
-// the picture, and not when the device asks for reduced motion. Otherwise nothing is drawn, which saves the battery.
+// the picture, and not when somebody has stopped all movement (calm.js). Otherwise nothing is drawn, which saves the battery.
 // To add something: an object { g, year(y, open), movers() } whose movers have userData { move(seconds), reach, ball or balls };
 // always: true keeps one going while it is out of view itself.
 import * as THREE from './vendor/three.js';

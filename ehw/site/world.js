@@ -44,8 +44,8 @@ export const wand = hexe(land); scene.add(wand.g); land.solid.push(wand.g); // t
 export const slide = schurre(land); scene.add(slide.g); land.solid.push(slide.g); // the Schurre behind the Roßtrappe
 const far = (y, open) => { rock.year(y, open); slide.year(y, open); wide.year(y, open); paving.year(y, open); plots.year(y, open); known.year(y, open); }; land.also = far; // wide: the villages of the town
 
-// Shared state. dirty: draw a new picture. fly: the running camera flight. view: the open view. night: chosen with the button in sky.js.
-export const W = { dirty: true, fly: null, view: null, night: false, lang: store.get('ehw-lang') === 'de' ? 1 : 0, sky: null, fog: null };
+// Shared state. dirty: draw a new picture. fly: the running camera flight. view: the open view. night: chosen with the button in sky.js. rest: nothing moves (calm.js).
+export const W = { dirty: true, fly: null, view: null, night: false, rest: false, lang: store.get('ehw-lang') === 'de' ? 1 : 0, sky: null, fog: null };
 // What takes long to build waits in this list: the start page shows the land first and then fills it, one step at a time, between pictures.
 // Every other view calls finish() before it opens.
 // A step is a function, or a function* that stops wherever it can wait. What later() adds comes before the rest, houses first, then the woods and the river; with last it goes to the end.
@@ -88,9 +88,9 @@ ren.domElement.addEventListener('pointerdown', () => { W.fly = null; }); ren.dom
 // in view, then at about 30 pictures a second. That saves the battery.
 export function run() {
   running = true; let owed = 0, pace = 16; const loop = now => {
-    requestAnimationFrame(loop); const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = now; if (!W.fly && !W.view?.live) ctl.update(); if (wide.step(cam, ctl.target) || paving.step(cam, ctl.target)) W.dirty = true; const held = root.classList.contains('start') && !complete(); /* the heavy rocks come after the town */ if (plots.step(cam, ctl.target) | land.rocks.step(cam, held) | (!held && rock.step(cam) | wand.step(cam) | slide.step(cam))) { W.dirty = true; ren.shadowMap.needsUpdate = true; }
-    const soon = W.dirty || W.fly || W.view?.live && !still, idle = !soon && !still && !busy() && moving.near(cam); owed = soon || idle ? owed + dt : 0;
+    requestAnimationFrame(loop); const gap = now - last, dt = Math.min(.2, gap / 1000 || 0) /* real speed down to 5 pictures a second */; last = now; if (!W.fly && !W.view?.live) ctl.update(); if (wide.step(cam, ctl.target) || paving.step(cam, ctl.target)) W.dirty = true; const held = root.classList.contains('start') && !complete(); /* the heavy rocks come after the town */ if (plots.step(cam, ctl.target) | land.rocks.step(cam, held) | (!held && rock.step(cam) | wand.step(cam) | slide.step(cam))) { W.dirty = true; ren.shadowMap.needsUpdate = true; }
+    const soon = W.dirty || W.fly || W.view?.live && !W.rest, idle = !soon && !W.rest && !busy() && moving.near(cam); owed = soon || idle ? owed + dt : 0;
     if (idle && gap < 500) pace += (gap - pace) * .05; // a slow phone gets half as many pictures, so that it stays cool and quick to touch
-    if (soon || idle && owed > (pace > 34 ? .06 : .028)) { W.dirty = false; frame(still ? 0 : owed); owed = 0; }
+    if (soon || idle && owed > (pace > 34 ? .06 : .028)) { W.dirty = false; frame(W.rest ? 0 : owed); owed = 0; }
   }; requestAnimationFrame(loop);
 }

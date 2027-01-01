@@ -4,3 +4,6 @@
 /* a story or the simulated hour sets the light */
 .energy #stage:has([data-sim=play]) #tools .sky,.legends #stage:has(#legends [data-act=play]) #tools .sky{display:none}
 @media (max-width:760px),(max-height:500px) and (orientation:landscape){#tools .sky{width:34px}#tools .sky::before{inset:-5px -3px}#tools{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 16px)}}
+/* a second round button (calm.js) takes its room from the note on the start page */
+#start:has(.sky+.sky) #sOwn{max-width:calc(100% - 356px)}
+@media (max-width:760px),(max-height:500px) and (orientation:landscape){#start:has(.sky+.sky) #sOwn{max-width:calc(100% - 230px)}}
