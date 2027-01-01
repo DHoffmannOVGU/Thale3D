@@ -42,6 +42,7 @@ dialog{border:0;border-radius:12px;background:var(--card);color:var(--ink);max-w
 <div id="tools"><button id="cert" aria-pressed="false">Show certainty</button><button id="lab" aria-pressed="true">Labels</button><div id="compass" role="img" aria-label="North arrow"><svg id="needle" width="36" height="36" viewBox="-18 -18 36 36"><path d="M0-9 5 9 0 5-5 9Z" style="fill:var(--brand)"/><text y="-9.5" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">N</text></svg></div></div>
 <div id="key" hidden></div><nav id="eras" aria-label="Year"></nav><div id="wait">Loading the 3D model …</div></main>
 <dialog id="about"><div id="aboutBody"></div><button id="aboutX">Close</button></dialog>
+<script>try{if((localStorage.getItem('ehw-lang')||navigator.language).slice(0,2)==='de')document.getElementById('wait').textContent='Das 3D-Modell wird geladen …'}catch{}</script>
 <script>addEventListener('error',e=>{const w=document.getElementById('wait');if(w)w.textContent='The 3D model could not start. It needs a browser with WebGL. / Das 3D-Modell braucht einen Browser mit WebGL.'})</script>
 <script type="module" src="main.js"></script>
 </body></html>

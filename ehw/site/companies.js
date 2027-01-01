@@ -10,6 +10,7 @@ import { folding, folded, side } from './phone.js';
 import { CATS, PARTS, ROWS, STATS } from './companies-data.js';
 import { VISIT } from './company-tabs.js';
 import { names } from './company-names.js';
+import { fits } from './company-words.js';
 
 Object.assign(SRC, {
   ovt: ['Overture Maps: places, release 2026-12-16 (Meta, Microsoft and others, CDLA-Permissive-2.0; Foursquare, Apache-2.0; AllThePlaces, CC0)', 'https://docs.overturemaps.org/attribution/'],
@@ -46,6 +47,7 @@ const T = {
   key: ['unsure: not confirmed that they still exist', 'unsicher: Bestehen nicht bestätigt'], still: ['Still there?', 'Gibt es ihn noch?'],
   k: [{ kurier: 'In the Thale Kurier of ', active: 'Own website in use, December 2026', undated: 'Website online, but nothing recent on it', silent: 'Website did not answer, December 2026', gone: 'The old web address now shows something else', moved: 'Seems to have moved away', 3: 'Not confirmed', 4: 'Probably not' },
     { kurier: 'Im Thale Kurier, ', active: 'Eigene Website in Betrieb, Dezember 2026', undated: 'Website erreichbar, aber ohne aktuelle Angaben', silent: 'Website antwortete nicht, Dezember 2026', gone: 'Die alte Webadresse zeigt jetzt etwas anderes', moved: 'Offenbar weggezogen', 3: 'Nicht bestätigt', 4: 'Vermutlich nicht' }],
+  hit: ['match', 'Treffer'], hits: ['matches', 'Treffer'], inVisit: ['under “Stay & eat”', 'unter „Übernachten & Essen“'], inTrade: ['under “Businesses”', 'unter „Unternehmen“'],
   off: ['Switch on a group above to see it on the map.', 'Schalten Sie oben eine Gruppe ein, um sie auf der Karte zu sehen.'], none: ['Nothing matches these filters.', 'Kein Eintrag passt zu diesen Filtern.'], reset: ['Clear filters', 'Filter löschen'], more: ['Show more', 'Mehr anzeigen'], back: ['Back to the list', 'Zurück zur Liste'], here: ['at this place', 'an diesem Ort'], others: ['+ # more', '+ # weitere'], about: ['Only roughly here', 'Nur ungefähr hier'], partly: ['Some only roughly here', 'Teils nur ungefähr hier'],
   st: [['', 'Checked with a second, reliable source', 'Listed in several data sets, not checked further', 'In one data set only, not confirmed', 'May be closed: an old entry, or marked as closed'],
     ['', 'Mit einer zweiten, verlässlichen Quelle geprüft', 'In mehreren Datensätzen, nicht weiter geprüft', 'Nur in einem Datensatz, nicht bestätigt', 'Vielleicht geschlossen: alter oder als geschlossen markierter Eintrag']],
@@ -55,14 +57,14 @@ const T = {
 };
 const L = k => T[k][W.lang], name = c => CAT[c][1 + W.lang], partName = p => p ? PARTS[p] : L('core');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
-const FIRMS = ROWS.map(([n, c, p, st, x, z, a, area, web, src, ref, jobs, since, k]) => ({ n, c: CATS[c], p, st, x, z, y: ground(x, z) + 6, a, area, web: /^https?:\/\//.test(web) ? web : '', src, ref, jobs, since, k, q: fold(n + ' ' + a) }));
+const FIRMS = ROWS.map(([n, c, p, st, x, z, a, area, web, src, ref, jobs, since, k]) => ({ n, c: CATS[c], p, st, x, z, y: ground(x, z) + 6, a, area, web: /^https?:\/\//.test(web) ? web : '', src, ref, jobs, since, k, q: fold(n + ' ' + a), w: fold(n).split(/[^a-z0-9]+/) }));
 
 const GUEST = VISIT.flatMap(c => FIRMS.filter(f => f.c === c)), TRADE = FIRMS.filter(f => !VISIT.includes(f.c));
 
 // ---- filters
-const F = { on: new Set(TABS.companies), cats: new Set(), part: -1, sure: 0, q: '' }; let hits = [], sel = null, group = null, max = 60;
+const F = { on: new Set(TABS.companies), cats: new Set(), part: -1, sure: 0, q: '' }; let typed = '', hits = [], sel = null, group = null, max = 60, top = 0; // top: how far the list was scrolled when an entry opened
 const sure = f => [f.st < 4, f.st === 1, f.st < 3, true][F.sure];
-const pass = f => sure(f) && (F.part < 0 || f.p === F.part) && (!F.q || F.q.split(/\s+/).every(w => f.q.includes(w)));
+const pass = f => sure(f) && (F.part < 0 || f.p === F.part) && fits(f, F.q);
 function filter() {
   const all = firms().filter(pass), kind = f => groupOf(f.c) !== 'biz' || !F.cats.size || F.cats.has(f.c), n = {}; hits = all.filter(f => F.on.has(groupOf(f.c)) && kind(f)).sort((a, b) => (a.st > 2) - (b.st > 2)); /* confirmed ones first */ if (sel && !hits.includes(sel)) sel = null; group = null; max = 60;
   for (const f of all) { n[f.c] = (n[f.c] || 0) + 1; if (kind(f)) n['+' + groupOf(f.c)] = (n['+' + groupOf(f.c)] || 0) + 1; }
@@ -86,11 +88,13 @@ function make() {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.group) { F.on.has(d.group) ? F.on.delete(d.group) : F.on.add(d.group); filter(); }
     else if ('cat' in d) { if (!d.cat) F.cats.clear(); else F.cats.has(d.cat) ? F.cats.delete(d.cat) : F.cats.add(d.cat); filter(); }
-    else if (d.i) pick(FIRMS[d.i], true); else if ('back' in d) { sel = null; list(); W.dirty = true; box.querySelector('.fl').focus(); } else if ('more' in d) { max += 120; list(true); }
+    else if (d.i) pick(FIRMS[d.i], true); else if ('back' in d) { if (sel && history.state?.firm >= 0) history.back(); else back(); }
+    else if ('other' in d) { carry = F.q; location.hash = tab === 'visit' ? 'companies' : 'visit'; } else if ('more' in d) { max += 120; list(true); }
     else if ('reset' in d) { F.cats.clear(); F.part = -1; F.sure = 0; F.q = ''; shell(); }
   });
-  box.addEventListener('input', e => { if (e.target.type === 'search') { F.q = fold(e.target.value.trim()); filter(); } });
+  box.addEventListener('input', e => { if (e.target.type === 'search') { typed = e.target.value; F.q = fold(typed.trim()); filter(); } });
   box.addEventListener('change', e => { const v = +e.target.value; if (e.target.name === 'part') { F.part = v; filter(); fit(v < 0 ? firms().filter(f => !f.p) : hits.length ? hits : firms().filter(f => f.p === v)); } else if (e.target.name === 'sure') { F.sure = v; filter(); } });
+  addEventListener('popstate', () => { if (W.view !== view || !view.mine(location.hash.slice(1))) return; const f = open(); if (f) { sel = f; list(); W.dirty = true; } else if (sel) back(); }); // "Back" of the browser closes an entry
   let down = null; const el = ren.domElement; // a tap, not a drag
   el.addEventListener('pointerdown', e => { down = W.view === view && e.isPrimary ? [e.clientX, e.clientY] : null; });
   el.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 7) tap(e.clientX, e.clientY, e.pointerType === 'mouse' ? 4 : 12); down = null; });
@@ -104,14 +108,14 @@ function shell() {
     <div class="fc" hidden role="group" aria-label="${L('kind')}"><button data-cat="">${L('all')}</button>${KINDS.map(c => `<button data-cat="${c}"><i style="background:${CAT[c][0]}"></i>${esc(name(c))} <small></small></button>`).join('')}</div>
     <div class="fs"><select name="part" aria-label="${L('part')}">${opt(-1, L('parts'), F.part < 0)}${[0, ...order].map(i => opt(i, partName(i), F.part === i)).join('')}</select><select name="sure" aria-label="${L('sure')}">${['s0', 's2', 's1', 's4'].map(k => { const v = { s0: 0, s1: 1, s2: 2, s4: 3 }[k]; return opt(v, L(k), F.sure === v); }).join('')}</select></div>
     <div class="fl" tabindex="-1"></div>`;
-  box.querySelector('input').value = F.q; const s = sel; filter(); if (s && hits.includes(s)) { sel = s; list(); }
+  box.querySelector('input').value = F.q && typed; const s = sel; filter(); if (s && hits.includes(s)) { sel = s; list(); }
 }
 const dot = f => f.st > 2 ? `<i class="q" style="border-color:${CAT[f.c][0]}">?</i>` : `<i style="background:${CAT[f.c][0]}"></i>`;
 const seen = f => { const t = T.k[W.lang], m = /^(\d{4})-(\d\d)$/.exec(f.k); return m ? t.kurier + new Date(+m[1], m[2] - 1).toLocaleDateString(W.lang ? 'de' : 'en-GB', { month: 'long', year: 'numeric' }) : t[f.k] || t[f.st] || ''; };
 const line = f => `<button data-i="${FIRMS.indexOf(f)}">${dot(f)}<span><b>${esc(f.n)}</b><small>${esc([f.a, partName(f.p)].filter(Boolean).join(', '))}${f.st > 2 ? ' · ' + T.short[W.lang][f.st] : ''}</small></span></button>`;
 function list(keep) {
   const el = box.querySelector('.fl'), shown = group || hits, y = el.scrollTop; box.classList.toggle('one', !!sel); box.querySelector('.fn').textContent = hits.length;
-  el.innerHTML = sel ? card(sel) : (group ? `<p class="meta">${group.length} ${L('here')}</p>` : '') + (shown.some(f => f.st > 2) ? `<p class="key"><i class="q">?</i>${shown.filter(f => f.st > 2).length} ${L('key')}</p>` : '') + (shown.length ? shown.slice(0, max).map(line).join('') : F.on.size ? `<p>${L('none')}</p><button class="go" data-reset>${L('reset')}</button>` : `<p>${L('off')}</p>`) + (shown.length > max ? `<button class="go" data-more>${L('more')}</button>` : '') + (group ? `<button class="go" data-back>${L('back')}</button>` : '');
+  el.innerHTML = sel ? card(sel) : (group ? `<p class="meta">${group.length} ${L('here')}</p>` : '') + (shown.some(f => f.st > 2) ? `<p class="key"><i class="q">?</i>${shown.filter(f => f.st > 2).length} ${L('key')}</p>` : '') + (shown.length ? shown.slice(0, max).map(line).join('') : F.on.size ? `<p>${L('none')}</p><button class="go" data-reset>${L('reset')}</button>` : `<p>${L('off')}</p>`) + (shown.length > max ? `<button class="go" data-more>${L('more')}</button>` : '') + elsewhere() + (group ? `<button class="go" data-back>${L('back')}</button>` : '');
   el.scrollTop = keep ? y : 0;
 }
 function card(f) {
@@ -120,7 +124,16 @@ function card(f) {
   return `<button class="go" data-back>‹ ${L('back')}</button><h3>${esc(f.n)}</h3><p class="kind">${dot(f)}${esc(name(f.c))}</p><p>${esc([f.a, partName(f.p)].filter(Boolean).join(', '))}</p>${f.area ? `<p class="meta">${L('area')}</p>` : ''}
     <dl>${row(L('jobs'), esc(f.jobs))}${row(L('since'), esc(f.since))}${row(L('web'), f.web && link(f.web, f.web.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]))}${row(L('still'), seen(f))}${row(L('sure'), T.st[W.lang][f.st])}${row(L('lists'), [data, ref].filter(Boolean).join('<br>'))}</dl>`;
 }
-function pick(f, fly) { sel = f; list(); W.dirty = true; if (fly) { const d = cam.position.clone().sub(ctl.target).normalize(); goto(f.x, f.y, f.z, [d.x, Math.max(.45, d.y), d.z], Math.min(f.p ? 1300 : 700, cam.position.distanceTo(ctl.target)), 900); } }
+// An open entry is a step of its own in the browser's history. The address stays that of the list, since entries have no lasting number
+const open = () => hits.includes(FIRMS[history.state?.firm]) ? FIRMS[history.state.firm] : null;
+function back() { sel = null; list(); box.querySelector('.fl').scrollTop = top; W.dirty = true; box.querySelector('.fl').focus({ preventScroll: true }); }
+// The other tab may have what someone looks for: bakeries are under "Stay & eat", not under "Businesses"
+let carry = '';
+function elsewhere() {
+  if (!F.q || group) return ''; const visit = tab !== 'visit', n = (visit ? GUEST : TRADE).filter(f => f.st < 4 && fits(f, F.q)).length;
+  return n ? `<button class="go" data-other>${n} ${L(n > 1 ? 'hits' : 'hit')} ${esc(L(visit ? 'inVisit' : 'inTrade'))} ›</button>` : '';
+}
+function pick(f, fly) { if (!sel) top = box.querySelector('.fl').scrollTop; try { history[sel ? 'replaceState' : 'pushState']({ firm: FIRMS.indexOf(f) }, ''); } catch {} sel = f; list(); W.dirty = true; if (fly) { const d = cam.position.clone().sub(ctl.target).normalize(); goto(f.x, f.y, f.z, [d.x, Math.max(.45, d.y), d.z], Math.min(f.p ? 1300 : 700, cam.position.distanceTo(ctl.target)), 900); } }
 
 // ---- dots on the map, drawn over the picture; dots that would touch are joined into one with a number
 const GREY = '#c3c8bf'; let dots = [], labels = [], taken = []; const colour = k => getComputedStyle(root).getPropertyValue(k).trim(); let ink = {};
@@ -161,8 +174,9 @@ const n = k => firms().filter(k).length;
 const view = {
   show(h, ms) {
     if (!box) make(); root.classList.add('firms'); outside(); today(true); land.year(2026, true, true); for (const f of FIRMS) f.y = ground(f.x, f.z) + 6; light(700, -100, 1700); W.dirty = true; land.tags.children.forEach(s => { s.visible = !FOCUS.some(f => f.tag && s.name.startsWith(f.tag)); });
-    const c = h.split('-')[1], t = VISIT.includes(c) || h === 'visit' ? 'visit' : 'companies'; if (t !== tab || !F.on.size) { tab = t; sel = group = null; F.on = new Set(TABS[t]); F.cats.clear(); F.part = -1; F.sure = 0; F.q = ''; } if (CAT[c]) { F.on = new Set([groupOf(c)]); F.cats = new Set(GROUPS[c] ? [] : [c]); F.part = -1; F.sure = 0; F.q = ''; } shell(); inks(); size(); fit(firms().filter(f => !f.p && f.st < 4 && Math.hypot(f.x - 900, f.z) < 1500), ms);
+    const c = h.split('-')[1], t = VISIT.includes(c) || h === 'visit' ? 'visit' : 'companies'; if (t !== tab || !F.on.size) { tab = t; sel = group = null; F.on = new Set(TABS[t]); F.cats.clear(); F.part = -1; F.sure = 0; F.q = carry; } carry = ''; if (CAT[c]) { F.on = new Set([groupOf(c)]); F.cats = new Set(GROUPS[c] ? [] : [c]); F.part = -1; F.sure = 0; F.q = ''; } sel = FIRMS[history.state?.firm] || null; shell(); inks(); size(); fit(firms().filter(f => !f.p && f.st < 4 && Math.hypot(f.x - 900, f.z) < 1500), ms);
   },
+  mine: h => (VISIT.includes(h.split('-')[1]) || h === 'visit' ? 'visit' : 'companies') === tab,
   hide() { root.classList.remove('firms'); today(false); land.tags.children.forEach(s => { s.visible = true; }); g.clearRect(0, 0, 1e5, 1e5); dots = []; labels = []; ren.domElement.style.cursor = ''; },
   text: () => shell(), theme: () => { if (box) inks(); }, frame: () => follow(0), place,
   size(w, h) { const p = box.getBoundingClientRect(), s = stage.getBoundingClientRect(); taken = [p, $('tools').getBoundingClientRect()].map(q => [q.left - s.left, q.top - s.top, q.right - s.left, q.bottom - s.top]); if (side()) cam.setViewOffset(w, h, folded() ? 0 : -(p.right - s.left) / 2, 0, w, h); else cam.setViewOffset(w, h, 0, (s.bottom - p.top) / 2, w, h); },
