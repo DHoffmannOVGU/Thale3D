@@ -87,7 +87,7 @@ ren.domElement.addEventListener('pointerdown', () => { W.fly = null; }); ren.dom
 // A view with moving parts sets live. Every other one is drawn only when something changes or when a lift, the train or the river moves
 // in view, then at about 30 pictures a second. That saves the battery.
 export function run() {
-  running = true; let owed = 0, pace = 16; const loop = now => {
+  running = true; frame(0); let owed = 0, pace = 16; const loop = now => {
     requestAnimationFrame(loop); const gap = now - last, dt = Math.min(.2, gap / 1000 || 0) /* real speed down to 5 pictures a second */; last = now; if (!W.fly && !W.view?.live) ctl.update(); if (wide.step(cam, ctl.target) || paving.step(cam, ctl.target)) W.dirty = true; const held = root.classList.contains('start') && !complete(); /* the heavy rocks come after the town */ if (plots.step(cam, ctl.target) | land.rocks.step(cam, held) | (!held && rock.step(cam) | wand.step(cam) | slide.step(cam))) { W.dirty = true; ren.shadowMap.needsUpdate = true; }
     const soon = W.dirty || W.fly || W.view?.live && !W.rest, idle = !soon && !W.rest && !busy() && moving.near(cam); owed = soon || idle ? owed + dt : 0;
     if (idle && gap < 500) pace += (gap - pace) * .05; // a slow phone gets half as many pictures, so that it stays cool and quick to touch
