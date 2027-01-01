@@ -169,7 +169,9 @@ function ui() {
   tags = [...$('labels').children].map(el => ({ el, b: B.find(b => b.id === el.dataset.id), w: 0 })); tags.forEach(t => { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; }); size();
 }
 let tags = [];
-const hash = h => { try { history.replaceState(null, '', '#' + h); } catch {} dispatchEvent(new Event('subject')); };
+// Going from the works to the tour, the production or a photo is a step of its own, so that "Back" returns from there; moving on within one of them is not.
+const part = h => { const k = h.replace(/-?\d+$/, ''); return /^(y|ehw|harz|)$/.test(k) ? 'works' : k; };
+const hash = h => { try { history[part(h) === part(location.hash.slice(1)) ? 'replaceState' : 'pushState'](null, '', '#' + h); } catch {} dispatchEvent(new Event('subject')); };
 function setEra(i, ms) { if (endShot()) ms = 0; if (stop >= 0) sel = null; era = i; step = stop = -1; inside = null; if (sel && !alive(B.find(b => b.id === sel))) sel = null; apply(); ui(); hash('y' + year()); if (ms !== undefined) overview(ms); }
 function setStep(i, ms) { if (endShot()) ms = 0; sel = null; stop = -1; if (i < 0 || i >= STEPS.length) { setEra(5, 1200); return; } era = 5; step = i; view = 0; enter(STEPS[i].id); apply(); ui(); hash('step-' + (i + 1)); if (ms === 0) arrive(); }
 // Guided tours (tour.js, railway.js, lift-tour.js, theatre-tour.js, wendhusen-tour.js, plateau-tour.js, war-end.js, cinema-tour.js): a stop shows a year and either a view of the site or the inside of a hall.

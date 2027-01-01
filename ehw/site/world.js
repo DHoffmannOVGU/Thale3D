@@ -44,8 +44,8 @@ export const wand = hexe(land); scene.add(wand.g); land.solid.push(wand.g); // t
 export const slide = schurre(land); scene.add(slide.g); land.solid.push(slide.g); // the Schurre behind the Roßtrappe
 const far = (y, open) => { rock.year(y, open); slide.year(y, open); wide.year(y, open); paving.year(y, open); plots.year(y, open); known.year(y, open); }; land.also = far; // wide: the villages of the town
 
-// Shared state. dirty: draw a new picture. fly: the running camera flight. view: the open view. night: chosen with the button in sky.js. rest: nothing moves (calm.js).
-export const W = { dirty: true, fly: null, view: null, night: false, rest: false, lang: store.get('ehw-lang') === 'de' ? 1 : 0, sky: null, fog: null };
+// Shared state. lang: what was chosen here before, otherwise German where the browser is set to German. dirty: draw a new picture. fly: the running camera flight. view: the open view. night: chosen with the button in sky.js. rest: nothing moves (calm.js).
+export const W = { dirty: true, fly: null, view: null, night: false, rest: false, lang: +((store.get('ehw-lang') || navigator.language || '').slice(0, 2).toLowerCase() === 'de'), sky: null, fog: null };
 // What takes long to build waits in this list: the start page shows the land first and then fills it, one step at a time, between pictures.
 // Every other view calls finish() before it opens.
 // A step is a function, or a function* that stops wherever it can wait. What later() adds comes before the rest, houses first, then the woods and the river; with last it goes to the end.
