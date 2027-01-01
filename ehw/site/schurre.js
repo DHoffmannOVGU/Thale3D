@@ -3,6 +3,7 @@
 // takes the place of that level. Baked by tools/schurre/bake.py: shape, path and where broken rock lies are measured from above;
 // single stones, joints in the faces and the dry walls along the path are made up after photos.
 import * as THREE from './vendor/three.js';
+import { prepare } from './ready.js';
 import { scree, cliff, coarse, ground, bytes } from './terrain.js';
 import { FINE, WEST, SOUTH } from './schurre-data.js';
 import { stone, mesh, without } from './crag.js';
@@ -86,7 +87,7 @@ export function schurre(land) {
   const show = () => { if (made) made.visible = open && now >= BUILT; };
   async function load() {
     const { SLOPE, SCREE, WALLS } = await import('./schurre-detail.js'), slope = await mesh(SLOPE, material(), rim), loose = rocky(new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), .25);
-    const W = new Int16Array(await bytes(WALLS)); made = stones(walls(W), loose); made.add(strip(W)); g.add(slope, stones(blocks(new Uint8Array(await bytes(SCREE)), ground), loose), made); show();
+    const W = new Int16Array(await bytes(WALLS)); made = stones(walls(W), loose); made.add(strip(W)); const all = new THREE.Group().add(slope, stones(blocks(new Uint8Array(await bytes(SCREE)), ground), loose), made); show(); await prepare(all); g.add(...all.children);
     for (const f of fields) without(f, inside); state = 2; fresh = true;
   }
   const start = () => ready ||= load().catch(e => { ready = null; console.error(e); });

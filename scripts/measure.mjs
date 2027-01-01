@@ -1,6 +1,7 @@
 // Measures how long the page takes to load in the Chrome of this computer. Needs Node 22 or newer and Chrome, nothing else:
-// node scripts/measure.mjs [--runs 3] [--mbit 50] [--out folder] [--wait 45] [address ...]
+// node scripts/measure.mjs [--runs 3] [--mbit 50] [--out folder] [--wait 45] [--cold 1] [address ...]
 // An address is what follows the # ("start" for the bare link, "ehw", "rain" ...). With > in front the subject is opened from the finished start page.
+// --cold 1: every surface program is new to the graphics card, as on a first visit; otherwise the system may still know them from an earlier run.
 // It serves ehw/site itself, opens an empty profile each time and prints, in milliseconds from the start of the navigation: first (the loading
 // note is gone), done (everything of the start page is built), blocked (time during which the page could not react), and where the time went.
 import { createServer } from 'node:http';
@@ -11,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-const SITE = process.env.SITE || join(dirname(fileURLToPath(import.meta.url)), '../ehw/site'), args = process.argv.slice(2), opt = { runs: 3, mbit: 50, out: '', wait: 45, size: '1600x900' }, list = [];
+const SITE = process.env.SITE || join(dirname(fileURLToPath(import.meta.url)), '../ehw/site'), args = process.argv.slice(2), opt = { runs: 3, mbit: 50, out: '', wait: 45, cold: 0, size: '1600x900' }, list = [];
 while (args.length) { const a = args.shift(); if (a.startsWith('--')) opt[a.slice(2)] = args.shift(); else list.push(a); }
 const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/opt/pw-browsers/chromium'].find(existsSync);
 const TYPE = { js: 'text/javascript', css: 'text/css', html: 'text/html', webp: 'image/webp', jpg: 'image/jpeg', json: 'application/json' }, packed = new Map(), pause = ms => new Promise(r => setTimeout(r, ms));
@@ -24,6 +25,8 @@ const server = createServer((q, r) => {
 // What runs in the page: notes when things are there
 const PROBE = `window.M={long:[]};new PerformanceObserver(l=>{for(const e of l.getEntries())M.long.push([Math.round(e.startTime),Math.round(e.duration)])}).observe({type:'longtask',buffered:true});
 const T=k=>{M[k]??=Math.round(performance.now())};const I=setInterval(async()=>{if(!window.thale)return;const w=document.getElementById('wait');if(w?.hidden)T('first');const m=await import('/world.js');if(!m.busy())T('built');if(m.complete()){T('done')}},50);`;
+
+const COLD = `const S=WebGL2RenderingContext.prototype.shaderSource,N=()=>(Math.random()*1e-7).toExponential(6);WebGL2RenderingContext.prototype.shaderSource=function(o,s){const e=s.lastIndexOf('}'),v=s.includes('pc_fragColor')?'gl_FragColor':'gl_Position';return S.call(this,o,s.slice(0,e)+(v==='gl_FragColor'||s.includes('gl_Position')?v+'.r+='+N()+'*'+v+'.g;':'')+'}')};`;
 
 async function browser() {
   const dir = mkdtempSync(join(tmpdir(), 'thale-')), [w, h] = opt.size.split('x');
@@ -49,13 +52,13 @@ async function once(address, profile) {
     for (const d of ['Page', 'Runtime', 'Network']) await b.send(d + '.enable');
     b.on['Network.responseReceived'] = e => got.set(e.requestId, { url: e.response.url.replace(ROOT, ''), at: e.timestamp }); b.on['Network.loadingFinished'] = e => { const g = got.get(e.requestId); if (g) { g.bytes = e.encodedDataLength; bytes += e.encodedDataLength; } }; b.on['Runtime.exceptionThrown'] = e => errors.push(e.exceptionDetails.exception?.description || e.exceptionDetails.text);
     if (+opt.mbit) await b.send('Network.emulateNetworkConditions', { offline: false, latency: 25, downloadThroughput: opt.mbit * 125000, uploadThroughput: 1250000 });
-    await b.send('Page.addScriptToEvaluateOnNewDocument', { source: PROBE }); if (profile) { await b.send('Profiler.enable'); await b.send('Profiler.setSamplingInterval', { interval: 1000 }); }
+    await b.send('Page.addScriptToEvaluateOnNewDocument', { source: PROBE + (+opt.cold ? COLD : '') }); if (profile) { await b.send('Profiler.enable'); await b.send('Profiler.setSamplingInterval', { interval: 1000 }); }
     const inner = address[0] === '>', h = address.replace(/^>/, ''), until = async f => { for (const end = Date.now() + opt.wait * 1000; Date.now() < end; await pause(250)) if (await b.ask(f).catch(() => false)) return true; return false; };
     if (profile && !inner) await b.send('Profiler.start');
     await b.send('Page.navigate', { url: ROOT + (inner || h === 'start' ? '' : '#' + h) }); await until('!!M.done'); let r, before = bytes;
     if (inner) {
       await pause(4000); before = bytes; if (profile) await b.send('Profiler.start');
-      r = await b.ask(`(async()=>{M.long=[];const t=performance.now();await thale.open(${JSON.stringify(h)},0);const first=performance.now()-t;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const gl=document.querySelector('#stage canvas').getContext('webgl2');gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));return{first:Math.round(first),drawn:Math.round(performance.now()-t)}})()`);
+      r = await b.ask(`(async()=>{M.long=[];const t=performance.now();await thale.open(${JSON.stringify(h)},0);while(!document.getElementById('wait').hidden)await new Promise(r=>setTimeout(r,10));const first=performance.now()-t;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const gl=document.querySelector('#stage canvas').getContext('webgl2');gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));return{first:Math.round(first),drawn:Math.round(performance.now()-t)}})()`);
       await pause(3000); r.long = await b.ask('M.long'); r.bytes = bytes - before;
     } else { await pause(2000); r = await b.ask('M'); r.bytes = bytes; }
     if (profile) { r.share = share((await b.send('Profiler.stop')).profile); r.files = [...got.values()].filter(g => g.bytes).sort((x, y) => y.bytes - x.bytes).slice(0, 25).map(g => [g.url.slice(-60), g.bytes]); }

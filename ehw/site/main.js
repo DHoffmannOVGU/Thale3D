@@ -1,5 +1,6 @@
 // Start of the page: opens the journey through the subjects (start.js) or, by address, the map with its places (thale.js) or a subject listed in focus.js.
 import { $, W, root, store, run, frame, theme, size, finish, complete } from './world.js';
+import { whole } from './ready.js';
 import { ahead, watch } from './ahead.js';
 import { folding } from './phone.js';
 import { label } from './menu.js';
@@ -23,7 +24,7 @@ async function open(h, ms) {
   if (f) { if (!f.mod) { wait(TX.wait[W.lang]); await tick(); try { f.mod = (await f.load()).default; } catch (e) { console.error(e); if (me === turn) { wait(''); if (!W.view) await open('', 0); $('note').textContent = TX.fail[W.lang]; $('note').hidden = false; } return; } if (me !== turn) return; } view = f.mod; }
   if (W.view && W.view !== view) W.view.hide?.();
   const changed = W.view !== view; W.view = view; W.fly = null; enter(f || group || spot); root.classList.toggle('home', view === thale); root.classList.toggle('start', view === start); root.dataset.view = f ? f.id : place ? h : 'start'; head(); named = f || spot || group || null; $('note').hidden = true;
-  if (changed) view.theme?.(W.night); view.show(h, ms); text(false); wait('');
+  if (changed) view.theme?.(W.night); view.show(h, ms); text(false); W.dirty = true; if (!$('wait').hidden) whole().then(() => { if (me === turn) wait(''); }); // the note stays until all surfaces are in the picture
 }
 // The use cases in the header (groups.js)
 function head() {
@@ -44,5 +45,6 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && W.view === thale &&
 
 watch(h => { const g = GROUPS.find(g => g.id === h), f = LOADED.find(f => f.routes?.test(g ? target(g) : h)); return /import\('\.\/([^']+)'\)/.exec(f?.load)?.[1]; }, complete);
 folding(['home', 'panel'], size);
-theme(); await open(location.hash.slice(1), 0); frame(0);
-window.thale = { W, open, go, frame }; if (!new URLSearchParams(location.search).has('manual')) run();
+const alone = new URLSearchParams(location.search).has('manual'); // tests draw each picture themselves
+theme(); await open(location.hash.slice(1), 0); if (alone) { frame(0); wait(''); }
+window.thale = { W, open, go, frame }; if (!alone) run();

@@ -3,6 +3,7 @@
 // Baked by tools/teufelsmauer/bake.py. Outline and heights of the rocks are measured from above; ledges, joints and overhangs in their
 // faces are made up, and the grain and colours of the stone follow photos by eye.
 import * as THREE from './vendor/three.js';
+import { prepare } from './ready.js';
 import { WALL, FAR } from './wall-data.js';
 import { painted } from './ground.js';
 import { forest } from './trees.js';
@@ -91,7 +92,7 @@ export function wall(field, ground, cover) {
     const { ROCKS, SOIL, PLANTS } = await import('./wall-detail.js'); for (const p of ROCKS) fine.add(await mesh(p, rocky)); for (const p of SOIL) { const o = await mesh(p, soil(field.material.map, await picture(p.look), p)); o.castShadow = false; fine.add(o); }
     const a = new Int16Array(await bytes(PLANTS)), list = []; for (let i = 0; i < a.length; i += 4) { const x = box.x0 + a[i] / 5, z = box.z0 + a[i + 1] / 5, h = a[i + 2] / 10, r = hash(a[i], a[i + 1], 9); list.push([x, z, h < 4 ? h * 1.35 : h, r < .5 ? 'oak' : r < .85 ? 'beech' : 'birch', a[i + 3] / 10]); }
     fine.add(forest(list, (x, z) => ground(x, z) - .1, { size: 400 }));
-    g.add(fine); coarse.visible = false; field.geometry.setIndex(cut); state = 2;
+    await prepare(fine); g.add(fine); coarse.visible = false; field.geometry.setIndex(cut); state = 2;
   }
   const n = WALL.n, cut = []; for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const p = j * n + i; if (!WALL.gap(i, j) && inWall(box.x0 + (i + .5) * WALL.s, box.z0 + (j + .5) * WALL.s)) cut.push(p, p + n, p + 1, p + 1, p + n, p + n + 1); }
   // Trees further off the rocks stand where woods are mapped; their places, kinds and heights are assumed
