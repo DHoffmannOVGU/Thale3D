@@ -1,11 +1,12 @@
 // The small invented scenes (mini-scenes.js) as places on the map, in the form of the entries in focus.js. mini: true lists them on a page
 // of their own, #mini. at: middle, ring: size, reach: from this distance on the scene is there, high: height of its middle above the ground.
-// more: built by mini-more.js, town: by mini-town.js, glade: trees to leave out while the place is open, out: in the villages.
+// more: built by mini-more.js, town: by mini-town.js, glade: trees to leave out while the place is open, out: in the villages,
+// tall: the camera on upright phones, with the point it looks at.
 const REAL = ['Invented, for fun, like a scene on a model railway. Only the place is real.', 'Ausgedacht, zum Spaß, wie eine Szene auf einer Modelleisenbahn. Nur der Ort ist echt.'];
 const scene = (id, at, ring, reach, up, view, n, sub, k, t, more) => ({ id, mini: true, at, ring, reach, up, view, n, sub, k, t, s: [], real: REAL, ...more });
 export const PLACES = [
   scene('mini-wedding', [-836.4, 237.4], 34, 620, 12, [[-.8, .6, .35], 40], ['Wedding on the Roßtrappe', 'Hochzeit auf der Roßtrappe'], ['At the mountain hotel', 'Am Berghotel'], ['“I do!”', '„Ja!“'],
-    ['In front of the mountain hotel two people say yes. Wait a moment for the kiss: then the balloons fly. A white horse has turned up as well, nobody knows from where.', 'Vor dem Berghotel sagen zwei Ja. Einen Moment Geduld bis zum Kuss, dann fliegen die Ballons. Ein weißes Pferd ist auch erschienen, niemand weiß, woher.']),
+    ['In front of the mountain hotel two people say yes. Wait a moment for the kiss: then the balloons fly. A white horse has turned up as well, nobody knows from where.', 'Vor dem Berghotel sagen zwei Ja. Einen Moment Geduld bis zum Kuss, dann fliegen die Ballons. Ein weißes Pferd ist auch erschienen, niemand weiß, woher.'], { tall: [[-.42, .5, .9], 15, [-835.6, 225.5]] }), // on phones from behind the guests, towards the couple
   scene('mini-show', [-333, 996], 48, 560, 24, [[-.62, .78, .3], 58], ['Showtime at the Bergtheater', 'Vorstellung im Bergtheater'], ['Three shows in turn', 'Drei Stücke im Wechsel'], ['Three shows', 'Drei Stücke'],
     ['Witches dance around the fire, a band turns it up, and an opera ends in a rain of petals. Each show lasts a good minute, then the audience is on its feet and the next one begins.', 'Hexen tanzen ums Feuer, eine Band dreht auf, und eine Oper endet im Blütenregen. Jedes Stück dauert gut eine Minute, dann steht das Publikum, und das nächste beginnt.'], { real: ['The programme is invented and is not that of the theatre. The place and the rows of seats are real.', 'Das Programm ist ausgedacht und nicht das des Theaters. Der Ort und die Sitzreihen sind echt.'] }),
   scene('mini-fair', [1285, -356], 48, 850, 26, [[.35, .5, .8], 88], ['Fair on the Bleicheplatz', 'Jahrmarkt auf dem Bleicheplatz'], ['Big wheel and carousel', 'Riesenrad und Karussell'], ['All aboard', 'Einsteigen, bitte'],

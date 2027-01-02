@@ -35,10 +35,12 @@ function head() {
 function text(all = true) {
   const l = W.lang; root.lang = l ? 'de' : 'en'; heading(l); $('lang').textContent = l ? 'English' : 'Deutsch'; $('tHome').title = TX.home[l]; $('tHome').setAttribute('aria-label', 'Thale, ' + TX.home[l]); $('tAbout').textContent = TX.about[l]; $('aboutX').textContent = TX.close[l]; words(); calmWords(); if (all) { head(); W.view.text?.(); }
 }
-const go = h => { $('note').hidden = true; try { history.pushState(null, '', '#' + h); } catch {} open(h, 1600); };
+const go = h => { $('note').hidden = true; try { history.pushState(null, '', '#' + h); } catch {} return open(h, 1600); };
+// Whoever opens a subject with the keyboard goes on in its panel, not at the start of the header; a moment later, since menu.js moves the focus too
+const content = () => [...document.querySelectorAll('#stage > section')].find(s => s.id !== 'start' && s.offsetWidth)?.focus({ preventScroll: true });
 // a view that covers two subjects reports when its address moves from one to the other
 addEventListener('subject', () => { const f = LOADED.find(f => f.routes?.test(location.hash.slice(1))); if (!f || f.id === root.dataset.view || !W.view || W.view === thale || W.view === start) return; root.dataset.view = f.id; enter(f); head(); named = f; heading(W.lang); });
-onGo(go); onStart(go); $('subjects').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); }; $('tHome').onclick = () => go('');
+onGo(go); onStart(go); $('subjects').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go).then(() => { if (!e.detail) setTimeout(content); }); }; $('tHome').onclick = () => go('');
 $('lang').onclick = () => { W.lang = 1 - W.lang; store.set('ehw-lang', W.lang ? 'de' : 'en'); text(); };
 const dlg = $('about'); $('tAbout').onclick = () => { $('aboutBody').innerHTML = W.view.about() + legal(); dlg.showModal(); dlg.scrollTop = 0; }; $('aboutX').onclick = () => dlg.close(); dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
 addEventListener('hashchange', () => open(location.hash.slice(1), 1000));
